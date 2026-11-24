@@ -13,3 +13,6 @@ dist/
 *.db
 *.db-wal
 *.db-shm
+
+# Obsidian: stato personale della finestra (diverso per ognuno)
+docs/.obsidian/workspace*.json
