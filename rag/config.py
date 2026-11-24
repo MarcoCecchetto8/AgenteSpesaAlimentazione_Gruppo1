@@ -1,0 +1,35 @@
+"""Configurazione letta da variabili d'ambiente (file .env nella radice del repository)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+CARTELLA_RAG = Path(__file__).resolve().parent
+load_dotenv(CARTELLA_RAG.parent / ".env")
+
+LMSTUDIO_BASE_URL = os.getenv("LMSTUDIO_BASE_URL", "http://localhost:1234/v1")
+# Modello adottato: bge-m3 (multilingue), senza prefissi. Scelta motivata dalla valutazione in
+# tests/eval_compare.py (ADR del modello di embedding, in bozza).
+# Cambiando modello bisogna rifare l'ingestion e ricalibrare SOGLIA_PERTINENZA.
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-bge-m3")
+# prefissi aggiunti ai testi: vuoti per bge-m3; nomic-embed-text richiede "search_document: " / "search_query: "
+EMBEDDING_PREFISSO_DOC = os.getenv("EMBEDDING_PREFISSO_DOC", "")
+EMBEDDING_PREFISSO_QUERY = os.getenv("EMBEDDING_PREFISSO_QUERY", "")
+# timeout (s) per una domanda e per un lotto di chunk in ingestion (bge-m3 su 32 chunk puo' superare 30 s)
+EMBEDDING_TIMEOUT = float(os.getenv("EMBEDDING_TIMEOUT", "30"))
+EMBEDDING_TIMEOUT_INGESTION = float(os.getenv("EMBEDDING_TIMEOUT_INGESTION", "120"))
+
+# CHROMA_HOST vuoto = database locale su disco (sviluppo senza Docker)
+CHROMA_HOST = os.getenv("CHROMA_HOST", "")
+CHROMA_PORT = int(os.getenv("CHROMA_PORT", "8000"))
+CHROMA_PERCORSO_LOCALE = Path(os.getenv("CHROMA_PERCORSO_LOCALE", CARTELLA_RAG / "data" / "chroma"))
+CHROMA_COLLECTION = os.getenv("CHROMA_COLLECTION", "linee_guida_crea_2018")
+
+# similarita' coseno minima del passaggio; 0.59 calibrata per bge-m3 (per nomic sarebbe 0.716)
+SOGLIA_PERTINENZA = float(os.getenv("SOGLIA_PERTINENZA", "0.59"))
+K_MASSIMO = 10
+
+PERCORSO_PDF = Path(os.getenv("PERCORSO_PDF", CARTELLA_RAG / "data" / "raw" / "linee_guida_2018.pdf"))

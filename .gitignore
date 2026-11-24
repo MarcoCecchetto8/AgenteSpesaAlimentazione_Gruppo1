@@ -16,3 +16,15 @@ dist/
 
 # Obsidian: stato personale della finestra (diverso per ognuno)
 docs/.obsidian/workspace*.json
+
+# Python (rag/)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# indici vettoriali locali (si rigenerano con python -m rag.ingest e rag.tests.eval_compare)
+rag/data/chroma/
+rag/data/chroma_eval/
+# risposte grezze di Open Food Facts (il catalogo.db invece va nel repository)
+retrieval/data/cache_off/

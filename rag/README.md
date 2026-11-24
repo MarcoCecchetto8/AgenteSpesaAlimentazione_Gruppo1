@@ -1,0 +1,176 @@
+# Componente `rag/` — Documenti e retrieval (membro 2)
+
+Contiene:
+- l'ingestion delle **Linee guida per una sana alimentazione – CREA, revisione 2018** in ChromaDB;
+- la funzione `cerca_linee_guida`, che il server MCP espone come strumento;
+- la valutazione del retrieval (`tests/eval_compare.py`, lista di domande congelata).
+
+Il catalogo prodotti Open Food Facts **non** fa parte di questa cartella: resta in `retrieval/`
+finché il gruppo non decide a quale ruolo assegnarlo (vedi `bozze-docs/domande-aperte-proposte.md`).
+
+Bozze dei documenti di ruolo, da spostare in `docs/agenti/` quando sarà disponibile il repository
+del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo-rag.md`.
+
+## Corpus documentale
+- File: `data/raw/linee_guida_2018.pdf` (231 pagine), scaricato da
+  https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf
+- Pagine indicizzate: Introduzione e direttive 1–13 (esclusi crediti, presentazione, prefazione in inglese
+  e pagine di copertina dei capitoli). Gli intervalli di pagine sono in `direttive.py`.
+
+| n. | Direttiva |
+|---|---|
+| 0 | Introduzione (non è una direttiva CREA) |
+| 1 | Controlla il peso e mantieniti sempre attivo |
+| 2 | Più frutta e verdura |
+| 3 | Più cereali integrali e legumi |
+| 4 | Bevi ogni giorno acqua in abbondanza |
+| 5 | Grassi: scegli quali e limita la quantità |
+| 6 | Zuccheri, dolci e bevande zuccherate: meno è meglio |
+| 7 | Il sale? Meno è meglio |
+| 8 | Bevande alcoliche: il meno possibile |
+| 9 | Varia la tua alimentazione: come e perché |
+| 10 | Consigli speciali per... (gravidanza, allattamento, bambini, anziani, sportivi) |
+| 11 | Attenti alle diete e all'uso degli integratori senza basi scientifiche |
+| 12 | La sicurezza degli alimenti dipende anche da te |
+| 13 | Sostenibilità delle diete: tutti possiamo contribuire |
+
+## Pipeline di ingestion (`ingest.py`)
+1. **Estrazione** con PyMuPDF, riga per riga con informazioni sul font.
+2. **Pulizia**: rimozione dei numeri di pagina, correzione dei caratteri errati del PDF (`͘`→`.`, `ϰ`→`4`…),
+   punti elenco Wingdings/Symbol → `•`, ricomposizione delle parole spezzate a fine riga.
+3. **Metadati**: la direttiva si ricava dalla pagina; la **sezione** è l'ultimo titolo in grassetto incontrato
+   (con filtri per escludere le intestazioni di tabelle e figure).
+4. **Chunking**: il testo di ogni sezione viene diviso in frasi e raggruppato in chunk di circa 900 caratteri,
+   con 150 caratteri di sovrapposizione. Un chunk non supera mai il confine di una sezione. Risultato: 1094 chunk.
+5. **Embedding** con LM Studio, modello `text-embedding-bge-m3` (multilingue, senza prefissi), a lotti di 32
+   con 3 tentativi per lotto e timeout di 120 s.
+6. **Indicizzazione** in ChromaDB (distanza coseno), con id stabili (`d06_p092_c00` = direttiva 6,
+   pagina PDF 92, primo chunk). Il nome del modello viene salvato nei metadati della collezione.
+   - `--reset`: l'indice viene costruito in una collezione temporanea e sostituisce quello esistente solo
+     a costruzione completata. Se l'ingestion fallisce, l'indice precedente resta intatto.
+   - senza `--reset`: aggiornamento idempotente (upsert) dell'indice esistente, rifiutato se l'indice è
+     stato creato con un altro modello.
+
+## Interfaccia: strumento `cerca_linee_guida`
+Il contratto completo (stato: proposta) è in `bozze-docs/contratto-risultati-ricerca.md`.
+
+```python
+from rag.search import cerca_linee_guida
+cerca_linee_guida(query: str, direttiva: int | None = None, k: int = 5) -> dict
+```
+
+| Parametro | Tipo | Descrizione |
+|---|---|---|
+| `query` | str, obbligatorio | domanda in linguaggio naturale |
+| `direttiva` | int 0–13, facoltativo | filtro sulla direttiva (0 = Introduzione) |
+| `k` | int 1–10, default 5 | numero massimo di passaggi |
+
+Risultato:
+```json
+{
+  "status": "ok",
+  "messaggio": "1 passaggio trovato.",
+  "risultati": [
+    {
+      "id": "d06_p092_c00",
+      "testo": "• Modera il consumo di alimenti e bevande dolci nella giornata ...",
+      "direttiva": 6,
+      "titolo_direttiva": "Zuccheri, dolci e bevande zuccherate: meno è meglio",
+      "sezione": "Come comportarsi",
+      "pagina": 91,
+      "punteggio": 0.74,
+      "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
+      "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=92"
+    }
+  ]
+}
+```
+- `pagina` è il numero **stampato** sul documento (da usare nelle citazioni); `url` apre il PDF a quella pagina.
+- `punteggio` = similarità coseno, arrotondata a 2 decimali. I passaggi con similarità inferiore a
+  `SOGLIA_PERTINENZA` (**0.59**, calibrata per bge-m3) vengono scartati; il confronto avviene sul valore esatto.
+
+Condizioni di errore (la funzione non solleva mai eccezioni):
+
+| `status` | Quando |
+|---|---|
+| `nessun_risultato` | nessun passaggio sopra la soglia di pertinenza (anche con filtro troppo restrittivo) |
+| `errore` | query vuota; direttiva inesistente (il messaggio elenca quelle valide); LM Studio non raggiungibile; ChromaDB spento o indice non creato; indice creato con un modello diverso da quello configurato |
+
+Indicazioni per il prompt dell'agente: citare **direttiva, sezione e pagina** solo dai `risultati`;
+con `nessun_risultato` dichiarare che le Linee guida non trattano l'argomento; con `errore` segnalarlo
+senza inventare; rifiutare comunque le domande estranee alla traccia (la soglia da sola non basta).
+
+## Configurazione
+Le variabili sono documentate in `.env.example`; i valori predefiniti di `config.py` coincidono con quelli.
+
+| Variabile | Predefinito | Note |
+|---|---|---|
+| `EMBEDDING_MODEL` | `text-embedding-bge-m3` | deve essere caricato in LM Studio |
+| `EMBEDDING_PREFISSO_DOC` / `EMBEDDING_PREFISSO_QUERY` | vuoti | solo nomic richiede `search_document: ` / `search_query: ` |
+| `SOGLIA_PERTINENZA` | `0.59` | va ricalibrata se si cambia modello |
+| `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 30 / 120 s | domanda singola / lotto di ingestion |
+| `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | dai container: `http://host.docker.internal:1234/v1` |
+| `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; in Docker: `chroma` |
+
+Cambiando modello bisogna rifare l'ingestion con `--reset` e ricalibrare la soglia con `eval_compare`.
+
+## Comandi (dalla radice del repository)
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r rag/requirements.txt
+python -m rag.ingest --dry-run           # controlla estrazione e chunk (senza LM Studio)
+python -m rag.ingest --reset             # indicizza (LM Studio acceso con text-embedding-bge-m3)
+python -m rag.search "quante volte mangiare dolci" --direttiva 6
+python -m pytest rag/tests               # test automatici, senza LM Studio
+python -m rag.tests.eval_compare --collezione-produzione   # valuta l'indice di produzione (sola lettura)
+python -m rag.tests.eval_compare --modello <id> [--ricostruisci]   # valuta un modello in una collezione separata
+```
+
+## Valutazione del retrieval
+- Domande: `tests/eval_queries.json`, 15 pertinenti (con direttiva e pagine attese) e 9 fuori tema, di cui 4
+  "vicine" (cibo e sport non trattati dalle Linee guida). **La lista è congelata**: non va modificata
+  dopo aver visto i risultati.
+- Metriche: top-1 e top-3 corretti, top-1 nella direttiva giusta, punteggio minimo delle pertinenti,
+  massimo delle fuori tema, margine tra i due, soglia calibrata dai dati.
+- Le collezioni di valutazione stanno in `rag/data/chroma_eval/` (una per modello) e non toccano la produzione.
+  I risultati vengono salvati in `tests/eval_results/`.
+
+## Docker Compose — proposta per il ruolo Applicazione
+Il file `docker-compose.yml` è del ruolo Applicazione: questo blocco è solo una **proposta**.
+Il servizio `ingest` raggiunge LM Studio, che gira sull'host, tramite `host.docker.internal`, non tramite `localhost`.
+```yaml
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
+    volumes:
+      - chroma_data:/data                 # indice persistente tra i riavvii
+
+  ingest:                                 # indicizza le Linee guida e termina
+    build: { context: ., dockerfile: rag/Dockerfile }
+    env_file: .env
+    environment:
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      LMSTUDIO_BASE_URL: http://host.docker.internal:1234/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # necessario su Linux, innocuo su Windows/macOS
+    depends_on: [chroma]
+    restart: on-failure                   # riprova se chroma non è ancora pronto
+
+volumes:
+  chroma_data:
+```
+Da verificare quando il compose sarà provato:
+- il percorso dei dati dentro l'immagine Chroma 1.5.9 (`/data`);
+- se a ogni avvio `ingest` deve rifare gli embedding (circa 5 minuti) o solo al primo avvio (domanda aperta).
+
+Il container dell'agente o del server MCP, se importa `rag.search`, deve installare `rag/requirements.txt`
+e avere le stesse variabili `LMSTUDIO_BASE_URL`, `EMBEDDING_*`, `SOGLIA_PERTINENZA` e `CHROMA_*`.
+
+## Limiti noti
+- La soglia 0.59 è calibrata sulle stesse 24 domande usate per misurarla: su domande nuove gli errori sono
+  possibili. Lo spazio di sicurezza è di circa 0.03 per lato (0.62 la pertinente più bassa, 0.56 la fuori
+  tema più alta). Il rifiuto delle domande fuori ambito va gestito anche nel prompt dell'agente.
+- Le tabelle del PDF vengono estratte come testo lineare: i valori numerici restano, ma la struttura righe/colonne si perde.
+- Il rilevamento delle sezioni si basa sul grassetto, quindi qualche intestazione di tabella può risultare come sezione.

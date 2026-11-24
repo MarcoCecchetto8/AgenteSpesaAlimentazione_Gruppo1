@@ -1,0 +1,358 @@
+"""Ingestion delle Linee guida CREA 2018: PDF -> pulizia -> chunk con metadati -> embedding -> ChromaDB.
+
+Uso (dalla radice del repository):
+    python -m rag.ingest --dry-run   # solo estrazione e chunking, stampa statistiche
+    python -m rag.ingest --reset     # ricostruisce l'indice da zero
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import time
+from collections import Counter
+from dataclasses import dataclass, field
+
+import pymupdf
+
+from . import config, vettori
+from .direttive import DIRETTIVE, FONTE, direttiva_della_pagina, titolo_direttiva
+
+DIMENSIONE_CHUNK = 900   # caratteri (obiettivo)
+DIMENSIONE_MASSIMA = 1200
+OVERLAP = 150
+LUNGHEZZA_MIN_CHUNK = 80  # chunk piu' corti sono celle di tabella isolate: scartati
+LUNGHEZZA_MAX_TITOLO = 150
+DIMENSIONE_TITOLO_DIRETTIVA = 13.0  # i titoli dei capitoli sono in Calibri-Bold 13.9 pt
+DIMENSIONE_PIE_PAGINA = 10.0        # numeri di pagina in Arial 9.1 pt
+BATCH_EMBEDDING = 32
+TENTATIVI_LOTTO = 3
+
+# caratteri errati prodotti dal PDF (font simbolici usati al posto di cifre e punteggiatura)
+SOSTITUZIONI = {"͘": ".", "ϰ": "4", "ϭ": "1", "Ͳ": "-", "­": "", " ": " "}
+
+
+@dataclass
+class Paragrafo:
+    testo: str
+    direttiva: int
+    sezione: str
+    pagina_pdf: int
+
+
+@dataclass
+class Chunk:
+    testo: str
+    direttiva: int
+    sezione: str
+    pagina_pdf: int
+    indice: int = 0
+    metadati: dict = field(default_factory=dict)
+
+    @property
+    def id(self) -> str:
+        return f"d{self.direttiva:02d}_p{self.pagina_pdf:03d}_c{self.indice:02d}"
+
+
+# ---------------------------------------------------------------- pulizia
+
+def pulisci(testo: str) -> str:
+    for errato, giusto in SOSTITUZIONI.items():
+        testo = testo.replace(errato, giusto)
+    testo = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", testo)  # parole spezzate a fine riga
+    testo = re.sub(r"\s+", " ", testo)
+    testo = re.sub(r"\s+([,.;:!?)])", r"\1", testo)
+    return testo.strip()
+
+
+def normalizza_titolo(titolo: str) -> str:
+    titolo = re.sub(r"\s+\d+\.?$", "", pulisci(titolo)).rstrip(" :")  # "... menopausa 1."    titolo = re.sub(r"^(\d+)\s*\.\s*", r"\1. ", titolo)  # "1 .  Cereali" -> "1. Cereali"
+    lettere = [c for c in titolo if c.isalpha()]
+    if lettere and sum(c.isupper() for c in lettere) / len(lettere) > 0.8:
+        titolo = titolo[0] + titolo[1:].lower()  # MAIUSCOLO -> Maiuscola iniziale
+        titolo = re.sub(r"^(\d+\. )(\w)", lambda m: m.group(1) + m.group(2).upper(), titolo)
+    return titolo
+
+
+def _testo_span(span: dict) -> str:
+    """I punti elenco usano font simbolici (Wingdings, Symbol): li convertiamo in '•'."""
+    if span["text"].strip() and ("Wingdings" in span["font"] or "Symbol" in span["font"]):
+        return "•"
+    return span["text"]
+
+
+def _riga_in_grassetto(spans: list[dict]) -> bool:
+    utili = [s for s in spans if s["text"].strip()]
+    return bool(utili) and all(s["flags"] & 16 or "Bold" in s["font"] for s in utili)
+
+
+def _e_titolo_sezione(testo: str) -> bool:
+    """Distingue un vero titolo dal testo in grassetto di tabelle e figure."""
+    t = pulisci(testo)
+    parole = [w for w in t.split() if any(c.isalpha() for c in w)]
+    cifre = sum(c.isdigit() for c in t)
+    return (10 <= len(t) <= LUNGHEZZA_MAX_TITOLO
+            and "=" not in t
+            and (t[0].isupper() or t[0].isdigit())
+            and len(parole) >= 2
+            and cifre <= len(t) * 0.15
+            and not t.startswith(("Tabella", "Figura", "•", "Metodo ", "Alimento ")))
+
+
+# ---------------------------------------------------------------- estrazione
+
+def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
+    """Legge il PDF e restituisce i paragrafi con direttiva, sezione e pagina."""
+    documento = pymupdf.open(percorso_pdf)
+    paragrafi: list[Paragrafo] = []
+    for indice_pagina in range(documento.page_count):
+        pagina_pdf = indice_pagina + 1
+        direttiva = direttiva_della_pagina(pagina_pdf)
+        if direttiva is None:
+            continue
+        if not paragrafi or paragrafi[-1].direttiva != direttiva:
+            sezione = titolo_direttiva(direttiva)  # sezione iniziale = titolo del capitolo
+
+        for blocco in documento[indice_pagina].get_text("dict")["blocks"]:
+            righe_testo: list[str] = []
+            titolo_in_corso: list[str] = []
+
+            def chiudi_titolo() -> None:
+                nonlocal sezione
+                if not titolo_in_corso:
+                    return
+                candidato = " ".join(titolo_in_corso)
+                if _e_titolo_sezione(candidato):
+                    sezione = normalizza_titolo(candidato)
+                else:  # grassetto troppo lungo: e' testo evidenziato, non un titolo
+                    righe_testo.append(candidato)
+                titolo_in_corso.clear()
+
+            def chiudi_paragrafo() -> None:
+                testo = pulisci("\n".join(righe_testo))
+                if len(testo) >= 20:
+                    paragrafi.append(Paragrafo(testo, direttiva, sezione, pagina_pdf))
+                righe_testo.clear()
+
+            for riga in blocco.get("lines", []):
+                spans = [s for s in riga["spans"]
+                         if not (s["size"] < DIMENSIONE_PIE_PAGINA and s["text"].strip().isdigit())]
+                testo_riga = "".join(_testo_span(s) for s in spans)
+                if not testo_riga.strip():
+                    continue
+                if max(s["size"] for s in spans) > DIMENSIONE_TITOLO_DIRETTIVA:
+                    continue  # titolo del capitolo: gia' noto da direttive.py
+                if _riga_in_grassetto(spans):
+                    if righe_testo:  # un titolo chiude il paragrafo precedente
+                        chiudi_paragrafo()
+                    titolo_in_corso.append(testo_riga)
+                else:
+                    chiudi_titolo()
+                    righe_testo.append(testo_riga)
+            chiudi_titolo()
+            chiudi_paragrafo()
+    return paragrafi
+
+
+# ---------------------------------------------------------------- chunking
+
+FINE_FRASE = re.compile(r"(?<=[.!?;])\s+(?=[A-ZÀ-Ü•\d])|\s+(?=•)")
+
+
+def unisci(prima: str, dopo: str) -> str:
+    """Concatena due pezzi ricomponendo parole spezzate e frasi divise su due blocchi."""
+    prima, dopo = prima.strip(), dopo.strip()
+    if not prima:
+        return dopo
+    if re.search(r"\w-$", prima) and dopo[:1].islower():
+        return prima[:-1] + dopo                  # "ri-" + "schiano" -> "rischiano"
+    return prima + " " + dopo
+
+
+def _frasi_con_pagina(gruppo: list[Paragrafo]) -> list[tuple[str, int]]:
+    """Unisce i paragrafi di una sezione e li divide in frasi, ognuna con la sua pagina."""
+    testo, inizi = "", []  # inizi = (posizione nel testo, pagina) di ogni paragrafo
+    for p in gruppo:
+        prima = len(testo)
+        testo = unisci(testo, p.testo)
+        # posizione in cui inizia il nuovo paragrafo (tiene conto di spazi e trattini rimossi)
+        inizi.append((max(0, prima - 1), p.pagina_pdf))
+
+    def pagina_di(posizione: int) -> int:
+        pagina = inizi[0][1]
+        for inizio, pag in inizi:
+            if inizio <= posizione:
+                pagina = pag
+        return pagina
+
+    frasi, inizio = [], 0
+    for separatore in FINE_FRASE.finditer(testo):
+        frasi.append((testo[inizio:separatore.start()], pagina_di(inizio)))
+        inizio = separatore.end()
+    frasi.append((testo[inizio:], pagina_di(inizio)))
+    # frasi lunghissime (tabelle senza punteggiatura) tagliate in modo netto
+    risultato = []
+    for frase, pagina in frasi:
+        for i in range(0, len(frase), DIMENSIONE_MASSIMA):
+            if frase[i:i + DIMENSIONE_MASSIMA].strip():
+                risultato.append((frase[i:i + DIMENSIONE_MASSIMA].strip(), pagina))
+    return risultato
+
+
+def _raggruppa_per_sezione(paragrafi: list[Paragrafo]) -> list[list[Paragrafo]]:
+    gruppi: list[list[Paragrafo]] = []
+    for p in paragrafi:
+        if gruppi and (gruppi[-1][-1].direttiva, gruppi[-1][-1].sezione) == (p.direttiva, p.sezione):
+            gruppi[-1].append(p)
+        else:
+            gruppi.append([p])
+    return gruppi
+
+
+def crea_chunk(paragrafi: list[Paragrafo]) -> list[Chunk]:
+    """Divide il testo in chunk di ~DIMENSIONE_CHUNK caratteri tagliando su fine frase.
+
+    Un chunk non attraversa mai il confine tra due sezioni (e quindi tra due direttive),
+    cosi' i metadati sono sempre esatti. Tra chunk consecutivi della stessa sezione
+    si ripetono le ultime frasi (al massimo OVERLAP caratteri).
+    """
+    chunk: list[Chunk] = []
+    for gruppo in _raggruppa_per_sezione(paragrafi):
+        direttiva, sezione = gruppo[0].direttiva, gruppo[0].sezione
+        frasi = _frasi_con_pagina(gruppo)
+        attuali: list[tuple[str, int]] = []
+        nuove = 0  # frasi non ancora presenti in un chunk precedente
+
+        def chiudi() -> None:
+            testo = " ".join(f for f, _ in attuali)
+            if nuove and len(testo) >= LUNGHEZZA_MIN_CHUNK:
+                chunk.append(Chunk(testo, direttiva, sezione, attuali[0][1]))
+
+        for frase, pagina in frasi:
+            lunghezza = sum(len(f) + 1 for f, _ in attuali)
+            if attuali and nuove and lunghezza + len(frase) > DIMENSIONE_CHUNK:
+                chiudi()
+                # overlap: ultime frasi del chunk chiuso, al massimo OVERLAP caratteri
+                coda: list[tuple[str, int]] = []
+                for f in reversed(attuali):
+                    if sum(len(x) for x, _ in coda) + len(f[0]) > OVERLAP:
+                        break
+                    coda.insert(0, f)
+                attuali, nuove = coda, 0
+            attuali.append((frase, pagina))
+            nuove += 1
+        chiudi()
+
+    # indice progressivo per pagina -> id stabili e univoci
+    contatori: Counter = Counter()
+    for c in chunk:
+        chiave = (c.direttiva, c.pagina_pdf)
+        c.indice = contatori[chiave]
+        contatori[chiave] += 1
+        c.metadati = {
+            "direttiva": c.direttiva,
+            "titolo_direttiva": titolo_direttiva(c.direttiva),
+            "sezione": c.sezione,
+            "pagina": c.pagina_pdf - 1,   # numero stampato sul documento
+            "pagina_pdf": c.pagina_pdf,
+            "fonte": FONTE,
+        }
+    return chunk
+
+
+# ---------------------------------------------------------------- indicizzazione
+
+def _carica_lotti(coll, chunk: list[Chunk]) -> None:
+    """Calcola gli embedding e inserisce i chunk a lotti, con piu' tentativi per lotto."""
+    for inizio in range(0, len(chunk), BATCH_EMBEDDING):
+        lotto = chunk[inizio:inizio + BATCH_EMBEDDING]
+        for tentativo in range(1, TENTATIVI_LOTTO + 1):
+            try:
+                vettori_lotto = vettori.embedding_documenti([c.testo for c in lotto])
+                break
+            except vettori.ErroreEmbedding as errore:
+                if tentativo == TENTATIVI_LOTTO:
+                    raise
+                print(f"  lotto {inizio}: {errore} - nuovo tentativo {tentativo + 1}/{TENTATIVI_LOTTO}")
+                time.sleep(5 * tentativo)
+        coll.upsert(ids=[c.id for c in lotto], documents=[c.testo for c in lotto],
+                    embeddings=vettori_lotto, metadatas=[c.metadati for c in lotto])
+        print(f"  indicizzati {min(inizio + BATCH_EMBEDDING, len(chunk))}/{len(chunk)}")
+
+
+def indicizza(chunk: list[Chunk], reset: bool) -> None:
+    """Indicizza i chunk nella collezione di produzione.
+
+    Con reset l'indice viene costruito in una collezione temporanea e sostituisce quello
+    esistente solo a costruzione completata: se l'ingestion fallisce, il vecchio indice resta intatto.
+    Senza reset si aggiorna l'indice esistente (upsert idempotente), che deve essere dello stesso modello.
+    """
+    client = vettori.client_chroma()
+    nome = config.CHROMA_COLLECTION
+    metadati = {"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL}
+
+    if not reset:
+        coll = vettori.collezione(client, crea=True)
+        if coll.count() and not (coll.metadata or {}).get("modello"):
+            sys.exit("ERRORE: l'indice esistente non indica con quale modello e' stato creato: "
+                     "usare --reset per ricrearlo.")
+        if errore := vettori.modello_incoerente(coll):
+            sys.exit(f"ERRORE: {errore}")
+        _carica_lotti(coll, chunk)
+        print(f"Collezione '{nome}': {coll.count()} chunk")
+        return
+
+    temporanea = f"{nome}_in_costruzione"
+    try:
+        client.delete_collection(temporanea)  # residuo di un'ingestion interrotta
+    except Exception:
+        pass
+    coll = client.create_collection(temporanea, metadata=metadati)
+    try:
+        _carica_lotti(coll, chunk)
+    except BaseException:
+        client.delete_collection(temporanea)
+        print(f"Ingestion interrotta: l'indice esistente '{nome}' non e' stato modificato.")
+        raise
+    if coll.count() != len(chunk):
+        client.delete_collection(temporanea)
+        sys.exit(f"ERRORE: indicizzati {coll.count()} chunk su {len(chunk)}: indice esistente non modificato.")
+    try:
+        client.delete_collection(nome)
+    except Exception:
+        pass  # non esisteva
+    coll.modify(name=nome)
+    print(f"Collezione '{nome}' sostituita: {coll.count()} chunk, modello {config.EMBEDDING_MODEL}")
+
+
+def stampa_statistiche(chunk: list[Chunk]) -> None:
+    lunghezze = [len(c.testo) for c in chunk]
+    print(f"{len(chunk)} chunk, lunghezza min/media/max: "
+          f"{min(lunghezze)}/{sum(lunghezze) // len(lunghezze)}/{max(lunghezze)}")
+    for numero in DIRETTIVE:
+        sezioni = list(dict.fromkeys(c.sezione for c in chunk if c.direttiva == numero))
+        print(f"  direttiva {numero:2d}: {sum(c.direttiva == numero for c in chunk):3d} chunk, "
+              f"{len(sezioni)} sezioni")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--reset", action="store_true", help="cancella e ricrea la collezione")
+    parser.add_argument("--dry-run", action="store_true", help="non calcola embedding, mostra solo i chunk")
+    args = parser.parse_args()
+
+    if not config.PERCORSO_PDF.exists():
+        sys.exit(f"PDF non trovato: {config.PERCORSO_PDF} (vedi README per il download)")
+    chunk = crea_chunk(estrai_paragrafi())
+    stampa_statistiche(chunk)
+    if args.dry_run:
+        return
+    try:
+        indicizza(chunk, reset=args.reset)
+    except vettori.ErroreEmbedding as errore:
+        sys.exit(f"ERRORE: {errore}\nAvvia LM Studio, carica il modello di embedding e avvia il server.")
+
+
+if __name__ == "__main__":
+    main()
