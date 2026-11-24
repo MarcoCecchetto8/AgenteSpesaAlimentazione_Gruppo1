@@ -10,13 +10,21 @@ Termini in ordine alfabetico. Ogni voce: cos'è, in una frase semplice, e dove l
 
 **ADR (Architecture Decision Record)** — Una scheda che registra una decisione tecnica: contesto, scelta, alternative, conseguenze. Le nostre: [[adr-001-stack-applicazione]], [[adr-002-agente-http-stateless]], [[adr-003-catalogo-off-versionato]].
 
+**Agente finto (mock)** — Un piccolo programma che imita l'agente vero rispondendo con eventi preparati, compresi errori e silenzi. Ci permette di sviluppare e testare l'app senza aspettare i compagni e senza LM Studio.
+
 **Agente** — Un programma che usa un modello linguistico in un ciclo: il modello decide quale strumento usare, il codice lo esegue, il risultato torna al modello, finché non c'è la risposta. Vedi [[panoramica-progetto]].
 
 **Async / Tokio** — In Rust, `async` permette di aspettare l'agente senza bloccare il server; Tokio è il "motore" che esegue questo codice asincrono. Axum lo usa sotto.
 
 **Axum** — Libreria Rust per costruire server web (le rotte `/api/...`). La usiamo per il backend.
 
+**Branch** — Una "linea di lavoro" parallela in Git. Ognuno lavora sul proprio (`feat/applicazione`, `feat/agente`, `feat/rag`) senza disturbare `main`.
+
+**Checkpoint** — Una data di verifica: il 3 dicembre controlliamo che il backend Rust salvi e legga le conversazioni; se no, passiamo a Python/FastAPI.
+
 **Chunk** — Un pezzetto di documento (qualche paragrafo). Le linee guida vengono tagliate in chunk per poterle cercare.
+
+**Contratto** — Un documento che fissa come due componenti si parlano (indirizzi, campi JSON, eventi). Si cambia prima il contratto, poi il codice. I nostri: [[contratto-app-agente]], [[contratto-risultati-ricerca]].
 
 **Contesto (finestra di contesto)** — Quanto testo il modello riesce a "tenere a mente" in una volta. Le chat lunghe possono superarlo.
 
@@ -40,11 +48,15 @@ Termini in ordine alfabetico. Ogni voce: cos'è, in una frase semplice, e dove l
 
 **Metadati** — Informazioni *sul* chunk (direttiva, sezione, pagina). Servono per filtrare e per citare le fonti.
 
+**Monorepo** — Un solo repository Git con tutti i componenti del progetto. Il nostro: [[adr-007-monorepo]].
+
 **Nutri-Score** — Etichetta da A (migliore) a E (peggiore) che riassume la qualità nutrizionale di un prodotto.
 
 **ODbL** — La licenza dei dati di Open Food Facts: si possono usare e ridistribuire citando la fonte.
 
 **Open Food Facts (OFF)** — Database aperto e gratuito di prodotti alimentari, compilato da volontari (per questo va raccomandato di controllare l'etichetta).
+
+**Pull request (PR)** — La richiesta di unire il proprio branch in `main`, che gli altri possono rileggere prima di accettarla.
 
 **RAG (Retrieval-Augmented Generation)** — Prima si **recuperano** i passaggi pertinenti dai documenti, poi il modello **genera** la risposta basandosi su quelli. Riduce le invenzioni.
 
@@ -79,5 +91,7 @@ Termini in ordine alfabetico. Ogni voce: cos'è, in una frase semplice, e dove l
 **User-Agent** — Una stringa che dice al server chi sta facendo la richiesta. OFF la richiede personalizzata.
 
 **Volume Docker** — Una cartella gestita da Docker che sopravvive al riavvio dei container. Ci teniamo il file SQLite.
+
+**Test (TDD)** — Scriviamo prima il test che descrive cosa deve succedere, lo vediamo fallire, poi scriviamo il codice che lo fa passare. Così ogni comportamento importante è verificato in automatico.
 
 **Wikilink** — In Obsidian, `[[nome-pagina]]` crea un collegamento tra note e le mostra nella Vista grafo.

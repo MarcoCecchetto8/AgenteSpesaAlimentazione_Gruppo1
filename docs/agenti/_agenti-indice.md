@@ -8,6 +8,7 @@ aggiornato: 2026-11-24
 
 Questa cartella è la **fonte unica di verità** del progetto. Ogni agente o subagent che lavora sul codice DEVE leggere, nell'ordine:
 
+0. [[stato-avanzamento]] — dove siamo e come riprendere il lavoro.
 1. `AGENTS.md` (root del repository; `CLAUDE.md` lo importa) — regole di comportamento e convenzioni, comuni a tutti i ruoli.
 2. [[requisiti-traccia-c]] — requisiti estratti dalla traccia ufficiale, con ID tracciabili.
 3. [[architettura]] — componenti, responsabilità, flusso dei dati, servizi Docker.
@@ -22,6 +23,7 @@ Questa cartella è la **fonte unica di verità** del progetto. Ogni agente o sub
 - Riferirsi ai requisiti per ID (es. "soddisfa C-T04") nei commit, nei piani e nei casi di prova.
 
 ## Contenuto
+- [[stato-avanzamento]]
 - [[requisiti-traccia-c]]
 - [[architettura]]
 - Brief per ruolo: [[brief-ruolo-agente]] · [[brief-ruolo-rag]] (Applicazione: vedi il design)

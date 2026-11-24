@@ -16,6 +16,9 @@ Qui si studia. Ogni pagina spiega **cosa** fa un pezzo del sistema, **perché** 
 2. [[decisioni-spiegate]] — perché React + Rust + SQLite, perché l'agente non ha memoria, perché il catalogo è salvato nel repository.
 3. [[glossario]] — tutti i termini tecnici, spiegati semplici.
 
-## In arrivo
-- Guide di studio per ogni tecnologia (Rust/Axum, React, SQLite, LangGraph, MCP, RAG), man mano che le usiamo.
+## Il nostro piano di lavoro, spiegato
+Il codice della parte Applicazione viene costruito in 12 tappe ([[2026-11-24-applicazione-piano]]). Ogni tappa parte dai test, viene rivista da un revisore e aggiunge una sezione ai file di studio qui sotto. Primo traguardo: tappa 3 entro il 3 dicembre (checkpoint). Stato aggiornato: [[stato-avanzamento]].
+
+## In arrivo (scritti durante il codice)
+- `studio-rust-backend` (tappe 1 e 3), `studio-database` (tappa 2), `studio-streaming` (tappe 4–7), `studio-frontend` (tappe 8–10), `studio-docker` (tappa 11).
 - Preparazione alla presentazione: domande probabili e risposte.

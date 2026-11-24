@@ -9,19 +9,18 @@ aggiornato: 2026-11-24
 Decisioni NON ancora prese. Un agente che incontra una di queste DEVE chiedere all'utente invece di scegliere. Quando una domanda viene risolta: spostarla in un ADR o nel documento pertinente e cancellarla da qui.
 
 ## Applicazione (utente)
-- **DA-01** Streaming: deciso che è sempre attivo, che il thinking compare se il modello lo supporta e che è salvato e comprimibile ([[adr-004-scelta-modello-dal-client]]). Resta aperto solo il formato esatto degli eventi → [[contratto-app-agente]]
-- **DA-02** Metriche: quali esattamente (TTFT, token/s, token totali, durata totale, numero di iterazioni dell'agente?) e chi le misura. Il TTFT misurato dall'agente (verso LM Studio) è diverso da quello percepito nel browser.
-- **DA-05** Frontend: Vite + TypeScript? Libreria di rendering Markdown (es. `react-markdown` + `remark-gfm` per le tabelle)? Libreria di stile?
+Nessuna domanda aperta: le precedenti DA-01..DA-09 sono risolte in [[adr-004-scelta-modello-dal-client]], [[adr-005-funzionalita-interfaccia]], [[adr-006-lista-passaggi]] e nel design [[2026-11-24-applicazione-design]] (stack del frontend §10, metriche mostrate §10, schema dello stream verso il browser §7.1). Ciò che dipende dai compagni è sotto.
 
-## Integrazione con i compagni
-- **DA-10** Schema definitivo di [[contratto-app-agente]] e [[contratto-risultati-ricerca]].
-- **DA-11** Troncamento della cronologia quando supera il contesto del modello.
+## Integrazione con i compagni (proposta: risolvere entro il 2026-11-27)
+- **DA-10** Schema definitivo di [[contratto-app-agente]] (esiste una **proposta v0.1** concreta) e di [[contratto-risultati-ricerca]].
+- **DA-11** Troncamento della cronologia quando supera il contesto del modello. Finché non è deciso, l'app invia tutta la cronologia.
 - **DA-12** Trasporto MCP (stdio dentro il container agente o servizio HTTP separato) → numero di servizi nel compose. Collegata alla proposta di due server MCP in [[adr-007-monorepo]].
 - **DA-13** Quale database vettoriale (Chroma, Qdrant, pgvector, …) e dove si calcolano gli embedding (LM Studio o modello nel container).
-- **DA-14** ~~Quale modello~~ → risolto: lo sceglie l'utente ([[adr-004-scelta-modello-dal-client]]). Resta da decidere **quale modello consigliare** nel README e da usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile).
-- **DA-16** Come misurare il TTFT: dall'agente verso LM Studio (preciso sul modello) o dal backend app verso il browser (quello percepito)? Entrambi?
+- **DA-14** Quale modello **consigliare** nel README e usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile). La scelta del modello in sé è dell'utente finale ([[adr-004-scelta-modello-dal-client]]).
 - **DA-15** Tabella di normalizzazione allergeni utente → tag OFF (C-T03c).
+- **DA-16** Misura delle metriche (TTFT, token/s). Proposta dell'app: le misura l'agente verso LM Studio e le invia nell'evento `metrics`; l'app non misura nulla per conto suo. Da confermare con il ruolo Agente.
 
 ## Repository e organizzazione
-- **DA-20** Risolto: repository unico condiviso, vault incluso ([[adr-007-monorepo]]). Restano da confermare **con i compagni**: struttura delle cartelle proposta e assegnazione di `cerca_linee_guida` (proposta: secondo server MCP in `rag/`).
+- **DA-20** Repository unico deciso ([[adr-007-monorepo]]). Restano da confermare **con i compagni**: struttura delle cartelle e assegnazione di `cerca_linee_guida` (proposta: secondo server MCP in `rag/`).
 - **DA-22** Quali strumenti AI usano i compagni (Claude Code, Codex, Cursor, …)? `AGENTS.md` copre i più diffusi; verificare che il loro strumento lo legga.
+- **DA-23** URL del repository GitHub, visibilità (consigliato privato) e collaboratori (compagni, docente). Necessario per il primo push.

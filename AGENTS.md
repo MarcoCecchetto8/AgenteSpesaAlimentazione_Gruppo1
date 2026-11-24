@@ -15,7 +15,7 @@ Non colmare le lacune in silenzio con supposizioni: se una decisione cambia ciò
    | Applicazione | `app/` + `docker-compose.yml` | interfaccia web (React), backend (Rust + Axum), DB conversazioni (SQLite), integrazione con l'agente, Docker Compose |
    | Agente e strumenti | `agente/` | grafo dell'agente (Python + LangGraph, servizio HTTP), prompt, server MCP, strumenti sul catalogo Open Food Facts |
    | Documenti e retrieval | `rag/` | acquisizione e pulizia del corpus CREA 2018, chunking, metadati, embedding, indicizzazione, strumento di ricerca |
-2. Leggi `docs/agenti/_agenti-indice.md` e i documenti che indica: requisiti con ID, architettura, decisioni (ADR), contratti, domande aperte.
+2. Leggi `docs/agenti/stato-avanzamento.md` (dove siamo, come riprendere), poi `docs/agenti/_agenti-indice.md` e i documenti che indica: requisiti con ID, architettura, decisioni (ADR), contratti, domande aperte.
 3. Se esiste, leggi l'`AGENTS.md` della cartella del componente su cui lavori.
 
 ## Confini tra componenti

@@ -4,7 +4,7 @@ Progetto finale ITS: un assistente che chatta e aiuta a scegliere prodotti alime
 
 Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, strumenti esposti via MCP, ricerca documentale (RAG) su database vettoriale, interfaccia web con storico delle conversazioni. Tutto si avvia con `docker compose up`.
 
-> **Stato (2026-11-24):** documentazione e decisioni iniziali pronte; componente Applicazione in sviluppo sul branch `feat/applicazione`. Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
+> **Stato (2026-11-24):** documentazione, decisioni, design e piano del componente Applicazione pronti; il codice parte sul branch `feat/applicazione`. Stato dettagliato: [`docs/agenti/stato-avanzamento.md`](docs/agenti/stato-avanzamento.md). Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
 
 ---
 
