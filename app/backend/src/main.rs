@@ -34,10 +34,17 @@ async fn main() {
     tracing::info!("messaggi interrotti recuperati all'avvio: {recuperati}");
 
     let porta = config.porta;
+    // Il timeout di connessione si imposta sul Client (non sulla singola richiesta):
+    // se l'agente è spento, l'errore arriva in fretta invece di restare appesi (CONS-06c).
+    // NON mettiamo un timeout totale: lo stream della chat può durare minuti.
+    let http = reqwest::Client::builder()
+        .connect_timeout(config.timeout_connessione)
+        .build()
+        .expect("impossibile creare il client HTTP");
     let stato = StatoApp {
         db,
         config: Arc::new(config),
-        http: reqwest::Client::new(),
+        http,
         generazione_attiva: Arc::new(Mutex::new(None)),
     };
 

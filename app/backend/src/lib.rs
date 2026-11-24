@@ -1,10 +1,13 @@
 // Radice della libreria `app`: elenca i moduli e riesporta `router`,
 // così i test (e main.rs) possono scrivere `app::router(...)`.
+pub mod agente;
 pub mod api;
 pub mod app;
 pub mod config;
+pub mod cronologia;
 pub mod db;
 pub mod errori;
+pub mod eventi;
 pub mod modelli_dati;
 pub mod stato;
 pub mod titolo;

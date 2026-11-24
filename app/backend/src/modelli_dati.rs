@@ -140,7 +140,8 @@ pub struct PassaggioDaSalvare {
 }
 
 /// Fonte come arriva dall'agente (senza id e posizione: li assegna `db`).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+// `PartialEq` serve ai test, che confrontano gli eventi con `assert_eq!`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FonteDati {
     pub documento: String,
     #[serde(default)]

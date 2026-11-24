@@ -32,7 +32,12 @@ pub async fn stato_di_test(agente_url: &str) -> (StatoApp, tempfile::TempDir) {
     let stato = StatoApp {
         db,
         config: Arc::new(config),
-        http: reqwest::Client::new(),
+        // connect_timeout: se l'agente è spento l'errore arriva in fretta (CONS-06c);
+        // è qui perché sulla singola richiesta il timeout di connessione non si imposta.
+        http: reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(1))
+            .build()
+            .unwrap(),
         generazione_attiva: Arc::new(Mutex::new(None)),
     };
     (stato, cartella)
