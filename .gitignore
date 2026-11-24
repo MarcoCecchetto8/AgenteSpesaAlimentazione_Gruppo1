@@ -1,0 +1,15 @@
+# bozzetti del brainstorming e spazio di lavoro degli agenti (non vanno nel repository)
+.superpowers/
+
+# Rust
+target/
+
+# Node / frontend
+node_modules/
+dist/
+
+# configurazione locale e database
+.env
+*.db
+*.db-wal
+*.db-shm

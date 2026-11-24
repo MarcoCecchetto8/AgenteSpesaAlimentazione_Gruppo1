@@ -1,0 +1,31 @@
+---
+tags: [indice, agenti]
+stato: accettata
+aggiornato: 2026-11-24
+---
+
+# Documentazione per agenti AI
+
+Questa cartella è la **fonte unica di verità** del progetto. Ogni agente o subagent che lavora sul codice DEVE leggere, nell'ordine:
+
+1. `AGENTS.md` (root del repository; `CLAUDE.md` lo importa) — regole di comportamento e convenzioni, comuni a tutti i ruoli.
+2. [[requisiti-traccia-c]] — requisiti estratti dalla traccia ufficiale, con ID tracciabili.
+3. [[architettura]] — componenti, responsabilità, flusso dei dati, servizi Docker.
+4. Le decisioni in `decisioni/` — vincolanti se `stato: accettata`, da confermare con l'utente se `stato: proposta`.
+5. I contratti in `contratti/` — formati di scambio tra componenti. Un contratto in stato `bozza` NON va implementato come definitivo: chiedere all'utente.
+6. [[domande-aperte]] — prima di prendere una decisione, verificare che non sia elencata qui come aperta. Se lo è, chiedere all'utente.
+
+## Regole di scrittura in questa cartella
+- Linguaggio tecnico e specifico. Preferire una frase in più a un'ambiguità.
+- Usare MUST / SHOULD / MAY (in italiano: DEVE / DOVREBBE / PUÒ) per distinguere obblighi, raccomandazioni e opzioni.
+- Ogni requisito o vincolo nuovo riceve un ID stabile; gli ID non si riusano.
+- Riferirsi ai requisiti per ID (es. "soddisfa C-T04") nei commit, nei piani e nei casi di prova.
+
+## Contenuto
+- [[requisiti-traccia-c]]
+- [[architettura]]
+- Decisioni: [[adr-001-stack-applicazione]] · [[adr-002-agente-http-stateless]] · [[adr-003-catalogo-off-versionato]] · [[adr-004-scelta-modello-dal-client]] · [[adr-005-funzionalita-interfaccia]] · [[adr-006-lista-passaggi]] · [[adr-007-monorepo]] · [[adr-008-relay-streaming]]
+- Design: [[2026-11-24-applicazione-design]] · Piano: [[2026-11-24-applicazione-piano]]
+- Contratti: [[contratto-app-agente]] · [[contratto-risultati-ricerca]]
+- [[domande-aperte]]
+- `specs/` — design approvati · `piani/` — piani di implementazione
