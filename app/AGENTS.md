@@ -11,6 +11,11 @@ Valgono anche le regole comuni di `AGENTS.md` nella root del repository.
 - `frontend/`: Node 24, Vite + React + TypeScript, react-markdown + remark-gfm; test con Vitest + Testing Library.
 
 ## Comandi (dalla root del repository)
+
+> **Su questa macchina Windows cargo DEVE girare dentro WSL (Ubuntu-24.04).** Smart App Control di Windows è in modalità di blocco e impedisce l'esecuzione dei build script compilati da cargo (`os error 4551`). NON disattivarlo e non tentare di aggirarlo. In WSL sono installati rustup (`~/.cargo/bin`) e `build-essential`. La cartella di build sta sul filesystem Linux (più veloce di `/mnt/c`). Forma completa da PowerShell o Git Bash:
+> `wsl -d Ubuntu-24.04 -- bash -lc 'cd /mnt/c/Users/Ramon/Desktop/progetti/progetto_finale_Traccia4 && CARGO_TARGET_DIR=$HOME/cargo-target/traccia4 ~/.cargo/bin/cargo test --manifest-path app/backend/Cargo.toml'`
+> I commit si fanno con il `git` di Windows, come sempre. Gli altri membri del gruppo, su Linux/macOS o su Windows senza blocco, usano i comandi semplici qui sotto.
+
 - Test backend: `cargo test --manifest-path app/backend/Cargo.toml`
 - Test frontend: `npm --prefix app/frontend run test -- --run`
 - Agente finto: `cargo run --manifest-path app/backend/Cargo.toml --bin mock_agente`
