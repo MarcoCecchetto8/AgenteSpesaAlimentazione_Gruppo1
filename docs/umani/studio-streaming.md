@@ -6,7 +6,7 @@ aggiornato: 2026-11-24
 
 # Studio: lo streaming e il traduttore di eventi (tappa 4)
 
-Questa pagina spiega il codice della tappa 4: `app/backend/src/agente.rs`, `eventi.rs` e `cronologia.rs`. Le regole precise stanno in [[contratto-app-agente]] e nel [[2026-11-24-applicazione-design]] (§7 e §8); qui ci sono i *perché*. Per le basi di Rust vedi [[studio-rust-backend]], per i termini [[glossario]]. Le tappe 5-7 aggiungeranno qui altre sezioni (il flusso completo di una generazione).
+Questa pagina spiega il codice della tappa 4: `app/backend/src/agente.rs`, `eventi.rs` e `cronologia.rs`. Le regole precise stanno in [[contratto-app-agente]] e nel [[2026-11-24-applicazione-design]] (§7 e §8); qui ci sono i *perché*. Per le basi di Rust vedi [[studio-rust-backend]], per i termini [[glossario]]. La tappa 5 (agente finto) è alla sezione 7; le tappe 6-7 aggiungeranno qui il flusso completo di una generazione.
 
 ## 1. Cos'è SSE (Server-Sent Events)
 
@@ -159,7 +159,51 @@ Esempio: `utente "sono allergico alle noci"`, `assistente (errore)`, `utente "qu
 
 **Alla lavagna:** "Escludo gli errori perché non sono risposte del modello, e unisco gli utenti consecutivi per mantenere l'alternanza senza perdere informazioni."
 
+## 7. L'agente finto (`mock.rs`)
+
+**A cosa serve.** L'agente vero (Python + LangGraph) richiede LM Studio acceso e un modello caricato. Per sviluppare l'interfaccia e per scrivere test ripetibili non possiamo dipendere da lui: sarebbe lento e non potremmo *far fallire* il modello a comando. Il **mock** è un piccolo server (`app/backend/src/mock.rs`) che parla lo stesso formato ([[contratto-app-agente]], proposta v0.1) e recita scenari decisi da noi.
+
+**Perché non riusa i tipi di `agente.rs`.** Il mock costruisce il JSON a mano con `json!`. Se usasse gli stessi tipi del client, un errore nel parser sarebbe presente da entrambe le parti e i test passerebbero lo stesso. Scritto "dal di fuori", il mock è una controparte indipendente: il test `il_client_vero_legge_il_mock` verifica che il client vero capisca davvero il formato.
+
+**Gli scenari.** Si scelgono scrivendo una parola chiave nell'*ultimo* messaggio dell'utente:
+
+| Parola chiave | Cosa fa il mock | Cosa dimostra |
+|---|---|---|
+| (nessuna) | scenario normale: ragionamento, 3 strumenti (2 in parallelo), fonti, testo Markdown con tabella, metriche, `done` | il flusso completo e l'accoppiamento start/end per id |
+| `[strumento-ko]` | uno strumento finisce con `esito: "errore"`, ma la risposta si completa | TC-05: errore di uno strumento segnalato, risposta non fermata (non è un evento `error`) |
+| `[errore]` | evento `error` fatale dopo il primo strumento, poi lo stream finisce | UI-P03: messaggio di errore nella conversazione, interfaccia ancora utilizzabile |
+| `[silenzio]` | dopo `fase lettura_prompt` non arriva più nulla, ma la connessione resta aperta | UI-P03: timeout di inattività (l'agente "si blocca") |
+| `[tronca]` | un `text_delta` e poi la connessione si chiude, senza `done` | UI-P03: stream interrotto inaspettatamente |
+
+Il modello `m-lento` aggiunge in testa la fase `caricamento_modello`, per vedere come l'interfaccia mostra un modello non ancora in memoria.
+
+**Come si avvia.** Dalla root del repository:
+
+```
+cargo run --manifest-path app/backend/Cargo.toml --bin mock_agente
+```
+
+Ascolta sulla porta 8000 (`MOCK_PORTA`) con 40 ms tra un evento e l'altro (`MOCK_RITARDO_MS`). Con `curl -N` si vedono gli eventi arrivare uno alla volta; `GET /ultima-richiesta` mostra l'ultimo corpo ricevuto da `/chat` (utile nei test per controllare cosa l'app invia).
+
+**Come si costruisce uno stream in Rust.** Lo scenario è una semplice lista (`Vec`) di coppie (nome evento, dati JSON). Poi:
+
+```rust
+let eventi = stream::iter(passi).then(move |(nome, mut dati)| async move {
+    tokio::time::sleep(ritardo).await;           // pausa tra un evento e l'altro
+    dati["ts_ms"] = json!(chrono::Utc::now().timestamp_millis());
+    Ok(Event::default().event(nome).data(dati.to_string()))
+});
+```
+
+- `stream::iter` trasforma la lista in un flusso;
+- `.then` esegue, per ogni elemento, un blocco asincrono: qui aspetta e poi crea l'evento SSE (così l'ora `ts_ms` è quella reale dell'invio);
+- `Sse::new(flusso)` dice ad axum di mandare ogni elemento appena è pronto, senza aspettare la fine.
+
+Per `[silenzio]` si aggiunge `.chain(stream::pending())`: `pending` è un flusso che non produce mai nulla e non finisce mai, quindi la connessione resta aperta. Per `[tronca]` basta il contrario: il flusso finisce subito. Non usiamo `keep_alive` di axum, che manderebbe commenti periodici e impedirebbe al timeout di inattività dell'app di scattare.
+
 ## Domande da saper rispondere
 - Perché esiste `EventoApp` se c'è già `EventoAgente`? (sezione 2)
 - Cosa succede se arriva un evento di un tipo mai visto? (sezione 3: `Sconosciuto` -> nessun evento)
 - Uno strumento che fallisce ferma la risposta? (sezione 4: no, solo l'evento `error` è fatale)
+- Perché il mock non usa i tipi di `agente.rs`? (sezione 7: controparte indipendente)
+- Come si simula un agente che si blocca senza chiudere la connessione? (sezione 7: `stream::pending()`, niente `keep_alive`)

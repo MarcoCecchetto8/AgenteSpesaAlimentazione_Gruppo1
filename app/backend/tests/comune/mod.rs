@@ -1,4 +1,8 @@
 // Funzioni di aiuto condivise dai test di integrazione.
+// Questo modulo è compilato dentro OGNI file di test, e ognuno usa solo alcune
+// funzioni: senza questo permesso le altre darebbero un avviso `dead_code`.
+#![allow(dead_code)]
+
 use app::config::Config;
 use app::db;
 use app::stato::StatoApp;
@@ -62,4 +66,22 @@ pub async fn chiama(router: Router, req: Request<Body>) -> (StatusCode, serde_js
 /// Richiesta GET senza corpo.
 pub fn get(percorso: &str) -> Request<Body> {
     Request::builder().uri(percorso).body(Body::empty()).unwrap()
+}
+
+/// Avvia l'agente finto su una porta libera (porta 0 = la sceglie il sistema
+/// operativo) e restituisce l'URL base, es. `http://127.0.0.1:41234`.
+/// `ritardo_ms` è la pausa tra un evento e l'altro (serve ai test sui timeout).
+pub async fn avvia_mock_con_ritardo(ritardo_ms: u64) -> String {
+    let ascolto = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let indirizzo = ascolto.local_addr().unwrap();
+    // Il server gira in un task a parte: il test intanto continua a fare richieste.
+    tokio::spawn(async move {
+        axum::serve(ascolto, app::mock::router(ritardo_ms)).await.unwrap();
+    });
+    format!("http://{indirizzo}")
+}
+
+/// Agente finto senza ritardi: i test restano veloci.
+pub async fn avvia_mock() -> String {
+    avvia_mock_con_ritardo(0).await
 }
