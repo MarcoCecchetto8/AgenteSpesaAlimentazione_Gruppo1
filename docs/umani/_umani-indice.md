@@ -20,5 +20,5 @@ Qui si studia. Ogni pagina spiega **cosa** fa un pezzo del sistema, **perché** 
 Il codice della parte Applicazione viene costruito in 12 tappe ([[2026-11-24-applicazione-piano]]). Ogni tappa parte dai test, viene rivista da un revisore e aggiunge una sezione ai file di studio qui sotto. Primo traguardo: tappa 3 entro il 3 dicembre (checkpoint). Stato aggiornato: [[stato-avanzamento]].
 
 ## In arrivo (scritti durante il codice)
-- [[studio-rust-backend]] (tappe 1 e 3; tappa 1 già scritta, con la nota sul perché `cargo` gira in WSL su Windows), [[studio-database]] (tappa 2, già scritta), [[studio-streaming]] (tappe 4–7; tappa 4 già scritta), `studio-frontend` (tappe 8–10), `studio-docker` (tappa 11).
+- [[studio-rust-backend]] (tappe 1 e 3; tappa 1 già scritta, con la nota sul perché `cargo` gira in WSL su Windows), [[studio-database]] (tappa 2, già scritta), [[studio-streaming]] (tappe 4–7; tappa 4 già scritta), [[studio-frontend]] (tappe 8–10; tappa 8 già scritta), `studio-docker` (tappa 11).
 - Preparazione alla presentazione: domande probabili e risposte.

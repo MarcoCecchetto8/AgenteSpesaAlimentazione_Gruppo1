@@ -1,0 +1,54 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { BarraLaterale } from "./BarraLaterale";
+
+const conversazioni = [
+  { id: "a", titolo: "Prima", aggiornata_il: "2026-11-24T10:00:00Z", modello_id: null },
+  { id: "b", titolo: "Seconda", aggiornata_il: "2026-11-23T10:00:00Z", modello_id: null },
+];
+
+// Registra le chiamate a suRinomina in un array (più semplice di un mock).
+function mostra() {
+  const chiamate: [string, string][] = [];
+  const suRinomina = async (id: string, titolo: string) => {
+    chiamate.push([id, titolo]);
+  };
+  render(
+    <BarraLaterale
+      conversazioni={conversazioni}
+      apertaId="b"
+      suNuova={() => {}}
+      suApri={() => {}}
+      suRinomina={suRinomina}
+      suElimina={() => {}}
+    />,
+  );
+  return chiamate;
+}
+
+describe("BarraLaterale", () => {
+  it("evidenzia solo la conversazione aperta", () => {
+    mostra();
+    const voci = screen.getAllByRole("listitem");
+    expect(voci[0]).not.toHaveAttribute("aria-current");
+    expect(voci[1]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("rifiuta un titolo vuoto e salva uno valido con Invio", async () => {
+    const utente = userEvent.setup();
+    const chiamate = mostra();
+
+    await utente.click(screen.getAllByLabelText("Menu conversazione")[0]);
+    await utente.click(screen.getByText("Rinomina"));
+    const campo = screen.getByLabelText("Nuovo titolo");
+
+    await utente.clear(campo);
+    await utente.type(campo, "   {Enter}");
+    expect(screen.getByText("Il titolo non può essere vuoto")).toBeInTheDocument();
+    expect(chiamate).toEqual([]);
+
+    await utente.type(campo, "Spesa{Enter}");
+    expect(chiamate).toEqual([["a", "Spesa"]]);
+  });
+});
