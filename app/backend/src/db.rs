@@ -2,7 +2,7 @@
 // Si usano `sqlx::query` / `query_as` (testo SQL verificato a runtime) e mai le
 // macro `query!`, che a compile-time vorrebbero un database raggiungibile.
 use crate::modelli_dati::*;
-use crate::titolo::deriva_titolo;
+use crate::titolo::{deriva_titolo, TITOLO_PREDEFINITO};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 use sqlx::SqlitePool;
 use std::str::FromStr;
@@ -45,9 +45,11 @@ pub async fn crea_conversazione(
     let ora = adesso();
     sqlx::query(
         "INSERT INTO conversazioni (id, titolo, modello_id, livello_ragionamento, creata_il, aggiornata_il)
-         VALUES (?, 'Nuova conversazione', ?, ?, ?, ?)",
+         VALUES (?, ?, ?, ?, ?, ?)",
     )
     .bind(&id)
+    // Il testo sta in una sola costante (titolo.rs): non lo ricopiamo nell'SQL.
+    .bind(TITOLO_PREDEFINITO)
     .bind(modello_id)
     .bind(livello)
     .bind(&ora)
@@ -66,15 +68,18 @@ pub async fn ultimo_modello_usato(
 ) -> Result<Option<(String, Option<String>)>, sqlx::Error> {
     sqlx::query_as::<_, (String, Option<String>)>(
         "SELECT modello_id, livello_ragionamento FROM conversazioni
-         WHERE modello_id IS NOT NULL ORDER BY aggiornata_il DESC LIMIT 1",
+         WHERE modello_id IS NOT NULL ORDER BY aggiornata_il DESC, rowid DESC LIMIT 1",
     )
     .fetch_optional(db)
     .await
 }
 
+// Nelle due query che ordinano per `aggiornata_il` il secondo criterio `rowid DESC`
+// rende l'ordine deterministico: a parità di istante vince la riga inserita dopo.
 pub async fn elenca_conversazioni(db: &SqlitePool) -> Result<Vec<ConversazioneSintesi>, sqlx::Error> {
     sqlx::query_as::<_, ConversazioneSintesi>(
-        "SELECT id, titolo, aggiornata_il, modello_id FROM conversazioni ORDER BY aggiornata_il DESC",
+        "SELECT id, titolo, aggiornata_il, modello_id FROM conversazioni
+         ORDER BY aggiornata_il DESC, rowid DESC",
     )
     .fetch_all(db)
     .await

@@ -85,5 +85,62 @@ Un handler che restituisce `Err(ErroreApp::NonTrovato("...".into()))` produce qu
 
 **Alla lavagna:** "Un solo punto decide come ogni errore appare al client: tutti gli handler usano lo stesso formato."
 
+## 6. L'API delle conversazioni
+
+Il file `api/conversazioni.rs` contiene cinque handler. Ognuno fa sempre le stesse tre cose: legge la richiesta con gli **estrattori**, chiama una funzione di `db.rs`, traduce il risultato in una risposta HTTP. L'SQL non compare mai negli handler.
+
+### Gli estrattori di Axum
+Gli argomenti di un handler sono "estrattori": Axum guarda il tipo di ciascun argomento e lo riempie prendendo i dati giusti dalla richiesta.
+
+```rust
+pub async fn modifica(
+    State(stato): State<StatoApp>,           // lo stato condiviso (il pool del DB)
+    Path(id): Path<String>,                  // il pezzo {id} dell'URL
+    Json(mut modifica): Json<ModificaConversazione>,  // il corpo JSON, già letto in una struct
+) -> Result<Json<Conversazione>, ErroreApp> {
+```
+
+- `State` ricava lo stato clonato per la richiesta; `Path` il segmento `{id}` del percorso (in axum 0.8 si scrive `"/api/conversazioni/{id}"`); `Json` legge il corpo e lo trasforma con serde. Se il JSON è malformato, Axum risponde da solo con un errore, senza che l'handler parta.
+- Il corpo viene consumato una volta sola, quindi l'estrattore del corpo (`Json`, `Bytes`) deve essere **l'ultimo** argomento.
+- In `POST` il corpo è facoltativo (anche `curl -X POST` nudo deve funzionare). `Json<T>` pretende l'header `content-type`, quindi lì leggiamo `Bytes` (accetta sempre) e interpretiamo noi il JSON: corpo vuoto = valori di default.
+
+**Alla lavagna:** "Il tipo dell'argomento dice ad Axum cosa estrarre dalla richiesta."
+
+### I codici HTTP scelti
+| Codice | Quando | Perché |
+|---|---|---|
+| `201 Created` | `POST` crea la conversazione | la risorsa è nuova, non un semplice "ok" |
+| `200 OK` | `GET`, `PATCH` | si restituisce la risorsa (aggiornata) |
+| `204 No Content` | `DELETE` riuscito | non c'è più nulla da restituire |
+| `404 Not Found` | id inesistente | la funzione di `db` restituisce `None`/`false` e l'handler lo traduce con `ok_or_else(...)` |
+| `409 Conflict` | `DELETE` di una conversazione che sta generando | la richiesta è corretta ma in conflitto con lo stato attuale del sistema |
+| `422 Unprocessable Entity` | titolo vuoto o oltre 100 caratteri | il JSON è ben formato, ma il contenuto non è accettabile |
+
+Il `409` si ottiene leggendo `generazione_attiva`: si clona il valore e si rilascia subito il lock, **prima** di qualunque `.await` sul database.
+
+```rust
+let in_generazione = stato.generazione_attiva.lock().unwrap().clone();
+if in_generazione.as_deref() == Some(id.as_str()) { return Err(ErroreApp::Conflitto(...)); }
+```
+
+**Alla lavagna:** "4xx = ha sbagliato il client; la cifra dopo dice in che modo."
+
+### `Option<Option<T>>`: assente oppure null
+Nel `PATCH` `{"livello_ragionamento": null}` significa "togli il livello", mentre un corpo senza quel campo significa "lascialo com'è". Un solo `Option` non distingue i due casi (serde darebbe `None` in entrambi). Per questo `ModificaConversazione` usa `Option<Option<String>>`:
+
+| JSON | valore Rust | effetto |
+|---|---|---|
+| campo assente | `None` | non toccare |
+| `"livello_ragionamento": null` | `Some(None)` | azzera |
+| `"livello_ragionamento": "high"` | `Some(Some("high"))` | imposta |
+
+**Alla lavagna:** "Il `Some` esterno dice 'il campo c'era', quello interno 'aveva un valore'."
+
+### Validazione del titolo
+`trim()` toglie gli spazi ai bordi; la lunghezza si misura con `chars().count()` e non con `len()`, perché `len()` conta i byte (una "è" ne pesa 2). Il titolo salvato è quello già ripulito.
+
+### Esito del checkpoint (traguardo del 2026-12-03)
+Con il server vero (`cargo run`, database in un file) e `curl` sono stati eseguiti con successo: creazione (201), elenco, lettura, rinomina (titolo con spazi ai bordi salvato ripulito), titolo vuoto (422), id inesistente (404), eliminazione (204, poi 404). Dopo aver **spento e riavviato** il server le conversazioni erano ancora tutte lì: il database su file regge ai riavvii. Il traguardo del checkpoint è quindi raggiunto. Questi comportamenti sono fissati anche da test automatici in `tests/api_conversazioni.rs`.
+
 ## Vedi anche
 - [[_umani-indice]]

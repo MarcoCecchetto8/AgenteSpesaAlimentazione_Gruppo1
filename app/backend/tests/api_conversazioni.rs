@@ -147,3 +147,175 @@ async fn ultimo_modello_usato_restituisce_il_piu_recente() {
         Some(("m1".to_string(), Some("low".to_string())))
     );
 }
+
+// ---------------------------------------------------------------------------
+// Test dell'API HTTP delle conversazioni (Task 3)
+// ---------------------------------------------------------------------------
+
+use axum::body::Body;
+use axum::http::Request;
+use serde_json::{json, Value};
+
+/// Richiesta con metodo e corpo JSON opzionale. Senza corpo non mette
+/// nemmeno l'header content-type (come un `curl -X POST` nudo).
+fn richiesta(metodo: &str, percorso: &str, corpo: Option<Value>) -> Request<Body> {
+    let costruttore = Request::builder().method(metodo).uri(percorso);
+    match corpo {
+        Some(v) => costruttore
+            .header("content-type", "application/json")
+            .body(Body::from(v.to_string()))
+            .unwrap(),
+        None => costruttore.body(Body::empty()).unwrap(),
+    }
+}
+
+#[tokio::test]
+async fn post_crea_201_e_appare_in_elenco() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let router = app::router(stato);
+
+    let (codice, creata) =
+        comune::chiama(router.clone(), richiesta("POST", "/api/conversazioni", None)).await;
+    assert_eq!(codice, StatusCode::CREATED);
+    assert_eq!(creata["titolo"], "Nuova conversazione");
+
+    let (codice, elenco) = comune::chiama(router, get("/api/conversazioni")).await;
+    assert_eq!(codice, StatusCode::OK);
+    assert_eq!(elenco.as_array().unwrap().len(), 1);
+    assert_eq!(elenco[0]["id"], creata["id"]);
+}
+
+#[tokio::test]
+async fn post_senza_modello_eredita_ultimo() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let router = app::router(stato);
+
+    let corpo = json!({"modello_id": "m1", "livello_ragionamento": "high"});
+    let (codice, _) =
+        comune::chiama(router.clone(), richiesta("POST", "/api/conversazioni", Some(corpo))).await;
+    assert_eq!(codice, StatusCode::CREATED);
+
+    // Corpo assente, `{}` e corpo vuoto con content-type: tutti e tre ereditano.
+    let casi = [
+        richiesta("POST", "/api/conversazioni", None),
+        richiesta("POST", "/api/conversazioni", Some(json!({}))),
+        Request::builder()
+            .method("POST")
+            .uri("/api/conversazioni")
+            .header("content-type", "application/json")
+            .body(Body::empty())
+            .unwrap(),
+    ];
+    for req in casi {
+        let (codice, b) = comune::chiama(router.clone(), req).await;
+        assert_eq!(codice, StatusCode::CREATED);
+        assert_eq!(b["modello_id"], "m1");
+        assert_eq!(b["livello_ragionamento"], "high");
+    }
+}
+
+#[tokio::test]
+async fn get_inesistente_404() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let (codice, corpo) = comune::chiama(app::router(stato), get("/api/conversazioni/non-c-e")).await;
+    assert_eq!(codice, StatusCode::NOT_FOUND);
+    assert_eq!(corpo["errore"]["codice"], "non_trovato");
+}
+
+#[tokio::test]
+async fn patch_titolo_vuoto_422() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
+    let percorso = format!("/api/conversazioni/{}", c.id);
+    let router = app::router(stato);
+
+    let (codice, corpo) = comune::chiama(
+        router.clone(),
+        richiesta("PATCH", &percorso, Some(json!({"titolo": "   "}))),
+    )
+    .await;
+    assert_eq!(codice, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(corpo["errore"]["codice"], "non_valido");
+
+    let (codice, _) = comune::chiama(
+        router.clone(),
+        richiesta("PATCH", &percorso, Some(json!({"titolo": "x".repeat(101)}))),
+    )
+    .await;
+    assert_eq!(codice, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // 100 caratteri esatti (accentati: contano i caratteri, non i byte) vanno bene,
+    // e il titolo salvato è quello senza spazi ai bordi.
+    let titolo = "è".repeat(100);
+    let (codice, ok) = comune::chiama(
+        router,
+        richiesta("PATCH", &percorso, Some(json!({"titolo": format!("  {titolo} ")}))),
+    )
+    .await;
+    assert_eq!(codice, StatusCode::OK);
+    assert_eq!(ok["titolo"], titolo);
+    assert_eq!(ok["titolo_manuale"], true);
+}
+
+#[tokio::test]
+async fn patch_cambia_modello() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, Some("m1"), Some("high")).await.unwrap();
+    let percorso = format!("/api/conversazioni/{}", c.id);
+    let router = app::router(stato);
+
+    let corpo = json!({"modello_id": "m2", "livello_ragionamento": null});
+    let (codice, r) = comune::chiama(router.clone(), richiesta("PATCH", &percorso, Some(corpo))).await;
+    assert_eq!(codice, StatusCode::OK);
+    assert_eq!(r["modello_id"], "m2");
+    assert!(r["livello_ragionamento"].is_null());
+
+    // PATCH su id inesistente -> 404
+    let (codice, _) = comune::chiama(
+        router,
+        richiesta("PATCH", "/api/conversazioni/non-c-e", Some(json!({"modello_id": "m3"}))),
+    )
+    .await;
+    assert_eq!(codice, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn get_restituisce_conversazione_completa() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
+    db::inizia_turno(&stato.db, &c.id, "ciao").await.unwrap();
+    let (codice, corpo) =
+        comune::chiama(app::router(stato), get(&format!("/api/conversazioni/{}", c.id))).await;
+    assert_eq!(codice, StatusCode::OK);
+    assert_eq!(corpo["id"], c.id.as_str());
+    assert_eq!(corpo["messaggi"].as_array().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn delete_204_poi_404() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
+    let percorso = format!("/api/conversazioni/{}", c.id);
+    let router = app::router(stato);
+
+    let (codice, _) = comune::chiama(router.clone(), richiesta("DELETE", &percorso, None)).await;
+    assert_eq!(codice, StatusCode::NO_CONTENT);
+    let (codice, corpo) = comune::chiama(router, richiesta("DELETE", &percorso, None)).await;
+    assert_eq!(codice, StatusCode::NOT_FOUND);
+    assert_eq!(corpo["errore"]["codice"], "non_trovato");
+}
+
+#[tokio::test]
+async fn delete_in_generazione_409() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
+    *stato.generazione_attiva.lock().unwrap() = Some(c.id.clone());
+    let router = app::router(stato.clone());
+
+    let percorso = format!("/api/conversazioni/{}", c.id);
+    let (codice, corpo) = comune::chiama(router, richiesta("DELETE", &percorso, None)).await;
+    assert_eq!(codice, StatusCode::CONFLICT);
+    assert_eq!(corpo["errore"]["codice"], "conflitto");
+    // La conversazione c'è ancora.
+    assert!(db::leggi_conversazione(&stato.db, &c.id).await.unwrap().is_some());
+}
