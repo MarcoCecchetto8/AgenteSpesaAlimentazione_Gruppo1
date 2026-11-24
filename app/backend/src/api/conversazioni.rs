@@ -9,6 +9,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::Json;
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
 /// Lunghezza massima del titolo, in caratteri.
@@ -27,6 +28,15 @@ struct NuovaConversazione {
 /// Messaggio standard quando l'id non corrisponde a nessuna conversazione.
 fn non_trovata() -> ErroreApp {
     ErroreApp::NonTrovato("Conversazione non trovata".to_string())
+}
+
+/// Interpreta il corpo grezzo come JSON del tipo `T` (qualunque struct che serde sa
+/// leggere: `DeserializeOwned` è l'unico requisito). Lo facciamo noi, invece di usare
+/// l'estrattore `Json<T>`, perché `Json` rifiuta le richieste sbagliate con un testo
+/// semplice: noi vogliamo sempre il formato `{"errore": {...}}` (422 `non_valido`).
+fn leggi_json<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, ErroreApp> {
+    serde_json::from_slice(corpo)
+        .map_err(|e| ErroreApp::NonValido(format!("Corpo della richiesta non valido: {e}")))
 }
 
 /// GET /api/conversazioni: elenco per la barra laterale.
@@ -49,12 +59,13 @@ pub async fn crea(
     let richiesta: NuovaConversazione = if corpo.iter().all(|b| b.is_ascii_whitespace()) {
         NuovaConversazione::default()
     } else {
-        serde_json::from_slice(&corpo)
-            .map_err(|e| ErroreApp::NonValido(format!("Corpo della richiesta non valido: {e}")))?
+        leggi_json(&corpo)?
     };
 
     // Il modello scelto dal client vince; altrimenti si eredita (modello + livello)
     // da quello usato più di recente, così la nuova chat parte "come l'ultima".
+    // Se il corpo ha `livello_ragionamento` ma non `modello_id`, vince il livello
+    // ereditato: un livello ha senso solo insieme al suo modello.
     let (modello, livello) = match richiesta.modello_id {
         Some(modello) => (Some(modello), richiesta.livello_ragionamento),
         None => match db::ultimo_modello_usato(&stato.db).await? {
@@ -84,8 +95,9 @@ pub async fn leggi(
 pub async fn modifica(
     State(stato): State<StatoApp>,
     Path(id): Path<String>,
-    Json(mut modifica): Json<ModificaConversazione>,
+    corpo: Bytes,
 ) -> Result<Json<Conversazione>, ErroreApp> {
+    let mut modifica: ModificaConversazione = leggi_json(&corpo)?;
     if let Some(titolo) = &modifica.titolo {
         let pulito = titolo.trim();
         // `chars().count()` conta i caratteri; `len()` conterebbe i byte

@@ -96,13 +96,13 @@ Gli argomenti di un handler sono "estrattori": Axum guarda il tipo di ciascun ar
 pub async fn modifica(
     State(stato): State<StatoApp>,           // lo stato condiviso (il pool del DB)
     Path(id): Path<String>,                  // il pezzo {id} dell'URL
-    Json(mut modifica): Json<ModificaConversazione>,  // il corpo JSON, già letto in una struct
+    corpo: Bytes,                            // il corpo grezzo, poi letto con leggi_json
 ) -> Result<Json<Conversazione>, ErroreApp> {
 ```
 
-- `State` ricava lo stato clonato per la richiesta; `Path` il segmento `{id}` del percorso (in axum 0.8 si scrive `"/api/conversazioni/{id}"`); `Json` legge il corpo e lo trasforma con serde. Se il JSON è malformato, Axum risponde da solo con un errore, senza che l'handler parta.
+- `State` ricava lo stato clonato per la richiesta; `Path` il segmento `{id}` del percorso (in axum 0.8 si scrive `"/api/conversazioni/{id}"`); `Json` legge il corpo e lo trasforma con serde. Attenzione: se il JSON è malformato, `Json` risponde da solo con un testo semplice, senza far partire l'handler, e questo romperebbe il nostro formato `{"errore": ...}`.
 - Il corpo viene consumato una volta sola, quindi l'estrattore del corpo (`Json`, `Bytes`) deve essere **l'ultimo** argomento.
-- In `POST` il corpo è facoltativo (anche `curl -X POST` nudo deve funzionare). `Json<T>` pretende l'header `content-type`, quindi lì leggiamo `Bytes` (accetta sempre) e interpretiamo noi il JSON: corpo vuoto = valori di default.
+- Per questo sia `POST` sia `PATCH` leggono `Bytes` (accetta sempre) e interpretano il JSON con la funzione `leggi_json`, che trasforma ogni errore di serde in `422 non_valido`. In `POST` il corpo è anche facoltativo (anche `curl -X POST` nudo deve funzionare): corpo vuoto = valori di default.
 
 **Alla lavagna:** "Il tipo dell'argomento dice ad Axum cosa estrarre dalla richiesta."
 

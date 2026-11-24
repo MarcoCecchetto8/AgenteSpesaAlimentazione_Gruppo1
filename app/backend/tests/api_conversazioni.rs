@@ -319,3 +319,27 @@ async fn delete_in_generazione_409() {
     // La conversazione c'è ancora.
     assert!(db::leggi_conversazione(&stato.db, &c.id).await.unwrap().is_some());
 }
+
+#[tokio::test]
+async fn patch_corpo_malformato_422_nel_formato_errore() {
+    let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
+    let percorso = format!("/api/conversazioni/{}", c.id);
+    let router = app::router(stato);
+
+    // JSON rotto, senza content-type (prima: 415 in testo semplice).
+    let rotto = Request::builder()
+        .method("PATCH")
+        .uri(&percorso)
+        .body(Body::from("{non json"))
+        .unwrap();
+    let (codice, corpo) = comune::chiama(router.clone(), rotto).await;
+    assert_eq!(codice, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(corpo["errore"]["codice"], "non_valido");
+
+    // Tipo di campo sbagliato.
+    let (codice, corpo) =
+        comune::chiama(router, richiesta("PATCH", &percorso, Some(json!({"titolo": 5})))).await;
+    assert_eq!(codice, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(corpo["errore"]["codice"], "non_valido");
+}
