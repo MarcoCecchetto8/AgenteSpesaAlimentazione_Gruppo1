@@ -19,13 +19,14 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Task 0 (Git, `.gitignore`, `app/AGENTS.md`) | **completato** (commit `5d2b098`, `0daafbb`) |
 | Documentazione per la squadra | **completata**: `README.md`, [[guida-squadra]], [[brief-ruolo-agente]], [[brief-ruolo-rag]], proposta v0.1 in [[contratto-app-agente]] (commit `8fc8a62`) |
 | Ambiente | Rust in **WSL Ubuntu-24.04** (cargo 1.100.0 + build-essential; in Windows la build è bloccata da Smart App Control); Node 24, Docker 29, Git 2.56 presenti; **`gh` (GitHub CLI) non installato** |
-| Task 1–11 (codice) | **non iniziati** |
+| Task 1–3 (backend: scheletro, DB, API conversazioni) | **completati** sul branch `feat/applicazione` (commit `ca22488`, `6b127e4`, `22caf5b`, `456d8ae`), ognuno con revisione. **Checkpoint 2026-12-03 raggiunto il 2026-11-24**: creazione, elenco, lettura, rinomina ed eliminazione su SQLite, dati persistenti dopo il riavvio |
+| Task 4–11 | in corso (stato puntuale nel registro `.superpowers/sdd/2026-11-24-applicazione-piano/progress.md`) |
 | Push su GitHub | **non fatto**: nessun remote; l'utente deve creare un repository vuoto e fornire l'URL |
 | Parte RAG | sospesa per decisione dell'utente (non la sviluppa il ruolo Applicazione); il brief resta valido |
 
-Branch: `main` (documentazione) e `feat/applicazione` (allineato a `main`; qui va il codice dell'app).
+Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti rispetto a `main`; non ancora unito).
 
-## Prossimo passo: Task 1 del piano
+## Prossimo passo: il primo task senza riga `complete` nel registro del piano
 
 Regole vincolanti per chi riprende (da design §15, `app/AGENTS.md`, scelte dell'utente):
 1. **Prima di scrivere qualsiasi codice**, dire esplicitamente all'utente: "Ora inizio a scrivere il codice: …" e cosa verrà scritto.
