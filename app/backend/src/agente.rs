@@ -177,6 +177,17 @@ pub async fn salute(http: &reqwest::Client, agente_url: &str) -> bool {
     }
 }
 
+/// Testo mostrato all'utente per ogni problema di comunicazione con l'agente.
+pub const MESSAGGIO_AGENTE_NON_RAGGIUNGIBILE: &str =
+    "L'agente non è raggiungibile. Verifica che i servizi siano avviati.";
+
+/// Costruisce l'errore con il testo canonico e scrive il dettaglio tecnico
+/// (reqwest, stato HTTP...) nei log: all'utente non serve, a noi sì.
+fn non_raggiungibile(dettaglio: String) -> ErroreApp {
+    tracing::warn!("agente non raggiungibile: {dettaglio}");
+    ErroreApp::AgenteNonRaggiungibile(MESSAGGIO_AGENTE_NON_RAGGIUNGIBILE.to_string())
+}
+
 /// `GET /models`. Ogni problema (agente spento, errore HTTP, risposta
 /// illeggibile) diventa `AgenteNonRaggiungibile` (-> 502): per il browser
 /// significa "l'elenco non è disponibile ora".
@@ -190,16 +201,14 @@ pub async fn elenco_modelli(
         .timeout(Duration::from_secs(10))
         .send()
         .await
-        .map_err(|e| ErroreApp::AgenteNonRaggiungibile(format!("elenco modelli non disponibile: {e}")))?;
+        .map_err(|e| non_raggiungibile(format!("richiesta /models fallita: {e}")))?;
     if !risposta.status().is_success() {
-        return Err(ErroreApp::AgenteNonRaggiungibile(format!(
-            "elenco modelli: l'agente ha risposto {}",
-            risposta.status()
-        )));
+        return Err(non_raggiungibile(format!("/models ha risposto {}", risposta.status())));
     }
-    let corpo: RispostaModelli = risposta.json().await.map_err(|e| {
-        ErroreApp::AgenteNonRaggiungibile(format!("elenco modelli illeggibile: {e}"))
-    })?;
+    let corpo: RispostaModelli = risposta
+        .json()
+        .await
+        .map_err(|e| non_raggiungibile(format!("/models illeggibile: {e}")))?;
     Ok(corpo.modelli)
 }
 
@@ -209,8 +218,7 @@ pub async fn elenco_modelli(
 ///   singola richiesta non si può impostare. Niente timeout totale: lo stream
 ///   può durare minuti; i timeout tra eventi li gestisce chi consuma il flusso.
 /// - Errori di connessione e risposte non 2xx -> `AgenteNonRaggiungibile`
-///   (nel secondo caso con il codice HTTP nel messaggio): per l'utente
-///   l'agente "non ha funzionato", e il codice serve a chi legge i log.
+///   (messaggio canonico per l'utente; il dettaglio va nei log).
 pub async fn avvia_chat(
     http: &reqwest::Client,
     config: &Config,
@@ -221,18 +229,9 @@ pub async fn avvia_chat(
         .json(richiesta)
         .send()
         .await
-        .map_err(|e| {
-            if e.is_connect() || e.is_timeout() {
-                ErroreApp::AgenteNonRaggiungibile(format!("connessione all'agente fallita: {e}"))
-            } else {
-                ErroreApp::AgenteNonRaggiungibile(format!("richiesta all'agente fallita: {e}"))
-            }
-        })?;
+        .map_err(|e| non_raggiungibile(format!("richiesta /chat fallita: {e}")))?;
     if !risposta.status().is_success() {
-        return Err(ErroreApp::AgenteNonRaggiungibile(format!(
-            "l'agente ha risposto {}",
-            risposta.status()
-        )));
+        return Err(non_raggiungibile(format!("/chat ha risposto {}", risposta.status())));
     }
     // I byte della risposta -> eventi SSE (nome + dati) -> `EventoAgente`.
     let flusso = risposta.bytes_stream().eventsource().map(|evento| match evento {
@@ -785,6 +784,51 @@ mod test {
         let mut t = nuovo();
         t.traduci(EventoAgente::Done { ts_ms: 1 });
         assert_eq!(t.interrompi("x", "y"), vec![]);
+    }
+
+    // --- agente irraggiungibile: testo canonico (porta 9 = connessione rifiutata subito) ---
+
+    fn testo_errore(e: ErroreApp) -> String {
+        match e {
+            ErroreApp::AgenteNonRaggiungibile(m) => m,
+            altro => panic!("variante inattesa: {altro:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn elenco_modelli_con_agente_spento_da_testo_canonico() {
+        let http = reqwest::Client::new();
+        let e = elenco_modelli(&http, "http://127.0.0.1:9").await.unwrap_err();
+        assert_eq!(
+            testo_errore(e),
+            "L'agente non è raggiungibile. Verifica che i servizi siano avviati."
+        );
+    }
+
+    #[tokio::test]
+    async fn avvia_chat_con_agente_spento_da_testo_canonico() {
+        let http = reqwest::Client::new();
+        let config = Config {
+            porta: 0,
+            database_url: String::new(),
+            agente_url: "http://127.0.0.1:9".to_string(),
+            timeout_connessione: Duration::from_secs(1),
+            timeout_primo_evento: Duration::from_secs(1),
+            timeout_inattivita: Duration::from_secs(1),
+            timeout_totale: Duration::from_secs(1),
+            cartella_statica: std::path::PathBuf::from("."),
+        };
+        let richiesta = RichiestaChat {
+            versione: "0.1".into(),
+            modello: "m".into(),
+            livello_ragionamento: None,
+            messaggi: vec![],
+        };
+        let e = match avvia_chat(&http, &config, &richiesta).await {
+            Ok(_) => panic!("doveva fallire"),
+            Err(e) => e,
+        };
+        assert_eq!(testo_errore(e), MESSAGGIO_AGENTE_NON_RAGGIUNGIBILE);
     }
 
     // --- analizza_evento ---
