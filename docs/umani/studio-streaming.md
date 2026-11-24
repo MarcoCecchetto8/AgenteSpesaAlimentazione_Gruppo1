@@ -201,7 +201,45 @@ let eventi = stream::iter(passi).then(move |(nome, mut dati)| async move {
 
 Per `[silenzio]` si aggiunge `.chain(stream::pending())`: `pending` è un flusso che non produce mai nulla e non finisce mai, quindi la connessione resta aperta. Per `[tronca]` basta il contrario: il flusso finisce subito. Non usiamo `keep_alive` di axum, che manderebbe commenti periodici e impedirebbe al timeout di inattività dell'app di scattare.
 
+## 8. La generazione in background (`generazione.rs`, tappa 6)
+
+Regole precise: [[2026-11-24-applicazione-design]], §8. Qui il *perché* del codice.
+
+**`tokio::spawn`: un lavoro che vive per conto suo.** La richiesta HTTP del browser dura finché il browser ascolta; la risposta del modello può durare minuti e deve essere salvata comunque. Quindi `avvia` non fa il lavoro: lo lancia con `tokio::spawn(async move { ... })` e torna subito. `async move` *sposta* dentro il task tutto ciò che gli serve (stato, canale, guardia): da quel momento il task è il loro unico proprietario.
+
+**Il canale `mpsc`.** `mpsc::channel(256)` crea due estremità: `tx` (trasmettitore) resta al task, `rx` (ricevitore) va all'handler HTTP, che ne legge gli eventi e li scrive nello stream verso il browser. 256 è la capacità: se il browser è lento il task aspetta, ma non si accumulano eventi all'infinito.
+
+**Perché il task continua se il browser se ne va.** Quando il browser chiude la pagina, l'handler HTTP sparisce e `rx` viene distrutto. Da quel momento `tx.send(...)` restituisce un errore. Il task lo *ignora* (`let _ = tx.send(ev).await;`) e prosegue: legge l'agente e scrive nel DB fino in fondo. Tornando alla conversazione l'utente trova la risposta completa (design §8.2). Per questo ogni evento va **prima** al DB e **poi** al canale: l'invio può fallire, il salvataggio no.
+
+**`Registratore`.** Riceve gli stessi `EventoApp` che vanno al browser e decide cosa scrivere: un passaggio si scrive quando si *chiude* (con il testo di ragionamento accumulato in memoria), la risposta parziale a ogni chiusura di passaggio, `Fine` chiude il messaggio. Nessuna scrittura per token. Se una scrittura fallisce si registra l'errore nei log e si va avanti: fermarsi perderebbe il resto della risposta.
+
+**`Drop`: la garanzia che lo slot si libera.** C'è una sola generazione in tutta l'app. Lo "slot" è un `Mutex<Option<String>>`; `occupa_slot` lo riempie e restituisce una `GuardiaSlot`. La guardia implementa `Drop`, cioè Rust chiama il suo metodo `drop` *automaticamente* quando la guardia esce di scena, per fine normale, per `?` su un errore, e anche se il task va in panic. Non possiamo dimenticarci di liberare lo slot, perché non c'è nessuna istruzione "libera" da dimenticare. Il lucchetto del `Mutex` si tiene solo un istante e mai attraverso un `.await`.
+
+**I quattro timeout** (valori in [[2026-11-24-applicazione-design]] §8.1, configurabili via variabili d'ambiente):
+
+```
+tempo ->  0 s        connessione      primo evento         inattività         inattività
+          |--richiesta--|                                                                 
+          |-- connessione (5 s): agente spento -> errore rapido --|
+          |------------ primo evento (180 s dalla richiesta) -----|
+                                   evento1 |--- inattività (120 s) ---| evento2 |--- 120 s ---| ...
+          |================== durata totale (10 min): vale sempre, qualunque cosa succeda ==================|
+```
+
+Il codice li riduce a una sola idea: *una scadenza assoluta per ogni attesa*. Prima dell'attesa si calcola `min(adesso + timeout, scadenza_totale)` e si usa `timeout_at(scadenza, flusso.next())`. Scaduta l'attesa, `Traduttore::interrompi("timeout_agente", ...)` chiude i passaggi aperti con errore e produce `Errore` + `Fine`. Stesso meccanismo se lo stream finisce senza `done` (`stream_interrotto`) o se la connessione fallisce (`agente_non_raggiungibile`).
+
+**Un dettaglio sottile: `Fine` libera lo slot prima di partire.** Il task libera la guardia *prima* di inviare `Fine` al browser. Altrimenti il frontend, ricevuto `fine`, potrebbe reinviare subito un messaggio e prendersi un 409 per colpa di pochi microsecondi.
+
+**Alla lavagna**
+- `tokio::spawn` = "lancia questo lavoro in background e non aspettarlo; il lavoro possiede ciò che ha spostato dentro con `move`".
+- `mpsc` = "tubo con due estremità: il task scrive da una, l'handler HTTP legge dall'altra; se chi legge sparisce, chi scrive se ne accorge ma non si ferma".
+- `Drop` = "il compilatore chiama `drop` al posto mio quando la guardia muore, panic compreso: lo slot non può restare occupato".
+- Timeout = "ogni attesa ha una scadenza assoluta: la più vicina tra *primo evento / inattività* e *durata totale*".
+
 ## Domande da saper rispondere
+- Cosa succede alla risposta se l'utente chiude il browser a metà? (sezione 8: il task continua e salva)
+- Perché lo slot si libera anche se il task va in panic? (sezione 8: `Drop`)
+- Perché prima il DB e poi il canale? (sezione 8)
 - Perché esiste `EventoApp` se c'è già `EventoAgente`? (sezione 2)
 - Cosa succede se arriva un evento di un tipo mai visto? (sezione 3: `Sconosciuto` -> nessun evento)
 - Uno strumento che fallisce ferma la risposta? (sezione 4: no, solo l'evento `error` è fatale)
