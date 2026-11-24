@@ -35,6 +35,46 @@ aggiornato: 2026-11-24
   - l'evento `fase: strumento` è facoltativo (l'app lo ignora e usa `tool_start`).
 - Requisiti derivati da [[adr-006-lista-passaggi]]: ogni evento `fase` DEVE essere emesso a **ogni iterazione** del ciclo (non solo la prima volta); `tool_start` e `tool_end` DEVONO condividere un **identificativo di invocazione** per essere accoppiati; ogni evento DOVREBBE portare un timestamp (ms) per calcolare le durate dei passaggi in modo coerente tra agente e app.
 
+## Proposta v0.1 (dall'app, da discutere con il ruolo Agente e strumenti)
+
+Formato concreto proposto dal ruolo Applicazione, usato anche dall'agente finto (`mock_agente`) dell'app. **Non è ancora concordato**: il ruolo Agente può proporre modifiche; l'app le assorbe in un solo file (`app/backend/src/agente.rs`).
+
+### `GET {AGENTE_URL}/health`
+`200` se il servizio è attivo (non verifica LM Studio).
+
+### `GET {AGENTE_URL}/models`
+```json
+{"modelli": [
+  {"id": "qwen3-8b", "nome": "Qwen3 8B", "caricato": true, "supporta_strumenti": true,
+   "ragionamento": {"livelli": ["low", "medium", "high"], "predefinito": "medium"}},
+  {"id": "llama-3.2-3b", "nome": "Llama 3.2 3B", "caricato": false, "supporta_strumenti": true, "ragionamento": null}
+]}
+```
+Solo modelli LLM (esclusi gli embedding). Fonte: `GET /api/v1/models` di LM Studio ([[adr-004-scelta-modello-dal-client]]).
+
+### `POST {AGENTE_URL}/chat`
+Richiesta:
+```json
+{"versione": "0.1", "modello": "qwen3-8b", "livello_ragionamento": "medium",
+ "messaggi": [{"ruolo": "utente", "contenuto": "Sono allergico alla frutta a guscio…"}]}
+```
+- `messaggi`: cronologia della sola conversazione, ruoli `utente` | `assistente` **alternati** (l'app unisce messaggi utente consecutivi), senza ragionamento né risultati di strumenti.
+- `livello_ragionamento`: `null` se il modello non ragiona.
+
+Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con sempre `ts_ms` (millisecondi epoch).
+
+| Evento | `data` (oltre a `ts_ms`) | Note |
+|---|---|---|
+| `fase` | `{"fase": "caricamento_modello" \| "lettura_prompt" \| "ragionamento" \| "strumento" \| "scrittura"}` | a **ogni** iterazione del ciclo; `strumento` facoltativo |
+| `thinking_delta` | `{"testo": "..."}` | ragionamento **e** testo intermedio del modello prima di chiamare strumenti |
+| `text_delta` | `{"testo": "..."}` | **solo** la risposta finale |
+| `tool_start` | `{"invocazione_id": "...", "nome": "verifica_allergeni", "argomenti": {...}}` | più strumenti possono essere aperti insieme |
+| `tool_end` | `{"invocazione_id": "...", "nome": "...", "esito": "ok" \| "errore" \| "vuoto", "risultato_sintesi": "...", "errore": "..."}` | un fallimento recuperabile è `esito: "errore"`, **non** un evento `error` |
+| `sources` | `{"fonti": [{"documento": "...", "direttiva": "...", "sezione": "...", "pagina": 12, "url": null, "chunk_id": "..."}]}` | solo fonti presenti nei risultati di `cerca_linee_guida` (COM-05) |
+| `metrics` | `{"ttft_ms": 4100, "token_al_secondo": 23.5, "token_generati": 412, "durata_ms": 18200}` | misurate dall'agente verso LM Studio (proposta DA-16) |
+| `error` | `{"codice": "...", "messaggio": "..."}` | errore **fatale** del turno (es. LM Studio spento); messaggio in italiano |
+| `done` | `{}` | ultimo evento |
+
 ## Da definire
 - Endpoint, metodo, schema della richiesta (ruoli dei messaggi, se includere i risultati degli strumenti dei turni precedenti).
 - Schema della risposta / degli eventi.

@@ -1,0 +1,77 @@
+# Assistente per la spesa e l'alimentazione — Traccia C
+
+Progetto finale ITS: un assistente che chatta e aiuta a scegliere prodotti alimentari confezionati. Confronta valori nutrizionali e Nutri-Score, verifica gli allergeni dichiarati dall'utente e risponde a domande di educazione alimentare citando le *Linee guida per una sana alimentazione* (CREA 2018).
+
+Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, strumenti esposti via MCP, ricerca documentale (RAG) su database vettoriale, interfaccia web con storico delle conversazioni. Tutto si avvia con `docker compose up`.
+
+> **Stato (2026-11-24):** documentazione e decisioni iniziali pronte; componente Applicazione in sviluppo sul branch `feat/applicazione`. Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
+
+---
+
+## Per la squadra: da dove iniziare
+
+1. **Leggi la guida per la squadra**: [`docs/umani/guida-squadra.md`](docs/umani/guida-squadra.md). Spiega come è organizzato il progetto, cosa è già deciso e cosa serve da ciascuno di noi.
+2. **Apri `docs/` come vault in Obsidian** (non tutta la cartella del repository). Il punto di ingresso è `docs/00-indice.md`; con Ctrl+G vedi il grafo dei collegamenti.
+3. **Leggi il brief del tuo ruolo**:
+   - Agente e strumenti → [`docs/agenti/brief-ruolo-agente.md`](docs/agenti/brief-ruolo-agente.md)
+   - Documenti e retrieval → [`docs/agenti/brief-ruolo-rag.md`](docs/agenti/brief-ruolo-rag.md)
+   - Applicazione → [`docs/agenti/specs/2026-11-24-applicazione-design.md`](docs/agenti/specs/2026-11-24-applicazione-design.md)
+4. **Se usi un assistente AI** (Claude Code, Codex, Cursor, Copilot…): legge da solo [`AGENTS.md`](AGENTS.md), che contiene le regole comuni. Digli per quale ruolo stai lavorando.
+
+## Ruoli
+
+| Ruolo | Cartella | Responsabilità |
+|---|---|---|
+| Applicazione | `app/`, `docker-compose.yml` | interfaccia web (React), backend (Rust + Axum), database conversazioni (SQLite), integrazione con l'agente, Docker Compose |
+| Agente e strumenti | `agente/` | grafo dell'agente (Python + LangGraph, servizio HTTP), prompt, server MCP, strumenti sul catalogo Open Food Facts |
+| Documenti e retrieval | `rag/` | acquisizione e pulizia delle linee guida CREA, chunking, metadati, embedding, indicizzazione, strumento di ricerca |
+
+## Struttura del repository
+
+```
+AGENTS.md            regole comuni per gli assistenti AI (CLAUDE.md lo importa)
+README.md            questo file; diventerà il documento di consegna
+docker-compose.yml   (in arrivo) avvio di tutto il sistema
+docs/                vault Obsidian: solo documentazione .md
+  agenti/            fonte di verità: requisiti con ID, decisioni (ADR), contratti, design, piani
+  umani/             spiegazioni, glossario, guida per la squadra, materiale di studio
+app/                 componente Applicazione
+agente/              (da creare) componente Agente e strumenti
+rag/                 (da creare) componente Documenti e retrieval
+data/                (da creare) corpus e catalogo prodotti versionati
+valutazione/         (da creare) casi di prova e rapporto di valutazione
+```
+
+## Come lavoriamo (sintesi)
+
+- **Un branch per ruolo** (`feat/applicazione`, `feat/agente`, `feat/rag`), unito a `main` tramite pull request. `main` contiene solo cose che funzionano.
+- **Non si modificano le cartelle degli altri ruoli** senza accordo.
+- **Tutto ciò che collega due componenti passa dai contratti** in `docs/agenti/contratti/`: prima si propone la modifica al contratto, il gruppo la approva, poi si implementa.
+- **Ogni decisione tecnica diventa un ADR** in `docs/agenti/decisioni/`. Le questioni non ancora decise stanno in `docs/agenti/domande-aperte.md`.
+- Dettagli in [`docs/umani/guida-squadra.md`](docs/umani/guida-squadra.md).
+
+## Scadenze
+
+| Data | Cosa |
+|---|---|
+| 2026-11-27 *(proposta)* | contratti tra componenti concordati (formato agente ↔ app, risultati della ricerca) |
+| 2026-12-03 | checkpoint del backend Rust (altrimenti si passa a FastAPI) |
+| 2026-12-16 | **consegna** del repository e presentazione alla lavagna |
+
+---
+
+## Consegna *(in costruzione)*
+
+Sezioni richieste dalla traccia (CONS-03), da completare insieme:
+
+- **Prerequisiti**: Docker con Docker Compose; **LM Studio ≥ 0.4.8** in esecuzione sull'host con il server locale attivo; almeno un modello addestrato per l'uso di strumenti.
+- **Configurazione**: copiare `.env.example` in `.env` (in arrivo).
+- **Ingestion dei documenti**: comando da definire (ruolo Documenti e retrieval).
+- **Dati strutturati**: catalogo Open Food Facts scaricato una volta e versionato; script di generazione (ruolo Agente e strumenti).
+- **Avvio**: `docker compose up`, poi `http://localhost:8080`.
+- **Formato concordato tra i componenti**: [`contratto-app-agente.md`](docs/agenti/contratti/contratto-app-agente.md) e [`contratto-risultati-ricerca.md`](docs/agenti/contratti/contratto-risultati-ricerca.md).
+
+## Fonti e licenze dei dati
+
+- *Linee guida per una sana alimentazione*, revisione 2018 — CREA (documento pubblico e gratuito).
+- Open Food Facts — dati con licenza **ODbL** (Open Database License); attribuzione obbligatoria.
