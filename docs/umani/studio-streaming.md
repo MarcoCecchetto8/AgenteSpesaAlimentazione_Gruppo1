@@ -209,7 +209,7 @@ Regole precise: [[2026-11-24-applicazione-design]], §8. Qui il *perché* del co
 
 **Il canale `mpsc`.** `mpsc::channel(256)` crea due estremità: `tx` (trasmettitore) resta al task, `rx` (ricevitore) va all'handler HTTP, che ne legge gli eventi e li scrive nello stream verso il browser. 256 è la capacità: se il browser è lento il task aspetta, ma non si accumulano eventi all'infinito.
 
-**Perché il task continua se il browser se ne va.** Quando il browser chiude la pagina, l'handler HTTP sparisce e `rx` viene distrutto. Da quel momento `tx.send(...)` restituisce un errore. Il task lo *ignora* (`let _ = tx.send(ev).await;`) e prosegue: legge l'agente e scrive nel DB fino in fondo. Tornando alla conversazione l'utente trova la risposta completa (design §8.2). Per questo ogni evento va **prima** al DB e **poi** al canale: l'invio può fallire, il salvataggio no.
+**Perché il task continua se il browser se ne va.** Quando il browser chiude la pagina, l'handler HTTP sparisce e `rx` viene distrutto. Da quel momento `tx.send(...)` restituisce un errore. Il task lo *ignora* (`let _ = tx.send(ev).await;`) e prosegue: legge l'agente e scrive nel DB fino in fondo. Tornando alla conversazione l'utente trova la risposta completa (design §8.2). Per questo ogni evento va **prima** al DB e **poi** al canale: l'invio al browser può fallire senza conseguenze (si ignora e si prosegue); anche una scrittura nel DB può fallire, ma in quel caso l'errore viene registrato nei log e il task continua comunque, perché la risposta del modello non deve fermarsi per un problema di salvataggio.
 
 **`Registratore`.** Riceve gli stessi `EventoApp` che vanno al browser e decide cosa scrivere: un passaggio si scrive quando si *chiude* (con il testo di ragionamento accumulato in memoria), la risposta parziale a ogni chiusura di passaggio, `Fine` chiude il messaggio. Nessuna scrittura per token. Se una scrittura fallisce si registra l'errore nei log e si va avanti: fermarsi perderebbe il resto della risposta.
 
@@ -220,7 +220,7 @@ Regole precise: [[2026-11-24-applicazione-design]], §8. Qui il *perché* del co
 ```
 tempo ->  0 s        connessione      primo evento         inattività         inattività
           |--richiesta--|                                                                 
-          |-- connessione (5 s): agente spento -> errore rapido --|
+          |-- connessione (5 s): agente spento -> errore rapido --|   (la scadenza la fa `connect_timeout` di reqwest, impostato sul Client condiviso; non è codice di generazione.rs)
           |------------ primo evento (180 s dalla richiesta) -----|
                                    evento1 |--- inattività (120 s) ---| evento2 |--- 120 s ---| ...
           |================== durata totale (10 min): vale sempre, qualunque cosa succeda ==================|
@@ -236,7 +236,48 @@ Il codice li riduce a una sola idea: *una scadenza assoluta per ogni attesa*. Pr
 - `Drop` = "il compilatore chiama `drop` al posto mio quando la guardia muore, panic compreso: lo slot non può restare occupato".
 - Timeout = "ogni attesa ha una scadenza assoluta: la più vicina tra *primo evento / inattività* e *durata totale*".
 
+## 9. Dal canale al browser: l'endpoint SSE (`api/messaggi.rs`, tappa 7)
+
+Regole: [[2026-11-24-applicazione-design]] §7 e §7.1. Qui il *perché*.
+
+**Come Axum trasforma un canale in una risposta SSE.** `generazione::avvia` restituisce il ricevitore `rx` del canale. Due passaggi:
+1. `ReceiverStream::new(rx)` lo rende un *flusso* asincrono (`Stream`): una sequenza di valori che arrivano nel tempo. Un `Receiver` da solo non sa farlo.
+2. `.map(|ev| Event::default().event(ev.nome()).data(ev.dati_json()))` trasforma ogni `EventoApp` in un evento SSE; `Sse::new(flusso)` imposta `content-type: text/event-stream` e scrive ogni evento come `event: nome`, `data: json`, riga vuota.
+
+L'handler restituisce `Sse<...>` subito: Axum invia gli header e poi scrive un evento ogni volta che il task ne manda uno. Quando il task finisce, `tx` viene distrutto, il canale si chiude, il flusso termina e la risposta HTTP si chiude da sola. Se il task muore senza inviare `fine` (panic) succede lo stesso: per questo il frontend considera *interrotto* ogni stream che finisce senza `fine`.
+
+**Il keep-alive.** `KeepAlive::new().interval(15 s)`: se per 15 secondi non passa nessun evento (il modello sta ragionando a lungo), Axum scrive una riga di commento (`: ` seguita da testo). Il browser la ignora, ma proxy e rete vedono traffico e non chiudono la connessione per inattività.
+
+**Perché gli errori di validazione sono JSON e non eventi.** Il primo byte di una risposta contiene il codice HTTP. Se apriamo lo stream, il codice è già `200` e non si può più cambiare. Per questo `avvia` controlla *tutto prima* di restituire il canale (404 conversazione sconosciuta, 422 testo vuoto o JSON rotto, 409 generazione già in corso) e l'handler esce con `?` restituendo il normale errore `{"errore": {...}}` con il suo codice HTTP. Il browser distingue così "richiesta rifiutata" (codice 4xx, nessuno stream) da "richiesta accettata ma andata male" (200 + evento `errore` + `fine`, ad esempio agente spento: il DB contiene già il messaggio in errore).
+
+**Verifica a mano** (`curl -N` disattiva il buffer di curl, così gli eventi si vedono arrivare uno alla volta, a distanza di ~40 ms con il mock):
+
+```
+$ curl -N -X POST localhost:8080/api/conversazioni/<id>/messaggi -H "content-type: application/json" -d '{"testo":"ciao"}'
+event: avvio
+data: {"messaggio_utente_id":"6a6ade1b-...","messaggio_assistente_id":"2ecfcc0d-...","titolo":"ciao"}
+
+event: passaggio_inizio
+data: {"passaggio_id":"2ecfcc0d-...-p0","tipo":"lettura_prompt","inizio_ms":1795538034984}
+
+event: passaggio_fine
+data: {"passaggio_id":"2ecfcc0d-...-p0","stato":"ok","durata_ms":42}
+
+event: passaggio_delta
+data: {"passaggio_id":"2ecfcc0d-...-p1","testo":"Devo controllare "}
+...
+```
+
+**Gli altri due endpoint.** `GET /api/modelli` inoltra l'elenco dell'agente ([[adr-004-scelta-modello-dal-client]]): `elenco_modelli` restituisce già l'errore 502 `agente_non_raggiungibile`, quindi l'handler è una riga con `?`. `GET /api/salute` interroga davvero l'agente e riporta `generazione_attiva`.
+
+**Alla lavagna**
+- `Stream` = "valori che arrivano nel tempo"; `ReceiverStream` = "il mio canale visto come flusso".
+- Errori di validazione = JSON con codice 4xx *prima* dello stream, perché dopo il `200` il codice non si cambia.
+- Keep-alive = "un battito ogni 15 s perché nessuno chiuda la linea mentre il modello pensa".
+
 ## Domande da saper rispondere
+- Perché un testo vuoto dà 422 JSON mentre un agente spento dà 200 con un evento `errore`? (sezione 9)
+- Cosa fa il keep-alive? (sezione 9)
 - Cosa succede alla risposta se l'utente chiude il browser a metà? (sezione 8: il task continua e salva)
 - Perché lo slot si libera anche se il task va in panic? (sezione 8: `Drop`)
 - Perché prima il DB e poi il canale? (sezione 8)

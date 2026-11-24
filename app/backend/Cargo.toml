@@ -14,6 +14,8 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "str
 eventsource-stream = "0.2"
 # StreamExt: .map() e .next() sui flussi asincroni
 futures-util = "0.3"
+# ReceiverStream: trasforma il canale mpsc della generazione in un flusso per la risposta SSE
+tokio-stream = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = "0.4"

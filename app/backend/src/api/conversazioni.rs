@@ -1,6 +1,7 @@
 // Handler delle rotte /api/conversazioni. Ogni handler fa tre cose: legge i dati
 // dalla richiesta (estrattori), chiama una funzione di `db`, traduce il risultato
 // in risposta HTTP. Niente SQL qui: sta tutto in db.rs.
+use super::leggi_json;
 use crate::db;
 use crate::errori::ErroreApp;
 use crate::modelli_dati::*;
@@ -9,7 +10,6 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::Json;
-use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
 /// Lunghezza massima del titolo, in caratteri.
@@ -28,15 +28,6 @@ struct NuovaConversazione {
 /// Messaggio standard quando l'id non corrisponde a nessuna conversazione.
 fn non_trovata() -> ErroreApp {
     ErroreApp::NonTrovato("Conversazione non trovata".to_string())
-}
-
-/// Interpreta il corpo grezzo come JSON del tipo `T` (qualunque struct che serde sa
-/// leggere: `DeserializeOwned` è l'unico requisito). Lo facciamo noi, invece di usare
-/// l'estrattore `Json<T>`, perché `Json` rifiuta le richieste sbagliate con un testo
-/// semplice: noi vogliamo sempre il formato `{"errore": {...}}` (422 `non_valido`).
-fn leggi_json<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, ErroreApp> {
-    serde_json::from_slice(corpo)
-        .map_err(|e| ErroreApp::NonValido(format!("Corpo della richiesta non valido: {e}")))
 }
 
 /// GET /api/conversazioni: elenco per la barra laterale.

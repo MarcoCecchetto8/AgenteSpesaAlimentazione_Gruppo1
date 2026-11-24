@@ -85,3 +85,28 @@ pub async fn avvia_mock_con_ritardo(ritardo_ms: u64) -> String {
 pub async fn avvia_mock() -> String {
     avvia_mock_con_ritardo(0).await
 }
+
+/// Come `chiama`, ma per le risposte SSE: restituisce (codice, content-type,
+/// corpo come testo). Legge il corpo fino in fondo: lo stream finisce da solo
+/// dopo l'evento `fine`, quindi il test non resta appeso.
+pub async fn chiama_stream(router: Router, req: Request<Body>) -> (StatusCode, String, String) {
+    let risposta = router.oneshot(req).await.unwrap();
+    let codice = risposta.status();
+    let tipo = risposta
+        .headers()
+        .get("content-type")
+        .map(|v| v.to_str().unwrap().to_string())
+        .unwrap_or_default();
+    let byte = risposta.into_body().collect().await.unwrap().to_bytes();
+    (codice, tipo, String::from_utf8(byte.to_vec()).unwrap())
+}
+
+/// Richiesta POST con corpo JSON (testo già serializzato).
+pub fn post_json(percorso: &str, corpo: &str) -> Request<Body> {
+    Request::builder()
+        .method("POST")
+        .uri(percorso)
+        .header("content-type", "application/json")
+        .body(Body::from(corpo.to_string()))
+        .unwrap()
+}

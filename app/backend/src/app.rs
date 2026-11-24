@@ -1,6 +1,6 @@
 use crate::api;
 use crate::stato::StatoApp;
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Router;
 
 /// Costruisce il router con tutte le rotte `/api/*`.
@@ -20,5 +20,7 @@ pub fn router(stato: StatoApp) -> Router {
                 .patch(api::conversazioni::modifica)
                 .delete(api::conversazioni::elimina),
         )
+        .route("/api/conversazioni/{id}/messaggi", post(api::messaggi::invia))
+        .route("/api/modelli", get(api::modelli::elenca))
         .with_state(stato)
 }

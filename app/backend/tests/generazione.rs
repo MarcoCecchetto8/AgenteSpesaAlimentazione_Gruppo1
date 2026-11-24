@@ -262,3 +262,102 @@ async fn cronologia_inviata_senza_errori() {
     assert_eq!(richiesta["modello"], "m-completo");
     assert_eq!(richiesta["versione"], "0.1");
 }
+
+// ---------------------------------------------------------------------------
+// Endpoint HTTP (Task 7): streaming SSE, elenco modelli, salute
+// ---------------------------------------------------------------------------
+
+use comune::{chiama, chiama_stream, get, post_json};
+
+#[tokio::test]
+async fn post_messaggio_stream_sse() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+
+    let (codice, tipo, corpo) = chiama_stream(
+        app::router(stato),
+        post_json(&format!("/api/conversazioni/{conv}/messaggi"), r#"{"testo":"ciao"}"#),
+    )
+    .await;
+    assert_eq!(codice, 200);
+    assert!(tipo.starts_with("text/event-stream"), "content-type: {tipo}");
+    assert!(corpo.starts_with("event: avvio"), "inizio: {corpo:.60}");
+    let coda = corpo.trim_end();
+    assert!(coda.contains("event: fine\ndata: {\"stato\":\"completato\"}"), "fine: {coda}");
+    assert!(coda.ends_with("{\"stato\":\"completato\"}"), "`fine` è l'ultimo evento");
+}
+
+#[tokio::test]
+async fn post_messaggio_vuoto_422() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+    let router = app::router(stato.clone());
+
+    let (codice, corpo) = chiama(
+        router.clone(),
+        post_json(&format!("/api/conversazioni/{conv}/messaggi"), r#"{"testo":"   "}"#),
+    )
+    .await;
+    assert_eq!(codice, 422);
+    assert_eq!(corpo["errore"]["codice"], "non_valido");
+
+    // Anche un JSON rotto resta nel formato di errore dell'app.
+    let (codice, corpo) = chiama(
+        router,
+        post_json(&format!("/api/conversazioni/{conv}/messaggi"), "{non json"),
+    )
+    .await;
+    assert_eq!(codice, 422);
+    assert_eq!(corpo["errore"]["codice"], "non_valido");
+    assert!(slot_libero(&stato));
+}
+
+#[tokio::test]
+async fn post_messaggio_conversazione_inesistente_404() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let (codice, corpo) = chiama(
+        app::router(stato),
+        post_json("/api/conversazioni/non-esiste/messaggi", r#"{"testo":"ciao"}"#),
+    )
+    .await;
+    assert_eq!(codice, 404);
+    assert_eq!(corpo["errore"]["codice"], "non_trovato");
+}
+
+#[tokio::test]
+async fn modelli_proxy() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let (codice, corpo) = chiama(app::router(stato), get("/api/modelli")).await;
+    assert_eq!(codice, 200);
+    let modelli = corpo.as_array().unwrap();
+    assert_eq!(modelli.len(), 4);
+    let senza = modelli.iter().find(|m| m["id"] == "m-senza-strumenti").unwrap();
+    assert_eq!(senza["supporta_strumenti"], false);
+}
+
+#[tokio::test]
+async fn modelli_agente_spento_502() {
+    let (stato, _tmp) = comune::stato_di_test("http://127.0.0.1:9").await;
+    let (codice, corpo) = chiama(app::router(stato), get("/api/modelli")).await;
+    assert_eq!(codice, 502);
+    assert_eq!(corpo["errore"]["codice"], "agente_non_raggiungibile");
+    assert_eq!(
+        corpo["errore"]["messaggio"],
+        "L'agente non è raggiungibile. Verifica che i servizi siano avviati."
+    );
+}
+
+#[tokio::test]
+async fn salute_con_agente_ok() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let (codice, corpo) = chiama(app::router(stato), get("/api/salute")).await;
+    assert_eq!(codice, 200);
+    assert_eq!(corpo["backend"], "ok");
+    assert_eq!(corpo["agente"], "ok");
+    assert!(corpo["generazione_attiva"].is_null());
+}
