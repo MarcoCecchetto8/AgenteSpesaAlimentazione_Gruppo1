@@ -1,0 +1,7 @@
+# File che devono restare con fine riga LF anche su Windows:
+# - *.sql: sqlx::migrate! calcola un checksum dei byte della migrazione;
+#   CRLF e LF darebbero checksum diversi tra build Windows e Linux/Docker.
+# - *.sh e Dockerfile: vengono eseguiti dentro container Linux.
+*.sql text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
