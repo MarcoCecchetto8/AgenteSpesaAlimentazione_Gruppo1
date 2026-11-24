@@ -1,24 +1,23 @@
 // Funzioni di aiuto condivise dai test di integrazione.
 use app::config::Config;
+use app::db;
 use app::stato::StatoApp;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
-use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tower::ServiceExt;
 
 /// Crea uno stato per i test: DB SQLite su file in una cartella temporanea
-/// (sparisce quando il `TempDir` restituito viene distrutto) e timeout brevi.
+/// (sparisce quando il `TempDir` restituito viene distrutto), già migrato
+/// (stesso `db::connetti` del programma vero) e con timeout brevi.
 pub async fn stato_di_test(agente_url: &str) -> (StatoApp, tempfile::TempDir) {
     let cartella = tempfile::tempdir().unwrap();
-    let opzioni = SqliteConnectOptions::new()
-        .filename(cartella.path().join("test.db"))
-        .create_if_missing(true);
-    let db = SqlitePoolOptions::new().connect_with(opzioni).await.unwrap();
+    let url = format!("sqlite://{}", cartella.path().join("test.db").display());
+    let db = db::connetti(&url).await.unwrap();
 
     let config = Config {
         porta: 0,
@@ -44,8 +43,14 @@ pub async fn chiama(router: Router, req: Request<Body>) -> (StatusCode, serde_js
     let risposta = router.oneshot(req).await.unwrap();
     let codice = risposta.status();
     let byte = risposta.into_body().collect().await.unwrap().to_bytes();
-    // Corpo vuoto (es. 204) -> null, altrimenti JSON.
-    let json = serde_json::from_slice(&byte).unwrap_or(serde_json::Value::Null);
+    // Corpo vuoto (es. 204) -> null. Altrimenti deve essere JSON valido:
+    // se non lo è, il test deve fallire con un messaggio chiaro, non nascondere l'errore.
+    let json = if byte.is_empty() {
+        serde_json::Value::Null
+    } else {
+        serde_json::from_slice(&byte)
+            .unwrap_or_else(|e| panic!("il corpo non è JSON valido ({e}): {byte:?}"))
+    };
     (codice, json)
 }
 

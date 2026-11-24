@@ -1,7 +1,6 @@
 use app::config::Config;
+use app::db;
 use app::stato::StatoApp;
-use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 #[tokio::main]
@@ -22,13 +21,17 @@ async fn main() {
         }
     };
 
-    let opzioni = SqliteConnectOptions::from_str(&config.database_url)
-        .expect("DATABASE_URL non valido")
-        .create_if_missing(true);
-    let db = SqlitePoolOptions::new()
-        .connect_with(opzioni)
+    // Apre il database, applica le migrazioni. Senza DB l'app non può funzionare:
+    // `expect` fa terminare il programma subito con un messaggio chiaro.
+    let db = db::connetti(&config.database_url)
         .await
         .expect("impossibile aprire il database");
+
+    // Le risposte rimaste "in corso" da un riavvio precedente non finiranno mai.
+    let recuperati = db::recupera_interrotti(&db)
+        .await
+        .expect("recupero dei messaggi interrotti fallito");
+    tracing::info!("messaggi interrotti recuperati all'avvio: {recuperati}");
 
     let porta = config.porta;
     let stato = StatoApp {

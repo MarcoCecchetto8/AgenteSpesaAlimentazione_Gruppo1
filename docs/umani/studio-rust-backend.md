@@ -58,7 +58,7 @@ Router::new()
 let porta = numero("APP_PORTA", 8080)?;
 ```
 
-Il `?` significa: "se è `Ok`, prendi il valore; se è `Err`, esci subito dalla funzione restituendo quell'errore". È la scorciatoia di un `match` lungo. Se una variabile non è un numero, `Config::da_env()` restituisce `Err("APP_PORTA deve essere un numero ...")` e `main` stampa il messaggio ed esce.
+Il `?` significa: "se è `Ok`, prendi il valore; se è `Err`, esci subito dalla funzione restituendo quell'errore". È la scorciatoia di un `match` lungo. Se una variabile non è un numero, `Config::da_env()` restituisce `Err("APP_PORTA deve essere un numero ...")` e `main` stampa il messaggio ed esce. Questo vale solo per gli errori di configurazione: gli altri passaggi dell'avvio (aprire il database, aprire la porta) usano `expect`/`unwrap`, che invece **fanno andare in panic** il programma, cioè lo fanno terminare di colpo. È voluto (*fail fast*, "fallisci subito"): all'avvio, se manca il database o la porta è occupata, l'app non può fare nulla di utile, quindi è meglio che si fermi subito con un messaggio chiaro (e Docker la riavvierà o ce lo mostrerà nei log) piuttosto che andare avanti rotta. Dentro gli handler, invece, `unwrap` non si usa: lì un errore deve diventare una risposta HTTP, non spegnere il server.
 
 Lo stesso schema vale per gli handler: restituiranno `Result<Json<...>, ErroreApp>` e useranno `?` sulle query al DB.
 
