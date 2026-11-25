@@ -132,7 +132,9 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
 
             def chiudi_paragrafo() -> None:
                 testo = pulisci("\n".join(righe_testo))
-                if len(testo) >= 20:
+                # nessuna lunghezza minima qui: i blocchi corti sono celle di tabella o parole
+                # di un paragrafo spezzato; il minimo vale sul chunk (LUNGHEZZA_MIN_CHUNK)
+                if testo:
                     paragrafi.append(Paragrafo(testo, direttiva, sezione, pagina_pdf))
                 righe_testo.clear()
 
