@@ -133,6 +133,7 @@ python -m rag.search "quante volte mangiare dolci" --direttiva 6
 python -m pytest rag/tests               # test automatici, senza LM Studio
 python -m rag.tests.eval_compare --collezione-produzione   # valuta l'indice di produzione (sola lettura)
 python -m rag.tests.eval_compare --modello <id> [--ricostruisci]   # valuta un modello in una collezione separata
+python -m rag.tests.casi_rapporto        # esegue i casi di prova del rapporto (bozze-docs/rapporto-valutazione-rag.md)
 ```
 
 ## Valutazione del retrieval
