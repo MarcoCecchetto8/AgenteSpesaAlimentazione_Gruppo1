@@ -9,16 +9,19 @@ Uso (dalla radice del repository):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 import time
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pymupdf
 
 from . import config, vettori
 from .direttive import DIRETTIVE, FONTE, direttiva_della_pagina, titolo_direttiva
+from .tabelle import tabelle_pagina
 
 DIMENSIONE_CHUNK = 900   # caratteri (obiettivo)
 DIMENSIONE_MASSIMA = 1200
@@ -107,6 +110,7 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
     """Legge il PDF e restituisce i paragrafi con direttiva, sezione e pagina."""
     documento = pymupdf.open(percorso_pdf)
     paragrafi: list[Paragrafo] = []
+    memoria_tabelle: dict = {}  # intestazione dell'ultima tabella, per quelle che continuano
     for indice_pagina in range(documento.page_count):
         pagina_pdf = indice_pagina + 1
         direttiva = direttiva_della_pagina(pagina_pdf)
@@ -115,7 +119,19 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
         if not paragrafi or paragrafi[-1].direttiva != direttiva:
             sezione = titolo_direttiva(direttiva)  # sezione iniziale = titolo del capitolo
 
-        for blocco in documento[indice_pagina].get_text("dict")["blocks"]:
+        pagina = documento[indice_pagina]  # riferimento tenuto vivo: find_tables lo richiede
+        tabelle, didascalie = tabelle_pagina(pagina, pagina_pdf, memoria_tabelle)
+        da_emettere = list(tabelle)
+
+        def emetti_tabella(tabella) -> None:
+            if tabella in da_emettere:
+                da_emettere.remove(tabella)
+                if tabella.frasi:
+                    # sezione = titolo della tabella; la prosa che segue resta nella sezione corrente
+                    sezione_tabella = tabella.titolo if tabella.titolo != "Tabella" else sezione
+                    paragrafi.append(Paragrafo(" ".join(tabella.frasi), direttiva, sezione_tabella, pagina_pdf))
+
+        for blocco in pagina.get_text("dict")["blocks"]:
             righe_testo: list[str] = []
             titolo_in_corso: list[str] = []
 
@@ -144,6 +160,15 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
                 testo_riga = "".join(_testo_span(s) for s in spans)
                 if not testo_riga.strip():
                     continue
+                centro = pymupdf.Rect(riga["bbox"]).tl + (pymupdf.Rect(riga["bbox"]).br - pymupdf.Rect(riga["bbox"]).tl) * 0.5
+                if any(r.contains(centro) for r in didascalie):
+                    continue  # didascalia: e' gia' il titolo delle righe della sua tabella
+                tabella = next((t for t in tabelle if t.rect.contains(centro)), None)
+                if tabella is not None:  # testo di tabella: il grassetto non diventa sezione
+                    chiudi_titolo()
+                    chiudi_paragrafo()
+                    emetti_tabella(tabella)
+                    continue
                 if max(s["size"] for s in spans) > DIMENSIONE_TITOLO_DIRETTIVA:
                     continue  # titolo del capitolo: gia' noto da direttive.py
                 if _riga_in_grassetto(spans):
@@ -155,6 +180,8 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
                     righe_testo.append(testo_riga)
             chiudi_titolo()
             chiudi_paragrafo()
+        for tabella in list(da_emettere):  # tabelle senza testo riconosciuto nei blocchi
+            emetti_tabella(tabella)
     return paragrafi
 
 
@@ -284,6 +311,29 @@ def _carica_lotti(coll, chunk: list[Chunk]) -> None:
         print(f"  indicizzati {min(inizio + BATCH_EMBEDDING, len(chunk))}/{len(chunk)}")
 
 
+FILE_PIPELINE = ("ingest.py", "tabelle.py", "direttive.py")
+
+
+def impronta_sorgenti(percorso_pdf=config.PERCORSO_PDF) -> str:
+    """SHA-256 del PDF e dei file che determinano i chunk: se non cambia, i chunk sono gli stessi."""
+    h = hashlib.sha256(Path(percorso_pdf).read_bytes())
+    for nome in FILE_PIPELINE:
+        # fine riga normalizzati: lo stesso codice con CRLF (Windows) o LF (Docker) da' la stessa impronta
+        h.update((Path(__file__).resolve().parent / nome).read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def indice_aggiornato_rapido(client, impronta: str) -> bool:
+    """Controllo senza estrarre il PDF: stesso modello, stessa impronta e numero di chunk registrato."""
+    try:
+        coll = client.get_collection(config.CHROMA_COLLECTION)
+    except Exception:
+        return False
+    meta = coll.metadata or {}
+    return (meta.get("modello") == config.EMBEDDING_MODEL and meta.get("impronta") == impronta
+            and meta.get("n_chunk") == coll.count() and coll.count() > 0)
+
+
 def stato_indice(client, chunk: list[Chunk]) -> str:
     """Confronta l'indice di produzione con i chunk attesi, senza modificarlo.
 
@@ -310,7 +360,7 @@ def stato_indice(client, chunk: list[Chunk]) -> str:
     return "aggiornato" if presenti == {c.id for c in chunk} else "incompleto"
 
 
-def indicizza(chunk: list[Chunk], reset: bool) -> str:
+def indicizza(chunk: list[Chunk], reset: bool, impronta: str | None = None) -> str:
     """Porta l'indice di produzione allo stato atteso; restituisce lo stato trovato.
 
     - indice aggiornato (stesso modello, stessi chunk): non fa nulla e non chiama LM Studio;
@@ -326,6 +376,9 @@ def indicizza(chunk: list[Chunk], reset: bool) -> str:
 
     if not reset:
         if stato == "aggiornato":
+            if impronta:  # registra l'impronta: ai prossimi avvii basta il controllo rapido
+                coll = client.get_collection(nome)
+                coll.modify(metadata={**_metadati_senza_spazio(coll), "impronta": impronta, "n_chunk": len(chunk)})
             print(f"Indice '{nome}' gia' aggiornato ({len(chunk)} chunk, modello {config.EMBEDDING_MODEL}): "
                   "nessuna operazione. Usare --reset per ricostruirlo.")
             return stato
@@ -336,14 +389,21 @@ def indicizza(chunk: list[Chunk], reset: bool) -> str:
             sys.exit(f"ERRORE: {vettori.modello_incoerente(client.get_collection(nome))}")
         print(f"Indice '{nome}' {stato}: costruzione in corso.")
 
-    _ricostruisci(client, chunk)
+    _ricostruisci(client, chunk, impronta)
     return stato
 
 
-def _ricostruisci(client, chunk: list[Chunk]) -> None:
+def _metadati_senza_spazio(coll) -> dict:
+    # Chroma non accetta "hnsw:space" in modify(): la metrica resta quella fissata alla creazione
+    return {k: v for k, v in (coll.metadata or {}).items() if not k.startswith("hnsw:")}
+
+
+def _ricostruisci(client, chunk: list[Chunk], impronta: str | None = None) -> None:
     """Costruisce l'indice in una collezione temporanea e poi la sostituisce a quella di produzione."""
     nome = config.CHROMA_COLLECTION
-    metadati = {"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL}
+    metadati = {"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL, "n_chunk": len(chunk)}
+    if impronta:
+        metadati["impronta"] = impronta
     temporanea = f"{nome}_in_costruzione"
     try:
         client.delete_collection(temporanea)  # residuo di un'ingestion interrotta
@@ -386,12 +446,21 @@ def main() -> None:
 
     if not config.PERCORSO_PDF.exists():
         sys.exit(f"PDF non trovato: {config.PERCORSO_PDF} (vedi README per il download)")
+    impronta = impronta_sorgenti()
+    if not args.dry_run and not args.reset:
+        try:
+            if indice_aggiornato_rapido(vettori.client_chroma(), impronta):
+                print(f"Indice '{config.CHROMA_COLLECTION}' gia' aggiornato (stesse sorgenti, modello "
+                      f"{config.EMBEDDING_MODEL}): nessuna operazione. Usare --reset per ricostruirlo.")
+                return
+        except Exception as errore:  # Chroma non raggiungibile: lo segnalera' indicizza()
+            print(f"Controllo rapido non riuscito ({errore}): verifica completa.")
     chunk = crea_chunk(estrai_paragrafi())
     stampa_statistiche(chunk)
     if args.dry_run:
         return
     try:
-        indicizza(chunk, reset=args.reset)
+        indicizza(chunk, reset=args.reset, impronta=impronta)
     except vettori.ErroreEmbedding as errore:
         sys.exit(f"ERRORE: {errore}\nAvvia LM Studio, carica il modello di embedding e avvia il server.")
 

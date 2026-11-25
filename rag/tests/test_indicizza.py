@@ -137,3 +137,49 @@ def test_modello_sconosciuto_rifiutato_senza_reset(client, chiamate):
     assert chiamate["lotti"] == 0
     assert ingest.indicizza(_chunk(3), reset=True) == "modello_sconosciuto"
     assert client.get_collection(config.CHROMA_COLLECTION).metadata["modello"] == "modello-test"
+
+
+# ---------------------------------------------------------------- controllo rapido con impronta
+
+def test_controllo_rapido_dopo_costruzione(client, chiamate):
+    ingest.indicizza(_chunk(5), reset=True, impronta="abc")
+    assert ingest.indice_aggiornato_rapido(client, "abc")
+    assert not ingest.indice_aggiornato_rapido(client, "sorgenti-cambiate")
+
+
+def test_controllo_rapido_falso_se_modello_cambiato(client, chiamate, monkeypatch):
+    ingest.indicizza(_chunk(5), reset=True, impronta="abc")
+    monkeypatch.setattr(config, "EMBEDDING_MODEL", "altro-modello")
+    assert not ingest.indice_aggiornato_rapido(client, "abc")
+
+
+def test_impronta_registrata_su_indice_gia_aggiornato(client, chiamate):
+    ingest.indicizza(_chunk(5), reset=True)  # indice senza impronta (versioni precedenti)
+    assert not ingest.indice_aggiornato_rapido(client, "abc")
+    lotti = chiamate["lotti"]
+    assert ingest.indicizza(_chunk(5), reset=False, impronta="abc") == "aggiornato"
+    assert chiamate["lotti"] == lotti  # nessun ricalcolo degli embedding
+    assert ingest.indice_aggiornato_rapido(client, "abc")
+    # la metrica coseno resta quella fissata alla creazione
+    coll = client.get_collection(config.CHROMA_COLLECTION)
+    assert coll.query(query_embeddings=[[0.0, 1.0]], n_results=1)["distances"][0][0] == pytest.approx(1.0)
+
+
+def test_impronta_dipende_dal_pdf(tmp_path):
+    a, b = tmp_path / "a.pdf", tmp_path / "b.pdf"
+    a.write_bytes(b"uno")
+    b.write_bytes(b"due")
+    assert ingest.impronta_sorgenti(a) != ingest.impronta_sorgenti(b)
+    assert ingest.impronta_sorgenti(a) == ingest.impronta_sorgenti(a)
+
+
+def test_impronta_indipendente_dai_fine_riga(tmp_path, monkeypatch):
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"pdf")
+    prima = ingest.impronta_sorgenti(pdf)
+    letture_originali = ingest.Path.read_bytes
+    monkeypatch.setattr(ingest.Path, "read_bytes",
+                        lambda self: letture_originali(self).replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+                        if self.suffix == ".py"
+                        else letture_originali(self))
+    assert ingest.impronta_sorgenti(pdf) == prima

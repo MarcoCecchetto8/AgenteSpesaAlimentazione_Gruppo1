@@ -41,12 +41,64 @@ def test_chunk_non_attraversa_le_sezioni():
     assert len({c.id for c in chunk}) == len(chunk)
 
 
-@pytest.mark.skipif(not config.PERCORSO_PDF.exists(), reason="PDF CREA non scaricato")
-def test_pdf_reale():
-    chunk = crea_chunk(estrai_paragrafi())
+@pytest.fixture(scope="module")
+def chunk_reali():
+    if not config.PERCORSO_PDF.exists():
+        pytest.skip("PDF CREA non scaricato")
+    return crea_chunk(estrai_paragrafi())  # ~3 minuti: find_tables e' lento, una sola estrazione
+
+
+def test_pdf_reale(chunk_reali):
+    chunk = chunk_reali
     assert len(chunk) > 500
     assert {c.direttiva for c in chunk} == set(DIRETTIVE)
     assert len({c.id for c in chunk}) == len(chunk)
     campi = {"direttiva", "titolo_direttiva", "sezione", "pagina", "pagina_pdf", "fonte"}
     assert all(set(c.metadati) == campi for c in chunk)
     assert not any("͘" in c.testo for c in chunk)
+
+
+def test_tabelle_righe_colonna_valore(chunk_reali):
+    testo = " ".join(c.testo for c in chunk_reali)
+    assert "Alimenti: Pane | Peso dell’unità di misura g: 50 (1 fetta media) | Contenuto di Sale g: 0.75." in testo
+    assert "Età: 4-6 anni | Assunzione adeguata di acqua (ml/die): 1600." in testo
+    assert "Energia kcal: 83 | Camminare velocemente minuti: 21" in testo
+
+
+def test_sottointestazioni_maschi_femmine(chunk_reali):
+    testo = " ".join(c.testo for c in chunk_reali)
+    assert "Età: 15-17 anni | Assunzione adeguata di acqua (ml/die): maschi 2500 | "            "Assunzione adeguata di acqua (ml/die): femmine 2000." in testo
+    assert "Età: Gravidanza | Assunzione adeguata di acqua (ml/die): 2350." in testo
+
+
+def test_prefisso_e_sezione_brevi(chunk_reali):
+    righe_sale = [c for c in chunk_reali if "Alimenti: Prosciutto crudo" in c.testo]
+    assert righe_sale and all(c.sezione == "Tabella 7.2 – Contenuto di sale in alcuni alimenti conservati"
+                              for c in righe_sale)
+    assert all("Tabella 7.2 – Contenuto di sale in alcuni alimenti conservati — Alimenti: Prosciutto crudo"
+               in c.testo for c in righe_sale)
+    # la didascalia lunga non si ripete sulle righe (la stessa frase puo' comparire nella prosa)
+    righe_12 = [c for c in chunk_reali if c.sezione.startswith("Tabella 1.2")]
+    assert righe_12 and not any("smaltirle svolgendo" in c.testo for c in righe_12)
+
+
+def test_tabella_spezzata_come_testo_lineare(chunk_reali):
+    oli = [c for c in chunk_reali if c.sezione.startswith("Tabella 5.1")]
+    assert oli, "la Tabella 5.1 deve esserci, come testo lineare"
+    testo = " ".join(c.testo for c in oli)
+    assert "non superiore al 2%" in testo
+    assert "Tipo di olio:" not in testo.split(":", 1)[1]  # nessuna coppia colonna: valore
+
+
+def test_didascalia_sulla_tabella_giusta(chunk_reali):
+    frasi = [f for c in chunk_reali for f in c.testo.split(". ")]
+    assert all(f.startswith("Tabella 7.2") for f in frasi if "Alimenti: Prosciutto crudo" in f)
+    assert all(f.startswith("Tabella 7.1") for f in frasi if "Alimenti: Pane |" in f)
+
+
+def test_intestazioni_di_tabella_non_diventano_sezioni(chunk_reali):
+    sezioni = {c.sezione for c in chunk_reali}
+    for intestazione in ("Tipo di olio Acidità Caratteristiche", "Quantità Energia Camminare velocemente",
+                         "Contenuto di Sale", "Età Assunzione adeguata di acqua",
+                         "Dieta Caratteristiche principali Razionale"):
+        assert intestazione not in sezioni
