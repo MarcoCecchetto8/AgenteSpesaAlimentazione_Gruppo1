@@ -15,6 +15,7 @@ Uso (dalla radice del repository, con LM Studio acceso e il modello caricato):
     python -m rag.tests.eval_compare --modello text-embedding-bge-m3 --prefisso-doc "" --prefisso-query ""
     python -m rag.tests.eval_compare --modello ... --ricostruisci   # rifa' la collezione
     python -m rag.tests.eval_compare --collezione-produzione        # verifica l'indice di produzione (sola lettura)
+    python -m rag.tests.eval_compare --collezione-produzione --domande rag/tests/eval_extra.json
 """
 
 from __future__ import annotations
@@ -120,9 +121,16 @@ def main() -> None:
     parser.add_argument("--ricostruisci", action="store_true", help="ricrea la collezione di valutazione")
     parser.add_argument("--collezione-produzione", action="store_true",
                         help="valuta l'indice di produzione (sola lettura) con modello e prefissi del .env")
+    parser.add_argument("--domande", type=Path, default=PERCORSO_DOMANDE,
+                        help="file JSON delle domande (default: eval_queries.json, lista congelata). "
+                             "Senza 'fuori_tema' non si calcolano margine e soglia.")
+    parser.add_argument("--uscita", type=Path, default=None, help="file JSON dei risultati (default: in eval_results/)")
     args = parser.parse_args()
 
-    domande = json.loads(PERCORSO_DOMANDE.read_text(encoding="utf-8"))
+    domande = json.loads(args.domande.read_text(encoding="utf-8"))
+    con_fuori_tema = bool(domande.get("fuori_tema"))
+    print(f"Domande: {args.domande} ({len(domande['pertinenti'])} pertinenti, "
+          f"{len(domande.get('fuori_tema', []))} fuori tema)")
     if args.collezione_produzione:
         # sola lettura: nessuna ricostruzione, modello e prefissi quelli configurati per la produzione
         if args.ricostruisci or args.prefisso_doc is not None or args.prefisso_query is not None \
@@ -165,9 +173,10 @@ def main() -> None:
         stato = "TOP1" if riga["top1"] else ("top3" if riga["top3"] else "MISS")
         print(f"  {q['id']} [{stato}] {q['domanda'][:55]:55} atteso {attesa:22} -> {trovati}")
 
-    print("\nDomande fuori tema (punteggio massimo, piu' basso = meglio)")
     righe_f = []
-    for q in domande["fuori_tema"]:
+    if con_fuori_tema:
+        print("\nDomande fuori tema (punteggio massimo, piu' basso = meglio)")
+    for q in domande.get("fuori_tema", []):
         risultati = cerca(coll, args.modello, pref_query, q["domanda"])
         righe_f.append({"id": q["id"], "domanda": q["domanda"], "risultati": risultati,
                         "max": risultati[0]["punteggio"]})
@@ -176,44 +185,54 @@ def main() -> None:
 
     n = len(righe_p)
     top1_pert = [r["risultati"][0]["punteggio"] for r in righe_p]
-    max_fuori = max(r["max"] for r in righe_f)
     sintesi = {
         "modello": args.modello, "prefisso_doc": pref_doc, "prefisso_query": pref_query,
+        "domande": args.domande.name,
         "top1": sum(r["top1"] for r in righe_p) / n,
         "top3": sum(r["top3"] for r in righe_p) / n,
         "top1_direttiva": sum(r["top1_direttiva"] for r in righe_p) / n,
         "punteggio_top1_pertinenti_min": min(top1_pert),
         "punteggio_top1_pertinenti_medio": round(statistics.mean(top1_pert), 3),
-        "punteggio_max_fuori_tema": max_fuori,
-        "punteggio_medio_fuori_tema": round(statistics.mean(r["max"] for r in righe_f), 3),
-        "pertinenti_sopra_max_fuori_tema": sum(p > max_fuori for p in top1_pert),
-        "margine": round(min(top1_pert) - max_fuori, 3),
+        "punteggio_top1_per_domanda": {r["id"]: r["risultati"][0]["punteggio"] for r in righe_p},
         "tempo_costruzione_s": tempo_costruzione,
         "errori_top1": [{"id": r["id"], "domanda": r["domanda"], "in_top3": r["top3"],
                          "primo": f"d{r['risultati'][0]['direttiva']}/p{r['risultati'][0]['pagina']} "
                                   f"{r['risultati'][0]['sezione'][:50]}"}
                         for r in righe_p if not r["top1"]],
     }
-    calibrazione = calibra_soglia(top1_pert, [r["max"] for r in righe_f])
-    calibrazione["pertinenti_scartate_id"] = [r["id"] for r in righe_p
-                                              if r["risultati"][0]["punteggio"] < calibrazione["soglia"]]
-    calibrazione["fuori_tema_accettate_id"] = [r["id"] for r in righe_f if r["max"] >= calibrazione["soglia"]]
-    sintesi["soglia_calibrata"] = calibrazione
     print(f"""
-=== SINTESI ({args.modello})
+=== SINTESI ({args.modello}, {args.domande.name})
 top-1 corretto:          {sum(r['top1'] for r in righe_p)}/{n}  ({sintesi['top1']:.0%})
 top-3 corretto:          {sum(r['top3'] for r in righe_p)}/{n}  ({sintesi['top3']:.0%})
 top-1 direttiva giusta:  {sum(r['top1_direttiva'] for r in righe_p)}/{n}  ({sintesi['top1_direttiva']:.0%})
 punteggio top-1 pertinenti: min {sintesi['punteggio_top1_pertinenti_min']:.2f}, medio {sintesi['punteggio_top1_pertinenti_medio']:.2f}
-punteggio max fuori tema:   max {max_fuori:.2f}, medio {sintesi['punteggio_medio_fuori_tema']:.2f}
+tempo di costruzione: {f'{tempo_costruzione} s' if tempo_costruzione is not None else 'non misurato (collezione già esistente)'}""")
+
+    if con_fuori_tema:  # margine e soglia solo con le domande fuori tema (lista congelata)
+        max_fuori = max(r["max"] for r in righe_f)
+        sintesi.update({
+            "punteggio_max_fuori_tema": max_fuori,
+            "punteggio_medio_fuori_tema": round(statistics.mean(r["max"] for r in righe_f), 3),
+            "pertinenti_sopra_max_fuori_tema": sum(p > max_fuori for p in top1_pert),
+            "margine": round(min(top1_pert) - max_fuori, 3),
+        })
+        calibrazione = calibra_soglia(top1_pert, [r["max"] for r in righe_f])
+        calibrazione["pertinenti_scartate_id"] = [r["id"] for r in righe_p
+                                                  if r["risultati"][0]["punteggio"] < calibrazione["soglia"]]
+        calibrazione["fuori_tema_accettate_id"] = [r["id"] for r in righe_f if r["max"] >= calibrazione["soglia"]]
+        sintesi["soglia_calibrata"] = calibrazione
+        print(f"""punteggio max fuori tema:   max {max_fuori:.2f}, medio {sintesi['punteggio_medio_fuori_tema']:.2f}
 pertinenti con top-1 > max fuori tema (separabili con una soglia): {sintesi['pertinenti_sopra_max_fuori_tema']}/{n}
 margine (min pertinenti - max fuori tema): {sintesi['margine']:+.3f}
-tempo di costruzione: {f'{tempo_costruzione} s' if tempo_costruzione is not None else 'non misurato (collezione già esistente)'}
 soglia calibrata: {calibrazione['soglia']} -> pertinenti scartate {calibrazione['pertinenti_scartate']} {calibrazione['pertinenti_scartate_id']}, fuori tema accettate {calibrazione['fuori_tema_accettate']} {calibrazione['fuori_tema_accettate_id']}""")
+    else:
+        print("(nessuna domanda fuori tema nel file: margine e soglia non calcolati)")
 
     CARTELLA_RISULTATI.mkdir(exist_ok=True)
     prefisso_file = "produzione_" if args.collezione_produzione else ""
-    uscita = CARTELLA_RISULTATI / f"{prefisso_file}{nome_collezione(args.modello)}.json"
+    suffisso = "" if args.domande.resolve() == PERCORSO_DOMANDE.resolve() else f"_{args.domande.stem}"
+    uscita = args.uscita or CARTELLA_RISULTATI / f"{prefisso_file}{nome_collezione(args.modello)}{suffisso}.json"
+    uscita.parent.mkdir(parents=True, exist_ok=True)
     uscita.write_text(json.dumps({"sintesi": sintesi, "pertinenti": righe_p, "fuori_tema": righe_f},
                                  ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nRisultati salvati in {uscita}")
