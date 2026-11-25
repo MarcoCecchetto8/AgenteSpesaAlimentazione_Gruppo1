@@ -1,0 +1,37 @@
+# Avvio dell'intero sistema: `docker compose up` (COM-08, CONS-06a).
+# Per ora contiene solo l'applicazione; gli altri servizi sono commentati
+# in fondo e vanno completati con i compagni (DA-12, DA-13).
+
+services:
+  app:
+    # Costruisce l'immagine da app/Dockerfile (interfaccia + backend).
+    build: ./app
+    ports:
+      - "8080:8080"            # http://localhost:8080
+    volumes:
+      # Volume nominato: il database SQLite sopravvive a `docker compose down`
+      # (si cancella solo con `down -v`). CONS-06b.
+      - app-data:/data
+    # Il file .env è facoltativo: senza, valgono i default scritti nel codice.
+    # (Sintassi estesa: `required: false` evita l'errore se il file manca.)
+    env_file:
+      - path: .env
+        required: false
+    # Dentro il container "localhost" è il container stesso: per raggiungere
+    # LM Studio sull'host si usa host.docker.internal. Su Linux va dichiarato
+    # così; su Docker Desktop (Windows/macOS) esiste già, ma non fa danni.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Riparte da solo dopo un crash o un riavvio di Docker.
+    restart: unless-stopped
+    # Nessun `depends_on` sull'agente: l'app deve avviarsi anche se l'agente
+    # non c'è e mostrare l'errore nell'interfaccia (CONS-06c).
+
+  # --- Servizi di altri ruoli: da definire insieme (non sono nostri) ---------
+  # agente:        # Python + LangGraph, porta 8000 (AGENTE_URL=http://agente:8000)
+  #   build: ./agente
+  # mcp-*:         # server MCP: un servizio per server o stdio dentro `agente`? -> DA-12
+  # vectordb:      # database vettoriale (Chroma, Qdrant, ...?)               -> DA-13
+
+volumes:
+  app-data:

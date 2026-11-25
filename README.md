@@ -31,7 +31,7 @@ Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, s
 ```
 AGENTS.md            regole comuni per gli assistenti AI (CLAUDE.md lo importa)
 README.md            questo file; diventerà il documento di consegna
-docker-compose.yml   (in arrivo) avvio di tutto il sistema
+docker-compose.yml   avvio del sistema (per ora solo l'app; gli altri servizi in arrivo)
 docs/                vault Obsidian: solo documentazione .md
   agenti/            fonte di verità: requisiti con ID, decisioni (ADR), contratti, design, piani
   umani/             spiegazioni, glossario, guida per la squadra, materiale di studio
@@ -57,6 +57,45 @@ valutazione/         (da creare) casi di prova e rapporto di valutazione
 | 2026-11-27 *(proposta)* | contratti tra componenti concordati (formato agente ↔ app, risultati della ricerca) |
 | 2026-12-03 | checkpoint del backend Rust (altrimenti si passa a FastAPI) |
 | 2026-12-16 | **consegna** del repository e presentazione alla lavagna |
+
+---
+
+## Applicazione
+
+Interfaccia web (React) e backend (Rust + Axum) con lo storico delle conversazioni in SQLite. Un solo container serve sia l'interfaccia sia le API.
+
+**Avvio con l'agente finto** (non servono LM Studio né l'agente vero; scenari scriptati):
+
+```
+docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
+```
+
+Poi apri `http://localhost:8080`. Provare scenari diversi: il formato dei messaggi che li attivano è nel mock (`app/backend/src/mock.rs`).
+
+**Avvio normale** (richiede l'agente vero, definito dagli altri ruoli, e LM Studio in esecuzione sull'host):
+
+```
+docker compose up --build
+```
+
+Se l'agente non c'è l'app parte lo stesso e mostra "Agente non raggiungibile" (CONS-06c). Le conversazioni stanno nel volume `app-data` e sopravvivono a `docker compose down`; `docker compose down -v` le cancella.
+
+**Variabili d'ambiente**: tutte facoltative, con i default elencati e commentati in [`.env.example`](.env.example) (copialo in `.env` per cambiarle): `APP_PORTA`, `DATABASE_URL`, `AGENTE_URL`, `TIMEOUT_CONNESSIONE_S`, `TIMEOUT_PRIMO_EVENTO_S`, `TIMEOUT_INATTIVITA_S`, `TIMEOUT_TOTALE_S`, `RUST_LOG`.
+
+**Formato di API ed eventi**: API dell'app e eventi SSE verso il browser in [`docs/agenti/specs/2026-11-24-applicazione-design.md`](docs/agenti/specs/2026-11-24-applicazione-design.md) (§7); formato tra app e agente in [`docs/agenti/contratti/contratto-app-agente.md`](docs/agenti/contratti/contratto-app-agente.md).
+
+**Test** (dalla root del repository):
+
+```
+cargo test --manifest-path app/backend/Cargo.toml
+npm --prefix app/frontend run test -- --run
+```
+
+Sulla macchina Windows dell'autore `cargo` deve girare dentro WSL, perché Smart App Control blocca i build script (vedi `app/AGENTS.md`):
+
+```
+wsl -d Ubuntu-24.04 -- bash -lc 'cd /mnt/c/Users/Ramon/Desktop/progetti/progetto_finale_Traccia4 && CARGO_TARGET_DIR=$HOME/cargo-target/traccia4 ~/.cargo/bin/cargo test --manifest-path app/backend/Cargo.toml'
+```
 
 ---
 

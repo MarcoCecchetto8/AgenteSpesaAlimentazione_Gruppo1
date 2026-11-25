@@ -1,0 +1,17 @@
+# Override per provare l'app SENZA agente vero né LM Studio: aggiunge l'agente
+# finto (scenari scriptati) e punta l'app verso di lui. Si usa insieme al file base:
+#   docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
+
+services:
+  mock-agente:
+    # Stessa immagine dell'app: contiene anche il binario /app/mock_agente.
+    build: ./app
+    command: ["/app/mock_agente"]
+    environment:
+      MOCK_PORTA: "8000"
+    restart: unless-stopped
+
+  app:
+    # Unisce (non sostituisce) le variabili del file base.
+    environment:
+      AGENTE_URL: http://mock-agente:8000
