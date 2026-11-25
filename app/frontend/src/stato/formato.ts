@@ -18,10 +18,21 @@ export function formattaDurata(ms: number): string {
 }
 
 // Riga che sostituisce la lista a risposta finita: "9 passaggi · 4 strumenti · 18,2 s".
-// La durata è la somma delle durate dei passaggi (quelli ancora aperti contano 0).
-export function rigaRiassunto(passaggi: { tipo: string; durata_ms: number | null }[]): string {
+// La durata è il tempo reale trascorso: dall'inizio del primo passaggio alla fine
+// dell'ultimo (`max(inizio + durata) - min(inizio)`). NON la somma delle durate:
+// il ragionamento resta aperto mentre girano gli strumenti e gli strumenti
+// paralleli si sovrappongono, quindi la somma conterebbe lo stesso tempo più volte.
+// I passaggi ancora aperti (senza durata) non entrano nel calcolo.
+export function rigaRiassunto(
+  passaggi: { tipo: string; inizio_ms: number; durata_ms: number | null }[],
+): string {
   const strumenti = passaggi.filter((p) => p.tipo === "strumento").length;
-  const durata = passaggi.reduce((somma, p) => somma + (p.durata_ms ?? 0), 0);
+  const chiusi = passaggi.filter((p) => p.durata_ms !== null);
+  const durata =
+    chiusi.length === 0
+      ? 0
+      : Math.max(...chiusi.map((p) => p.inizio_ms + (p.durata_ms ?? 0))) -
+        Math.min(...chiusi.map((p) => p.inizio_ms));
   const nPassaggi = `${passaggi.length} ${passaggi.length === 1 ? "passaggio" : "passaggi"}`;
   const nStrumenti = `${strumenti} ${strumenti === 1 ? "strumento" : "strumenti"}`;
   return `${nPassaggi} · ${nStrumenti} · ${formattaDurata(durata)}`;

@@ -34,6 +34,9 @@ export function SelettoreModello({ modelli, selezionato, agenteRaggiungibile, di
           {selezionato ?? "Scegli un modello"}
         </button>
         {!agenteRaggiungibile && <span className="avviso">Agente non raggiungibile</span>}
+        {/* Agente vivo ma elenco non ottenuto (tipicamente LM Studio spento): senza
+            questa nota il pulsante resterebbe spento senza spiegazione. */}
+        {agenteRaggiungibile && modelli === null && <span className="avviso">Elenco modelli non disponibile</span>}
       </div>
     );
   }

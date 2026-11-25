@@ -40,7 +40,7 @@ export function applicaEvento(m: MessaggioVista, e: EventoStream): MessaggioVist
         durata_ms: null,
         testo: d.tipo === "ragionamento" ? "" : null,
         strumento_nome: d.strumento_nome ?? null,
-        strumento_invocazione_id: null,
+        strumento_invocazione_id: d.strumento_invocazione_id ?? null,
         argomenti_json: d.argomenti === undefined ? null : JSON.stringify(d.argomenti),
         esito_json: null,
         // Il ragionamento in corso si vede subito, in streaming (ADR-006).

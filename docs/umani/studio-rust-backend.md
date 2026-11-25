@@ -79,7 +79,7 @@ Lo stesso schema vale per gli handler: restituiranno `Result<Json<...>, ErroreAp
 Due **trait** (interfacce) rendono tutto automatico:
 
 1. `impl IntoResponse for ErroreApp`: dice ad Axum come trasformare l'errore in risposta. Un `match` sceglie stato e codice, poi costruisce `{"errore": {"codice": ..., "messaggio": ...}}`.
-2. `impl From<sqlx::Error> for ErroreApp`: il `?` converte da solo un errore del database in `Interno`. Così nell'handler basta scrivere `query(...).fetch_all(&db).await?`.
+2. `impl From<sqlx::Error> for ErroreApp`: il `?` converte da solo un errore del database in `Interno` (il dettaglio tecnico va nei log, all'utente resta un testo fisso: "Errore interno del server."). Così nell'handler basta scrivere `query(...).fetch_all(&db).await?`.
 
 Un handler che restituisce `Err(ErroreApp::NonTrovato("...".into()))` produce quindi un `404` con il JSON giusto, senza codice ripetuto.
 

@@ -98,7 +98,7 @@ Il backend manda eventi SSE (vedi [[studio-streaming]]). `inviaMessaggio` li leg
 | `passaggio_inizio` / `passaggio_fine` (strumento) | stessa cosa; due strumenti in parallelo hanno id diversi e si chiudono ognuno per conto suo |
 | `testo_delta` | il testo si accoda al contenuto, che React ridisegna come Markdown |
 | `fonti`, `metriche` | si aggiungono le fonti, si riempiono modello, token/s e durata |
-| `fine` | lo stato diventa `completato` (o `errore`); la lista si comprime nella riga "N passaggi · M strumenti · durata" ([[adr-006-lista-passaggi]]) |
+| `fine` | lo stato diventa `completato` (o `errore`); la lista si comprime nella riga "N passaggi · M strumenti · durata" ([[adr-006-lista-passaggi]]). La durata è il tempo reale (`max(inizio+durata) − min(inizio)`), non la somma: il ragionamento resta aperto durante gli strumenti e gli strumenti paralleli si sovrappongono, quindi sommare conterebbe lo stesso tempo più volte |
 
 Un tipo di evento sconosciuto lascia il messaggio **identico** (`return m`): se il backend ne aggiunge uno nuovo, il frontend vecchio non si rompe. Alla fine il frontend ricarica la conversazione dal server, così i dati mostrati sono quelli definitivi.
 
@@ -158,3 +158,7 @@ I test ricreano questi gesti con `userEvent` (click, `keyboard("{Enter}")`, `key
 L'elenco dei modelli viene dall'agente. Se `GET /api/modelli` fallisce, lo stato ricorda `modelli = null` e `agenteRaggiungibile = false`: i selettori si spengono con "Agente non raggiungibile". Ma **non sappiamo** quali modelli esistano, quindi non possiamo dire che quello della conversazione sia sparito: l'invio resta abilitato e l'eventuale errore comparirà nella conversazione, come per ogni altro guasto. Le conversazioni restano consultabili. L'invio si blocca **solo** se l'elenco è stato ottenuto e il modello della conversazione non c'è ("modello non più disponibile"). Se la conversazione non ha nessun modello non si blocca nulla: ci pensa il backend con l'errore `nessun_modello`.
 
 > **Alla lavagna:** "Bloccare l'invio senza sapere se il modello esiste sarebbe una supposizione: preferiamo lasciare che sia il backend a dire la verità."
+
+## Autoscroll della chat
+
+`VistaChat` scorre in fondo a ogni aggiornamento dei messaggi (token in arrivo, ricarichi ogni 2 s), ma **solo se l'utente è già vicino al fondo** (entro 80 px, funzione pura `vicinoAlFondo` in `stato/scorrimento.ts`). Un riferimento (`useRef`) aggiornato da `onScroll` ricorda lo stato; così durante un turno lungo si può scorrere in alto per rileggere senza essere riportati giù. Quando l'utente invia un messaggio, o cambia conversazione, si torna sempre in fondo.

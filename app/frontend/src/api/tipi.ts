@@ -120,6 +120,7 @@ export type EventoStream =
         tipo: TipoPassaggio;
         inizio_ms: number;
         strumento_nome?: string;
+        strumento_invocazione_id?: string;
         argomenti?: unknown;
       };
     }

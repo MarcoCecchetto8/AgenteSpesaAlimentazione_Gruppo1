@@ -102,4 +102,11 @@ describe("SelettoreModello", () => {
     // Senza elenco non sappiamo se il modello esista: nessun avviso "non più disponibile".
     expect(screen.queryByText("modello non più disponibile")).toBeNull();
   });
+
+  it("agente raggiungibile ma elenco non ottenuto: spiega perché il pulsante è spento", () => {
+    mostra("qwen", null, true);
+    expect(screen.getByText("Elenco modelli non disponibile")).toBeInTheDocument();
+    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.queryByText("Agente non raggiungibile")).toBeNull();
+  });
 });

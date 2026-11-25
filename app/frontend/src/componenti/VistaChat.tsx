@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Conversazione, ModelloAgente } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
+import { vicinoAlFondo } from "../stato/scorrimento";
 import { CampoMessaggio } from "./CampoMessaggio";
 import { Intestazione } from "./Intestazione";
 import { MessaggioAssistente } from "./MessaggioAssistente";
@@ -27,10 +28,24 @@ export function VistaChat({
   messaggi, generazioneAttiva, inStreaming, interrotta, suInvia,
 }: Props) {
   const fondo = useRef<HTMLDivElement>(null);
-  // Scorre in fondo a ogni cambiamento dei messaggi (scrollIntoView non esiste in jsdom).
+  // Ricordiamo (senza ridisegnare) se l'utente è vicino al fondo: se ha scorso in
+  // alto per rileggere, token e ricaricamenti non devono riportarlo giù.
+  const vicinoFondo = useRef(true);
+  // Cambiando conversazione si riparte dal fondo.
   useEffect(() => {
-    fondo.current?.scrollIntoView?.({ block: "end" });
+    vicinoFondo.current = true;
+  }, [conversazioneId]);
+  // Scorre in fondo a ogni cambiamento dei messaggi, ma solo se l'utente è in fondo
+  // (scrollIntoView non esiste in jsdom).
+  useEffect(() => {
+    if (vicinoFondo.current) fondo.current?.scrollIntoView?.({ block: "end" });
   }, [messaggi]);
+
+  // Quando l'utente invia, vuole vedere la propria domanda e la risposta: si torna in fondo.
+  function invia(testo: string) {
+    vicinoFondo.current = true;
+    suInvia(testo);
+  }
 
   const altrove = generazioneAttiva !== null && generazioneAttiva !== conversazioneId;
   const qui = generazioneAttiva === conversazioneId;
@@ -53,7 +68,7 @@ export function VistaChat({
         onCambiaModello={onCambiaModello}
         onCambiaLivello={onCambiaLivello}
       />
-      <div className="messaggi">
+      <div className="messaggi" onScroll={(e) => (vicinoFondo.current = vicinoAlFondo(e.currentTarget))}>
         {messaggi.map((m, i) =>
           m.ruolo === "utente" ? (
             <MessaggioUtente key={m.id} messaggio={m} />
@@ -69,7 +84,7 @@ export function VistaChat({
         <div ref={fondo} />
       </div>
       <CampoMessaggio
-        onInvia={suInvia}
+        onInvia={invia}
         disabilitato={altrove || qui || modelloAssente}
         inAttesa={qui}
         motivo={

@@ -31,6 +31,11 @@ describe("applicaEvento", () => {
     expect(m.passaggi[0]).toMatchObject({ id: "p1", stato: "in_corso", espanso: true });
   });
 
+  it("conserva l'id di invocazione dello strumento", () => {
+    const m = applica(vuoto(), inizio("p1", "strumento", { strumento_invocazione_id: "inv-1" }));
+    expect(m.passaggi[0].strumento_invocazione_id).toBe("inv-1");
+  });
+
   it("accoda il delta al passaggio con quell'id", () => {
     const m = applica(
       vuoto(),
