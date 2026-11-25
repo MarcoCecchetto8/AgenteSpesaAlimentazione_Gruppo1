@@ -49,7 +49,12 @@ export function VoceConversazione({ conversazione, aperta, suApri, suRinomina, s
 
   function suTasto(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") void salva();
-    if (e.key === "Escape") setInRinomina(false); // annulla senza salvare
+    if (e.key === "Escape") {
+      // Annulla senza salvare. stopPropagation: su telefono il pannello ascolta Esc sulla
+      // finestra; senza questo stop lo stesso Esc chiuderebbe anche il pannello.
+      e.stopPropagation();
+      setInRinomina(false);
+    }
   }
 
   function conferma() {

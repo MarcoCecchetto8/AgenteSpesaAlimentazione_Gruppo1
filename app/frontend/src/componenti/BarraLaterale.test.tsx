@@ -82,4 +82,15 @@ describe("BarraLaterale", () => {
     mostra(true);
     expect(screen.getByRole("button", { name: /Nuova conversazione/ })).toHaveFocus();
   });
+
+  it("Esc nel campo di rinomina annulla la rinomina senza chiudere il pannello", async () => {
+    const suChiudi = vi.fn();
+    mostra(true, suChiudi);
+    await userEvent.click(screen.getAllByLabelText("Menu conversazione")[0]);
+    await userEvent.click(screen.getByText("Rinomina"));
+    expect(screen.getByLabelText("Nuovo titolo")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByLabelText("Nuovo titolo")).toBeNull();
+    expect(suChiudi).not.toHaveBeenCalled();
+  });
 });

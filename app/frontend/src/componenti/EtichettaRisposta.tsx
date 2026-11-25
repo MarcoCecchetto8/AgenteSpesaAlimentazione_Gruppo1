@@ -14,8 +14,10 @@ export function EtichettaRisposta({ messaggio: m }: { messaggio: MessaggioVista 
   if (m.token_al_secondo !== null) velocita.push(`${m.token_al_secondo.toFixed(1).replace(".", ",")} token/s`);
 
   return (
-    <aside className="etichetta" aria-label="Etichetta della risposta">
-      <h3>Etichetta della risposta</h3>
+    // <section> con il titolo collegato da aria-labelledby: ogni risposta ha la sua etichetta,
+    // e con <aside> avremmo decine di landmark "complementary" identici. L'id è unico per messaggio.
+    <section className="etichetta" aria-labelledby={`etichetta-${m.id}`}>
+      <h3 id={`etichetta-${m.id}`}>Etichetta della risposta</h3>
       {strumenti > 0 && (
         <div className="riga riga-principale">
           <span>Strumenti usati</span>
@@ -64,6 +66,6 @@ export function EtichettaRisposta({ messaggio: m }: { messaggio: MessaggioVista 
           <span>{formattaDurata(m.durata_ms)}</span>
         </div>
       )}
-    </aside>
+    </section>
   );
 }

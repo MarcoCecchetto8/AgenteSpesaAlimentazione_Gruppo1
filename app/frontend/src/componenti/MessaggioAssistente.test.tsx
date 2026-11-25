@@ -150,4 +150,27 @@ describe("MessaggioAssistente", () => {
     render(<MessaggioAssistente messaggio={messaggio({ contenuto: "| a | b |\n|---|---|\n| 1 | 2 |" })} />);
     expect(screen.getByRole("table").parentElement).toHaveClass("tabella-scorrevole");
   });
+  // L'icona della riga riassuntiva dice lo stato della risposta: lavoro, errore o fatto.
+  it("riga riassuntiva: rotellina in corso, ✗ in errore, ✓ solo a risposta completata", () => {
+    const riassunto = (container: HTMLElement) => container.querySelector(".riassunto") as HTMLElement;
+    const { container, rerender } = render(
+      <MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />,
+    );
+    expect(riassunto(container).querySelector(".spinner")).not.toBeNull();
+    expect(riassunto(container)).not.toHaveTextContent("✓");
+
+    rerender(<MessaggioAssistente messaggio={messaggio({ stato: "errore", passaggi: [strumento] })} />);
+    expect(riassunto(container)).toHaveTextContent("✗");
+    expect(riassunto(container).querySelector(".spinner")).toBeNull();
+
+    rerender(<MessaggioAssistente messaggio={messaggio({ stato: "completato", passaggi: [strumento] })} />);
+    expect(riassunto(container)).toHaveTextContent("✓");
+    expect(riassunto(container).querySelector(".spinner")).toBeNull();
+  });
+
+  it("l'etichetta è una sezione col titolo collegato, non un landmark complementary", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ modello_id: "qwen" })} />);
+    expect(screen.getByRole("region", { name: "Etichetta della risposta" })).toBeInTheDocument();
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
 });
