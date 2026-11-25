@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icona } from "./Icona";
 
 interface Props {
   onInvia: (testo: string) => void;
@@ -21,8 +22,9 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
   return (
     <div className="campo-messaggio">
       {inAttesa && (
+        // La rotellina è solo decorazione: lo screen reader legge il testo dello status.
         <p className="attesa" role="status">
-          ⏳ Elaborazione in corso…
+          <span className="spinner" aria-hidden="true" /> Elaborazione in corso…
         </p>
       )}
       {motivo !== undefined && <p className="motivo-disabilitato">{motivo}</p>}
@@ -42,7 +44,7 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
         />
         {/* Pulsante a icona: il nome per screen reader sta in aria-label, la freccia è decorativa. */}
         <button onClick={invia} disabled={disabilitato} aria-label="Invia">
-          <span aria-hidden="true">↑</span>
+          <Icona nome="invio" />
         </button>
       </div>
     </div>

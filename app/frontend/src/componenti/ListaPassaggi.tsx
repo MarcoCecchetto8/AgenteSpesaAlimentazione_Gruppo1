@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { argomentoPrincipale, formattaDurata, jsonLeggibile, rigaRiassunto } from "../stato/formato";
 import type { PassaggioVista } from "../stato/messaggi";
+import { Icona } from "./Icona";
 
 interface Props {
   passaggi: PassaggioVista[];
@@ -24,8 +25,6 @@ function etichetta(p: PassaggioVista): string {
     }
   }
 }
-
-const SIMBOLO = { ok: "✓", errore: "✗" };
 
 // Cronometro del passaggio in corso: si ridisegna 5 volte al secondo.
 // inizio_ms è l'istante di inizio (ms epoch) preso dall'orologio dell'agente: se
@@ -53,18 +52,22 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
   return (
     <div className={`lista-passaggi${inCorso ? " in-corso" : ""}`}>
       {/* aria-expanded dice agli screen reader se l'elenco è aperto; l'icona a sinistra è solo
-          decorativa e mostra lo stato a chi vede: rotellina mentre si genera, ✗ se è finita
+          decorativa e mostra lo stato a chi vede: rotellina mentre si genera, croce se è finita
           male, cerchio con la spunta solo a risposta completata. */}
       <button className="riassunto" aria-expanded={aperta} onClick={() => setListaAperta(!aperta)}>
         {inCorso ? (
           <span className="spinner" aria-hidden="true" />
         ) : inErrore ? (
-          <span className="errore-riassunto" aria-hidden="true">✗</span>
+          <span className="errore-riassunto">
+            <Icona nome="croce" />
+          </span>
         ) : (
-          <span className="spunta" aria-hidden="true">✓</span>
+          <span className="spunta">
+            <Icona nome="spunta" />
+          </span>
         )}
         <span>{rigaRiassunto(passaggi)}</span>
-        <span className="freccia" aria-hidden="true">{aperta ? "▾" : "▸"}</span>
+        <Icona nome={aperta ? "freccia-giu" : "freccia-destra"} />
       </button>
       {aperta && (
         <ul>
@@ -76,8 +79,8 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
                   {p.stato === "in_corso" ? (
                     <span className="spinner" role="img" aria-label="in corso" />
                   ) : (
-                    <span>{SIMBOLO[p.stato]}</span>
-                  )}{" "}
+                    <Icona nome={p.stato === "ok" ? "spunta" : "croce"} />
+                  )}
                   <span>{etichetta(p)}</span>
                   {p.stato === "in_corso" ? (
                     <Cronometro inizioMs={p.inizio_ms} />
@@ -93,7 +96,8 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
               "Scrittura risposta" è atteso, in grigio, finché non inizia. */}
           {inCorso && !passaggi.some((p) => p.tipo === "scrittura") && (
             <li className="passaggio passaggio-atteso">
-              <span>○</span> <span>Scrittura risposta</span>
+              <Icona nome="cerchio" />
+              <span>Scrittura risposta</span>
             </li>
           )}
         </ul>

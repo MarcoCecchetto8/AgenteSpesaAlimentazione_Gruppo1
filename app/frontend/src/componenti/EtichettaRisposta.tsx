@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { MessaggioVista } from "../stato/messaggi";
 import { descriviFonte, etichettaLivello, formattaDurata } from "../stato/formato";
 
@@ -14,10 +15,12 @@ export function EtichettaRisposta({ messaggio: m }: { messaggio: MessaggioVista 
   if (m.token_al_secondo !== null) velocita.push(`${m.token_al_secondo.toFixed(1).replace(".", ",")} token/s`);
 
   return (
-    // <section> con il titolo collegato da aria-labelledby: ogni risposta ha la sua etichetta,
-    // e con <aside> avremmo decine di landmark "complementary" identici. L'id è unico per messaggio.
-    <section className="etichetta" aria-labelledby={`etichetta-${m.id}`}>
-      <h3 id={`etichetta-${m.id}`}>Etichetta della risposta</h3>
+    // <section> senza nome: con aria-labelledby diventerebbe un landmark "region" (e un <aside>
+    // un "complementary"). In una conversazione lunga avremmo decine di landmark identici, uno
+    // per risposta, e la navigazione per landmark non servirebbe più. Basta il titolo <h3>:
+    // chi usa lo screen reader trova l'etichetta saltando di titolo in titolo.
+    <section className="etichetta">
+      <h3>Etichetta della risposta</h3>
       {strumenti > 0 && (
         <div className="riga riga-principale">
           <span>Strumenti usati</span>
@@ -57,7 +60,16 @@ export function EtichettaRisposta({ messaggio: m }: { messaggio: MessaggioVista 
       {velocita.length > 0 && (
         <div className="riga riga-figlia">
           <span>Primo token · velocità</span>
-          <span>{velocita.join(" · ")}</span>
+          {/* Ogni valore con la sua unità in uno span che non va a capo ("5,7 s", "12,9 token/s"):
+              su telefono si va a capo tra un valore e l'altro, mai tra il numero e l'unità. */}
+          <span>
+            {velocita.map((parte, i) => (
+              <Fragment key={i}>
+                {i > 0 && " · "}
+                <span className="parte-valore">{parte}</span>
+              </Fragment>
+            ))}
+          </span>
         </div>
       )}
       {m.durata_ms !== null && (

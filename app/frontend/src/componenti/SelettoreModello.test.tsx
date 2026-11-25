@@ -63,6 +63,21 @@ describe("SelettoreModello", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("la pillola ha la freccia in SVG, non il carattere ▾", () => {
+    mostra("qwen");
+    const pillola = screen.getByRole("button", { name: "Qwen 3" });
+    expect(pillola).toHaveClass("pillola");
+    expect(pillola.textContent).not.toContain("▾");
+    expect(pillola.querySelector("svg.icona-freccia-giu")).not.toBeNull();
+  });
+
+  it("il modello selezionato nell'elenco ha la spunta, gli altri no", async () => {
+    mostra("qwen");
+    await apri();
+    expect(screen.getByRole("option", { name: /Qwen 3/ }).querySelector(".icona-spunta")).not.toBeNull();
+    expect(screen.getByRole("option", { name: /Llama 3/ }).querySelector(".icona-spunta")).toBeNull();
+  });
+
   it("Esc chiude la lista", async () => {
     mostra("qwen");
     await apri();
@@ -126,5 +141,16 @@ describe("SelettoreRagionamento", () => {
     expect(screen.getByRole("option", { name: "spento" })).toHaveValue("off");
     await userEvent.selectOptions(screen.getByRole("combobox"), "spento");
     expect(onCambia).toHaveBeenCalledWith("off");
+  });
+
+  // Pillola gemella di quella del modello: la scritta "Ragionamento" sta dentro, ed è il nome del select.
+  it("è una pillola con la scritta dentro e il select etichettato", () => {
+    render(
+      <SelettoreRagionamento ragionamento={{ livelli: ["off", "on"], predefinito: "on" }} valore="on" onCambia={() => {}} />,
+    );
+    const select = screen.getByRole("combobox", { name: /Ragionamento/ });
+    const pillola = select.closest("label") as HTMLElement;
+    expect(pillola).toHaveClass("pillola");
+    expect(pillola.querySelector("svg.icona-freccia-giu")).not.toBeNull();
   });
 });

@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+
+export type NomeIcona =
+  | "spunta"
+  | "croce"
+  | "cerchio" // passaggio atteso
+  | "freccia-giu" // elenco aperto / menu a tendina
+  | "freccia-destra" // elenco chiuso
+  | "puntini" // menu della voce
+  | "piu"
+  | "invio" // freccia in su
+  | "menu"; // tre linee
+
+// Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
+// quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
+// Un SVG è uguale ovunque, e tutte le icone hanno lo stesso tratto: 2px, estremi arrotondati.
+// Il colore è currentColor: l'icona prende il colore del testo intorno.
+const DISEGNI: Record<NomeIcona, ReactNode> = {
+  spunta: <path d="M4.5 10.5l3.5 3.5 7.5-8" />,
+  croce: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />,
+  cerchio: <circle cx="10" cy="10" r="5.5" />,
+  "freccia-giu": <path d="M6 8l4 4 4-4" />,
+  "freccia-destra": <path d="M8 6l4 4-4 4" />,
+  // Cerchietti di raggio 1 con tratto 2: diventano pallini pieni di 4px.
+  puntini: (
+    <>
+      <circle cx="4.5" cy="10" r="1" />
+      <circle cx="10" cy="10" r="1" />
+      <circle cx="15.5" cy="10" r="1" />
+    </>
+  ),
+  piu: <path d="M10 4.5v11M4.5 10h11" />,
+  invio: <path d="M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5" />,
+  menu: <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />,
+};
+
+// Icona decorativa: aria-hidden la nasconde agli screen reader (il nome lo dà il pulsante
+// con aria-label o il testo accanto) e focusable="false" evita che prenda il fuoco col Tab.
+export function Icona({ nome }: { nome: NomeIcona }) {
+  return (
+    <svg
+      className={`icona icona-${nome}`}
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {DISEGNI[nome]}
+    </svg>
+  );
+}

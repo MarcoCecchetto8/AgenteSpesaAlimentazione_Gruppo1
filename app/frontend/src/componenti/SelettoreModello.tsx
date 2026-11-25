@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ModelloAgente } from "../api/tipi";
+import { Icona } from "./Icona";
 
 const TESTO_SENZA_STRUMENTI =
   "Disattivato: il modello non supporta il tool calling, necessario per cercare prodotti e linee guida.";
@@ -30,8 +31,8 @@ export function SelettoreModello({ modelli, selezionato, agenteRaggiungibile, di
   if (!agenteRaggiungibile || modelli === null) {
     return (
       <div className="selettore-modello">
-        <button type="button" disabled>
-          {selezionato ?? "Scegli un modello"}
+        <button type="button" className="pillola" disabled>
+          <span className="troncato">{selezionato ?? "Scegli un modello"}</span>
         </button>
         {!agenteRaggiungibile && <span className="avviso">Agente non raggiungibile</span>}
         {/* Agente vivo ma elenco non ottenuto (tipicamente LM Studio spento): senza
@@ -63,14 +64,17 @@ export function SelettoreModello({ modelli, selezionato, agenteRaggiungibile, di
   return (
     // Esc chiude la lista da qualunque elemento interno (tastiera, requisito di accessibilità).
     <div className="selettore-modello" onKeyDown={(e) => e.key === "Escape" && chiudi()}>
+      {/* Il testo sta in uno span .troncato: così il "…" taglia il nome lungo e la freccia resta visibile. */}
       <button
         type="button"
+        className="pillola"
         aria-haspopup="listbox"
         aria-expanded={aperta}
         disabled={disabilitato}
         onClick={() => (aperta ? chiudi() : setAperta(true))}
       >
-        {etichetta} ▾
+        <span className="troncato">{etichetta}</span>
+        <Icona nome="freccia-giu" />
       </button>
       {assente && <span className="avviso">modello non più disponibile</span>}
       {/* Con la lista chiusa l'avviso "non in memoria" sta sotto il modello scelto;
@@ -94,8 +98,13 @@ export function SelettoreModello({ modelli, selezionato, agenteRaggiungibile, di
                 }
               }}
             >
-              {m.nome}
-              {!m.caricato && <small> {TESTO_NON_CARICATO}</small>}
+              {/* Il modello scelto ha spunta, grassetto e fondo farina: si riconosce anche dal proiettore.
+                  Lo spazio della spunta c'è sempre, così i nomi restano allineati. */}
+              <span className="opzione-segno">{m.id === selezionato && <Icona nome="spunta" />}</span>
+              <span>
+                {m.nome}
+                {!m.caricato && <small> {TESTO_NON_CARICATO}</small>}
+              </span>
             </li>
           ))}
         </ul>

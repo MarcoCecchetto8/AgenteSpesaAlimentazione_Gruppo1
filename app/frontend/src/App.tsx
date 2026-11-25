@@ -11,6 +11,7 @@ import {
   salute,
 } from "./api/client";
 import { BarraLaterale } from "./componenti/BarraLaterale";
+import { Icona } from "./componenti/Icona";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
 
@@ -214,6 +215,7 @@ export default function App() {
       <BarraLaterale
         conversazioni={stato.conversazioni}
         apertaId={apertaId}
+        modelli={stato.modelli}
         aperta={barraAperta}
         suChiudi={() => setBarraAperta(false)}
         suNuova={() => void nuova()}
@@ -232,16 +234,14 @@ export default function App() {
           aria-expanded={barraAperta}
           onClick={() => setBarraAperta(true)}
         >
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Icona nome="menu" />
         </button>
         {stato.errore !== null && (
           // Si chiude con la "x": è la soluzione più semplice e l'utente decide quando.
           <p className="errore-globale">
-            {stato.errore}{" "}
+            <span>{stato.errore}</span>
             <button aria-label="Chiudi errore" onClick={() => dispatch({ tipo: "errore", messaggio: null })}>
-              ×
+              <Icona nome="croce" />
             </button>
           </p>
         )}

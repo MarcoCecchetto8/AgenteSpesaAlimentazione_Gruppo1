@@ -1,10 +1,13 @@
 import { useState } from "react";
 import type { ConversazioneSintesi } from "../api/tipi";
 import { oraBreve } from "../stato/formato";
+import { Icona } from "./Icona";
 
 interface Props {
   conversazione: ConversazioneSintesi;
   aperta: boolean;
+  // Nome leggibile del modello (es. "Gemma 4 E2B"), o l'id se l'elenco modelli non lo conosce.
+  nomeModello: string | null;
   suApri: () => void;
   // Restituisce una promessa: se fallisce (es. 422) mostriamo il messaggio nella voce.
   suRinomina: (titolo: string) => Promise<void>;
@@ -20,7 +23,7 @@ export function validaTitolo(titolo: string): string | null {
   return null;
 }
 
-export function VoceConversazione({ conversazione, aperta, suApri, suRinomina, suElimina }: Props) {
+export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, suRinomina, suElimina }: Props) {
   const [menuAperto, setMenuAperto] = useState(false);
   const [inRinomina, setInRinomina] = useState(false);
   const [bozza, setBozza] = useState(conversazione.titolo);
@@ -83,7 +86,7 @@ export function VoceConversazione({ conversazione, aperta, suApri, suRinomina, s
         <span className="troncato">{conversazione.titolo}</span>
         <small className="troncato">
           {oraBreve(conversazione.aggiornata_il)}
-          {conversazione.modello_id ? ` · ${conversazione.modello_id}` : ""}
+          {nomeModello ? ` · ${nomeModello}` : ""}
         </small>
       </button>
       <button
@@ -91,7 +94,7 @@ export function VoceConversazione({ conversazione, aperta, suApri, suRinomina, s
         aria-label="Menu conversazione"
         onClick={() => setMenuAperto(!menuAperto)}
       >
-        ⋯
+        <Icona nome="puntini" />
       </button>
       {menuAperto && (
         <div className="voce-menu">

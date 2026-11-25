@@ -39,6 +39,20 @@ describe("CampoMessaggio", () => {
     expect(pulsante.textContent).not.toBe("Invia");
   });
 
+  it("il pulsante di invio disegna la freccia in SVG, non con un carattere", () => {
+    mostra();
+    const pulsante = screen.getByRole("button", { name: "Invia" });
+    expect(pulsante.querySelector("svg.icona-invio")).not.toBeNull();
+    expect(pulsante.textContent).toBe("");
+  });
+
+  it("in attesa: rotellina e testo, senza emoji", () => {
+    render(<CampoMessaggio onInvia={() => {}} inAttesa />);
+    const attesa = screen.getByRole("status");
+    expect(attesa.textContent?.trim()).toBe("Elaborazione in corso…");
+    expect(attesa.querySelector(".spinner")).not.toBeNull();
+  });
+
   it("solo spazi: non invia", async () => {
     const inviati = mostra();
     await userEvent.type(screen.getByRole("textbox"), "   {Enter}");

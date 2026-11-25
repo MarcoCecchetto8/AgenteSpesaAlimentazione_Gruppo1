@@ -151,26 +151,43 @@ describe("MessaggioAssistente", () => {
     expect(screen.getByRole("table").parentElement).toHaveClass("tabella-scorrevole");
   });
   // L'icona della riga riassuntiva dice lo stato della risposta: lavoro, errore o fatto.
-  it("riga riassuntiva: rotellina in corso, ✗ in errore, ✓ solo a risposta completata", () => {
+  it("riga riassuntiva: rotellina in corso, croce in errore, spunta solo a risposta completata", () => {
     const riassunto = (container: HTMLElement) => container.querySelector(".riassunto") as HTMLElement;
     const { container, rerender } = render(
       <MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />,
     );
     expect(riassunto(container).querySelector(".spinner")).not.toBeNull();
-    expect(riassunto(container)).not.toHaveTextContent("✓");
+    expect(riassunto(container).querySelector(".icona-spunta")).toBeNull();
 
     rerender(<MessaggioAssistente messaggio={messaggio({ stato: "errore", passaggi: [strumento] })} />);
-    expect(riassunto(container)).toHaveTextContent("✗");
+    expect(riassunto(container).querySelector(".icona-croce")).not.toBeNull();
     expect(riassunto(container).querySelector(".spinner")).toBeNull();
 
     rerender(<MessaggioAssistente messaggio={messaggio({ stato: "completato", passaggi: [strumento] })} />);
-    expect(riassunto(container)).toHaveTextContent("✓");
+    expect(riassunto(container).querySelector(".icona-spunta")).not.toBeNull();
     expect(riassunto(container).querySelector(".spinner")).toBeNull();
   });
 
-  it("l'etichetta è una sezione col titolo collegato, non un landmark complementary", () => {
+  it("niente simboli di testo nei passaggi: solo icone SVG", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ stato: "errore", passaggi: [strumento] })} />,
+    );
+    expect(container.querySelector(".lista-passaggi")?.textContent).not.toMatch(/[✓✗○▸▾]/);
+    expect(container.querySelector(".passaggio .icona-spunta")).not.toBeNull();
+  });
+
+  // Un <section> con nome diventa un landmark "region": con una risposta lunga ce ne sarebbero
+  // decine, tutti uguali. Il titolo resta, ma la sezione non è più un punto di riferimento.
+  it("l'etichetta ha il titolo ma non è un landmark", () => {
     render(<MessaggioAssistente messaggio={messaggio({ modello_id: "qwen" })} />);
-    expect(screen.getByRole("region", { name: "Etichetta della risposta" })).toBeInTheDocument();
+    expect(screen.getByText("Etichetta della risposta")).toBeInTheDocument();
+    expect(screen.queryByRole("region")).toBeNull();
     expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("primo token e velocità: ogni valore con la sua unità resta unito", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ modello_id: "gemma", ttft_ms: 5700, token_al_secondo: 12.9 })} />);
+    expect(screen.getByText("5,7 s")).toHaveClass("parte-valore");
+    expect(screen.getByText("12,9 token/s")).toHaveClass("parte-valore");
   });
 });
