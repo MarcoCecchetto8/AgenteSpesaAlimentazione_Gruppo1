@@ -1,0 +1,4 @@
+# Liste di valutazione congelate e loro impronte: sempre LF, cosi' le SHA-256 restano verificabili
+eval_queries.json text eol=lf
+eval_extra.json text eol=lf
+liste-congelate.sha256 text eol=lf
