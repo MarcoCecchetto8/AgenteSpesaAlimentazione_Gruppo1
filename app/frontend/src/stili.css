@@ -71,3 +71,18 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .passaggio-atteso { color: #9ca3af; padding: 2px 0; }
 .cronometro { color: #6b7280; }
+
+/* Intestazione e selettori (ADR-004) */
+.intestazione { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #d1d5db; padding-bottom: 8px; margin-bottom: 8px; }
+.intestazione h2 { flex: 1; margin: 0; font-size: 1.1rem; min-width: 8rem; }
+.selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.selettore-modello > button { font: inherit; padding: 6px 10px; background: white; border: 1px solid #9ca3af; border-radius: 6px; cursor: pointer; }
+.selettore-modello > button:disabled { cursor: not-allowed; color: #9ca3af; }
+.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 2; margin: 4px 0 0; padding: 4px; list-style: none; min-width: 16rem; background: white; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.opzione { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.opzione:hover, .opzione:focus { background: #dbeafe; }
+.opzione[aria-selected="true"] { font-weight: 600; }
+.opzione-disattivata { opacity: 0.5; cursor: not-allowed; }
+.opzione small, .selettore-modello .nota { display: block; color: #6b7280; font-size: 0.8rem; }
+.selettore-modello .avviso { color: #b91c1c; font-size: 0.85rem; margin: 0; }
+.selettore-ragionamento select { font: inherit; padding: 4px; }

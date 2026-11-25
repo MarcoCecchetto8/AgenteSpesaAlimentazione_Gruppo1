@@ -25,8 +25,8 @@ export default function App() {
   // Il controllore per interrompere la lettura dello stream in corso.
   const controllore = useRef<AbortController | null>(null);
 
-  // All'avvio: elenco, stato del backend (c'è una generazione attiva?) e modelli.
-  // Le tre chiamate sono indipendenti: se una fallisce le altre contano lo stesso.
+  // All'avvio: elenco e stato del backend (c'è una generazione attiva?).
+  // Le due chiamate sono indipendenti: se una fallisce l'altra conta lo stesso.
   useEffect(() => {
     elencoConversazioni()
       .then((conversazioni) => dispatch({ tipo: "elenco_caricato", conversazioni }))
@@ -36,10 +36,20 @@ export default function App() {
         dispatch({ tipo: "salute", generazioneAttiva: s.generazione_attiva, agenteRaggiungibile: s.agente === "ok" }),
       )
       .catch(() => {});
-    elencoModelli()
-      .then((modelli) => dispatch({ tipo: "modelli", modelli }))
-      .catch(() => {}); // agente giù: la lista resta vuota, la chat è usabile lo stesso
   }, []);
+
+  // Elenco modelli: all'avvio (apertaId è null) e a ogni cambio di conversazione, così
+  // se in LM Studio è cambiato qualcosa lo vediamo (design §9). Se fallisce (502, rete)
+  // l'agente è giù: selettori spenti, ma la chat resta usabile.
+  useEffect(() => {
+    let ancoraAperta = true;
+    elencoModelli()
+      .then((modelli) => ancoraAperta && dispatch({ tipo: "modelli", modelli }))
+      .catch(() => ancoraAperta && dispatch({ tipo: "modelli_non_ottenuti" }));
+    return () => {
+      ancoraAperta = false;
+    };
+  }, [apertaId]);
 
   // Quando cambia la conversazione aperta: si legge il suo contenuto e si
   // interrompe l'eventuale stream della precedente (il backend prosegue e salva).
@@ -97,6 +107,33 @@ export default function App() {
   async function rinomina(id: string, titolo: string) {
     const aggiornata = await modificaConversazione(id, { titolo });
     dispatch({ tipo: "rinominata", id, titolo: aggiornata.titolo });
+  }
+
+  // Cambio di modello: PATCH immediato (vale dal messaggio successivo). Si imposta anche il
+  // livello predefinito del nuovo modello, o si azzera se non ragiona. Lo stato si aggiorna
+  // con la risposta del server, non con un valore calcolato prima dell'await.
+  async function cambiaModello(modelloId: string) {
+    if (apertaId === null) return;
+    const nuovo = stato.modelli?.find((m) => m.id === modelloId);
+    try {
+      const c = await modificaConversazione(apertaId, {
+        modello_id: modelloId,
+        livello_ragionamento: nuovo?.ragionamento?.predefinito ?? null,
+      });
+      dispatch({ tipo: "conversazione_modificata", conversazione: c });
+    } catch (e) {
+      dispatch({ tipo: "errore", messaggio: (e as Error).message });
+    }
+  }
+
+  async function cambiaLivello(livello: string) {
+    if (apertaId === null) return;
+    try {
+      const c = await modificaConversazione(apertaId, { livello_ragionamento: livello });
+      dispatch({ tipo: "conversazione_modificata", conversazione: c });
+    } catch (e) {
+      dispatch({ tipo: "errore", messaggio: (e as Error).message });
+    }
   }
 
   async function elimina(id: string) {
@@ -186,6 +223,12 @@ export default function App() {
         ) : (
           <VistaChat
             conversazioneId={apertaId}
+            titolo={stato.conversazioni.find((c) => c.id === apertaId)?.titolo ?? ""}
+            conversazione={stato.conversazioneAperta}
+            modelli={stato.modelli}
+            agenteRaggiungibile={stato.agenteRaggiungibile}
+            onCambiaModello={(id) => void cambiaModello(id)}
+            onCambiaLivello={(livello) => void cambiaLivello(livello)}
             messaggi={stato.messaggi}
             generazioneAttiva={generazioneAttiva}
             inStreaming={inStreaming}

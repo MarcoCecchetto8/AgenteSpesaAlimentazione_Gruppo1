@@ -1,26 +1,33 @@
 ---
 tags: [studio, frontend, react, sse, umani]
 stato: bozza
-aggiornato: 2026-11-24
+aggiornato: 2026-11-25
 ---
 
-# Studio: il frontend React (tappe 8 e 9)
+# Studio: il frontend React (tappe 8, 9 e 10)
 
-Cosa fanno queste tappe: la parte che vedi nel browser, con la barra laterale delle conversazioni (tappa 8), la chat in streaming con la lista dei passaggi (tappa 9, sezioni 6-9), e il codice che parla con il backend. Il design completo è in [[2026-11-24-applicazione-design]] (§10); per lo streaming lato Rust vedi [[studio-streaming]]; i termini nuovi sono nel [[glossario]].
+Cosa fanno queste tappe: la parte che vedi nel browser, con la barra laterale delle conversazioni (tappa 8), la chat in streaming con la lista dei passaggi (tappa 9, sezioni 6-10), i selettori di modello e ragionamento (tappa 10, sezione 11) e il codice che parla con il backend. Il design completo è in [[2026-11-24-applicazione-design]] (§10); per lo streaming lato Rust vedi [[studio-streaming]]; i termini nuovi sono nel [[glossario]].
 
 ## 1. Componenti React e stato
 
-Un **componente** è una funzione che riceve dei dati (le *props*) e restituisce ciò che va disegnato. Noi ne abbiamo tre:
+Un **componente** è una funzione che riceve dei dati (le *props*) e restituisce ciò che va disegnato. La struttura attuale:
 
-- `App` — contiene lo **stato** (elenco conversazioni, quale è aperta) e le funzioni che lo cambiano;
-- `BarraLaterale` — disegna il pulsante e l'elenco, non decide nulla;
-- `VoceConversazione` — una riga dell'elenco, con il suo menu e il campo di rinomina.
+- `App` — contiene lo **stato** (con `useReducer`, vedi sezione 6) e gli *effetti* che chiamano il backend;
+- `BarraLaterale` e `VoceConversazione` — il pulsante, l'elenco e la riga con menu e rinomina;
+- `VistaChat` — la conversazione aperta: `Intestazione` (titolo e selettori), i messaggi (`MessaggioUtente`, `MessaggioAssistente` con `ListaPassaggi`, `Fonti`, `Metriche`) e `CampoMessaggio`.
 
-Lo **stato** si crea con `useState`: React ridisegna il componente ogni volta che lo cambi.
+Lo **stato** è ciò che React ricorda tra un disegno e l'altro: quando cambia, React ridisegna. Nei primi componenti bastava `useState`:
 
 ```tsx
 const [conversazioni, setConversazioni] = useState<ConversazioneSintesi[]>([]);
-const [apertaId, setApertaId] = useState<string | null>(null);
+```
+
+Con molti pezzi di stato che cambiano insieme siamo passati a `useReducer` (sezione 6). `useEffect` esegue codice "a lato" del disegno, per esempio caricare l'elenco una volta sola all'avvio (l'array vuoto `[]` significa "una volta"):
+
+```tsx
+useEffect(() => {
+  elencoConversazioni().then((c) => dispatch({ tipo: "elenco_caricato", conversazioni: c }));
+}, []);
 ```
 
 I dati scendono con le props, le azioni salgono con le funzioni: `BarraLaterale` non sa *come* si elimina, chiama `suElimina(id)` e `App` fa il lavoro. Così ogni pezzo è piccolo e spiegabile.
@@ -131,3 +138,33 @@ Lo stato "generazione in corso" è **globale**: nelle altre conversazioni il cam
 ## 10. Cronometro e passaggio "atteso" nella lista
 
 Nella lista dei passaggi ([[adr-006-lista-passaggi]]) il passaggio in corso ha un indicatore che gira (solo CSS: `@keyframes`) e un **cronometro**: un piccolo componente che con `setInterval` si ridisegna 5 volte al secondo e mostra `adesso - inizio_ms`, portato a 0 se gli orologi non coincidono. Il timer si spegne nel *cleanup* dell'`useEffect` quando il passaggio finisce. La riga grigia "Scrittura risposta" mentre si aspetta il testo è **solo disegnata**: non è nello stato, quindi i conteggi della riga riassuntiva restano giusti.
+
+## 11. Selettori di modello e ragionamento (tappa 10)
+
+Nell'intestazione della chat ci sono due controlli ([[adr-004-scelta-modello-dal-client]], design §9): il **modello** e, solo se il modello ragiona, il **livello di ragionamento**. Ogni cambio manda subito un `PATCH` e vale dal messaggio successivo. Se scegli un modello nuovo, il livello diventa il `predefinito` di quel modello (o si azzera se non ragiona). Lo stato si aggiorna con la **risposta** del server (`conversazione_modificata`), non con un valore calcolato prima dell'`await`. I selettori sono spenti mentre la conversazione sta generando: cambiare modello a metà turno non cambierebbe quel turno e confonderebbe.
+
+### `aria-disabled` e non `disabled`
+
+I modelli senza tool calling devono essere **visibili ma non selezionabili**, e quando l'utente ci prova deve comparire il motivo ("Disattivato: il modello non supporta il tool calling..."). Con l'attributo HTML `disabled` il browser non manda né il click né il fuoco: il motivo non potrebbe mai comparire. Per questo il selettore non è un `<select>`, ma una piccola lista fatta da noi:
+
+- ogni opzione è un `<li role="option" tabIndex={0}>` dentro un `<ul role="listbox">`;
+- quelle senza strumenti hanno `aria-disabled="true"` (per uno screen reader sono "disattivate") e uno stile attenuato, ma restano elementi normali: prendono il fuoco e i click;
+- il nostro codice, al click, **non** chiama `onCambia` e mostra il motivo in una riga `role="status"` (gli screen reader la leggono da soli).
+
+> **Alla lavagna:** "`disabled` toglie l'elemento dalle interazioni, quindi non può spiegare nulla. `aria-disabled` lo dichiara disattivato ma lo lascia cliccabile: lo disattiviamo noi nel codice."
+
+### Accessibilità da tastiera
+
+Chi non usa il mouse deve poter fare tutto:
+
+- `tabIndex={0}` mette le opzioni nell'ordine del tasto Tab (un `<li>` normale non prende il fuoco);
+- **Invio** e **Spazio** sull'opzione a fuoco fanno ciò che farebbe il click (`e.preventDefault()` evita che lo Spazio scorra la pagina);
+- **Esc** chiude la lista: il gestore sta sul contenitore, così funziona da qualunque elemento interno.
+
+I test ricreano questi gesti con `userEvent` (click, `keyboard("{Enter}")`, `keyboard(" ")`) e controllano che `onCambia` non sia stato chiamato.
+
+### Perché l'invio resta abilitato se l'agente non risponde
+
+L'elenco dei modelli viene dall'agente. Se `GET /api/modelli` fallisce, lo stato ricorda `modelli = null` e `agenteRaggiungibile = false`: i selettori si spengono con "Agente non raggiungibile". Ma **non sappiamo** quali modelli esistano, quindi non possiamo dire che quello della conversazione sia sparito: l'invio resta abilitato e l'eventuale errore comparirà nella conversazione, come per ogni altro guasto. Le conversazioni restano consultabili. L'invio si blocca **solo** se l'elenco è stato ottenuto e il modello della conversazione non c'è ("modello non più disponibile"). Se la conversazione non ha nessun modello non si blocca nulla: ci pensa il backend con l'errore `nessun_modello`.
+
+> **Alla lavagna:** "Bloccare l'invio senza sapere se il modello esiste sarebbe una supposizione: preferiamo lasciare che sia il backend a dire la verità."

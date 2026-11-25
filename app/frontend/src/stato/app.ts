@@ -19,7 +19,8 @@ export interface StatoApp {
   generazioneAttiva: string | null; // id della conversazione che sta generando (in tutta l'app)
   inStreaming: boolean; // true solo mentre QUESTO browser legge lo stream
   interrotta: boolean; // lo stream si è chiuso a metà: "Connessione interrotta"
-  modelli: ModelloAgente[];
+  conversazioneAperta: Conversazione | null; // modello e livello della conversazione aperta
+  modelli: ModelloAgente[] | null; // null = elenco non ottenuto (agente giù o ancora in arrivo)
   agenteRaggiungibile: boolean;
   errore: string | null;
 }
@@ -31,7 +32,8 @@ export const statoIniziale: StatoApp = {
   generazioneAttiva: null,
   inStreaming: false,
   interrotta: false,
-  modelli: [],
+  conversazioneAperta: null,
+  modelli: null,
   agenteRaggiungibile: true,
   errore: null,
 };
@@ -40,6 +42,8 @@ export type Azione =
   | { tipo: "elenco_caricato"; conversazioni: ConversazioneSintesi[] }
   | { tipo: "salute"; generazioneAttiva: string | null; agenteRaggiungibile: boolean }
   | { tipo: "modelli"; modelli: ModelloAgente[] }
+  | { tipo: "modelli_non_ottenuti" } // GET /api/modelli fallita (502, rete): agente giù
+  | { tipo: "conversazione_modificata"; conversazione: Conversazione } // risposta di un PATCH
   | { tipo: "creata"; conversazione: Conversazione }
   | { tipo: "aperta"; id: string }
   | { tipo: "caricata"; conversazione: ConversazioneCompleta }
@@ -106,30 +110,49 @@ export function riduci(stato: StatoApp, azione: Azione): StatoApp {
       };
 
     case "modelli":
-      return { ...stato, modelli: azione.modelli };
+      // Se l'elenco è arrivato, l'agente risponde.
+      return { ...stato, modelli: azione.modelli, agenteRaggiungibile: true };
+
+    case "modelli_non_ottenuti":
+      // Senza elenco non sappiamo quali modelli esistano (design §9): lo stato lo ricorda con null.
+      return { ...stato, modelli: null, agenteRaggiungibile: false };
+
+    case "conversazione_modificata": {
+      const c = azione.conversazione;
+      return {
+        ...stato,
+        // Il PATCH può rispondere dopo un cambio di conversazione: si aggiorna solo se è ancora quella aperta.
+        conversazioneAperta: c.id === stato.apertaId ? c : stato.conversazioneAperta,
+        conversazioni: stato.conversazioni.map((v) => (v.id === c.id ? { ...v, modello_id: c.modello_id } : v)),
+      };
+    }
 
     case "creata": {
       const c = azione.conversazione;
       // In cima: è la più recente. Sintesi = solo i campi dell'elenco.
       const sintesi = { id: c.id, titolo: c.titolo, aggiornata_il: c.aggiornata_il, modello_id: c.modello_id };
-      return { ...stato, conversazioni: [sintesi, ...stato.conversazioni], apertaId: c.id, messaggi: [], interrotta: false };
+      return { ...stato, conversazioni: [sintesi, ...stato.conversazioni], apertaId: c.id, conversazioneAperta: c, messaggi: [], interrotta: false };
     }
 
     case "aperta":
       // Click sulla conversazione già aperta: non cambia nulla (l'effetto di App
       // non ripartirebbe, e la chat resterebbe vuota o perderebbe lo stream).
       if (azione.id === stato.apertaId) return stato;
-      return { ...stato, apertaId: azione.id, messaggi: [], interrotta: false, inStreaming: false };
+      return { ...stato, apertaId: azione.id, conversazioneAperta: null, messaggi: [], interrotta: false, inStreaming: false };
 
     case "caricata": {
       const c = azione.conversazione;
       // Risposta arrivata in ritardo (l'utente ha cambiato conversazione) o
       // mentre stiamo mostrando uno stream: i dati "vivi" hanno la precedenza.
-      if (c.id !== stato.apertaId || stato.inStreaming) return stato;
+      if (c.id !== stato.apertaId) return stato;
+      // Modello e livello si aggiornano sempre (non sono toccati dallo stream)...
+      const conMetadati = { ...stato, conversazioneAperta: c };
+      // ...i messaggi no: durante uno stream i dati "vivi" hanno la precedenza.
+      if (stato.inStreaming) return conMetadati;
       const messaggi = c.messaggi.map(aVista);
       const ultimo = messaggi[messaggi.length - 1];
       const ancoraInCorso = ultimo !== undefined && ultimo.stato === "in_corso";
-      return { ...stato, messaggi, interrotta: stato.interrotta && ancoraInCorso };
+      return { ...conMetadati, messaggi, interrotta: stato.interrotta && ancoraInCorso };
     }
 
     case "rinominata":
@@ -143,7 +166,7 @@ export function riduci(stato: StatoApp, azione: Azione): StatoApp {
         ...stato,
         conversazioni: stato.conversazioni.filter((c) => c.id !== azione.id),
         // Se era quella aperta, l'area di destra torna vuota.
-        ...(stato.apertaId === azione.id ? { apertaId: null, messaggi: [] } : {}),
+        ...(stato.apertaId === azione.id ? { apertaId: null, conversazioneAperta: null, messaggi: [] } : {}),
       };
 
     case "errore":
