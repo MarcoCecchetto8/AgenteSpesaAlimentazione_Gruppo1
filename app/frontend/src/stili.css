@@ -171,8 +171,9 @@ button, input, select, textarea { font-family: inherit; }
 .opzione { padding: 10px 12px; min-height: 44px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
 .opzione:hover, .opzione:focus { background: var(--farina); }
 .opzione[aria-selected="true"] { font-weight: 700; }
-/* Attenuata ma ancora leggibile: la spiegazione compare al click, quindi non deve sparire. */
-.opzione-disattivata { opacity: 0.6; cursor: not-allowed; }
+/* Niente opacity: sfumerebbe anche la <small> con la spiegazione portandola sotto AA.
+   Si segnala "disattivata" con colore tenue esplicito, corsivo e cursore. */
+.opzione-disattivata { color: var(--inchiostro-tenue); font-style: italic; cursor: not-allowed; }
 .opzione small, .selettore-modello .nota { display: block; color: var(--inchiostro-tenue); font-size: 0.8rem; }
 /* Gli avvisi non sono errori del turno: restano nel tenue, il pomodoro è riservato agli errori. */
 .selettore-modello .avviso { color: var(--inchiostro-tenue); font-size: 0.85rem; margin: 0; }
