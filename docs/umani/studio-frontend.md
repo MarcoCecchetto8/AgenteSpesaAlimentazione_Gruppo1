@@ -162,3 +162,149 @@ L'elenco dei modelli viene dall'agente. Se `GET /api/modelli` fallisce, lo stato
 ## Autoscroll della chat
 
 `VistaChat` scorre in fondo a ogni aggiornamento dei messaggi (token in arrivo, ricarichi ogni 2 s), ma **solo se l'utente è già vicino al fondo** (entro 80 px, funzione pura `vicinoAlFondo` in `stato/scorrimento.ts`). Un riferimento (`useRef`) aggiornato da `onScroll` ricorda lo stato; così durante un turno lungo si può scorrere in alto per rileggere senza essere riportati giù. Quando l'utente invia un messaggio, o cambia conversazione, si torna sempre in fondo.
+
+## La nuova grafica «L'etichetta»
+
+Spec: [[2026-11-25-grafica-design]]; piano: [[2026-11-25-grafica-piano]]. L'idea: ogni risposta ha la sua "etichetta nutrizionale" (strumenti, fonti, tempi), su carta e inchiostro con un verde oliva. Qui spieghiamo le tecniche usate, con il codice vero.
+
+### Colori come variabili CSS: un colore, un compito
+
+In `stili.css` ogni colore vive una volta sola in `:root`, come **custom property**; il resto del file scrive `var(--nome)`. Cambiare un colore è un ritocco in un punto.
+
+```css
+:root {
+  --farina: #f2efe8;   /* fondo della pagina */
+  --pomodoro: #b83c26; /* SOLO invio, passaggio in corso, errori */
+}
+```
+
+La regola è "un colore, un compito": il pomodoro compare solo dove succede qualcosa (invio, passaggio in corso, errore), così quando lo vedi sai che richiede attenzione. Se lo usassimo anche per decorare, perderebbe significato. Per lo stesso motivo i colori del Nutri-Score sono riservati ai dati nutrizionali.
+
+`--pomodoro` era `#C8442D`, ma su `--farina` il contrasto era 4,2:1, sotto la soglia **AA** (4,5:1 per il testo normale). L'abbiamo scurito a `#B83C26`: circa 4,9:1 su farina e 5,7:1 con testo bianco sopra. Gli errori e il pulsante di invio ora sono leggibili anche da chi vede poco.
+
+### Font locali con @fontsource
+
+```tsx
+import "@fontsource/archivo/400.css";
+import "@fontsource/archivo/700.css";
+```
+
+Il carattere Archivo arriva dal pacchetto npm, quindi viene impacchettato con l'app: **nessuna chiamata a Google Fonts**. In classe, senza internet o con la rete della scuola, la grafica è identica.
+
+### Layout a griglia e `100dvh`
+
+```css
+.layout { display: grid; grid-template-columns: var(--larghezza-barra) 1fr; height: 100vh; height: 100dvh; }
+```
+
+Due colonne: barra fissa di 288px e `1fr` ("tutto il resto") per la chat. `100dvh` è l'altezza *dinamica* dello schermo: su telefono la barra degli indirizzi si nasconde e riappare, e con `100vh` il fondo (il campo messaggio) verrebbe tagliato. La riga `100vh` prima serve da ripiego: i browser che non capiscono `dvh` ignorano la seconda riga e usano la prima.
+
+### Telefono e la regola della cascata
+
+Sotto i 900px si usa `@media (max-width: 900px)`: la griglia diventa a una colonna e la barra diventa un pannello a scomparsa. Qui c'è il bug vero trovato dalla revisione finale: **una media query non aggiunge specificità**. Se due regole hanno lo stesso selettore, vince **quella scritta dopo**. Quindi il blocco `@media` va **dopo** la regola base; se lo metti prima, la regola base lo sovrascrive e il telefono mostra lo stile del computer, senza nessun errore. Per questo in `stili.css` ogni sezione ha prima la base e poi il suo `@media`.
+
+### Il pannello a scomparsa (off-canvas)
+
+```css
+@media (max-width: 900px) {
+  .barra-laterale { position: fixed; transform: translateX(-100%); visibility: hidden;
+    transition: transform 200ms ..., visibility 0s linear 200ms; }
+  .barra-laterale.aperta { transform: translateX(0); visibility: visible;
+    transition: transform 200ms ..., visibility 0s; }
+}
+```
+
+Chiuso, il pannello è spostato fuori schermo con `transform`. Ma spostato non vuol dire nascosto: con Tab si potrebbe ancora arrivare ai suoi pulsanti. Per questo c'è anche `visibility: hidden`, **ritardata** di 200ms (`visibility 0s linear 200ms`): resta visibile mentre scivola via, poi sparisce per tastiera e screen reader. All'apertura il ritardo è 0 e torna visibile subito.
+
+Poi la gestione del **focus**, in `BarraLaterale.tsx` e `App.tsx`:
+
+```tsx
+const nuovaRef = useRef<HTMLButtonElement>(null);
+useEffect(() => {
+  if (aperta) nuovaRef.current?.focus();   // all'apertura il focus entra nel pannello
+}, [aperta]);
+```
+
+`useRef` tiene un riferimento al bottone vero nel DOM; quando il pannello si apre ci mettiamo il focus, altrimenti chi usa la tastiera resterebbe sul pulsante menu, ora dietro il velo. Alla chiusura `App` fa il contrario e rimette il focus sul pulsante menu (un secondo `useRef` ricorda se prima era aperta).
+
+Per **Esc** si ascolta la finestra, ma solo mentre il pannello è aperto:
+
+```tsx
+useEffect(() => {
+  if (!aperta) return;
+  function suTasto(e: KeyboardEvent) { if (e.key === "Escape") suChiudi(); }
+  window.addEventListener("keydown", suTasto);
+  return () => window.removeEventListener("keydown", suTasto); // cleanup
+}, [aperta, suChiudi]);
+```
+
+Il *cleanup* toglie l'ascoltatore alla chiusura, altrimenti ne resterebbe attaccato uno alla finestra a ogni apertura. C'è un caso delicato: se stai rinominando una voce e premi Esc, vuoi annullare la rinomina, non chiudere il pannello. Per questo il campo di rinomina chiama `e.stopPropagation()` sull'Esc: l'evento non sale fino alla finestra.
+
+### `:focus-visible` e `prefers-reduced-motion`
+
+`:focus-visible` disegna l'anello di focus **solo** quando serve (navigazione da tastiera), non a ogni click del mouse. Sullo sfondo oliva l'anello è chiaro (`--su-oliva`), sulla carta è scuro: sempre visibile.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+```
+
+Chi ha chiesto al sistema operativo "meno animazioni" non le vede. Dettaglio: senza rotazione la rotellina diventerebbe un cerchio con un lato colorato, quindi per lei c'è una regola apposta (un pallino pieno fisso).
+
+### Funzioni pure per i giorni: `formato.ts`
+
+La barra raggruppa le conversazioni in "Oggi", "Ieri", "23 novembre". Le funzioni sono pure (si testano senza React):
+
+```ts
+function chiaveGiorno(data: Date): number {
+  return data.getFullYear() * 10000 + (data.getMonth() + 1) * 100 + data.getDate();
+}
+```
+
+`gruppoGiorno` confronta **numeri** come `20261125` e non stringhe o ore UTC: confrontare stringhe ISO in UTC sbaglia giorno vicino a mezzanotte a causa del fuso orario; con la chiave del giorno *locale* no. Una data futura (orologi di container e browser non allineati) finisce in "Oggi". "Ieri" si calcola sul calendario (`getDate() - 1`), non sottraendo 24 ore, che sbaglia nei giorni del cambio d'ora. `raggruppaPerGiorno` poi scorre la lista già ordinata e apre un nuovo gruppo quando l'etichetta cambia: **non riordina**, perché l'ordine che vede l'utente è quello del backend.
+
+### L'Etichetta della risposta
+
+`EtichettaRisposta.tsx` mostra una riga solo se il dato esiste:
+
+```tsx
+if (m.fonti.length === 0 && m.modello_id === null && strumenti === 0) return null;
+...
+{strumenti > 0 && (<div className="riga riga-principale">...</div>)}
+```
+
+`return null` significa "non disegnare niente": una risposta senza strumenti né fonti non ha un'etichetta vuota. Ogni riga è condizionata (`condizione && <riga>`), così non compaiono mai righe con "null". Un dettaglio di accessibilità, spiegato nel commento del codice: l'etichetta è una `<section>` **senza nome accessibile**. Con `aria-labelledby` diventerebbe un *landmark* ("region"), e in una conversazione lunga ci sarebbero decine di landmark identici, uno per risposta: la navigazione per landmark dello screen reader diventerebbe inutile. Basta il titolo `<h3>`.
+
+### Tabelle che scorrono
+
+Il Markdown produce `<table>`, che su telefono può essere più larga dello schermo. Le tabelle sono avvolte in un contenitore:
+
+```css
+.tabella-scorrevole { overflow-x: auto; margin: 8px 0 14px; }
+```
+
+Scorre la tabella, non la pagina intera.
+
+### Icone SVG (`Icona.tsx`)
+
+Prima c'erano caratteri come ✓ ▾ ⋯. Un carattere si disegna con il font del sistema: forma e spessore cambiano da un computer all'altro e a volte diventa un'emoji colorata. Un **SVG** è identico ovunque, e tutte le icone hanno lo stesso tratto (2px, estremi arrotondati). Il colore è `currentColor`: l'icona prende il colore del testo intorno. Le icone sono decorative, quindi `aria-hidden`: lo screen reader legge il testo del pulsante (o il suo `aria-label`), non "immagine".
+
+### L'evidenza «appena concluso»
+
+Quando un passaggio finisce, la sua riga si illumina di oliva e sfuma in 1,2 secondi:
+
+```css
+.lista-passaggi.in-corso .passaggio-ok { animation: appena-concluso 1.2s ease-out; }
+```
+
+Il selettore richiede la classe `in-corso` sulla lista: l'animazione vale **solo mentre la risposta si sta generando**. Senza questa condizione, ogni volta che riapri una conversazione vecchia tutti i passaggi lampeggerebbero, perché gli elementi `.passaggio-ok` vengono creati di nuovo.
+
+### Domande che potrebbero farti alla lavagna
+
+- **Perché hai scurito il rosso?** Su farina il contrasto era 4,2:1, sotto AA (4,5:1). Con `#B83C26` è circa 4,9:1, e col testo bianco sul pulsante circa 5,7:1.
+- **Perché il blocco `@media` sta dopo le regole base?** Una media query non aumenta la specificità: tra due regole uguali vince l'ultima scritta. Se sta prima, viene annullata senza errori.
+- **Perché `transform` e anche `visibility` per nascondere il pannello?** `transform` lo sposta ma Tab lo raggiunge ancora; `visibility: hidden` (ritardata di 200ms per tenere l'animazione) lo toglie a tastiera e screen reader.
+- **Perché i font non vengono da Google?** Con `@fontsource` sono nel pacchetto: nessuna richiesta esterna, funziona offline.
+- **A cosa serve `stopPropagation` nel campo di rinomina?** Esc deve annullare solo la rinomina; senza lo stop l'evento salirebbe alla finestra e chiuderebbe anche il pannello.
+- **Perché `gruppoGiorno` usa un numero come 20261125?** Confrontare giorni *locali* come numeri evita gli errori di fuso orario e di cambio d'ora che si hanno con le stringhe UTC o sottraendo 24 ore.

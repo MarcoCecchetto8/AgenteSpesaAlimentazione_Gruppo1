@@ -35,7 +35,7 @@ L'interfaccia attuale è un'impalcatura funzionale senza identità (grigio + blu
 | `--oliva` | `#3E4A2F` | barra laterale (fondo) e voce aperta |
 | `--oliva-chiaro` | `#56633F` | voce aperta / hover nella barra |
 | `--su-oliva` | `#F4F1E8` | testo sulla barra |
-| `--pomodoro` | `#C8442D` | **solo** azione di invio, passaggio in corso, errori |
+| `--pomodoro` | `#B83C26` (scurito da #C8442D il 2026-11-25 per contrasto AA su --farina, come consentito da questa sezione) | **solo** azione di invio, passaggio in corso, errori |
 | Nutri-Score A–E | `#038141 #85BB2F #FECB02 #EE8100 #E63E11` | **solo** dati nutrizionali (MAI per stati dell'interfaccia) |
 
 I valori esatti POSSONO essere ritoccati in implementazione per rispettare il contrasto WCAG AA (testo normale ≥ 4.5:1), verificato anche pensando al proiettore.

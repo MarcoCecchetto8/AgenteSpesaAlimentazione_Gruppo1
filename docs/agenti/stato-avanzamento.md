@@ -25,6 +25,7 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Ambiente | Rust in **WSL Ubuntu-24.04** (cargo 1.100.0 + build-essential; in Windows la build è bloccata da Smart App Control); Node 24 e npm funzionano in Windows; Docker 29, Git 2.56; **`gh` (GitHub CLI) non installato** |
 | Push su GitHub | **non fatto**: nessun remote; l'utente deve creare un repository vuoto e fornire l'URL |
 | Agente ponte (TEMPORANEO) | `app/backend/src/ponte.rs` + `src/bin/agente_ponte.rs` + `docker-compose.lmstudio.yml`: inoltra il contratto v0.1 a LM Studio sull'host, **senza strumenti né fonti**, per provare l'interfaccia con un modello vero. Avvio: `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`. **Usa e getta**: si toglie con `git revert` del suo commit dedicato quando arriva l'agente vero. Scoperto il 2026-11-25: LM Studio elenca i livelli di ragionamento come `off`/`on`, ma `/v1/chat/completions` accetta solo `none…xhigh` (il ponte traduce `off`→`none`, `on`→campo omesso): l'agente vero dovrà fare lo stesso |
+| Grafica «L'etichetta» | design [[2026-11-25-grafica-design]] approvato; piano [[2026-11-25-grafica-piano]] **Task 1-7 completati** via subagenti, con revisione per ogni task e revisioni finali di codice e di design. Test frontend: 97. Branch `feat/applicazione`. `DESIGN.md` e `PRODUCT.md` nella root del repository. Nome del prodotto ancora da scegliere (`NOME_PRODOTTO` in `app/frontend/src/marchio.ts`, oggi `null`) |
 | Parte RAG | sospesa per decisione dell'utente (non la sviluppa il ruolo Applicazione); il brief resta valido |
 
 Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti rispetto a `main`). L'unione in `main` va decisa dall'utente.
@@ -39,6 +40,7 @@ Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti r
 ## Prossimi passi
 - **Decisioni dell'utente**: confermare [[adr-009-scelte-implementazione-applicazione]]; DA-17 (lista dei passaggi a righe alternate) in [[domande-aperte]]; unione di `feat/applicazione` in `main`.
 - **Rilievi minori lasciati aperti** (nessuno blocca la consegna): accessibilità dei menu (frecce, `aria-expanded`, focus che torna al pulsante), richieste con metodo sbagliato (405) senza la forma `{"errore": …}`, l'evento con `ts_ms` non numerico accettato con l'ora di ricezione, due commit (`642c219`, `0c0d8bc`) senza ID dei requisiti.
+- **Nome del prodotto**: sceglierlo (una costante, `NOME_PRODOTTO` in `app/frontend/src/marchio.ts`, più il `<title>` in `app/frontend/index.html`).
 - **Integrazione con i compagni**: quando l'agente vero esiste, aggiungere il servizio `agente` nel `docker-compose.yml` (blocco commentato già presente) e provare con LM Studio.
 
 ## In sospeso, fuori dal codice
