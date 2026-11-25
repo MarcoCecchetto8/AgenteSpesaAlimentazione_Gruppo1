@@ -92,6 +92,23 @@ describe("MessaggioAssistente", () => {
     }
   });
 
+  it("durante la generazione la lista ha la classe in-corso", () => {
+    const { container, rerender } = render(
+      <MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />,
+    );
+    expect(container.querySelector(".lista-passaggi.in-corso")).not.toBeNull();
+    rerender(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    expect(container.querySelector(".lista-passaggi.in-corso")).toBeNull();
+  });
+
+  it("il pulsante riassuntivo espone aria-expanded", async () => {
+    render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    const pulsante = screen.getByText(RIASSUNTO).closest("button") as HTMLElement;
+    expect(pulsante).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(pulsante);
+    expect(pulsante).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("mostra il riquadro d'errore", () => {
     render(
       <MessaggioAssistente

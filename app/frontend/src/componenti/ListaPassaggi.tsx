@@ -51,9 +51,13 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
   const aperta = listaAperta ?? (inCorso || inErrore);
 
   return (
-    <div className="lista-passaggi">
-      <button className="riassunto" onClick={() => setListaAperta(!aperta)}>
-        {aperta ? "▾" : "▸"} <span>{rigaRiassunto(passaggi)}</span>
+    <div className={`lista-passaggi${inCorso ? " in-corso" : ""}`}>
+      {/* aria-expanded dice agli screen reader se l'elenco è aperto; il cerchio con la spunta
+          è solo decorativo, la freccia mostra lo stato a chi vede. */}
+      <button className="riassunto" aria-expanded={aperta} onClick={() => setListaAperta(!aperta)}>
+        <span className="spunta" aria-hidden="true">✓</span>
+        <span>{rigaRiassunto(passaggi)}</span>
+        <span className="freccia" aria-hidden="true">{aperta ? "▾" : "▸"}</span>
       </button>
       {aperta && (
         <ul>

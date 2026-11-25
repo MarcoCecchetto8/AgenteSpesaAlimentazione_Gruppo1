@@ -145,30 +145,50 @@ button, input, select, textarea { font-family: inherit; }
 .riga-figlia { padding-left: 14px; }
 .etichetta .riga:last-child { border-bottom: 0; }
 
-/* Lista dei passaggi (ADR-006) */
-.lista-passaggi { margin-bottom: 8px; font-size: 0.9rem; }
-.lista-passaggi ul { list-style: none; margin: 4px 0 0; padding-left: 12px; }
-.lista-passaggi button { background: none; color: inherit; border: 0; cursor: pointer; padding: 2px 0; font: inherit; text-align: left; }
-.lista-passaggi .riassunto { color: var(--inchiostro-tenue); font-weight: 700; }
+/* Lista dei passaggi (ADR-006): la riga riassuntiva è un'etichetta sobria, i passaggi un elenco vivo. */
+.lista-passaggi { margin-bottom: 10px; font-size: 0.9rem; }
+.lista-passaggi ul { list-style: none; margin: 6px 0 0; padding-left: 12px; }
+.lista-passaggi button { background: none; color: inherit; border: 0; cursor: pointer; padding: 2px 0; min-height: 28px; font: inherit; text-align: left; }
+.lista-passaggi .riassunto { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--inchiostro-tenue); font-weight: 700; }
+/* Spunta in cerchio oliva: dice "fatto" senza usare il verde dei dati nutrizionali. */
+.spunta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--oliva); color: var(--su-oliva); font-size: 0.75rem; }
+.freccia { font-size: 0.8rem; }
+/* In corso e in errore si distinguono per forma, non solo per colore:
+   in corso = rotellina + testo normale; errore = simbolo ✗ + testo pomodoro. */
 .passaggio-errore button { color: var(--pomodoro); }
-.passaggio-in_corso button { color: var(--pomodoro); }
+.passaggio-in_corso button { color: var(--inchiostro); }
+.passaggio { border-radius: 6px; }
+/* Evidenza "appena concluso": sfondo oliva tenue che sfuma. Vale solo mentre si genera,
+   così riaprendo una vecchia conversazione non lampeggia nulla. */
+.lista-passaggi.in-corso .passaggio-ok { animation: appena-concluso 1.2s ease-out; }
+@keyframes appena-concluso { from { background: rgba(62, 74, 47, 0.18); } to { background: transparent; } }
 .dettaglio { margin: 2px 0 6px 20px; }
-.dettaglio pre { margin: 2px 0 6px; padding: 6px; background: var(--farina); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
+.dettaglio pre { margin: 2px 0 6px; padding: 8px 10px; background: var(--carta); border: 1px solid var(--filetto-tenue); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
 .testo-ragionamento { max-height: 10rem; overflow-y: auto; color: var(--inchiostro-tenue); }
 
-/* Campo di inserimento */
-.campo-messaggio { border-top: 1px solid var(--filetto-tenue); padding-top: 8px; }
-.campo-riga { display: flex; gap: 8px; }
-.campo-riga textarea { flex: 1; font: inherit; padding: 8px; resize: none; }
-.campo-riga button { padding: 0 20px; min-height: 44px; background: var(--pomodoro); color: var(--carta); border: 0; border-radius: 6px; cursor: pointer; }
-.campo-riga button:disabled { background: var(--inchiostro-tenue); cursor: not-allowed; }
+/* Campo di inserimento: scheda di carta ancorata in basso nella colonna di lettura.
+   Il margine laterale riprende quello dei messaggi, così i bordi si allineano. */
+.campo-messaggio { width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
+@media (max-width: 900px) {
+  /* Su telefono: 16px ai lati e spazio per la barra di gesti sotto (iPhone). */
+  .campo-messaggio { padding: 8px 16px env(safe-area-inset-bottom); }
+}
+.campo-riga { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: 16px; }
+.campo-riga textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 0; border: 0; background: transparent; color: var(--inchiostro); resize: none; }
+/* Il contorno di focus sta già sulla scheda quando serve: sul textarea basta quello del browser attorno alla scheda. */
+.campo-riga:focus-within { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
+.campo-riga textarea:focus-visible { outline: none; }
+/* Pulsante tondo 44x44 (bersaglio tattile). Testo carta su pomodoro: ~4,8:1, AA. */
+.campo-riga button { flex: none; width: 44px; height: 44px; padding: 0; background: var(--pomodoro); color: var(--carta); border: 0; border-radius: 50%; cursor: pointer; font-size: 1.4rem; font-weight: 700; line-height: 1; }
+/* Disabilitato: sfondo inchiostro tenue al 40% senza opacity, così la freccia resta nitida e non sfuma. */
+.campo-riga button:disabled { background: rgba(74, 70, 61, 0.4); cursor: not-allowed; }
 .attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--inchiostro-tenue); }
 
 /* Indicatore animato e passaggio atteso (ADR-006) */
 .spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--filetto-tenue); border-top-color: var(--pomodoro); border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .passaggio-atteso { color: var(--inchiostro-tenue); padding: 2px 0; }
-.cronometro { color: var(--inchiostro-tenue); }
+.cronometro { color: var(--inchiostro-tenue); font-variant-numeric: tabular-nums; }
 
 /* Intestazione e selettori (ADR-004) */
 /* Barra alta 64px con un filetto tenue sotto; titolo e selettori sulla stessa riga. */
@@ -204,4 +224,6 @@ button, input, select, textarea { font-family: inherit; }
 /* Animazioni spente per chi lo chiede nelle impostazioni del sistema. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Senza rotazione la rotellina diventerebbe un cerchio con un lato colorato: meglio un pallino pieno fisso. */
+  .spinner { background: var(--pomodoro); border-color: var(--pomodoro); }
 }

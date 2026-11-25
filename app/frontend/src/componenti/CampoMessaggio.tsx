@@ -40,8 +40,9 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
             }
           }}
         />
-        <button onClick={invia} disabled={disabilitato}>
-          Invia
+        {/* Pulsante a icona: il nome per screen reader sta in aria-label, la freccia è decorativa. */}
+        <button onClick={invia} disabled={disabilitato} aria-label="Invia">
+          <span aria-hidden="true">↑</span>
         </button>
       </div>
     </div>

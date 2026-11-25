@@ -33,6 +33,12 @@ describe("CampoMessaggio", () => {
     expect(inviati).toEqual([]);
   });
 
+  it("il pulsante di invio è un'icona con nome Invia", () => {
+    mostra();
+    const pulsante = screen.getByRole("button", { name: "Invia" });
+    expect(pulsante.textContent).not.toBe("Invia");
+  });
+
   it("solo spazi: non invia", async () => {
     const inviati = mostra();
     await userEvent.type(screen.getByRole("textbox"), "   {Enter}");
