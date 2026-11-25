@@ -59,7 +59,7 @@ export default function App() {
 
   // Il backend sta generando ma noi non leggiamo lo stream (pagina riaperta,
   // conversazione cambiata, connessione caduta): ogni 2 s chiediamo se ha finito
-  // e ricarichiamo la conversazione aperta. Si ferma da solo quando
+  // e, se la conversazione aperta è quella che genera, la ricarichiamo. Si ferma da solo quando
   // generazioneAttiva torna null; il cleanup spegne il timer a ogni cambio.
   useEffect(() => {
     if (generazioneAttiva === null || inStreaming) return;
@@ -69,7 +69,9 @@ export default function App() {
         // Prima la salute, poi la conversazione: se la salute dice "finito", la
         // lettura successiva contiene già il testo definitivo.
         const s = await salute();
-        const conversazione = apertaId === null ? null : await leggiConversazione(apertaId);
+        // La conversazione si ricarica solo se è proprio quella che sta generando:
+        // chi legge un'altra conversazione non deve vedersi la vista saltare in fondo.
+        const conversazione = apertaId !== null && apertaId === generazioneAttiva ? await leggiConversazione(apertaId) : null;
         if (!attivo) return;
         if (conversazione !== null) dispatch({ tipo: "caricata", conversazione });
         dispatch({ tipo: "salute", generazioneAttiva: s.generazione_attiva, agenteRaggiungibile: s.agente === "ok" });

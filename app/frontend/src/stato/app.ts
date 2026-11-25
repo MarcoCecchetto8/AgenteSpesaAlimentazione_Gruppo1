@@ -116,6 +116,9 @@ export function riduci(stato: StatoApp, azione: Azione): StatoApp {
     }
 
     case "aperta":
+      // Click sulla conversazione già aperta: non cambia nulla (l'effetto di App
+      // non ripartirebbe, e la chat resterebbe vuota o perderebbe lo stream).
+      if (azione.id === stato.apertaId) return stato;
       return { ...stato, apertaId: azione.id, messaggi: [], interrotta: false, inStreaming: false };
 
     case "caricata": {

@@ -121,9 +121,13 @@ Il backend continua a generare e salvare anche se il browser smette di leggere (
 
 - se lo stream si chiude **senza** l'evento `fine`, o c'è un errore di rete, mostriamo `Connessione interrotta`;
 - se l'utente riapre una conversazione con un messaggio `in_corso` vede `Risposta in corso…`;
-- in entrambi i casi un `useEffect` con `setInterval` chiede ogni 2 secondi lo stato (`/api/salute`) e ricarica la conversazione, finché `generazione_attiva` torna `null`. Il cleanup dell'effetto spegne il timer quando cambia la conversazione o ci si smonta.
+- in entrambi i casi un `useEffect` con `setInterval` chiede ogni 2 secondi lo stato (`/api/salute`) e ricarica la conversazione, finché `generazione_attiva` torna `null`. La *conversazione* però si ricarica solo se è quella che sta generando: chi legge un'altra conversazione non vede la vista saltare in fondo ogni 2 secondi. Il cleanup dell'effetto spegne il timer quando cambia la conversazione o ci si smonta.
 - se invece è l'**utente** a cambiare conversazione, lo stream viene interrotto con un `AbortController` e **non** si mostra nessun errore (non è un guasto).
 
 Lo stato "generazione in corso" è **globale**: nelle altre conversazioni il campo è disabilitato con "Risposta in corso in un'altra conversazione", perché LM Studio è uno solo.
 
 > **Alla lavagna:** "Il polling è la scelta semplice: evita di dover riagganciare lo stream, e il backend salva comunque tutto."
+
+## 10. Cronometro e passaggio "atteso" nella lista
+
+Nella lista dei passaggi ([[adr-006-lista-passaggi]]) il passaggio in corso ha un indicatore che gira (solo CSS: `@keyframes`) e un **cronometro**: un piccolo componente che con `setInterval` si ridisegna 5 volte al secondo e mostra `adesso - inizio_ms`, portato a 0 se gli orologi non coincidono. Il timer si spegne nel *cleanup* dell'`useEffect` quando il passaggio finisce. La riga grigia "Scrittura risposta" mentre si aspetta il testo è **solo disegnata**: non è nello stato, quindi i conteggi della riga riassuntiva restano giusti.

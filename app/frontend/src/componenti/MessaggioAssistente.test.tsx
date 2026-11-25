@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { MessaggioVista, PassaggioVista } from "../stato/messaggi";
 import { MessaggioAssistente } from "./MessaggioAssistente";
 
@@ -61,6 +61,35 @@ describe("MessaggioAssistente", () => {
   it("messaggio in corso aperto da altrove: mostra Risposta in corso…", () => {
     render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso" })} inStreaming={false} />);
     expect(screen.getByText("Risposta in corso…")).toBeInTheDocument();
+  });
+
+  it("in corso senza passaggio di scrittura: mostra Scrittura risposta in attesa", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />);
+    expect(screen.getByText("Scrittura risposta")).toBeInTheDocument();
+    // Display-only: non entra nei conteggi della riga riassuntiva.
+    expect(screen.getByText(RIASSUNTO)).toBeInTheDocument();
+  });
+
+  it("a risposta completata non mostra Scrittura risposta in attesa", async () => {
+    render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    await userEvent.click(screen.getByText(RIASSUNTO));
+    expect(screen.queryByText("Scrittura risposta")).toBeNull();
+  });
+
+  it("il passaggio in corso mostra un cronometro che avanza", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(10_000);
+      const inCorso: PassaggioVista = { ...strumento, stato: "in_corso", durata_ms: null, inizio_ms: 7_000 };
+      render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [inCorso] })} inStreaming />);
+      expect(screen.getByText("3,0 s")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.getByText("4,0 s")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("mostra il riquadro d'errore", () => {

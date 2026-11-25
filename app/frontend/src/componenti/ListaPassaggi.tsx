@@ -25,7 +25,20 @@ function etichetta(p: PassaggioVista): string {
   }
 }
 
-const SIMBOLO = { in_corso: "⏳", ok: "✓", errore: "✗" };
+const SIMBOLO = { ok: "✓", errore: "✗" };
+
+// Cronometro del passaggio in corso: si ridisegna 5 volte al secondo.
+// inizio_ms è l'istante di inizio (ms epoch) preso dall'orologio dell'agente: se
+// l'orologio è un po' avanti rispetto al browser la differenza sarebbe negativa,
+// quindi la portiamo a 0.
+function Cronometro({ inizioMs }: { inizioMs: number }) {
+  const [adesso, setAdesso] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setAdesso(Date.now()), 200);
+    return () => clearInterval(timer); // niente timer orfani quando il passaggio finisce
+  }, []);
+  return <small className="cronometro"> {formattaDurata(Math.max(0, adesso - inizioMs))}</small>;
+}
 
 // Lista dei passaggi (ADR-006): aperta durante la generazione e in caso di errore,
 // chiusa (solo la riga riassuntiva) a risposta completata.
@@ -49,13 +62,29 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
             return (
               <li key={p.id} className={`passaggio passaggio-${p.stato}`}>
                 <button onClick={() => setRighe({ ...righe, [p.id]: !espansa })}>
-                  <span>{SIMBOLO[p.stato]}</span> <span>{etichetta(p)}</span>
-                  {p.durata_ms !== null && <small> {formattaDurata(p.durata_ms)}</small>}
+                  {p.stato === "in_corso" ? (
+                    <span className="spinner" role="img" aria-label="in corso" />
+                  ) : (
+                    <span>{SIMBOLO[p.stato]}</span>
+                  )}{" "}
+                  <span>{etichetta(p)}</span>
+                  {p.stato === "in_corso" ? (
+                    <Cronometro inizioMs={p.inizio_ms} />
+                  ) : (
+                    p.durata_ms !== null && <small> {formattaDurata(p.durata_ms)}</small>
+                  )}
                 </button>
                 {espansa && <DettaglioPassaggio passaggio={p} />}
               </li>
             );
           })}
+          {/* Solo da vedere (non fa parte dei passaggi, quindi non entra nei conteggi):
+              "Scrittura risposta" è atteso, in grigio, finché non inizia. */}
+          {inCorso && !passaggi.some((p) => p.tipo === "scrittura") && (
+            <li className="passaggio passaggio-atteso">
+              <span>○</span> <span>Scrittura risposta</span>
+            </li>
+          )}
         </ul>
       )}
     </div>

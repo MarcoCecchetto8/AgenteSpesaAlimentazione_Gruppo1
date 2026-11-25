@@ -65,3 +65,9 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
 .campo-riga button { padding: 0 20px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; }
 .campo-riga button:disabled { background: #9ca3af; cursor: not-allowed; }
 .attesa, .motivo-disabilitato { margin: 0 0 6px; color: #6b7280; }
+
+/* Indicatore animato e passaggio atteso (ADR-006) */
+.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid #93c5fd; border-top-color: #2563eb; border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.passaggio-atteso { color: #9ca3af; padding: 2px 0; }
+.cronometro { color: #6b7280; }
