@@ -1,7 +1,7 @@
 ---
 tags: [domande-aperte, agenti]
 stato: bozza
-aggiornato: 2026-11-24
+aggiornato: 2026-11-25
 ---
 
 # Domande aperte
@@ -9,7 +9,9 @@ aggiornato: 2026-11-24
 Decisioni NON ancora prese. Un agente che incontra una di queste DEVE chiedere all'utente invece di scegliere. Quando una domanda viene risolta: spostarla in un ADR o nel documento pertinente e cancellarla da qui.
 
 ## Applicazione (utente)
-Nessuna domanda aperta: le precedenti DA-01..DA-09 sono risolte in [[adr-004-scelta-modello-dal-client]], [[adr-005-funzionalita-interfaccia]], [[adr-006-lista-passaggi]] e nel design [[2026-11-24-applicazione-design]] (stack del frontend §10, metriche mostrate §10, schema dello stream verso il browser §7.1). Ciò che dipende dai compagni è sotto.
+Le precedenti DA-01..DA-09 sono risolte in [[adr-004-scelta-modello-dal-client]], [[adr-005-funzionalita-interfaccia]], [[adr-006-lista-passaggi]] e nel design [[2026-11-24-applicazione-design]] (stack del frontend §10, metriche mostrate §10, schema dello stream verso il browser §7.1). Ciò che dipende dai compagni è sotto.
+- **DA-17** Lista dei passaggi a righe alternate. Oggi (design §7.2) la fase `ragionamento` resta aperta mentre gli strumenti lavorano, quindi nella lista il ragionamento appare come un unico passaggio che "contiene" gli strumenti. ADR-006 immagina invece righe alternate "Ragionamento → strumento → Ragionamento". Opzione: chiudere la fase aperta a ogni `tool_start`. È una modifica di §7.2 e del traduttore in `app/backend/src/agente.rs`. Vedi [[adr-009-scelte-implementazione-applicazione]].
+- **ADR-009** ([[adr-009-scelte-implementazione-applicazione]]) è in stato `proposta`: le scelte prese dall'agente durante l'implementazione vanno confermate.
 
 ## Integrazione con i compagni (proposta: risolvere entro il 2026-11-27)
 - **DA-10** Schema definitivo di [[contratto-app-agente]] (esiste una **proposta v0.1** concreta) e di [[contratto-risultati-ricerca]].
@@ -19,6 +21,7 @@ Nessuna domanda aperta: le precedenti DA-01..DA-09 sono risolte in [[adr-004-sce
 - **DA-14** Quale modello **consigliare** nel README e usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile). La scelta del modello in sé è dell'utente finale ([[adr-004-scelta-modello-dal-client]]).
 - **DA-15** Tabella di normalizzazione allergeni utente → tag OFF (C-T03c).
 - **DA-16** Misura delle metriche (TTFT, token/s). Proposta dell'app: le misura l'agente verso LM Studio e le invia nell'evento `metrics`; l'app non misura nulla per conto suo. Da confermare con il ruolo Agente.
+- **DA-18** Conferma dal ruolo Agente: `ts_ms` intero in ogni evento e codici d'errore dell'evento `error` (l'agente finto usa `lm_studio_non_raggiungibile`, inventato). Parte di DA-10.
 
 ## Repository e organizzazione
 - **DA-20** Repository unico deciso ([[adr-007-monorepo]]). Restano da confermare **con i compagni**: struttura delle cartelle e assegnazione di `cerca_linee_guida` (proposta: secondo server MCP in `rag/`).

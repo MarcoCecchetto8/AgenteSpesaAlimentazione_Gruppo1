@@ -2,7 +2,7 @@
 tags: [spec, design, applicazione, frontend, backend, database, docker]
 stato: accettata
 approvato: 2026-11-24
-aggiornato: 2026-11-24
+aggiornato: 2026-11-25
 ---
 
 # Design — Componente Applicazione (frontend, backend, DB conversazioni, Docker Compose)
@@ -172,7 +172,7 @@ Formato SSE (`event: <tipo>` + `data: <JSON>`), letto con `fetch` + `ReadableStr
 | Evento | Dati | Quando |
 |---|---|---|
 | `avvio` | `{messaggio_utente_id, messaggio_assistente_id, titolo}` | subito, generato dal backend (il titolo aggiorna l'elenco al primo messaggio) |
-| `passaggio_inizio` | `{passaggio_id, tipo, inizio_ms, strumento_nome?, argomenti?}` | si apre un passaggio; `passaggio_id` generato dal backend |
+| `passaggio_inizio` | `{passaggio_id, tipo, inizio_ms, strumento_nome?, strumento_invocazione_id?, argomenti?}` | si apre un passaggio; `passaggio_id` generato dal backend |
 | `passaggio_delta` | `{passaggio_id, testo}` | pezzo di ragionamento del passaggio `ragionamento` aperto |
 | `passaggio_fine` | `{passaggio_id, stato: "ok" \| "errore", durata_ms, esito?}` | si chiude un passaggio |
 | `testo_delta` | `{testo}` | pezzo della risposta finale |
