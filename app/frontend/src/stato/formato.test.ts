@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formattaDurata, rigaRiassunto } from "./formato";
+import {
+  descriviFonte,
+  etichettaLivello,
+  formattaDurata,
+  gruppoGiorno,
+  oraBreve,
+  raggruppaPerGiorno,
+  rigaRiassunto,
+} from "./formato";
 
 describe("formattaDurata", () => {
   it("sotto il secondo usa due decimali", () => {
@@ -46,4 +54,41 @@ describe("rigaRiassunto", () => {
       ]),
     ).toBe("2 passaggi · 1 strumento · 2,0 s");
   });
+});
+
+describe("helper per gruppi, ora, livello e fonti", () => {
+  // Date costruite in ora locale: il test non dipende dal fuso della macchina.
+  const adesso = new Date(2026, 10, 25, 12, 0);
+  const iso = (g: number, h = 9) => new Date(2026, 10, g, h, 0).toISOString();
+
+  it("gruppoGiorno: oggi, ieri, data, futuro", () => {
+    expect(gruppoGiorno(iso(25), adesso)).toBe("Oggi");
+    expect(gruppoGiorno(iso(24, 23), adesso)).toBe("Ieri");
+    expect(gruppoGiorno(iso(23), adesso)).toBe("23 novembre");
+    expect(gruppoGiorno(iso(26), adesso)).toBe("Oggi");
+  });
+  it("raggruppaPerGiorno mantiene l'ordine e unisce i consecutivi", () => {
+    const g = raggruppaPerGiorno(
+      [{ aggiornata_il: iso(25, 11) }, { aggiornata_il: iso(25, 8) }, { aggiornata_il: iso(23) }],
+      adesso,
+    );
+    expect(g.map((x) => [x.etichetta, x.voci.length])).toEqual([
+      ["Oggi", 2],
+      ["23 novembre", 1],
+    ]);
+  });
+  it("etichettaLivello", () => {
+    expect(etichettaLivello("off")).toBe("spento");
+    expect(etichettaLivello("on")).toBe("acceso");
+    expect(etichettaLivello("medium")).toBe("medium");
+  });
+  it("descriviFonte salta le parti assenti", () => {
+    expect(descriviFonte({ documento: "Linee guida CREA 2018", direttiva: null, sezione: null, pagina: null })).toBe(
+      "Linee guida CREA 2018",
+    );
+    expect(descriviFonte({ documento: "Linee guida CREA 2018", direttiva: "6", sezione: "Dolci", pagina: 87 })).toBe(
+      "Linee guida CREA 2018 · direttiva 6 · sezione Dolci · pagina 87",
+    );
+  });
+  it("oraBreve", () => expect(oraBreve(iso(25, 16))).toBe("16:00"));
 });

@@ -61,3 +61,71 @@ export function argomentoPrincipale(argomentiJson: string | null): string | null
     return null;
   }
 }
+
+// Chiave numerica del giorno locale (AAAAMMGG): confrontare le chiavi evita
+// i problemi di fuso orario che nascono confrontando le stringhe UTC.
+function chiaveGiorno(data: Date): number {
+  return data.getFullYear() * 10000 + (data.getMonth() + 1) * 100 + data.getDate();
+}
+
+// "Oggi", "Ieri" o la data ("23 novembre"). Una data successiva a "adesso" (orologi
+// sfasati tra container e browser) finisce in "Oggi" e non in un gruppo strano.
+export function gruppoGiorno(iso: string, adesso: Date): string {
+  const data = new Date(iso);
+  const giorno = chiaveGiorno(data);
+  const oggi = chiaveGiorno(adesso);
+  if (giorno >= oggi) return "Oggi";
+  // Il giorno prima di "adesso", calcolato sul calendario locale (non sottraendo 24 ore).
+  const ieri = new Date(adesso.getFullYear(), adesso.getMonth(), adesso.getDate() - 1);
+  if (giorno === chiaveGiorno(ieri)) return "Ieri";
+  return data.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+}
+
+// Raggruppa le voci già ordinate (dalla più recente) in gruppi consecutivi per giorno.
+// Non riordina: se due voci dello stesso giorno sono separate da una di un altro giorno,
+// restano in due gruppi, perché l'ordine della lista è quello che vede l'utente.
+export function raggruppaPerGiorno<T extends { aggiornata_il: string }>(
+  voci: T[],
+  adesso: Date,
+): { etichetta: string; voci: T[] }[] {
+  const gruppi: { etichetta: string; voci: T[] }[] = [];
+  for (const voce of voci) {
+    const etichetta = gruppoGiorno(voce.aggiornata_il, adesso);
+    const ultimo = gruppi[gruppi.length - 1];
+    if (ultimo && ultimo.etichetta === etichetta) {
+      ultimo.voci.push(voce);
+    } else {
+      gruppi.push({ etichetta, voci: [voce] });
+    }
+  }
+  return gruppi;
+}
+
+// Ora "16:04": nelle liste dei giorni la data è già nel titolo del gruppo.
+export function oraBreve(iso: string): string {
+  return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+
+// Nomi dei livelli di ragionamento per l'utente. Un livello sconosciuto (es. "medium")
+// resta com'è: meglio mostrarlo grezzo che inventare un'etichetta.
+export function etichettaLivello(livello: string): string {
+  const nomi: Record<string, string> = { off: "spento", on: "acceso" };
+  return nomi[livello] ?? livello;
+}
+
+// Riga di fonte: "Linee guida CREA 2018 · direttiva 6 · sezione Dolci · pagina 87".
+// Le parti assenti (null) vengono saltate, così non compaiono separatori vuoti.
+export function descriviFonte(f: {
+  documento: string;
+  direttiva: string | null;
+  sezione: string | null;
+  pagina: number | null;
+}): string {
+  const parti = [
+    f.documento,
+    f.direttiva !== null ? `direttiva ${f.direttiva}` : null,
+    f.sezione !== null ? `sezione ${f.sezione}` : null,
+    f.pagina !== null ? `pagina ${f.pagina}` : null,
+  ];
+  return parti.filter((p): p is string => p !== null).join(" · ");
+}
