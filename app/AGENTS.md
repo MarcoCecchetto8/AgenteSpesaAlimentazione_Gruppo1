@@ -7,7 +7,7 @@ Valgono anche le regole comuni di `AGENTS.md` nella root del repository.
 - Design approvato: `docs/agenti/specs/2026-11-24-applicazione-design.md`. Piano: `docs/agenti/piani/2026-11-24-applicazione-piano.md`.
 
 ## Stack
-- `backend/`: Rust stabile — axum, tokio, tower-http, sqlx (SQLite), reqwest, eventsource-stream, serde, chrono, uuid, tracing, thiserror.
+- `backend/`: Rust stabile — axum, tokio, tower-http, sqlx (SQLite), reqwest, eventsource-stream, serde, chrono, uuid, tracing.
 - `frontend/`: Node 24, Vite + React + TypeScript, react-markdown + remark-gfm; test con Vitest + Testing Library.
 
 ## Comandi (dalla root del repository)

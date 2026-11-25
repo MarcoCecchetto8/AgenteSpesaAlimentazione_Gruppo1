@@ -6,8 +6,12 @@ services:
   app:
     # Costruisce l'immagine da app/Dockerfile (interfaccia + backend).
     build: ./app
+    # Pubblicata solo su 127.0.0.1: l'app non ha autenticazione (COM-09) e
+    # salva dati sensibili come le allergie, quindi non deve essere visibile
+    # dalla rete locale. Per una dimostrazione da un altro dispositivo della
+    # LAN cambia in "8080:8080" (tutte le interfacce) e torna indietro dopo.
     ports:
-      - "8080:8080"            # http://localhost:8080
+      - "127.0.0.1:8080:8080"  # http://localhost:8080
     volumes:
       # Volume nominato: il database SQLite sopravvive a `docker compose down`
       # (si cancella solo con `down -v`). CONS-06b.
@@ -17,11 +21,6 @@ services:
     env_file:
       - path: .env
         required: false
-    # Dentro il container "localhost" è il container stesso: per raggiungere
-    # LM Studio sull'host si usa host.docker.internal. Su Linux va dichiarato
-    # così; su Docker Desktop (Windows/macOS) esiste già, ma non fa danni.
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     # Riparte da solo dopo un crash o un riavvio di Docker.
     restart: unless-stopped
     # Nessun `depends_on` sull'agente: l'app deve avviarsi anche se l'agente
@@ -30,6 +29,12 @@ services:
   # --- Servizi di altri ruoli: da definire insieme (non sono nostri) ---------
   # agente:        # Python + LangGraph, porta 8000 (AGENTE_URL=http://agente:8000)
   #   build: ./agente
+  #   # Solo l'agente parla con LM Studio (l'app parla solo con l'agente). Dentro
+  #   # il container "localhost" è il container stesso: per raggiungere l'host si
+  #   # usa host.docker.internal. Su Linux va dichiarato così; su Docker Desktop
+  #   # (Windows/macOS) esiste già, ma non fa danni.
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
   # mcp-*:         # server MCP: un servizio per server o stdio dentro `agente`? -> DA-12
   # vectordb:      # database vettoriale (Chroma, Qdrant, ...?)               -> DA-13
 

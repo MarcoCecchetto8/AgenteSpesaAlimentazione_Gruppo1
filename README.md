@@ -70,13 +70,20 @@ Interfaccia web (React) e backend (Rust + Axum) con lo storico delle conversazio
 docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
 ```
 
-Poi apri `http://localhost:8080`. Provare scenari diversi: il formato dei messaggi che li attivano è nel mock (`app/backend/src/mock.rs`).
+Poi apri `http://localhost:8080`. Per provare scenari diversi scrivi nel messaggio una di queste parole chiave (definite in `app/backend/src/mock.rs`); senza parole chiave si ottiene la risposta normale con strumenti, fonti e tabella:
+
+- `[errore]`: l'agente fallisce dopo il primo strumento (errore fatale del turno).
+- `[silenzio]`: l'agente smette di inviare eventi senza chiudere (prova del timeout).
+- `[tronca]`: lo stream finisce a metà, senza `done` (errore `stream_interrotto`).
+- `[strumento-ko]`: uno strumento fallisce ma la risposta si completa lo stesso.
 
 **Avvio normale** (richiede l'agente vero, definito dagli altri ruoli, e LM Studio in esecuzione sull'host):
 
 ```
 docker compose up --build
 ```
+
+La porta 8080 è pubblicata solo su `127.0.0.1` (l'app non ha autenticazione e tiene dati sensibili); per una demo da un altro dispositivo della rete cambia `ports` in `docker-compose.yml` come spiegato nel commento.
 
 Se l'agente non c'è l'app parte lo stesso e mostra "Agente non raggiungibile" (CONS-06c). Le conversazioni stanno nel volume `app-data` e sopravvivono a `docker compose down`; `docker compose down -v` le cancella.
 
@@ -91,11 +98,7 @@ cargo test --manifest-path app/backend/Cargo.toml
 npm --prefix app/frontend run test -- --run
 ```
 
-Sulla macchina Windows dell'autore `cargo` deve girare dentro WSL, perché Smart App Control blocca i build script (vedi `app/AGENTS.md`):
-
-```
-wsl -d Ubuntu-24.04 -- bash -lc 'cd /mnt/c/Users/Ramon/Desktop/progetti/progetto_finale_Traccia4 && CARGO_TARGET_DIR=$HOME/cargo-target/traccia4 ~/.cargo/bin/cargo test --manifest-path app/backend/Cargo.toml'
-```
+Su alcune macchine Windows (Smart App Control attivo) `cargo` deve girare dentro WSL perché i build script vengono bloccati: il comando completo e le spiegazioni sono in [`app/AGENTS.md`](app/AGENTS.md).
 
 ---
 

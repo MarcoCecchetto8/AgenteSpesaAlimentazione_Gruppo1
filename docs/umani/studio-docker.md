@@ -40,7 +40,7 @@ Attenzione al caso opposto: un `/api/qualcosa` sbagliato **non** deve restituire
 
 ## 4. Il compose
 
-- **`ports: "8080:8080"`**: porta dell'host : porta del container.
+- **`ports: "127.0.0.1:8080:8080"`**: indirizzo e porta dell'host : porta del container. Legando l'host a `127.0.0.1` la pagina si apre solo dal tuo computer: l'app non ha autenticazione (COM-09) e salva dati sensibili come le allergie, quindi non va esposta alla rete locale. Per una dimostrazione da un altro dispositivo cambia in `"8080:8080"` (tutte le interfacce) e poi ripristina.
 - **Volume nominato `app-data:/data`**: vedi sezione 5.
 - **`env_file` con `required: false`**: se esiste un `.env` viene letto, altrimenti si va avanti con i default. Attenzione: le variabili di `env_file` **sovrascrivono** i `ENV` del Dockerfile. Per questo in `.env.example` `APP_CARTELLA_STATICA` è commentata: se la attivassimo con `./static` l'interfaccia non si troverebbe più nel container.
 - **`restart: unless-stopped`**: riparte dopo un crash o un riavvio di Docker.
@@ -58,7 +58,7 @@ Il volume si chiama `<cartella>_app-data`, qui `progetto_finale_traccia4_app-dat
 
 ## 6. `host.docker.internal` e LM Studio
 
-LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che nel compose mettiamo comunque. L'app non parla direttamente con LM Studio: lo fa l'agente (ruolo Agente e strumenti), che userà questo nome; l'app parla solo con l'agente (`AGENTE_URL`).
+LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che va messo nel servizio `agente` (nel compose è nel blocco commentato dell'agente: l'app non ne ha bisogno). L'app non parla direttamente con LM Studio: lo fa l'agente (ruolo Agente e strumenti), che userà questo nome; l'app parla solo con l'agente (`AGENTE_URL`).
 
 ## 7. Il file di override per l'agente finto
 

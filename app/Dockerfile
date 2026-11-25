@@ -32,10 +32,11 @@ COPY backend/ ./
 # cartella `target` dei file compilati. Così, dopo la prima volta, si ricompila
 # solo il nostro codice. Il contenuto della cache NON entra nell'immagine, per
 # questo copiamo i binari fuori da `target` con `cp` nello stesso comando.
+# `--locked`: usa esattamente le versioni di Cargo.lock (build ripetibile, come `npm ci`).
 # Le query sqlx non usano le macro `query!`: la build non ha bisogno di un DB.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
-    cargo build --release --bins \
+    cargo build --release --locked --bins \
     && mkdir /out \
     && cp target/release/app /out/backend \
     && cp target/release/mock_agente /out/mock_agente
