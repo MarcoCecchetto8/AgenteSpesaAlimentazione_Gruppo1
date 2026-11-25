@@ -114,19 +114,36 @@ button, input, select, textarea { font-family: inherit; }
 /* Chat */
 .area-destra { display: flex; flex-direction: column; }
 .vista-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
-.messaggio { max-width: 80%; padding: 8px 12px; border-radius: 10px; }
+/* Colonna di lettura centrata: il riempimento laterale cresce con lo schermo, così lo
+   scorrimento resta sul bordo della finestra ma il testo non supera i 760px (16px su telefono). */
+.messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 max(16px, calc((100% - var(--colonna-lettura)) / 2)) 12px; }
+.messaggio { max-width: 100%; }
 .messaggio p { margin: 0; white-space: pre-wrap; }
-.messaggio-utente { align-self: flex-end; background: var(--oliva); color: var(--su-oliva); }
-.messaggio-assistente { align-self: flex-start; background: var(--carta); border: 1px solid var(--filetto-tenue); }
-.markdown p { white-space: normal; margin: 6px 0; }
-.markdown table { border-collapse: collapse; }
-.markdown th, .markdown td { border: 1px solid var(--filetto-tenue); padding: 4px 8px; }
+/* Utente: carta con filetto tenue, angolo in basso a destra più chiuso come un fumetto di parlato. */
+.messaggio-utente { align-self: flex-end; max-width: 75%; background: var(--carta); border: 1.5px solid var(--filetto-tenue); border-radius: 16px 16px 4px 16px; padding: 14px 18px; line-height: 1.5; overflow-wrap: anywhere; }
+/* Assistente: nessun fumetto, il testo sta direttamente sulla farina. */
+.messaggio-assistente { align-self: stretch; font-size: 17.5px; }
+.markdown p { white-space: normal; margin: 8px 0; }
+
+/* Tabelle: carta, intestazione con filetto inchiostro spesso, righe con filetto tenue.
+   Il contenitore scorre in orizzontale se la tabella è più larga dello schermo. */
+.tabella-scorrevole { overflow-x: auto; margin: 8px 0 14px; }
+.markdown table { width: 100%; border-collapse: collapse; background: var(--carta); font-size: 16px; font-variant-numeric: tabular-nums; }
+.markdown th { text-align: left; font-weight: 900; border-bottom: 3px solid var(--inchiostro); padding: 8px 12px; }
+.markdown td { padding: 9px 12px; border-bottom: 1px solid var(--filetto-tenue); }
+
 .nota-stato { color: var(--inchiostro-tenue); font-style: italic; }
-.riquadro-errore { color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 8px; border-radius: 6px; margin-top: 6px !important; }
-.fonti { margin-top: 8px; font-size: 0.9rem; }
-.fonti ul { margin: 4px 0 0; padding-left: 20px; }
-.metriche { margin-top: 6px !important; color: var(--inchiostro-tenue); font-size: 0.8rem; }
+.riquadro-errore { color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 10px 14px; border-radius: 6px; margin-top: 8px !important; }
+
+/* Etichetta della risposta: come l'etichetta nutrizionale, carta e inchiostro (niente verde/rosso:
+   i colori Nutri-Score restano per i dati nutrizionali). */
+.etichetta { background: var(--carta); border: 2.5px solid var(--inchiostro); padding: 12px 16px 10px; font-size: 15px; width: 100%; max-width: 460px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.etichetta h3 { margin: 0; padding-bottom: 6px; border-bottom: 9px solid var(--inchiostro); font-size: 22px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
+.riga { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--inchiostro); }
+.riga > :last-child { text-align: right; overflow-wrap: anywhere; }
+.riga-principale { font-weight: 900; border-bottom-width: 4px; }
+.riga-figlia { padding-left: 14px; }
+.etichetta .riga:last-child { border-bottom: 0; }
 
 /* Lista dei passaggi (ADR-006) */
 .lista-passaggi { margin-bottom: 8px; font-size: 0.9rem; }

@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { MessaggioVista } from "../stato/messaggi";
-import { Fonti } from "./Fonti";
+import { EtichettaRisposta } from "./EtichettaRisposta";
 import { ListaPassaggi } from "./ListaPassaggi";
-import { Metriche } from "./Metriche";
 
 interface Props {
   messaggio: MessaggioVista;
@@ -22,9 +21,16 @@ const componenti = {
       {children}
     </a>
   ),
+  // Su telefono una tabella larga farebbe scorrere tutta la pagina: la mettiamo
+  // in un contenitore che scorre da solo in orizzontale.
+  table: ({ children }: { children?: ReactNode }) => (
+    <div className="tabella-scorrevole">
+      <table>{children}</table>
+    </div>
+  ),
 };
 
-// Messaggio dell'assistente, dall'alto: passaggi, testo, fonti, metriche, errore.
+// Messaggio dell'assistente, dall'alto: passaggi, testo, etichetta, errore.
 export function MessaggioAssistente({ messaggio, inStreaming = false, connessioneInterrotta = false }: Props) {
   const inCorso = messaggio.stato === "in_corso";
   return (
@@ -37,8 +43,7 @@ export function MessaggioAssistente({ messaggio, inStreaming = false, connession
           </ReactMarkdown>
         </div>
       )}
-      <Fonti fonti={messaggio.fonti} />
-      <Metriche messaggio={messaggio} />
+      <EtichettaRisposta messaggio={messaggio} />
       {connessioneInterrotta && <p className="nota-stato">Connessione interrotta</p>}
       {inCorso && !inStreaming && <p className="nota-stato">Risposta in corso…</p>}
       {messaggio.stato === "errore" && messaggio.errore_messaggio !== null && (

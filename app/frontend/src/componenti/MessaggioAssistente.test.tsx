@@ -100,4 +100,37 @@ describe("MessaggioAssistente", () => {
     );
     expect(screen.getByText("Qualcosa è andato storto")).toBeInTheDocument();
   });
+
+  it("l'etichetta riunisce fonti e metriche", () => {
+    render(
+      <MessaggioAssistente
+        messaggio={messaggio({
+          fonti: [{ id: "f1", posizione: 0, documento: "Linee guida CREA 2018", direttiva: "6", sezione: null, pagina: 87, url: "https://example.org", chunk_id: null }],
+          modello_id: "gemma", ttft_ms: 3300, token_al_secondo: 11,
+        })}
+      />,
+    );
+    expect(screen.getByText("Etichetta della risposta")).toBeInTheDocument();
+    expect(screen.getByText("Linee guida CREA 2018 · direttiva 6 · pagina 87")).toBeInTheDocument();
+    expect(screen.getByText("gemma")).toBeInTheDocument();
+    expect(screen.getByText(/3,3 s/)).toBeInTheDocument();
+    expect(screen.getByText(/11,0 token\/s/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "link" })).toHaveAttribute("target", "_blank");
+  });
+
+  it("senza dati l'etichetta non compare", () => {
+    render(<MessaggioAssistente messaggio={messaggio()} />);
+    expect(screen.queryByText("Etichetta della risposta")).toBeNull();
+  });
+
+  it("conta gli strumenti usati", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    const riga = screen.getByText("Strumenti usati").parentElement as HTMLElement;
+    expect(riga).toHaveTextContent("1");
+  });
+
+  it("le tabelle scorrono dentro un contenitore", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ contenuto: "| a | b |\n|---|---|\n| 1 | 2 |" })} />);
+    expect(screen.getByRole("table").parentElement).toHaveClass("tabella-scorrevole");
+  });
 });
