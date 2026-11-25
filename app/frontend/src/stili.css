@@ -46,6 +46,9 @@ button, input, select, textarea { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
 /* Sull'oliva scuro il contorno inchiostro sparirebbe: lì serve il chiaro. */
 .barra-laterale :focus-visible { outline-color: var(--su-oliva); }
+/* Il menu della voce e il campo di rinomina hanno fondo bianco dentro la barra:
+   lì il contorno chiaro sparirebbe, quindi si torna all'inchiostro. */
+.voce-menu :focus-visible, .voce-rinomina input:focus-visible { outline-color: var(--inchiostro); }
 
 /* Due aree: barra fissa a sinistra, il resto a destra.
    100dvh evita che la barra del browser su telefono tagli il fondo. */
