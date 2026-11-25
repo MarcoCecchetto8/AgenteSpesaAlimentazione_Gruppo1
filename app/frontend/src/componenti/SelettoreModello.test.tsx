@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ModelloAgente } from "../api/tipi";
 import { SelettoreModello } from "./SelettoreModello";
+import { SelettoreRagionamento } from "./SelettoreRagionamento";
 
 const TESTO_DISATTIVATO =
   "Disattivato: il modello non supporta il tool calling, necessario per cercare prodotti e linee guida.";
@@ -108,5 +109,22 @@ describe("SelettoreModello", () => {
     expect(screen.getByText("Elenco modelli non disponibile")).toBeInTheDocument();
     expect(screen.getByRole("button")).toBeDisabled();
     expect(screen.queryByText("Agente non raggiungibile")).toBeNull();
+  });
+});
+
+describe("SelettoreRagionamento", () => {
+  it("mostra spento/acceso ma invia off/on", async () => {
+    const onCambia = vi.fn();
+    render(
+      <SelettoreRagionamento
+        ragionamento={{ livelli: ["off", "on"], predefinito: "on" }}
+        valore="on"
+        onCambia={onCambia}
+      />,
+    );
+    // Il testo è in italiano, il valore che parte verso l'agente resta quello del contratto.
+    expect(screen.getByRole("option", { name: "spento" })).toHaveValue("off");
+    await userEvent.selectOptions(screen.getByRole("combobox"), "spento");
+    expect(onCambia).toHaveBeenCalledWith("off");
   });
 });

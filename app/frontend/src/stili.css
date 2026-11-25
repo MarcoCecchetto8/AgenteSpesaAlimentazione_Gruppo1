@@ -154,19 +154,34 @@ button, input, select, textarea { font-family: inherit; }
 .cronometro { color: var(--inchiostro-tenue); }
 
 /* Intestazione e selettori (ADR-004) */
-.intestazione { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--filetto-tenue); padding-bottom: 8px; margin-bottom: 8px; }
-.intestazione h2 { flex: 1; margin: 0; font-size: 1.1rem; min-width: 8rem; }
-.selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.selettore-modello > button { font: inherit; padding: 6px 10px; background: var(--carta); border: 1px solid var(--inchiostro-tenue); border-radius: 6px; cursor: pointer; }
-.selettore-modello > button:disabled { cursor: not-allowed; color: var(--inchiostro-tenue); }
-.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 2; margin: 4px 0 0; padding: 4px; list-style: none; min-width: 16rem; background: var(--carta); border: 1px solid var(--filetto-tenue); border-radius: 6px; box-shadow: 0 4px 12px rgba(29, 27, 22, 0.12); }
-.opzione { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+/* Barra alta 64px con un filetto tenue sotto; titolo e selettori sulla stessa riga. */
+.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--filetto-tenue); margin-bottom: 16px; }
+/* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
+   il "…" del titolo lungo non scatterebbe mai e il titolo spingerebbe fuori i selettori. */
+.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+/* Le pillole: carta, bordo inchiostro, estremi tondi. Altezza minima 44px = bersaglio tattile. */
+.selettore-modello > button, .selettore-ragionamento select { min-height: 44px; padding: 0 16px; background: var(--carta); color: var(--inchiostro); border: 1.5px solid var(--inchiostro); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+/* Un id di modello lungo (unsloth/qwen3.8-27b) si taglia con "…" dentro la pillola. */
+.selettore-modello > button { max-width: min(20rem, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selettore-modello > button:disabled, .selettore-ragionamento select:disabled { cursor: not-allowed; color: var(--inchiostro-tenue); border-color: var(--inchiostro-tenue); }
+.selettore-ragionamento { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--inchiostro-tenue); }
+/* L'elenco galleggia sopra la chat (z-index): carta con bordo inchiostro, come le pillole. */
+.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 5; margin: 6px 0 0; padding: 4px; list-style: none; min-width: 16rem; max-width: min(24rem, 90vw); background: var(--carta); border: 1.5px solid var(--inchiostro); border-radius: 12px; box-shadow: 0 6px 16px rgba(29, 27, 22, 0.16); }
+.opzione { padding: 10px 12px; min-height: 44px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
 .opzione:hover, .opzione:focus { background: var(--farina); }
 .opzione[aria-selected="true"] { font-weight: 700; }
-.opzione-disattivata { opacity: 0.5; cursor: not-allowed; }
+/* Attenuata ma ancora leggibile: la spiegazione compare al click, quindi non deve sparire. */
+.opzione-disattivata { opacity: 0.6; cursor: not-allowed; }
 .opzione small, .selettore-modello .nota { display: block; color: var(--inchiostro-tenue); font-size: 0.8rem; }
-.selettore-modello .avviso { color: var(--pomodoro); font-size: 0.85rem; margin: 0; }
-.selettore-ragionamento select { font: inherit; padding: 4px; }
+/* Gli avvisi non sono errori del turno: restano nel tenue, il pomodoro è riservato agli errori. */
+.selettore-modello .avviso { color: var(--inchiostro-tenue); font-size: 0.85rem; margin: 0; }
+
+/* Telefono: i selettori vanno a capo sotto il titolo, a tutta larghezza se serve. */
+@media (max-width: 900px) {
+  .intestazione { flex-wrap: wrap; padding: 8px 0; gap: 8px 12px; }
+  .intestazione h2 { flex: 1 1 100%; }
+}
 
 /* Animazioni spente per chi lo chiede nelle impostazioni del sistema. */
 @media (prefers-reduced-motion: reduce) {
