@@ -16,31 +16,21 @@ Un **componente** è una funzione che riceve dei dati (le *props*) e restituisce
 - `BarraLaterale` e `VoceConversazione` — il pulsante, l'elenco e la riga con menu e rinomina;
 - `VistaChat` — la conversazione aperta: `Intestazione` (titolo e selettori), i messaggi (`MessaggioUtente`, `MessaggioAssistente` con `ListaPassaggi`, `Fonti`, `Metriche`) e `CampoMessaggio`.
 
-Lo **stato** è ciò che React ricorda tra un disegno e l'altro: quando cambia, React ridisegna. Nei primi componenti bastava `useState`:
+Lo **stato** è ciò che React ricorda tra un disegno e l'altro: quando cambia, React ridisegna. Il nostro vive in `App`, dentro un `useReducer` (la logica è nella sezione 6): ogni cambiamento è un'azione con nome mandata con `dispatch`.
 
-```tsx
-const [conversazioni, setConversazioni] = useState<ConversazioneSintesi[]>([]);
-```
-
-Con molti pezzi di stato che cambiano insieme siamo passati a `useReducer` (sezione 6). `useEffect` esegue codice "a lato" del disegno, per esempio caricare l'elenco una volta sola all'avvio (l'array vuoto `[]` significa "una volta"):
+`useEffect` esegue codice "a lato" del disegno, per esempio caricare l'elenco una volta sola all'avvio (l'array vuoto `[]` significa "una volta"). Dopo l'`await` della chiamata non si modifica lo stato a mano: si manda al reducer **il risultato ricevuto**.
 
 ```tsx
 useEffect(() => {
-  elencoConversazioni().then((c) => dispatch({ tipo: "elenco_caricato", conversazioni: c }));
+  elencoConversazioni()
+    .then((conversazioni) => dispatch({ tipo: "elenco_caricato", conversazioni }))
+    .catch((e: Error) => dispatch({ tipo: "errore", messaggio: e.message }));
 }, []);
 ```
 
-I dati scendono con le props, le azioni salgono con le funzioni: `BarraLaterale` non sa *come* si elimina, chiama `suElimina(id)` e `App` fa il lavoro. Così ogni pezzo è piccolo e spiegabile.
+I dati scendono con le props, le azioni salgono con le funzioni: `BarraLaterale` non sa *come* si elimina, chiama `suElimina(id)` e `App` fa il lavoro (chiama il backend e poi manda un'azione al reducer). Così ogni pezzo è piccolo e spiegabile.
 
-`useEffect` esegue codice "a lato" del disegno, per esempio caricare l'elenco una volta sola all'avvio (l'array vuoto `[]` significa "una volta"):
-
-```tsx
-useEffect(() => {
-  elencoConversazioni().then(setConversazioni).catch((e: Error) => setErrore(e.message));
-}, []);
-```
-
-> **Alla lavagna:** "Lo stato sta in `App`; i figli ricevono dati e funzioni dalle props, e quando lo stato cambia React ridisegna."
+> **Alla lavagna:** "Lo stato sta in `App`, in un reducer; i figli ricevono dati e funzioni dalle props e non sanno nulla del backend. Le funzioni di `App` chiamano il backend e mandano al reducer il risultato; quando lo stato cambia React ridisegna."
 
 ## 2. `fetch` e il file `client.ts`
 
