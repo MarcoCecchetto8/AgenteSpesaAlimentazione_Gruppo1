@@ -106,15 +106,28 @@ export async function inviaMessaggio(
   const decodificatore = new TextDecoder(); // un carattere può essere spezzato tra due pezzi: lo gestisce lui
   const sse = new LettoreSse();
 
-  while (true) {
-    const { done, value } = await lettore.read();
-    if (done) break;
-    for (const grezzo of sse.aggiungi(decodificatore.decode(value, { stream: true }))) {
-      // Eventi con un nome sconosciuto vengono saltati (design §7.1: "il
-      // frontend ignora i tipi sconosciuti"): il backend può aggiungerne di
-      // nuovi senza rompere un frontend più vecchio.
-      if (!TIPI_NOTI.has(grezzo.evento)) continue;
-      suEvento({ tipo: grezzo.evento, dati: JSON.parse(grezzo.dati) } as EventoStream);
+  try {
+    while (true) {
+      const { done, value } = await lettore.read();
+      if (done) break;
+      for (const grezzo of sse.aggiungi(decodificatore.decode(value, { stream: true }))) {
+        // Eventi con un nome sconosciuto vengono saltati (design §7.1: "il
+        // frontend ignora i tipi sconosciuti"): il backend può aggiungerne di
+        // nuovi senza rompere un frontend più vecchio.
+        if (!TIPI_NOTI.has(grezzo.evento)) continue;
+        let dati: unknown;
+        try {
+          dati = JSON.parse(grezzo.dati);
+        } catch {
+          // Un evento con JSON rotto non deve far cadere tutta la risposta:
+          // lo saltiamo, e il ricaricamento finale dal server rimette a posto i dati.
+          continue;
+        }
+        suEvento({ tipo: grezzo.evento, dati } as EventoStream);
+      }
     }
+  } finally {
+    // Qualunque sia l'esito (fine, errore, abort) la connessione va rilasciata.
+    lettore.cancel().catch(() => {});
   }
 }

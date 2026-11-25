@@ -1,0 +1,74 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import type { MessaggioVista, PassaggioVista } from "../stato/messaggi";
+import { MessaggioAssistente } from "./MessaggioAssistente";
+
+function messaggio(extra: Partial<MessaggioVista> = {}): MessaggioVista {
+  return {
+    id: "m1", conversazione_id: "c1", posizione: 1, ruolo: "assistente", contenuto: "",
+    stato: "completato", errore_codice: null, errore_messaggio: null, modello_id: null,
+    livello_ragionamento: null, ttft_ms: null, durata_ms: null, token_al_secondo: null,
+    token_generati: null, creato_il: "2026-11-24T10:00:00Z", passaggi: [], fonti: [], ...extra,
+  };
+}
+
+const strumento: PassaggioVista = {
+  id: "p1", posizione: 0, tipo: "strumento", stato: "ok", inizio_ms: 0, durata_ms: 250,
+  testo: null, strumento_nome: "cerca_prodotto", strumento_invocazione_id: "i1",
+  argomenti_json: '{"nome":"Oro Saiwa"}', esito_json: '{"trovati":3}', espanso: false,
+};
+
+const RIASSUNTO = "1 passaggio · 1 strumento · 0,25 s";
+
+describe("MessaggioAssistente", () => {
+  it("rende una tabella Markdown", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ contenuto: "| a | b |\n|---|---|\n| 1 | 2 |" })} />);
+    expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  it("non esegue HTML grezzo: lo mostra come testo", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ contenuto: "<script>alert(1)</script>" })} />,
+    );
+    expect(container.querySelector("script")).toBeNull();
+    expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeInTheDocument();
+  });
+
+  it("i link si aprono in una nuova scheda in modo sicuro", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ contenuto: "[sito](https://example.com)" })} />);
+    const link = screen.getByRole("link", { name: "sito" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("a risposta completata mostra la riga riassuntiva con la lista chiusa; il click la apre", async () => {
+    render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    expect(screen.getByText(RIASSUNTO)).toBeInTheDocument();
+    expect(screen.queryByText(/cerca_prodotto/)).toBeNull();
+    await userEvent.click(screen.getByText(RIASSUNTO));
+    expect(screen.getByText(/cerca_prodotto/)).toBeInTheDocument();
+  });
+
+  it("il click su un passaggio strumento mostra argomenti ed esito", async () => {
+    render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
+    await userEvent.click(screen.getByText(RIASSUNTO));
+    await userEvent.click(screen.getByText(/cerca_prodotto/));
+    expect(screen.getByText(/"nome": "Oro Saiwa"/)).toBeInTheDocument();
+    expect(screen.getByText(/"trovati": 3/)).toBeInTheDocument();
+  });
+
+  it("messaggio in corso aperto da altrove: mostra Risposta in corso…", () => {
+    render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso" })} inStreaming={false} />);
+    expect(screen.getByText("Risposta in corso…")).toBeInTheDocument();
+  });
+
+  it("mostra il riquadro d'errore", () => {
+    render(
+      <MessaggioAssistente
+        messaggio={messaggio({ stato: "errore", errore_codice: "x", errore_messaggio: "Qualcosa è andato storto" })}
+      />,
+    );
+    expect(screen.getByText("Qualcosa è andato storto")).toBeInTheDocument();
+  });
+});

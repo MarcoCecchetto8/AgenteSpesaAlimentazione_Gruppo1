@@ -4,9 +4,9 @@ stato: bozza
 aggiornato: 2026-11-24
 ---
 
-# Studio: il frontend React (tappa 8)
+# Studio: il frontend React (tappe 8 e 9)
 
-Cosa fa questa tappa: la parte che vedi nel browser, con la barra laterale delle conversazioni, e il codice che parla con il backend. Il design completo è in [[2026-11-24-applicazione-design]] (§10); per lo streaming lato Rust vedi [[studio-streaming]]; i termini nuovi sono nel [[glossario]].
+Cosa fanno queste tappe: la parte che vedi nel browser, con la barra laterale delle conversazioni (tappa 8), la chat in streaming con la lista dei passaggi (tappa 9, sezioni 6-9), e il codice che parla con il backend. Il design completo è in [[2026-11-24-applicazione-design]] (§10); per lo streaming lato Rust vedi [[studio-streaming]]; i termini nuovi sono nel [[glossario]].
 
 ## 1. Componenti React e stato
 
@@ -71,3 +71,59 @@ La rinomina valida come il backend: titolo non vuoto dopo il `trim` e al massimo
 ## 5. Un trabocchetto dei test
 
 Nei test dei componenti, senza `afterEach(cleanup)` il DOM del test precedente resta in pagina e il test cerca i pulsanti nel posto sbagliato. L'abbiamo risolto in `setup-test.ts`.
+
+## 6. Il reducer puro: perché si testa facilmente
+
+Con tanti pezzi di stato che cambiano insieme (messaggi, generazione attiva, errori...) `useState` diventa confuso. Usiamo `useReducer`: un **reducer** è una funzione `(stato, azione) -> nuovo stato`. Ogni cambiamento ha un'azione con un nome (`invio_iniziato`, `evento`, `eliminata`...), e tutta la logica sta in un posto solo (`src/stato/app.ts`).
+
+Due funzioni sono **pure**: `riduci` (stato dell'app) e soprattutto `applicaEvento` (`src/stato/messaggi.ts`). Pura significa: stesso input, stesso output, niente `fetch`, niente React, niente modifica dei dati ricevuti (si restituisce una copia con `{ ...m, contenuto: ... }`). Per questo i test sono semplicissimi, senza server e senza browser:
+
+```ts
+const m = applica(vuoto(), inizio("p1", "ragionamento"), fine("p1", 1200));
+expect(m.passaggi[0]).toMatchObject({ stato: "ok", espanso: false, durata_ms: 1200 });
+```
+
+Un bonus: dopo un `await` non si calcola mai il nuovo stato da una variabile "vecchia" (che nel frattempo può essere cambiata). Si manda al reducer **il risultato ricevuto** (`dispatch({ tipo: "creata", conversazione })`) e lui lo applica allo stato di quel momento.
+
+> **Alla lavagna:** "Il reducer è una funzione pura: ogni evento del server diventa un'azione e il nuovo stato dipende solo da stato e azione, per questo lo testo con esempi."
+
+## 7. Come il frontend segue gli eventi (esempio passo passo)
+
+Il backend manda eventi SSE (vedi [[studio-streaming]]). `inviaMessaggio` li legge e per ciascuno chiama `dispatch({ tipo: "evento", ... })`; il reducer li passa ad `applicaEvento`. Esempio con "Quanto zucchero c'è nelle Oro Saiwa?":
+
+| Evento | Cosa cambia nello stato |
+|---|---|
+| (click su Invia) `invio_iniziato` | compaiono subito il messaggio dell'utente e un messaggio assistente vuoto, `in_corso`, con id provvisori; `generazioneAttiva` = questa conversazione, il campo si disabilita |
+| `avvio` | gli id provvisori diventano quelli veri; il titolo nella barra laterale si aggiorna |
+| `passaggio_inizio` (ragionamento) | si aggiunge un passaggio `in_corso` con `espanso: true` |
+| `passaggio_delta` | il testo si accoda a **quel** passaggio (cercato per `passaggio_id`) |
+| `passaggio_fine` | il passaggio diventa `ok`, ha la durata e `espanso: false`: la riga si richiude da sola |
+| `passaggio_inizio` / `passaggio_fine` (strumento) | stessa cosa; due strumenti in parallelo hanno id diversi e si chiudono ognuno per conto suo |
+| `testo_delta` | il testo si accoda al contenuto, che React ridisegna come Markdown |
+| `fonti`, `metriche` | si aggiungono le fonti, si riempiono modello, token/s e durata |
+| `fine` | lo stato diventa `completato` (o `errore`); la lista si comprime nella riga "N passaggi · M strumenti · durata" ([[adr-006-lista-passaggi]]) |
+
+Un tipo di evento sconosciuto lascia il messaggio **identico** (`return m`): se il backend ne aggiunge uno nuovo, il frontend vecchio non si rompe. Alla fine il frontend ricarica la conversazione dal server, così i dati mostrati sono quelli definitivi.
+
+> **Alla lavagna:** "Ogni evento è una piccola modifica a una copia del messaggio; l'ordine degli eventi è l'ordine delle modifiche."
+
+## 8. Markdown sicuro (niente HTML grezzo)
+
+Il testo dell'assistente è Markdown (tabelle, elenchi, grassetto) e lo disegna `react-markdown` con `remark-gfm` per le tabelle. Il punto delicato è la sicurezza: il testo lo scrive un modello, e potrebbe contenere `<script>alert(1)</script>`. Se lo inserissimo nella pagina come HTML il browser lo eseguirebbe (attacco **XSS**: un codice altrui girerebbe dentro la nostra pagina).
+
+`react-markdown` per default **non interpreta l'HTML grezzo**: lo mostra come testo. Noi non aggiungiamo mai il plugin `rehype-raw`, che lo permetterebbe, e un test controlla che con `<script>...` nel testo non esista nessun elemento `script` nel DOM. I link, poi, si aprono in una nuova scheda con `rel="noopener noreferrer"`: senza, la pagina aperta potrebbe controllare la nostra tramite `window.opener`.
+
+> **Alla lavagna:** "Il modello è una fonte non fidata: niente HTML grezzo, i link con noopener."
+
+## 9. Se la connessione cade: la ricarica ogni 2 secondi
+
+Il backend continua a generare e salvare anche se il browser smette di leggere ([[studio-streaming]]). Quindi:
+
+- se lo stream si chiude **senza** l'evento `fine`, o c'è un errore di rete, mostriamo `Connessione interrotta`;
+- se l'utente riapre una conversazione con un messaggio `in_corso` vede `Risposta in corso…`;
+- in entrambi i casi un `useEffect` con `setInterval` chiede ogni 2 secondi lo stato (`/api/salute`) e ricarica la conversazione, finché `generazione_attiva` torna `null`. Il cleanup dell'effetto spegne il timer quando cambia la conversazione o ci si smonta.
+- se invece è l'**utente** a cambiare conversazione, lo stream viene interrotto con un `AbortController` e **non** si mostra nessun errore (non è un guasto).
+
+Lo stato "generazione in corso" è **globale**: nelle altre conversazioni il campo è disabilitato con "Risposta in corso in un'altra conversazione", perché LM Studio è uno solo.
+
+> **Alla lavagna:** "Il polling è la scelta semplice: evita di dover riagganciare lo stream, e il backend salva comunque tutto."

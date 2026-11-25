@@ -1,74 +1,195 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import {
   creaConversazione,
   eliminaConversazione,
   elencoConversazioni,
+  elencoModelli,
+  ErroreApi,
+  inviaMessaggio,
+  leggiConversazione,
   modificaConversazione,
+  salute,
 } from "./api/client";
-import type { ConversazioneSintesi } from "./api/tipi";
 import { BarraLaterale } from "./componenti/BarraLaterale";
+import { VistaChat } from "./componenti/VistaChat";
+import { riduci, statoIniziale } from "./stato/app";
 
-// Lo stato dell'applicazione vive qui; i componenti figli ricevono dati e funzioni.
+// Ogni quanto si ricarica la conversazione mentre il backend lavora senza di noi (design §8.2).
+const INTERVALLO_RICARICA_MS = 2000;
+
+// Lo stato dell'applicazione vive nel reducer (src/stato/app.ts); qui ci sono
+// solo gli effetti (chiamate al backend) che mandano azioni al reducer.
 export default function App() {
-  const [conversazioni, setConversazioni] = useState<ConversazioneSintesi[]>([]);
-  const [apertaId, setApertaId] = useState<string | null>(null);
-  const [errore, setErrore] = useState<string | null>(null);
+  const [stato, dispatch] = useReducer(riduci, statoIniziale);
+  const { apertaId, generazioneAttiva, inStreaming } = stato;
+  // Il controllore per interrompere la lettura dello stream in corso.
+  const controllore = useRef<AbortController | null>(null);
 
-  // All'avvio carichiamo l'elenco (l'array vuoto [] = "una volta sola").
+  // All'avvio: elenco, stato del backend (c'è una generazione attiva?) e modelli.
+  // Le tre chiamate sono indipendenti: se una fallisce le altre contano lo stesso.
   useEffect(() => {
     elencoConversazioni()
-      .then(setConversazioni)
-      .catch((e: Error) => setErrore(e.message));
+      .then((conversazioni) => dispatch({ tipo: "elenco_caricato", conversazioni }))
+      .catch((e: Error) => dispatch({ tipo: "errore", messaggio: e.message }));
+    salute()
+      .then((s) =>
+        dispatch({ tipo: "salute", generazioneAttiva: s.generazione_attiva, agenteRaggiungibile: s.agente === "ok" }),
+      )
+      .catch(() => {});
+    elencoModelli()
+      .then((modelli) => dispatch({ tipo: "modelli", modelli }))
+      .catch(() => {}); // agente giù: la lista resta vuota, la chat è usabile lo stesso
   }, []);
+
+  // Quando cambia la conversazione aperta: si legge il suo contenuto e si
+  // interrompe l'eventuale stream della precedente (il backend prosegue e salva).
+  useEffect(() => {
+    if (apertaId === null) return;
+    let ancoraAperta = true;
+    leggiConversazione(apertaId)
+      .then((conversazione) => {
+        if (ancoraAperta) dispatch({ tipo: "caricata", conversazione });
+      })
+      .catch((e: Error) => dispatch({ tipo: "errore", messaggio: e.message }));
+    return () => {
+      ancoraAperta = false;
+      controllore.current?.abort();
+    };
+  }, [apertaId]);
+
+  // Il backend sta generando ma noi non leggiamo lo stream (pagina riaperta,
+  // conversazione cambiata, connessione caduta): ogni 2 s chiediamo se ha finito
+  // e ricarichiamo la conversazione aperta. Si ferma da solo quando
+  // generazioneAttiva torna null; il cleanup spegne il timer a ogni cambio.
+  useEffect(() => {
+    if (generazioneAttiva === null || inStreaming) return;
+    let attivo = true;
+    const timer = setInterval(async () => {
+      try {
+        // Prima la salute, poi la conversazione: se la salute dice "finito", la
+        // lettura successiva contiene già il testo definitivo.
+        const s = await salute();
+        const conversazione = apertaId === null ? null : await leggiConversazione(apertaId);
+        if (!attivo) return;
+        if (conversazione !== null) dispatch({ tipo: "caricata", conversazione });
+        dispatch({ tipo: "salute", generazioneAttiva: s.generazione_attiva, agenteRaggiungibile: s.agente === "ok" });
+      } catch {
+        // Rete assente per un attimo: si riprova al prossimo giro.
+      }
+    }, INTERVALLO_RICARICA_MS);
+    return () => {
+      attivo = false;
+      clearInterval(timer);
+    };
+  }, [generazioneAttiva, inStreaming, apertaId]);
 
   async function nuova() {
     try {
-      const c = await creaConversazione();
-      // Messa in cima: è la più recente. Sintesi = solo i campi dell'elenco.
-      setConversazioni([
-        { id: c.id, titolo: c.titolo, aggiornata_il: c.aggiornata_il, modello_id: c.modello_id },
-        ...conversazioni,
-      ]);
-      setApertaId(c.id);
+      dispatch({ tipo: "creata", conversazione: await creaConversazione() });
     } catch (e) {
-      setErrore((e as Error).message);
+      dispatch({ tipo: "errore", messaggio: (e as Error).message });
     }
   }
 
   // Se fallisce, l'errore sale fino alla voce (che lo mostra accanto al campo).
   async function rinomina(id: string, titolo: string) {
     const aggiornata = await modificaConversazione(id, { titolo });
-    setConversazioni(conversazioni.map((c) => (c.id === id ? { ...c, titolo: aggiornata.titolo } : c)));
+    dispatch({ tipo: "rinominata", id, titolo: aggiornata.titolo });
   }
 
   async function elimina(id: string) {
     try {
       await eliminaConversazione(id);
-      setConversazioni(conversazioni.filter((c) => c.id !== id));
-      // Se era quella aperta, l'area di destra torna vuota.
-      if (apertaId === id) setApertaId(null);
+      dispatch({ tipo: "eliminata", id });
     } catch (e) {
-      setErrore((e as Error).message);
+      dispatch({ tipo: "errore", messaggio: (e as Error).message });
+    }
+  }
+
+  // Dopo la fine di una risposta: i dati definitivi vengono dal server
+  // (ids veri, fonti con id, ordine dell'elenco aggiornato).
+  async function ricarica(id: string) {
+    try {
+      dispatch({ tipo: "elenco_caricato", conversazioni: await elencoConversazioni() });
+      dispatch({ tipo: "caricata", conversazione: await leggiConversazione(id) });
+    } catch {
+      // Non è grave: i dati già mostrati sono corretti, il prossimo caricamento li allinea.
+    }
+  }
+
+  async function invia(testo: string) {
+    if (apertaId === null) return;
+    const id = apertaId;
+    const mio = new AbortController();
+    controllore.current = mio;
+    dispatch({ tipo: "invio_iniziato", conversazioneId: id, testo });
+
+    let fineRicevuta = false;
+    try {
+      await inviaMessaggio(
+        id,
+        testo,
+        (evento) => {
+          if (evento.tipo === "fine") fineRicevuta = true;
+          dispatch({ tipo: "evento", conversazioneId: id, evento });
+        },
+        mio.signal,
+      );
+    } catch (e) {
+      if (mio.signal.aborted) {
+        // Cambio conversazione voluto dall'utente: non è un errore.
+        dispatch({ tipo: "stream_abbandonato" });
+      } else if (e instanceof ErroreApi) {
+        // Rifiutato dal server prima dello stream (409, 422, ...).
+        dispatch({ tipo: "invio_fallito" });
+        dispatch({ tipo: "errore", messaggio: e.message });
+        void ricarica(id);
+        salute().then((s) => dispatch({ tipo: "salute", generazioneAttiva: s.generazione_attiva, agenteRaggiungibile: s.agente === "ok" })).catch(() => {});
+      } else {
+        dispatch({ tipo: "connessione_interrotta" }); // errore di rete a metà stream
+      }
+      return;
+    }
+    if (fineRicevuta) {
+      dispatch({ tipo: "invio_terminato" });
+      void ricarica(id);
+    } else {
+      // Il server ha chiuso senza `fine`: il backend sta forse ancora lavorando.
+      dispatch({ tipo: "connessione_interrotta" });
     }
   }
 
   return (
     <div className="layout">
       <BarraLaterale
-        conversazioni={conversazioni}
+        conversazioni={stato.conversazioni}
         apertaId={apertaId}
         suNuova={() => void nuova()}
-        suApri={setApertaId}
+        suApri={(id) => dispatch({ tipo: "aperta", id })}
         suRinomina={rinomina}
         suElimina={(id) => void elimina(id)}
       />
       <main className="area-destra">
-        {errore !== null && <p className="errore-globale">{errore}</p>}
-        {/* Segnaposto: il Task 9 metterà qui la chat della conversazione aperta. */}
+        {stato.errore !== null && (
+          // Si chiude con la "x": è la soluzione più semplice e l'utente decide quando.
+          <p className="errore-globale">
+            {stato.errore}{" "}
+            <button aria-label="Chiudi errore" onClick={() => dispatch({ tipo: "errore", messaggio: null })}>
+              ×
+            </button>
+          </p>
+        )}
         {apertaId === null ? (
           <p className="vuoto">Scegli una conversazione o creane una nuova.</p>
         ) : (
-          <p className="vuoto">Conversazione aperta (la chat arriva nel prossimo passo).</p>
+          <VistaChat
+            conversazioneId={apertaId}
+            messaggi={stato.messaggi}
+            generazioneAttiva={generazioneAttiva}
+            inStreaming={inStreaming}
+            interrotta={stato.interrotta}
+            suInvia={(testo) => void invia(testo)}
+          />
         )}
       </main>
     </div>

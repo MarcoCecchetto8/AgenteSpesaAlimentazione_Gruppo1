@@ -27,3 +27,41 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
 
 .errore-globale { color: #b91c1c; background: #fee2e2; padding: 8px; border-radius: 6px; }
 .vuoto { color: #6b7280; }
+
+.errore-globale button { background: none; border: 0; cursor: pointer; font-size: 1.1rem; }
+
+/* Chat */
+.area-destra { display: flex; flex-direction: column; }
+.vista-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
+.messaggio { max-width: 80%; padding: 8px 12px; border-radius: 10px; }
+.messaggio p { margin: 0; white-space: pre-wrap; }
+.messaggio-utente { align-self: flex-end; background: #2563eb; color: white; }
+.messaggio-assistente { align-self: flex-start; background: #f3f4f6; }
+.markdown p { white-space: normal; margin: 6px 0; }
+.markdown table { border-collapse: collapse; }
+.markdown th, .markdown td { border: 1px solid #d1d5db; padding: 4px 8px; }
+.nota-stato { color: #6b7280; font-style: italic; }
+.riquadro-errore { color: #b91c1c; background: #fee2e2; padding: 8px; border-radius: 6px; margin-top: 6px !important; }
+.fonti { margin-top: 8px; font-size: 0.9rem; }
+.fonti ul { margin: 4px 0 0; padding-left: 20px; }
+.metriche { margin-top: 6px !important; color: #6b7280; font-size: 0.8rem; }
+
+/* Lista dei passaggi (ADR-006) */
+.lista-passaggi { margin-bottom: 8px; font-size: 0.9rem; }
+.lista-passaggi ul { list-style: none; margin: 4px 0 0; padding-left: 12px; }
+.lista-passaggi button { background: none; border: 0; cursor: pointer; padding: 2px 0; font: inherit; text-align: left; }
+.lista-passaggi .riassunto { color: #374151; font-weight: 600; }
+.passaggio-errore button { color: #b91c1c; }
+.passaggio-in_corso button { color: #2563eb; }
+.dettaglio { margin: 2px 0 6px 20px; }
+.dettaglio pre { margin: 2px 0 6px; padding: 6px; background: white; border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
+.testo-ragionamento { max-height: 10rem; overflow-y: auto; color: #4b5563; }
+
+/* Campo di inserimento */
+.campo-messaggio { border-top: 1px solid #d1d5db; padding-top: 8px; }
+.campo-riga { display: flex; gap: 8px; }
+.campo-riga textarea { flex: 1; font: inherit; padding: 8px; resize: none; }
+.campo-riga button { padding: 0 20px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+.campo-riga button:disabled { background: #9ca3af; cursor: not-allowed; }
+.attesa, .motivo-disabilitato { margin: 0 0 6px; color: #6b7280; }
