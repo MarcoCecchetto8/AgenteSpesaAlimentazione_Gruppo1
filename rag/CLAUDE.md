@@ -38,7 +38,7 @@ Firma e formato di `cerca_linee_guida(query, direttiva=None, k=5)`: `bozze-docs/
 rag/
   config.py        variabili d'ambiente
   direttive.py     direttive 0-13 -> titolo e intervallo di pagine PDF
-  ingest.py        PDF -> pulizia -> sezioni -> chunk -> embedding -> Chroma (sostituzione sicura con --reset)
+  ingest.py        PDF -> pulizia -> sezioni -> chunk -> embedding -> Chroma (idempotente, sostituzione sicura)
   vettori.py       client LM Studio (embedding) e Chroma, controllo del modello dell'indice
   search.py        cerca_linee_guida
   tests/           pytest senza LM Studio; eval_compare.py + eval_queries.json (congelato)
@@ -49,7 +49,8 @@ rag/
 ```
 .venv\Scripts\activate
 python -m rag.ingest --dry-run                       # statistiche chunk, senza LM Studio
-python -m rag.ingest --reset                         # indicizza (LM Studio con text-embedding-bge-m3)
+python -m rag.ingest                                 # indicizza solo se serve (idempotente)
+python -m rag.ingest --reset                         # ricostruisce comunque (cambio di modello)
 python -m rag.search "quante volte mangiare dolci" --direttiva 6
 python -m pytest rag/tests retrieval/tests
 python -m rag.tests.eval_compare --collezione-produzione

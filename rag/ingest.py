@@ -2,7 +2,8 @@
 
 Uso (dalla radice del repository):
     python -m rag.ingest --dry-run   # solo estrazione e chunking, stampa statistiche
-    python -m rag.ingest --reset     # ricostruisce l'indice da zero
+    python -m rag.ingest             # costruisce l'indice solo se manca o e' incompleto (idempotente)
+    python -m rag.ingest --reset     # ricostruisce l'indice da zero (es. dopo un cambio di modello)
 """
 
 from __future__ import annotations
@@ -281,28 +282,66 @@ def _carica_lotti(coll, chunk: list[Chunk]) -> None:
         print(f"  indicizzati {min(inizio + BATCH_EMBEDDING, len(chunk))}/{len(chunk)}")
 
 
-def indicizza(chunk: list[Chunk], reset: bool) -> None:
-    """Indicizza i chunk nella collezione di produzione.
+def stato_indice(client, chunk: list[Chunk]) -> str:
+    """Confronta l'indice di produzione con i chunk attesi, senza modificarlo.
 
-    Con reset l'indice viene costruito in una collezione temporanea e sostituisce quello
-    esistente solo a costruzione completata: se l'ingestion fallisce, il vecchio indice resta intatto.
-    Senza reset si aggiorna l'indice esistente (upsert idempotente), che deve essere dello stesso modello.
+    Restituisce:
+      "assente"             collezione inesistente o vuota
+      "modello_sconosciuto" collezione con dati ma senza il nome del modello (creata da versioni precedenti)
+      "modello_diverso"     creata con un modello diverso da quello configurato
+      "incompleto"          stesso modello, ma gli id non coincidono con quelli attesi
+                            (ingestion interrotta, oppure PDF o chunking cambiati)
+      "aggiornato"          stesso modello e stessi id: non serve fare nulla
+    """
+    try:
+        coll = client.get_collection(config.CHROMA_COLLECTION)
+    except Exception:
+        return "assente"
+    if coll.count() == 0:
+        return "assente"
+    modello = (coll.metadata or {}).get("modello")
+    if not modello:
+        return "modello_sconosciuto"
+    if modello != config.EMBEDDING_MODEL:
+        return "modello_diverso"
+    presenti = set(coll.get(include=[])["ids"])
+    return "aggiornato" if presenti == {c.id for c in chunk} else "incompleto"
+
+
+def indicizza(chunk: list[Chunk], reset: bool) -> str:
+    """Porta l'indice di produzione allo stato atteso; restituisce lo stato trovato.
+
+    - indice aggiornato (stesso modello, stessi chunk): non fa nulla e non chiama LM Studio;
+    - indice assente o incompleto con lo stesso modello: lo costruisce;
+    - indice di un altro modello o di modello sconosciuto: si ferma, serve --reset esplicito;
+    - reset: lo ricostruisce sempre.
+    La costruzione avviene in una collezione temporanea che sostituisce quella esistente solo
+    a costruzione completata: se l'ingestion fallisce, il vecchio indice resta intatto.
     """
     client = vettori.client_chroma()
     nome = config.CHROMA_COLLECTION
-    metadati = {"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL}
+    stato = stato_indice(client, chunk)
 
     if not reset:
-        coll = vettori.collezione(client, crea=True)
-        if coll.count() and not (coll.metadata or {}).get("modello"):
+        if stato == "aggiornato":
+            print(f"Indice '{nome}' gia' aggiornato ({len(chunk)} chunk, modello {config.EMBEDDING_MODEL}): "
+                  "nessuna operazione. Usare --reset per ricostruirlo.")
+            return stato
+        if stato == "modello_sconosciuto":
             sys.exit("ERRORE: l'indice esistente non indica con quale modello e' stato creato: "
                      "usare --reset per ricrearlo.")
-        if errore := vettori.modello_incoerente(coll):
-            sys.exit(f"ERRORE: {errore}")
-        _carica_lotti(coll, chunk)
-        print(f"Collezione '{nome}': {coll.count()} chunk")
-        return
+        if stato == "modello_diverso":
+            sys.exit(f"ERRORE: {vettori.modello_incoerente(client.get_collection(nome))}")
+        print(f"Indice '{nome}' {stato}: costruzione in corso.")
 
+    _ricostruisci(client, chunk)
+    return stato
+
+
+def _ricostruisci(client, chunk: list[Chunk]) -> None:
+    """Costruisce l'indice in una collezione temporanea e poi la sostituisce a quella di produzione."""
+    nome = config.CHROMA_COLLECTION
+    metadati = {"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL}
     temporanea = f"{nome}_in_costruzione"
     try:
         client.delete_collection(temporanea)  # residuo di un'ingestion interrotta
@@ -338,7 +377,8 @@ def stampa_statistiche(chunk: list[Chunk]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--reset", action="store_true", help="cancella e ricrea la collezione")
+    parser.add_argument("--reset", action="store_true",
+                        help="ricostruisce l'indice anche se e' gia' aggiornato (necessario per cambiare modello)")
     parser.add_argument("--dry-run", action="store_true", help="non calcola embedding, mostra solo i chunk")
     args = parser.parse_args()
 

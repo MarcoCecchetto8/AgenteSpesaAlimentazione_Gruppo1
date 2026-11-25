@@ -76,3 +76,64 @@ def test_aggiornamento_rifiutato_se_modello_diverso(client):
         ids=["x"], embeddings=[[0.0, 1.0]])
     with pytest.raises(SystemExit):
         ingest.indicizza(_chunk(3), reset=False)
+
+
+# ---------------------------------------------------------------- ingestion idempotente
+
+@pytest.fixture
+def chiamate(monkeypatch):
+    """Conta i lotti inviati a LM Studio (embedding finti)."""
+    contatore = {"lotti": 0}
+
+    def finto(testi):
+        contatore["lotti"] += 1
+        return [[1.0, 0.0] for _ in testi]
+    monkeypatch.setattr(vettori, "embedding_documenti", finto)
+    return contatore
+
+
+def test_indice_assente_viene_costruito(client, chiamate):
+    assert ingest.indicizza(_chunk(5), reset=False) == "assente"
+    coll = client.get_collection(config.CHROMA_COLLECTION)
+    assert coll.count() == 5 and coll.metadata["modello"] == "modello-test"
+
+
+def test_indice_aggiornato_viene_saltato(client, chiamate):
+    ingest.indicizza(_chunk(40), reset=False)
+    lotti_prima = chiamate["lotti"]
+    assert ingest.indicizza(_chunk(40), reset=False) == "aggiornato"
+    assert chiamate["lotti"] == lotti_prima  # nessuna chiamata a LM Studio
+    assert client.get_collection(config.CHROMA_COLLECTION).count() == 40
+
+
+def test_indice_incompleto_viene_ricostruito(client, chiamate):
+    ingest.indicizza(_chunk(5), reset=False)
+    assert ingest.indicizza(_chunk(8), reset=False) == "incompleto"
+    assert client.get_collection(config.CHROMA_COLLECTION).count() == 8
+
+
+def test_chunk_obsoleti_rimossi(client, chiamate):
+    # stesso numero di chunk ma id diversi (es. chunking cambiato): non e' "aggiornato"
+    ingest.indicizza(_chunk(8), reset=False)
+    nuovi = _chunk(8)
+    for c in nuovi:
+        c.indice += 50
+    assert ingest.indicizza(nuovi, reset=False) == "incompleto"
+    ids = set(client.get_collection(config.CHROMA_COLLECTION).get(include=[])["ids"])
+    assert ids == {c.id for c in nuovi}
+
+
+def test_reset_ricostruisce_anche_se_aggiornato(client, chiamate):
+    ingest.indicizza(_chunk(5), reset=False)
+    lotti_prima = chiamate["lotti"]
+    assert ingest.indicizza(_chunk(5), reset=True) == "aggiornato"
+    assert chiamate["lotti"] > lotti_prima
+
+
+def test_modello_sconosciuto_rifiutato_senza_reset(client, chiamate):
+    client.create_collection(config.CHROMA_COLLECTION).add(ids=["x"], embeddings=[[0.0, 1.0]])
+    with pytest.raises(SystemExit):
+        ingest.indicizza(_chunk(3), reset=False)
+    assert chiamate["lotti"] == 0
+    assert ingest.indicizza(_chunk(3), reset=True) == "modello_sconosciuto"
+    assert client.get_collection(config.CHROMA_COLLECTION).metadata["modello"] == "modello-test"

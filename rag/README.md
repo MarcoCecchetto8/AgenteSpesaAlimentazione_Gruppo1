@@ -46,10 +46,17 @@ del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo
    con 3 tentativi per lotto e timeout di 120 s.
 6. **Indicizzazione** in ChromaDB (distanza coseno), con id stabili (`d06_p092_c00` = direttiva 6,
    pagina PDF 92, primo chunk). Il nome del modello viene salvato nei metadati della collezione.
-   - `--reset`: l'indice viene costruito in una collezione temporanea e sostituisce quello esistente solo
-     a costruzione completata. Se l'ingestion fallisce, l'indice precedente resta intatto.
-   - senza `--reset`: aggiornamento idempotente (upsert) dell'indice esistente, rifiutato se l'indice è
-     stato creato con un altro modello.
+   L'ingestion è **idempotente**: prima di calcolare gli embedding confronta l'indice esistente con i chunk attesi.
+
+   | Stato dell'indice | `python -m rag.ingest` | `python -m rag.ingest --reset` |
+   |---|---|---|
+   | aggiornato (stesso modello e stessi id dei chunk) | **nessuna operazione** (pochi secondi, LM Studio non serve) | ricostruisce |
+   | assente o vuoto | costruisce | costruisce |
+   | incompleto (stesso modello, id diversi: ingestion interrotta, PDF o chunking cambiati) | ricostruisce | ricostruisce |
+   | creato con un altro modello, o senza indicazione del modello | **si ferma con errore** | ricostruisce |
+
+   La costruzione avviene in una collezione temporanea che sostituisce quella esistente solo a costruzione
+   completata: se l'ingestion fallisce, l'indice precedente resta intatto.
 
 ## Interfaccia: strumento `cerca_linee_guida`
 Il contratto completo (stato: proposta) è in `bozze-docs/contratto-risultati-ricerca.md`.
@@ -120,7 +127,8 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r rag/requirements.txt
 python -m rag.ingest --dry-run           # controlla estrazione e chunk (senza LM Studio)
-python -m rag.ingest --reset             # indicizza (LM Studio acceso con text-embedding-bge-m3)
+python -m rag.ingest                     # indicizza solo se serve (LM Studio acceso con text-embedding-bge-m3)
+python -m rag.ingest --reset             # ricostruisce comunque (obbligatorio dopo un cambio di modello)
 python -m rag.search "quante volte mangiare dolci" --direttiva 6
 python -m pytest rag/tests               # test automatici, senza LM Studio
 python -m rag.tests.eval_compare --collezione-produzione   # valuta l'indice di produzione (sola lettura)
@@ -146,8 +154,11 @@ services:
     volumes:
       - chroma_data:/data                 # indice persistente tra i riavvii
 
-  ingest:                                 # indicizza le Linee guida e termina
+  ingest:                                 # porta l'indice allo stato atteso e termina (idempotente)
     build: { context: ., dockerfile: rag/Dockerfile }
+    # comando predefinito: python -m rag.ingest (senza --reset)
+    #  - primo avvio: costruisce l'indice (circa 5-11 minuti, serve LM Studio con bge-m3)
+    #  - avvii successivi: indice gia' aggiornato -> termina in pochi secondi, senza chiamare LM Studio
     env_file: .env
     environment:
       CHROMA_HOST: chroma
@@ -161,9 +172,11 @@ services:
 volumes:
   chroma_data:
 ```
-Da verificare quando il compose sarà provato:
-- il percorso dei dati dentro l'immagine Chroma 1.5.9 (`/data`);
-- se a ogni avvio `ingest` deve rifare gli embedding (circa 5 minuti) o solo al primo avvio (domanda aperta).
+Per cambiare modello di embedding: aggiornare `.env` ed eseguire una volta
+`docker compose run --rm ingest python -m rag.ingest --reset`. Senza `--reset` il servizio `ingest` si ferma
+con un errore esplicito invece di mescolare vettori di modelli diversi.
+
+Da verificare quando il compose sarà provato: il percorso dei dati dentro l'immagine Chroma 1.5.9 (`/data`).
 
 Il container dell'agente o del server MCP, se importa `rag.search`, deve installare `rag/requirements.txt`
 e avere le stesse variabili `LMSTUDIO_BASE_URL`, `EMBEDDING_*`, `SOGLIA_PERTINENZA` e `CHROMA_*`.
