@@ -1,7 +1,7 @@
 ---
 tags: [contratto, rag, retrieval, ricerca]
 stato: proposta
-aggiornato: 2026-11-24
+aggiornato: 2026-11-25
 ---
 
 # Contratto: risultati di `cerca_linee_guida`
@@ -57,6 +57,7 @@ Il consumatore PUÒ ignorarli.
 | `errore` | direttiva inesistente; il `messaggio` DEVE elencare le direttive valide |
 | `errore` | servizio di embedding (LM Studio) non raggiungibile o modello non caricato |
 | `errore` | database vettoriale non raggiungibile o indice non creato (ingestion non eseguita) |
+| `errore` | indice creato con un modello di embedding diverso da quello configurato: rifare l'ingestion |
 
 Il fornitore NON DEVE sollevare eccezioni: ogni problema DEVE essere restituito come `errore`.
 
