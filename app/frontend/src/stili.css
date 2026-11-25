@@ -1,34 +1,90 @@
-/* Stile semplice in un unico file: nessuna libreria di componenti. */
+/* Stile in un unico file, senza librerie né preprocessori.
+   Direzione grafica "L'etichetta": carta e inchiostro, un verde oliva come
+   colore del marchio, il pomodoro solo dove serve attenzione. */
+
+/* Token: ogni colore del sito vive qui, così cambiarlo è un ritocco in un punto. */
+:root {
+  --inchiostro: #1d1b16;        /* testo principale */
+  --inchiostro-tenue: #4a463d;  /* testo secondario (contrasto AA su farina e carta) */
+  --farina: #f2efe8;            /* fondo della pagina */
+  --carta: #ffffff;             /* superfici in rilievo: risposte, campi, menu */
+  --filetto-tenue: #ddd8cc;     /* linee di separazione sottili */
+  --oliva: #3e4a2f;             /* colore del marchio: barra laterale, titoli */
+  --oliva-chiaro: #56633f;      /* variante per hover e stati attivi su oliva */
+  --su-oliva: #f4f1e8;          /* testo sopra l'oliva */
+  --pomodoro: #c8442d;          /* SOLO invio, passaggio in corso, errori */
+
+  /* Nutri-Score: riservati ai dati nutrizionali, mai alla decorazione. */
+  --nutri-a: #038141;
+  --nutri-b: #85bb2f;
+  --nutri-c: #fecb02;
+  --nutri-d: #ee8100;
+  --nutri-e: #e63e11;
+
+  --larghezza-barra: 288px;
+  --colonna-lettura: 760px;     /* righe di testo né troppo lunghe né troppo corte */
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
 
-/* Due colonne: barra fissa a sinistra, il resto a destra. */
-.layout { display: flex; height: 100vh; }
-.barra-laterale { width: 280px; background: #f3f4f6; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; padding: 12px; gap: 12px; }
-.area-destra { flex: 1; padding: 16px; overflow-y: auto; }
+body {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  background: var(--farina);
+  color: var(--inchiostro);
+}
 
-.pulsante-nuova { padding: 10px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; }
-.pulsante-nuova:hover { background: #1d4ed8; }
+/* Gli elementi di modulo non ereditano il carattere da soli. */
+button, input, select, textarea { font-family: inherit; }
+
+/* Selezione del testo nei colori del marchio, non quelli del browser. */
+::selection { background: var(--oliva); color: var(--su-oliva); }
+
+/* Focus ben visibile per chi usa la tastiera: contorno scuro su ogni controllo. */
+:focus-visible { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
+/* Sull'oliva scuro il contorno inchiostro sparirebbe: lì serve il chiaro. */
+.barra-laterale :focus-visible { outline-color: var(--su-oliva); }
+
+/* Due aree: barra fissa a sinistra, il resto a destra.
+   100dvh evita che la barra del browser su telefono tagli il fondo. */
+.layout { display: grid; grid-template-columns: var(--larghezza-barra) 1fr; height: 100vh; height: 100dvh; }
+.barra-laterale { background: var(--oliva); color: var(--su-oliva); display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
+.area-destra { padding: 16px; overflow-y: auto; min-width: 0; }
+
+/* Sotto i 900px una colonna sola; la barra resta sopra, bassa, finché
+   un compito successivo la trasforma in pannello. */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .barra-laterale { max-height: 40dvh; }
+}
+
+.pulsante-nuova { padding: 10px; min-height: 44px; background: var(--su-oliva); color: var(--oliva); border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 700; }
+.pulsante-nuova:hover { background: var(--carta); }
 
 .elenco-conversazioni { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .voce { position: relative; display: flex; align-items: center; border-radius: 6px; }
-.voce:hover { background: #e5e7eb; }
-.voce-aperta { background: #dbeafe; font-weight: 600; }
-.voce-titolo { flex: 1; text-align: left; background: none; border: 0; padding: 8px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
+.voce:hover { background: var(--oliva-chiaro); }
+.voce-aperta { background: var(--oliva-chiaro); font-weight: 700; }
+.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
 .voce-titolo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.voce-titolo small { color: #6b7280; font-weight: 400; }
-.voce-menu-pulsante { background: none; border: 0; cursor: pointer; padding: 4px 8px; font-size: 1.2rem; }
-.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: white; border: 1px solid #d1d5db; border-radius: 6px; display: flex; flex-direction: column; }
-.voce-menu button { background: none; border: 0; padding: 8px 16px; text-align: left; cursor: pointer; }
-.voce-menu button:hover { background: #f3f4f6; }
+.voce-titolo small { color: var(--su-oliva); opacity: 0.8; font-weight: 400; }
+.voce-menu-pulsante { background: none; color: inherit; border: 0; cursor: pointer; padding: 4px 8px; font-size: 1.2rem; }
+.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--filetto-tenue); border-radius: 6px; display: flex; flex-direction: column; }
+.voce-menu button { background: none; color: inherit; border: 0; padding: 8px 16px; text-align: left; cursor: pointer; }
+.voce-menu button:hover { background: var(--farina); }
 .voce-rinomina { flex-direction: column; align-items: stretch; padding: 4px; }
 .voce-rinomina input { padding: 6px; font: inherit; }
-.errore-voce { color: #b91c1c; margin: 4px 0 0; font-size: 0.85rem; }
+/* Si trova sulla barra oliva: testo chiaro (il pomodoro scuro lì non ha contrasto). */
+.errore-voce { color: var(--su-oliva); margin: 4px 0 0; font-size: 0.85rem; }
 
-.errore-globale { color: #b91c1c; background: #fee2e2; padding: 8px; border-radius: 6px; }
-.vuoto { color: #6b7280; }
+/* Errore globale: bordo e testo pomodoro su carta, così resta leggibile (AA). */
+.errore-globale { color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; }
+.errore-globale button { background: none; color: inherit; border: 0; cursor: pointer; font-size: 1.1rem; }
 
-.errore-globale button { background: none; border: 0; cursor: pointer; font-size: 1.1rem; }
+/* Stato vuoto: centrato nello spazio della colonna di destra. */
+.vuoto { color: var(--inchiostro-tenue); max-width: var(--colonna-lettura); margin: auto; text-align: center; padding: 16px; }
 
 /* Chat */
 .area-destra { display: flex; flex-direction: column; }
@@ -36,53 +92,58 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
 .messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .messaggio { max-width: 80%; padding: 8px 12px; border-radius: 10px; }
 .messaggio p { margin: 0; white-space: pre-wrap; }
-.messaggio-utente { align-self: flex-end; background: #2563eb; color: white; }
-.messaggio-assistente { align-self: flex-start; background: #f3f4f6; }
+.messaggio-utente { align-self: flex-end; background: var(--oliva); color: var(--su-oliva); }
+.messaggio-assistente { align-self: flex-start; background: var(--carta); border: 1px solid var(--filetto-tenue); }
 .markdown p { white-space: normal; margin: 6px 0; }
 .markdown table { border-collapse: collapse; }
-.markdown th, .markdown td { border: 1px solid #d1d5db; padding: 4px 8px; }
-.nota-stato { color: #6b7280; font-style: italic; }
-.riquadro-errore { color: #b91c1c; background: #fee2e2; padding: 8px; border-radius: 6px; margin-top: 6px !important; }
+.markdown th, .markdown td { border: 1px solid var(--filetto-tenue); padding: 4px 8px; }
+.nota-stato { color: var(--inchiostro-tenue); font-style: italic; }
+.riquadro-errore { color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 8px; border-radius: 6px; margin-top: 6px !important; }
 .fonti { margin-top: 8px; font-size: 0.9rem; }
 .fonti ul { margin: 4px 0 0; padding-left: 20px; }
-.metriche { margin-top: 6px !important; color: #6b7280; font-size: 0.8rem; }
+.metriche { margin-top: 6px !important; color: var(--inchiostro-tenue); font-size: 0.8rem; }
 
 /* Lista dei passaggi (ADR-006) */
 .lista-passaggi { margin-bottom: 8px; font-size: 0.9rem; }
 .lista-passaggi ul { list-style: none; margin: 4px 0 0; padding-left: 12px; }
-.lista-passaggi button { background: none; border: 0; cursor: pointer; padding: 2px 0; font: inherit; text-align: left; }
-.lista-passaggi .riassunto { color: #374151; font-weight: 600; }
-.passaggio-errore button { color: #b91c1c; }
-.passaggio-in_corso button { color: #2563eb; }
+.lista-passaggi button { background: none; color: inherit; border: 0; cursor: pointer; padding: 2px 0; font: inherit; text-align: left; }
+.lista-passaggi .riassunto { color: var(--inchiostro-tenue); font-weight: 700; }
+.passaggio-errore button { color: var(--pomodoro); }
+.passaggio-in_corso button { color: var(--pomodoro); }
 .dettaglio { margin: 2px 0 6px 20px; }
-.dettaglio pre { margin: 2px 0 6px; padding: 6px; background: white; border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
-.testo-ragionamento { max-height: 10rem; overflow-y: auto; color: #4b5563; }
+.dettaglio pre { margin: 2px 0 6px; padding: 6px; background: var(--farina); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
+.testo-ragionamento { max-height: 10rem; overflow-y: auto; color: var(--inchiostro-tenue); }
 
 /* Campo di inserimento */
-.campo-messaggio { border-top: 1px solid #d1d5db; padding-top: 8px; }
+.campo-messaggio { border-top: 1px solid var(--filetto-tenue); padding-top: 8px; }
 .campo-riga { display: flex; gap: 8px; }
 .campo-riga textarea { flex: 1; font: inherit; padding: 8px; resize: none; }
-.campo-riga button { padding: 0 20px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; }
-.campo-riga button:disabled { background: #9ca3af; cursor: not-allowed; }
-.attesa, .motivo-disabilitato { margin: 0 0 6px; color: #6b7280; }
+.campo-riga button { padding: 0 20px; min-height: 44px; background: var(--pomodoro); color: var(--carta); border: 0; border-radius: 6px; cursor: pointer; }
+.campo-riga button:disabled { background: var(--inchiostro-tenue); cursor: not-allowed; }
+.attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--inchiostro-tenue); }
 
 /* Indicatore animato e passaggio atteso (ADR-006) */
-.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid #93c5fd; border-top-color: #2563eb; border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
+.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--filetto-tenue); border-top-color: var(--pomodoro); border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
 @keyframes gira { to { transform: rotate(360deg); } }
-.passaggio-atteso { color: #9ca3af; padding: 2px 0; }
-.cronometro { color: #6b7280; }
+.passaggio-atteso { color: var(--inchiostro-tenue); padding: 2px 0; }
+.cronometro { color: var(--inchiostro-tenue); }
 
 /* Intestazione e selettori (ADR-004) */
-.intestazione { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #d1d5db; padding-bottom: 8px; margin-bottom: 8px; }
+.intestazione { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--filetto-tenue); padding-bottom: 8px; margin-bottom: 8px; }
 .intestazione h2 { flex: 1; margin: 0; font-size: 1.1rem; min-width: 8rem; }
 .selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.selettore-modello > button { font: inherit; padding: 6px 10px; background: white; border: 1px solid #9ca3af; border-radius: 6px; cursor: pointer; }
-.selettore-modello > button:disabled { cursor: not-allowed; color: #9ca3af; }
-.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 2; margin: 4px 0 0; padding: 4px; list-style: none; min-width: 16rem; background: white; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.selettore-modello > button { font: inherit; padding: 6px 10px; background: var(--carta); border: 1px solid var(--inchiostro-tenue); border-radius: 6px; cursor: pointer; }
+.selettore-modello > button:disabled { cursor: not-allowed; color: var(--inchiostro-tenue); }
+.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 2; margin: 4px 0 0; padding: 4px; list-style: none; min-width: 16rem; background: var(--carta); border: 1px solid var(--filetto-tenue); border-radius: 6px; box-shadow: 0 4px 12px rgba(29, 27, 22, 0.12); }
 .opzione { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
-.opzione:hover, .opzione:focus { background: #dbeafe; }
-.opzione[aria-selected="true"] { font-weight: 600; }
+.opzione:hover, .opzione:focus { background: var(--farina); }
+.opzione[aria-selected="true"] { font-weight: 700; }
 .opzione-disattivata { opacity: 0.5; cursor: not-allowed; }
-.opzione small, .selettore-modello .nota { display: block; color: #6b7280; font-size: 0.8rem; }
-.selettore-modello .avviso { color: #b91c1c; font-size: 0.85rem; margin: 0; }
+.opzione small, .selettore-modello .nota { display: block; color: var(--inchiostro-tenue); font-size: 0.8rem; }
+.selettore-modello .avviso { color: var(--pomodoro); font-size: 0.85rem; margin: 0; }
 .selettore-ragionamento select { font: inherit; padding: 4px; }
+
+/* Animazioni spente per chi lo chiede nelle impostazioni del sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
