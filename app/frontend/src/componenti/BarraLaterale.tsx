@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ConversazioneSintesi } from "../api/tipi";
 import { NOME_PRODOTTO, SOTTOTITOLO } from "../marchio";
 import { raggruppaPerGiorno } from "../stato/formato";
@@ -29,6 +29,13 @@ export function BarraLaterale({ conversazioni, apertaId, aperta, suChiudi, suNuo
     return () => window.removeEventListener("keydown", suTasto);
   }, [aperta, suChiudi]);
 
+  // All'apertura il focus entra nel pannello (sul primo controllo): chi usa la tastiera
+  // o lo screen reader non resta sul pulsante menu, che ora è dietro il velo.
+  const nuovaRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (aperta) nuovaRef.current?.focus();
+  }, [aperta]);
+
   const gruppi = raggruppaPerGiorno(conversazioni, new Date());
 
   return (
@@ -40,7 +47,7 @@ export function BarraLaterale({ conversazioni, apertaId, aperta, suChiudi, suNuo
           {NOME_PRODOTTO !== null && <strong>{NOME_PRODOTTO}</strong>}
           <span>{SOTTOTITOLO}</span>
         </div>
-        <button className="pulsante-nuova" onClick={suNuova}>
+        <button ref={nuovaRef} className="pulsante-nuova" onClick={suNuova}>
           <span aria-hidden="true">+</span> Nuova conversazione
         </button>
         <div className="gruppi">

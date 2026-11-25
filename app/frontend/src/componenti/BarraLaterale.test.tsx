@@ -77,4 +77,9 @@ describe("BarraLaterale", () => {
     mostra();
     expect(screen.getByText("Prima")).toHaveClass("troncato");
   });
+
+  it("all'apertura il focus entra nel pannello", () => {
+    mostra(true);
+    expect(screen.getByRole("button", { name: /Nuova conversazione/ })).toHaveFocus();
+  });
 });

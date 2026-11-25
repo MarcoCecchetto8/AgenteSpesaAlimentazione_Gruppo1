@@ -26,6 +26,14 @@ export default function App() {
   const controllore = useRef<AbortController | null>(null);
   // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
   const [barraAperta, setBarraAperta] = useState(false);
+  const pulsanteMenu = useRef<HTMLButtonElement>(null);
+  const eraAperta = useRef(false);
+  // Alla chiusura (Esc, velo, scelta di una conversazione) il focus torna al pulsante menu:
+  // il velo sparisce e il pannello esce di scena, altrimenti il focus andrebbe perso.
+  useEffect(() => {
+    if (eraAperta.current && !barraAperta) pulsanteMenu.current?.focus();
+    eraAperta.current = barraAperta;
+  }, [barraAperta]);
 
   // All'avvio: elenco e stato del backend (c'è una generazione attiva?).
   // Le due chiamate sono indipendenti: se una fallisce l'altra conta lo stesso.
@@ -218,6 +226,7 @@ export default function App() {
       />
       <main className="area-destra">
         <button
+          ref={pulsanteMenu}
           className="pulsante-menu"
           aria-label="Apri elenco conversazioni"
           aria-expanded={barraAperta}
