@@ -1,0 +1,29 @@
+{
+  "_descrizione": "Domande aggiuntive sui contenuti delle TABELLE del PDF, che l'ingestion attuale perde o linearizza. 'pagina' = numero stampato sul documento. Pagine attese verificate sul testo del PDF (pagina PDF = stampata + 1). Solo domande pertinenti: le domande fuori tema sono quelle di eval_queries.json (lista congelata).",
+  "pertinenti": [
+    {"id": "X01", "domanda": "Quanta acqua al giorno serve a un bambino di 4-6 anni?",
+     "attesi": [{"direttiva": 4, "pagine": [64]}],
+     "nota": "Tabella 4.3 (p64): '4-6 anni 1600' ml/die. Il dato e' solo nella tabella."},
+    {"id": "X02", "domanda": "Quanta acqua deve bere al giorno una donna che allatta?",
+     "attesi": [{"direttiva": 4, "pagine": [64, 65]}],
+     "nota": "Tabella 4.3 (p64): 'Allattamento 2700'; anche nella prosa a p65: 'per un totale di 2700 ml/die'."},
+    {"id": "X03", "domanda": "Quanto sale contiene una fetta di pane?",
+     "attesi": [{"direttiva": 7, "pagine": [103]}],
+     "nota": "Tabella 7.1 (p103): 'Pane 50 (1 fetta media) 0.75' g di sale. Solo nella tabella."},
+    {"id": "X04", "domanda": "Quanto sale c'è in una porzione di prosciutto crudo?",
+     "attesi": [{"direttiva": 7, "pagine": [103]}],
+     "nota": "Tabella 7.2 (p103): 'Prosciutto crudo (dolce) 50 (3-4 fette medie) 3' g di sale. Solo nella tabella."},
+    {"id": "X05", "domanda": "Qual è la porzione standard di olio extravergine di oliva?",
+     "attesi": [{"direttiva": 9, "pagine": [132]}, {"direttiva": 5, "pagine": [81]}],
+     "nota": "Tabella 9.1 (p132): olio di oliva '10ml 1 cucchiaio', 2-3-4 porzioni al giorno secondo le kcal; Tabella 5.3 (p81): 'Olio extravergine di oliva 10ml (1 cucchiaio)'."},
+    {"id": "X06", "domanda": "A quanto corrisponde una porzione di burro?",
+     "attesi": [{"direttiva": 9, "pagine": [132]}],
+     "nota": "Tabella 9.1 (p132): burro '10g ½ noce, 1 confezione alberghiera'. Solo nella tabella."},
+    {"id": "X07", "domanda": "Quanto olio extravergine di oliva è consigliato per un bambino di 4-6 anni?",
+     "attesi": [{"direttiva": 9, "pagine": [137]}],
+     "nota": "Tabella 9.2 (p137), colonna 4-6 anni: '10 g extra vergine di oliva 2 e ½ volte' al giorno. Solo nella tabella."},
+    {"id": "X08", "domanda": "Quanti minuti di camminata veloce servono per smaltire le calorie di due biscotti secchi?",
+     "attesi": [{"direttiva": 1, "pagine": [23]}],
+     "nota": "Tabella 1.2 (p23): 'Biscotti secchi (n. 2-4 unità) 20 g, 83 kcal, camminare velocemente 21 minuti'. I minuti sono solo in questa tabella (la Tabella 6.1 a p92 riporta 89 kcal ma nessun tempo di attivita')."}
+  ]
+}
