@@ -33,9 +33,26 @@ impl IntoResponse for ErroreApp {
 }
 
 /// Permette di usare `?` su una query sqlx dentro un handler:
-/// l'errore del DB diventa `Interno` (il dettaglio va nel messaggio).
+/// l'errore del DB diventa `Interno`. Il dettaglio tecnico (query, percorsi,
+/// vincoli) va solo nei log: all'utente mostriamo un testo fisso e non
+/// facciamo trapelare la struttura interna.
 impl From<sqlx::Error> for ErroreApp {
     fn from(e: sqlx::Error) -> Self {
-        ErroreApp::Interno(format!("errore del database: {e}"))
+        tracing::error!("errore del database: {e}");
+        ErroreApp::Interno("Errore interno del server.".to_string())
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn errore_sqlx_non_trapela_il_dettaglio() {
+        let e: ErroreApp = sqlx::Error::RowNotFound.into();
+        match e {
+            ErroreApp::Interno(m) => assert_eq!(m, "Errore interno del server."),
+            altro => panic!("variante inattesa: {altro:?}"),
+        }
     }
 }

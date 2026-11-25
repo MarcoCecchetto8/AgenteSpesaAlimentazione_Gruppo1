@@ -1,7 +1,7 @@
 ---
 tags: [contratto, integrazione, applicazione, agente]
 stato: bozza
-aggiornato: 2026-11-24
+aggiornato: 2026-11-25
 ---
 
 # Contratto backend app ↔ agente
@@ -61,7 +61,7 @@ Richiesta:
 - `messaggi`: cronologia della sola conversazione, ruoli `utente` | `assistente` **alternati** (l'app unisce messaggi utente consecutivi), senza ragionamento né risultati di strumenti.
 - `livello_ragionamento`: `null` se il modello non ragiona.
 
-Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con sempre `ts_ms` (millisecondi epoch).
+Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con sempre `ts_ms`: **numero intero** (millisecondi dall'epoca Unix), **obbligatorio in ogni evento**. L'agente DEVE arrotondare (Python: `int(time.time() * 1000)`). Per robustezza l'app accetta anche un decimale (lo tronca) e, se `ts_ms` manca, usa l'istante di ricezione.
 
 | Evento | `data` (oltre a `ts_ms`) | Note |
 |---|---|---|

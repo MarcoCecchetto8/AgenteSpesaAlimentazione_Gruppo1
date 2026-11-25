@@ -75,6 +75,7 @@ struct PassaggioAperto {
     tipo: TipoPassaggio,
     inizio_ms: i64,
     strumento_nome: Option<String>,
+    strumento_invocazione_id: Option<String>,
     argomenti: Option<Value>,
 }
 
@@ -120,7 +121,14 @@ impl Registratore {
     /// Niente scrittura per ogni token: sarebbero centinaia di scritture al secondo.
     pub async fn applica(&mut self, ev: &EventoApp) -> Result<(), sqlx::Error> {
         match ev {
-            EventoApp::PassaggioInizio { passaggio_id, tipo, inizio_ms, strumento_nome, argomenti } => {
+            EventoApp::PassaggioInizio {
+                passaggio_id,
+                tipo,
+                inizio_ms,
+                strumento_nome,
+                strumento_invocazione_id,
+                argomenti,
+            } => {
                 // La posizione si assegna all'apertura (design §7.2 regola 6).
                 self.aperti.insert(
                     passaggio_id.clone(),
@@ -129,6 +137,7 @@ impl Registratore {
                         tipo: *tipo,
                         inizio_ms: *inizio_ms,
                         strumento_nome: strumento_nome.clone(),
+                        strumento_invocazione_id: strumento_invocazione_id.clone(),
                         argomenti: argomenti.clone(),
                     },
                 );
@@ -157,7 +166,7 @@ impl Registratore {
                     durata_ms: Some(*durata_ms),
                     testo,
                     strumento_nome: aperto.strumento_nome,
-                    strumento_invocazione_id: None,
+                    strumento_invocazione_id: aperto.strumento_invocazione_id,
                     argomenti_json: aperto.argomenti.map(|a| a.to_string()),
                     esito_json: esito.as_ref().map(|e| e.to_string()),
                 };
@@ -321,12 +330,11 @@ async fn esegui_turno(
             return;
         }
     };
-    let richiesta = RichiestaChat {
-        versione: "0.1".to_string(),
-        modello: modello_id,
-        livello_ragionamento: turno.livello_ragionamento.clone(),
-        messaggi: cronologia::costruisci(&storico),
-    };
+    let richiesta = RichiestaChat::new(
+        modello_id,
+        turno.livello_ragionamento.clone(),
+        cronologia::costruisci(&storico),
+    );
 
     // Scadenze ASSOLUTE (istanti), non durate: così basta `timeout_at` e il
     // codice dei tre timeout resta corto.

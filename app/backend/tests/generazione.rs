@@ -83,6 +83,10 @@ async fn scenario_normale_salva_tutto() {
         ["lettura_prompt", "ragionamento", "strumento", "strumento", "ragionamento", "strumento", "scrittura"]
     );
     assert!(!m.passaggi[1].testo.clone().unwrap_or_default().is_empty());
+    // Ogni passaggio di strumento ha salvato l'id di invocazione; gli altri no.
+    for p in &m.passaggi {
+        assert_eq!(p.strumento_invocazione_id.is_some(), p.tipo == "strumento", "passaggio {}", p.tipo);
+    }
     // Il DB è già definitivo quando arriva `Fine`, e lo slot è già libero.
     assert!(slot_libero(&stato));
 }

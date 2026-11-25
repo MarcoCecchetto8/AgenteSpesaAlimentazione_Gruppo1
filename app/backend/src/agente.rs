@@ -119,6 +119,16 @@ pub fn analizza_evento(nome: &str, dati: &str) -> Result<EventoAgente, String> {
     };
     // Aggiungiamo il nome come campo `tipo`: è quello che serde usa come tag.
     oggetto.insert("tipo".to_string(), Value::String(nome.to_string()));
+    // `ts_ms` dovrebbe essere un intero, ma Python con `time.time() * 1000`
+    // produce un decimale e serde non lo leggerebbe come `i64`: ogni evento
+    // verrebbe scartato. Lo leggiamo come f64 e lo tronchiamo. Se manca usiamo
+    // l'istante di ricezione (con 0 il cronometro del browser darebbe valori assurdi).
+    let ts_ms = oggetto
+        .get("ts_ms")
+        .and_then(|v| v.as_f64())
+        .map(|f| f as i64)
+        .unwrap_or_else(|| chrono::Utc::now().timestamp_millis());
+    oggetto.insert("ts_ms".to_string(), Value::from(ts_ms));
     serde_json::from_value(Value::Object(oggetto))
         .map_err(|e| format!("evento '{nome}' non conforme al contratto: {e}"))
 }
@@ -127,6 +137,9 @@ pub fn analizza_evento(nome: &str, dati: &str) -> Result<EventoAgente, String> {
 // Richiesta e modelli
 // ---------------------------------------------------------------------------
 
+/// Versione del contratto app-agente che questa app parla.
+pub const VERSIONE_CONTRATTO: &str = "0.1";
+
 /// Corpo di `POST /chat` verso l'agente.
 #[derive(Debug, Clone, Serialize)]
 pub struct RichiestaChat {
@@ -134,6 +147,23 @@ pub struct RichiestaChat {
     pub modello: String,
     pub livello_ragionamento: Option<String>,
     pub messaggi: Vec<MessaggioAgente>,
+}
+
+impl RichiestaChat {
+    /// Costruisce la richiesta con la versione del contratto: chi chiama non
+    /// deve conoscere il formato dell'agente.
+    pub fn new(
+        modello: String,
+        livello_ragionamento: Option<String>,
+        messaggi: Vec<MessaggioAgente>,
+    ) -> Self {
+        RichiestaChat {
+            versione: VERSIONE_CONTRATTO.to_string(),
+            modello,
+            livello_ragionamento,
+            messaggi,
+        }
+    }
 }
 
 /// Livelli di ragionamento ammessi da un modello e quello predefinito.
@@ -331,7 +361,7 @@ impl Traduttore {
             EventoAgente::ToolStart { invocazione_id, nome, argomenti, ts_ms } => {
                 let passaggio_id = self.nuovo_passaggio_id();
                 self.strumenti_aperti.push(StrumentoAperto {
-                    invocazione_id,
+                    invocazione_id: invocazione_id.clone(),
                     passaggio_id: passaggio_id.clone(),
                     inizio_ms: ts_ms,
                 });
@@ -340,6 +370,7 @@ impl Traduttore {
                     tipo: TipoPassaggio::Strumento,
                     inizio_ms: ts_ms,
                     strumento_nome: Some(nome),
+                    strumento_invocazione_id: Some(invocazione_id),
                     argomenti: if argomenti.is_null() { None } else { Some(argomenti) },
                 }]
             }
@@ -380,6 +411,7 @@ impl Traduttore {
                                 tipo: TipoPassaggio::Strumento,
                                 inizio_ms: ts_ms,
                                 strumento_nome: Some(nome),
+                                strumento_invocazione_id: Some(invocazione_id),
                                 argomenti: None,
                             },
                             EventoApp::PassaggioFine {
@@ -424,7 +456,10 @@ impl Traduttore {
         if self.concluso {
             return Vec::new();
         }
-        let ts = self.ultimo_ts;
+        // Il tempo passato dall'ultimo evento (anche minuti, in caso di timeout)
+        // va contato nella durata dei passaggi: usiamo l'ora attuale, ma mai
+        // prima dell'ultimo `ts_ms` visto (gli orologi di app e agente possono differire).
+        let ts = self.ultimo_ts.max(chrono::Utc::now().timestamp_millis());
         self.chiudi_con_errore(codice, messaggio, ts)
     }
 
@@ -453,6 +488,7 @@ impl Traduttore {
             tipo,
             inizio_ms: ts_ms,
             strumento_nome: None,
+            strumento_invocazione_id: None,
             argomenti: None,
         });
         out
@@ -552,6 +588,7 @@ mod test {
             tipo,
             inizio_ms: ms,
             strumento_nome: None,
+            strumento_invocazione_id: None,
             argomenti: None,
         }
     }
@@ -773,8 +810,14 @@ mod test {
         t.traduci(fase("ragionamento", 100));
         t.traduci(EventoAgente::ThinkingDelta { testo: "a".into(), ts_ms: 160 });
         let out = t.interrompi("timeout_agente", "L'agente non ha risposto in tempo.");
-        // La durata usa l'ultimo ts_ms visto (160).
-        assert_eq!(out[0], fine("m-p0", StatoPassaggio::Errore, 60));
+        // Gli `ts_ms` del test sono vicinissimi all'epoca (1970): "adesso" è molto
+        // più avanti, quindi la durata include il tempo trascorso fino all'interruzione.
+        let ora = chrono::Utc::now().timestamp_millis();
+        assert!(matches!(
+            &out[0],
+            EventoApp::PassaggioFine { durata_ms, stato: StatoPassaggio::Errore, .. }
+                if *durata_ms > 60 && *durata_ms <= ora - 100
+        ));
         assert_eq!(out[2], EventoApp::Fine { stato: "errore".into() });
         assert!(t.concluso());
     }
@@ -818,12 +861,7 @@ mod test {
             timeout_totale: Duration::from_secs(1),
             cartella_statica: std::path::PathBuf::from("."),
         };
-        let richiesta = RichiestaChat {
-            versione: "0.1".into(),
-            modello: "m".into(),
-            livello_ragionamento: None,
-            messaggi: vec![],
-        };
+        let richiesta = RichiestaChat::new("m".into(), None, vec![]);
         let e = match avvia_chat(&http, &config, &richiesta).await {
             Ok(_) => panic!("doveva fallire"),
             Err(e) => e,
@@ -860,8 +898,35 @@ mod test {
     }
 
     #[test]
-    fn analizza_done_vuoto() {
-        assert_eq!(analizza_evento("done", "{}").unwrap(), EventoAgente::Done { ts_ms: 0 });
+    fn analizza_ts_ms_decimale() {
+        // Python: time.time() * 1000 produce un decimale.
+        let ev = analizza_evento("text_delta", r#"{"testo":"x","ts_ms":1764000000123.75}"#).unwrap();
+        assert_eq!(ev, EventoAgente::TextDelta { testo: "x".into(), ts_ms: 1_764_000_000_123 });
+    }
+
+    #[test]
+    fn analizza_ts_ms_mancante_usa_ora_di_ricezione() {
+        let prima = chrono::Utc::now().timestamp_millis();
+        let ev = analizza_evento("done", "{}").unwrap();
+        let dopo = chrono::Utc::now().timestamp_millis();
+        let EventoAgente::Done { ts_ms } = ev else { panic!("variante inattesa") };
+        assert!(ts_ms >= prima && ts_ms <= dopo);
+    }
+
+    #[test]
+    fn tool_start_e_end_portano_lo_stesso_id_invocazione() {
+        let mut t = nuovo();
+        let a = t.traduci(tool_start("inv-1", "cerca_prodotto", 10));
+        assert!(matches!(
+            &a[0],
+            EventoApp::PassaggioInizio { strumento_invocazione_id: Some(id), .. } if id == "inv-1"
+        ));
+        // tool_end senza start: il passaggio creato porta l'id del tool_end.
+        let b = t.traduci(tool_end("inv-2", "cerca_prodotto", "ok", 20));
+        assert!(matches!(
+            &b[0],
+            EventoApp::PassaggioInizio { strumento_invocazione_id: Some(id), .. } if id == "inv-2"
+        ));
     }
 
     #[test]

@@ -42,6 +42,9 @@ pub enum EventoApp {
         // `skip_serializing_if`: se è `None` il campo non compare nel JSON.
         #[serde(skip_serializing_if = "Option::is_none")]
         strumento_nome: Option<String>,
+        /// Id che accoppia `tool_start` e `tool_end` (design §6).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        strumento_invocazione_id: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         argomenti: Option<Value>,
     },
@@ -119,6 +122,7 @@ mod test {
             tipo: TipoPassaggio::LetturaPrompt,
             inizio_ms: 100,
             strumento_nome: None,
+            strumento_invocazione_id: None,
             argomenti: None,
         };
         assert_eq!(e.nome(), "passaggio_inizio");
