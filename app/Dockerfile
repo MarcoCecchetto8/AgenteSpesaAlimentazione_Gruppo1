@@ -39,7 +39,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     cargo build --release --locked --bins \
     && mkdir /out \
     && cp target/release/app /out/backend \
-    && cp target/release/mock_agente /out/mock_agente
+    && cp target/release/mock_agente /out/mock_agente \
+    && cp target/release/agente_ponte /out/agente_ponte
 
 # ---------------------------------------------------------------------------
 # Stadio 3: immagine finale, solo il necessario per eseguire.
@@ -51,7 +52,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir /data
 WORKDIR /app
-COPY --from=backend /out/backend /out/mock_agente /app/
+COPY --from=backend /out/backend /out/mock_agente /out/agente_ponte /app/
 COPY --from=frontend /frontend/dist /app/static
 # Cartella dei file statici e database SQLite nel volume montato su /data
 # (tre slash dopo "sqlite:" = percorso assoluto /data/conversazioni.db).

@@ -24,6 +24,7 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Materiale di studio | `docs/umani/`: [[studio-rust-backend]], [[studio-database]], [[studio-streaming]], [[studio-frontend]], [[studio-docker]] |
 | Ambiente | Rust in **WSL Ubuntu-24.04** (cargo 1.100.0 + build-essential; in Windows la build è bloccata da Smart App Control); Node 24 e npm funzionano in Windows; Docker 29, Git 2.56; **`gh` (GitHub CLI) non installato** |
 | Push su GitHub | **non fatto**: nessun remote; l'utente deve creare un repository vuoto e fornire l'URL |
+| Agente ponte (TEMPORANEO) | `app/backend/src/ponte.rs` + `src/bin/agente_ponte.rs` + `docker-compose.lmstudio.yml`: inoltra il contratto v0.1 a LM Studio sull'host, **senza strumenti né fonti**, per provare l'interfaccia con un modello vero. Avvio: `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`. **Usa e getta**: si toglie con `git revert` del suo commit dedicato quando arriva l'agente vero. Scoperto il 2026-11-25: LM Studio elenca i livelli di ragionamento come `off`/`on`, ma `/v1/chat/completions` accetta solo `none…xhigh` (il ponte traduce `off`→`none`, `on`→campo omesso): l'agente vero dovrà fare lo stesso |
 | Parte RAG | sospesa per decisione dell'utente (non la sviluppa il ruolo Applicazione); il brief resta valido |
 
 Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti rispetto a `main`). L'unione in `main` va decisa dall'utente.

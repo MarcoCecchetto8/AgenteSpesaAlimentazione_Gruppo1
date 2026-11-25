@@ -1,0 +1,21 @@
+# TEMPORANEO, SOLO PER PROVE: app + agente ponte verso LM Studio sull'host.
+# Da cancellare quando arriva l'agente vero (vedi app/backend/src/ponte.rs).
+# Prerequisito: LM Studio acceso con il server attivo sulla porta 1234.
+#   docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build
+
+services:
+  agente-ponte:
+    # Stessa immagine dell'app: contiene anche il binario /app/agente_ponte.
+    build: ./app
+    command: ["/app/agente_ponte"]
+    environment:
+      PONTE_PORTA: "8000"
+      LMSTUDIO_URL: http://host.docker.internal:1234
+    # Su Docker Desktop esiste già; su Linux serve questa riga.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  app:
+    environment:
+      AGENTE_URL: http://agente-ponte:8000
