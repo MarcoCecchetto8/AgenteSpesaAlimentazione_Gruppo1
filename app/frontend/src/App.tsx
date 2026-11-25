@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   creaConversazione,
   eliminaConversazione,
@@ -24,6 +24,8 @@ export default function App() {
   const { apertaId, generazioneAttiva, inStreaming } = stato;
   // Il controllore per interrompere la lettura dello stream in corso.
   const controllore = useRef<AbortController | null>(null);
+  // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
+  const [barraAperta, setBarraAperta] = useState(false);
 
   // All'avvio: elenco e stato del backend (c'è una generazione attiva?).
   // Le due chiamate sono indipendenti: se una fallisce l'altra conta lo stesso.
@@ -98,6 +100,7 @@ export default function App() {
   async function nuova() {
     try {
       dispatch({ tipo: "creata", conversazione: await creaConversazione() });
+      setBarraAperta(false);
     } catch (e) {
       dispatch({ tipo: "errore", messaggio: (e as Error).message });
     }
@@ -203,12 +206,27 @@ export default function App() {
       <BarraLaterale
         conversazioni={stato.conversazioni}
         apertaId={apertaId}
+        aperta={barraAperta}
+        suChiudi={() => setBarraAperta(false)}
         suNuova={() => void nuova()}
-        suApri={(id) => dispatch({ tipo: "aperta", id })}
+        suApri={(id) => {
+          dispatch({ tipo: "aperta", id });
+          setBarraAperta(false);
+        }}
         suRinomina={rinomina}
         suElimina={(id) => void elimina(id)}
       />
       <main className="area-destra">
+        <button
+          className="pulsante-menu"
+          aria-label="Apri elenco conversazioni"
+          aria-expanded={barraAperta}
+          onClick={() => setBarraAperta(true)}
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
         {stato.errore !== null && (
           // Si chiude con la "x": è la soluzione più semplice e l'utente decide quando.
           <p className="errore-globale">

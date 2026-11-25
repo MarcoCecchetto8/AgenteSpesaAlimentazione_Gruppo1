@@ -56,26 +56,46 @@ button, input, select, textarea { font-family: inherit; }
 .barra-laterale { background: var(--oliva); color: var(--su-oliva); display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
 .area-destra { padding: 16px; overflow-y: auto; min-width: 0; }
 
-/* Sotto i 900px una colonna sola; la barra resta sopra, bassa, finché
-   un compito successivo la trasforma in pannello. */
+/* Il menu a tre linee serve solo dove la barra è un pannello (telefono). */
+.pulsante-menu { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; margin: 0 0 8px; background: var(--oliva); color: var(--su-oliva); border: 0; border-radius: 6px; cursor: pointer; }
+.pulsante-menu:hover { background: var(--oliva-chiaro); }
+.velo { display: none; }
+
+/* Sotto i 900px la barra diventa un pannello a scomparsa che scivola da sinistra:
+   la chat tiene tutto lo schermo e l'elenco si apre solo quando serve. */
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .barra-laterale { max-height: 40dvh; }
+  .layout { grid-template-columns: 1fr; }
+  .barra-laterale { position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; width: min(320px, 85vw); transform: translateX(-100%); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .barra-laterale.aperta { transform: translateX(0); }
+  /* Velo a tutto schermo dietro il pannello: un tocco fuori lo chiude. */
+  .velo { display: block; position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: rgba(29, 27, 22, 0.4); cursor: pointer; }
+  .pulsante-menu { display: inline-flex; }
 }
 
-.pulsante-nuova { padding: 10px; min-height: 44px; background: var(--su-oliva); color: var(--oliva); border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 700; }
+/* Testo lungo su una riga sola, con "…" invece di uscire dal contenitore. */
+.troncato { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.marchio { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 0; line-height: 1.3; }
+.marchio strong { font-size: 1.25rem; font-weight: 900; }
+.marchio span { font-size: 0.95rem; font-weight: 500; }
+
+.pulsante-nuova { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; min-height: 44px; background: var(--su-oliva); color: var(--oliva); border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 700; }
 .pulsante-nuova:hover { background: var(--carta); }
 
-.elenco-conversazioni { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+/* Titoli dei giorni: piccole maiuscole spaziate; più aria sopra che sotto. */
+.gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .voce { position: relative; display: flex; align-items: center; border-radius: 6px; }
-.voce:hover { background: var(--oliva-chiaro); }
-.voce-aperta { background: var(--oliva-chiaro); font-weight: 700; }
-.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
-.voce-titolo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.voce-titolo small { color: var(--su-oliva); opacity: 0.8; font-weight: 400; }
-.voce-menu-pulsante { background: none; color: inherit; border: 0; cursor: pointer; padding: 4px 8px; font-size: 1.2rem; }
-.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--filetto-tenue); border-radius: 6px; display: flex; flex-direction: column; }
-.voce-menu button { background: none; color: inherit; border: 0; padding: 8px 16px; text-align: left; cursor: pointer; }
+/* Hover più tenue dello stato aperto: la voce corrente resta riconoscibile anche passandoci sopra. */
+.voce:hover { background: rgba(244, 241, 232, 0.12); }
+.voce-aperta, .voce-aperta:hover { background: var(--oliva-chiaro); font-weight: 700; box-shadow: inset 3px 0 0 var(--su-oliva); }
+.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
+/* Piena su-oliva (niente opacità): su oliva-chiaro l'80% scendeva a ~4,3:1, sotto AA. */
+.voce-titolo small { color: var(--su-oliva); font-weight: 400; font-size: 0.85rem; }
+.voce-menu-pulsante { background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; font-size: 1.2rem; }
+.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--filetto-tenue); border-radius: 6px; box-shadow: 0 4px 12px rgba(29, 27, 22, 0.18); display: flex; flex-direction: column; }
+.voce-menu button { background: none; color: inherit; border: 0; padding: 12px 16px; min-height: 44px; text-align: left; cursor: pointer; }
 .voce-menu button:hover { background: var(--farina); }
 .voce-rinomina { flex-direction: column; align-items: stretch; padding: 4px; }
 .voce-rinomina input { padding: 6px; font: inherit; }

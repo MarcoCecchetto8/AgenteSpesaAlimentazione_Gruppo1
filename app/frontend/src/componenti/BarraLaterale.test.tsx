@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BarraLaterale } from "./BarraLaterale";
 
 const conversazioni = [
@@ -9,14 +9,16 @@ const conversazioni = [
 ];
 
 // Registra le chiamate a suRinomina in un array (più semplice di un mock).
-function mostra() {
+function mostra(aperta = false, suChiudi: () => void = () => {}, elenco = conversazioni) {
   const chiamate: [string, string][] = [];
   const suRinomina = async (id: string, titolo: string) => {
     chiamate.push([id, titolo]);
   };
   render(
     <BarraLaterale
-      conversazioni={conversazioni}
+      conversazioni={elenco}
+      aperta={aperta}
+      suChiudi={suChiudi}
       apertaId="b"
       suNuova={() => {}}
       suApri={() => {}}
@@ -50,5 +52,29 @@ describe("BarraLaterale", () => {
 
     await utente.type(campo, "Spesa{Enter}");
     expect(chiamate).toEqual([["a", "Spesa"]]);
+  });
+
+  it("raggruppa le conversazioni sotto Oggi", () => {
+    mostra(false, () => {}, [{ id: "c", titolo: "Adesso", aggiornata_il: new Date().toISOString(), modello_id: null }]);
+    expect(screen.getByRole("heading", { name: "Oggi" })).toBeInTheDocument();
+  });
+
+  it("Esc chiude il pannello aperto", async () => {
+    const suChiudi = vi.fn();
+    mostra(true, suChiudi);
+    await userEvent.keyboard("{Escape}");
+    expect(suChiudi).toHaveBeenCalledTimes(1);
+  });
+
+  it("un tocco sul velo chiude il pannello", async () => {
+    const suChiudi = vi.fn();
+    mostra(true, suChiudi);
+    await userEvent.click(screen.getByLabelText("Chiudi elenco conversazioni"));
+    expect(suChiudi).toHaveBeenCalled();
+  });
+
+  it("il titolo lungo ha la classe di troncamento", () => {
+    mostra();
+    expect(screen.getByText("Prima")).toHaveClass("troncato");
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ConversazioneSintesi } from "../api/tipi";
+import { oraBreve } from "../stato/formato";
 
 interface Props {
   conversazione: ConversazioneSintesi;
@@ -74,8 +75,11 @@ export function VoceConversazione({ conversazione, aperta, suApri, suRinomina, s
   return (
     <li className={aperta ? "voce voce-aperta" : "voce"} aria-current={aperta ? "true" : undefined}>
       <button className="voce-titolo" onClick={suApri}>
-        <span>{conversazione.titolo}</span>
-        <small>{new Date(conversazione.aggiornata_il).toLocaleString("it-IT")}</small>
+        <span className="troncato">{conversazione.titolo}</span>
+        <small className="troncato">
+          {oraBreve(conversazione.aggiornata_il)}
+          {conversazione.modello_id ? ` · ${conversazione.modello_id}` : ""}
+        </small>
       </button>
       <button
         className="voce-menu-pulsante"
