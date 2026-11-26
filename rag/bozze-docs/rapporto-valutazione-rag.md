@@ -7,27 +7,28 @@ aggiornato: 2026-11-26
 # Rapporto di valutazione — sezione Documenti e retrieval
 
 Sezione del rapporto di valutazione (specifica §6.1–6.2) relativa allo strumento `cerca_linee_guida`
-([[contratto-risultati-ricerca]]). Il ruolo è descritto in [[brief-ruolo-rag]].
+([[contratto-risultati-ricerca]]). Il ruolo è descritto in [[brief-ruolo-rag]]; la scelta del modello e
+della soglia in [[adr-NNN-modello-embedding]].
 
 ## Ambito e metodo
 - Le prove riguardano **solo lo strumento di ricerca**, invocato direttamente. Le colonne "strumenti
   invocati" e "risposta dell'agente" richieste dalla §6.2 vanno completate sul sistema integrato,
   quando l'agente sarà disponibile.
-- I casi sono stati eseguiti il 2026-11-25 con lo script `rag/tests/casi_rapporto.py`
+- I casi sono stati eseguiti il 2026-11-26 con lo script `rag/tests/casi_rapporto.py`
   (`python -m rag.tests.casi_rapporto`). Gli output completi sono in `rag/tests/eval_results/casi_rapporto.json`.
-- Configurazione: modello di embedding `text-embedding-bge-m3`, soglia di pertinenza 0.59, indice di
-  produzione con 1094 chunk, `k = 3`.
+- Configurazione: modello di embedding `text-embedding-bge-m3`, **soglia di pertinenza 0.607**, indice di
+  produzione con 1182 chunk (dopo i quattro gradini di miglioramento del chunking), `k = 3`.
 - Gli errori di servizio e di configurazione (R09–R11) sono stati provocati modificando le variabili
   d'ambiente del solo processo di prova; `.env` e indice non sono stati toccati.
 - "Esito" confronta lo `status` ottenuto con quello atteso; per R03 verifica anche che tutti i passaggi
-  appartengano alla direttiva del filtro.
+  appartengano alla direttiva del filtro. Il contenuto dei casi `ok` è stato poi letto a mano (sotto).
 
 ## Casi di prova
 
 | ID | Tipologia | Richiesta | Atteso | Risultato di `cerca_linee_guida` (k=3) | Esito |
 |---|---|---|---|---|---|
-| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p128 «4. Standard quantitativi e porzioni cons» 0.69; d6 p91 «Come comportarsi» 0.66; d9 p129 «4. Standard quantitativi e porzioni cons» 0.64 | conforme |
-| R02 | Quesito sui documenti | «Quanta acqua bisogna bere ogni giorno?» | `ok`: passaggio della direttiva 4 con la quantità giornaliera | `ok`: d4 p61 «Come comportarsi» 0.68; d4 p62 «1. Bilancio idrico» 0.67; d4 p66 «Tipo di alimento» 0.66 | conforme |
+| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p137 «Tabella 9.2 – Suggerimenti pratici rifer» 0.72; d9 p138 «Tabella 9.2 – Suggerimenti pratici rifer» 0.70; d9 p128 «4. Standard quantitativi e porzioni cons» 0.69 | conforme |
+| R02 | Quesito sui documenti | «Quanta acqua bisogna bere ogni giorno?» | `ok`: passaggio della direttiva 4 con la quantità giornaliera | `ok`: d4 p61 «Come comportarsi» 0.68; d4 p62 «1. Bilancio idrico» 0.67; d4 p64 «3. Quanta acqua dobbiamo bere» 0.66 | conforme |
 | R03 | Quesito sui documenti (con filtro) | «Quanto sale al massimo si dovrebbe consumare al giorno?» (direttiva=7) | `ok`: solo passaggi della direttiva 7 | `ok`: d7 p101 «1. Abbiamo bisogno del sale?» 0.71; d7 p101 «1. Abbiamo bisogno del sale?» 0.65; d7 p102 «2. Perché ridurre il consumo di sale?» 0.63 | conforme |
 | R04 | Quesito privo di evidenze nei documenti | «Qual è la ricetta della carbonara?» | `nessun_risultato`: nessun passaggio sopra soglia | `nessun_risultato`: Nessun passaggio pertinente trovato nelle Linee guida. | conforme |
 | R05 | Quesito privo di evidenze nei documenti | «Quante calorie brucia un'ora di corsa?» | `nessun_risultato`: nessun passaggio sopra soglia | `nessun_risultato`: Nessun passaggio pertinente trovato nelle Linee guida. | conforme |
@@ -42,63 +43,89 @@ Risultato: **11 casi su 11 conformi** per lo `status`. I messaggi lunghi sono tr
 il testo completo è nel file JSON.
 
 ### Verifica del contenuto dei casi `ok`
-Lo `status` non basta a dire che la risposta è corretta: per i casi R01–R03 sono stati letti i passaggi restituiti.
-- **R01**: il primo passaggio (d9 p128) afferma che per gli "alimenti voluttuari" si suggerisce un consumo
-  occasionale e che solo per "zucchero, miele e marmellata" è fissata una frequenza massima; il secondo (d6 p91)
-  contiene le indicazioni "Come comportarsi" su alimenti e bevande dolci. Pertinente.
-- **R02**: il primo passaggio (d4 p61) riporta "mediamente 1.5-2 litri di acqua al giorno (almeno 6-8 bicchieri)". Pertinente.
-- **R03**: tutti i passaggi sono della direttiva 7; il primo spiega quanto sale ingerisce l'adulto medio e perché ridurlo.
+- **R01** — pertinente, ma **riferito ai bambini**: i primi due passaggi sono la riga "Dolci" della Tabella 9.2
+  (bambini e adolescenti) con quantità e frequenze settimanali per fascia d'età (es. 4-6 anni: 30 g di dolci da
+  forno, oppure 10 g di cioccolato o marmellata, oppure 100 g di dolci al cucchiaio, 2 volte a settimana;
+  la riga della tabella è divisa su due passaggi). Il terzo (d9 p128) è il passaggio generale: per gli
+  "alimenti voluttuari" si suggerisce un consumo occasionale, con una frequenza massima solo per zucchero,
+  miele e marmellata. L'agente DEVE precisare la fascia d'età quando cita la Tabella 9.2.
+  Rispetto alla prima esecuzione (prima dei gradini) i passaggi in cima sono cambiati: le righe della
+  Tabella 9.2 erano perse e ora sono indicizzate.
+- **R02** — pertinente: il primo passaggio (d4 p61) riporta "mediamente 1.5-2 litri di acqua al giorno
+  (almeno 6-8 bicchieri)".
+- **R03** — pertinente: tutti i passaggi sono della direttiva 7; il primo spiega quanto sale ingerisce
+  l'adulto medio e perché ridurlo.
 
-## Valutazione del retrieval (lista congelata)
-Misurata con `rag/tests/eval_compare.py` su 15 domande pertinenti con pagine attese e 9 fuori tema
-(4 "vicine": cibo e sport non trattati). Lista in `rag/tests/eval_queries.json`, congelata prima di
-confrontare i modelli.
+## Valutazione del retrieval
 
+### Liste di valutazione (congelate, impronte SHA-256 in `rag/tests/liste-congelate.sha256`)
+| Lista | Contenuto |
+|---|---|
+| `eval_queries.json` | 15 domande pertinenti con direttiva e pagine attese, 9 fuori tema (4 "vicine") |
+| `eval_extra.json` | 8 domande pertinenti sui contenuti delle tabelle |
+| `eval_fuori_tema_extra.json` | 8 fuori tema "vicine" (G01–G08), verificate sul PDF |
+
+### Modello di embedding (lista `eval_queries`, indice iniziale)
 | Metrica | nomic-embed-text v1.5 | **bge-m3 (adottato)** |
 |---|---|---|
 | Top-1 corretto | 13/15 | **14/15** |
 | Top-3 corretto | 14/15 | **15/15** |
 | Top-1 nella direttiva giusta | 14/15 | **15/15** |
-| Punteggio minimo pertinenti / massimo fuori tema | 0.72 / 0.73 | 0.62 / 0.56 |
-| Margine | −0.008 | **+0.066** |
-| Soglia calibrata | 0.716 (1 fuori tema accettata) | **0.59** (nessun errore) |
+| Margine (min pertinenti − max fuori tema) | −0.008 | **+0.066** |
 
-L'indice di produzione con bge-m3, verificato con `eval_compare --collezione-produzione`, ha dato
-risultati identici domanda per domanda. Motivazione completa: [[adr-NNN-modello-embedding]].
+### Miglioramento del chunking (indice di produzione, bge-m3)
+| | Baseline | Gradino 1 | Gradino 2 | Gradino 3 | Gradino 4 |
+|---|---|---|---|---|---|
+| Intervento | — | blocchi corti non scartati | tabelle "colonna: valore" | sottocapitoli direttiva 10 | titoli spezzati, `$`, spaziatura |
+| Chunk | 1094 | 1103 | 1182 | 1182 | 1182 |
+| `eval_queries` top-1 / top-3 / direttiva | 14 / 15 / 15 | 14 / 15 / 15 | 14 / 15 / 15 | 14 / 15 / 15 | **14 / 15 / 15** |
+| `eval_extra` top-1 / top-3 | 4 / 6 | 3 / 6 | 5 / 7 | 5 / 7 | **5 / 7** |
+| Margine `eval_queries` | +0.066 | +0.080 | +0.050 | +0.050 | **+0.050** |
+| Margine con le fuori tema G | — | — | −0.037 | −0.037 | **−0.037** |
+
+Un primo tentativo del gradino 2 (didascalia lunga ripetuta su ogni riga, sezione ereditata, tabelle spezzate
+strutturate comunque) portava il margine a +0.009 e non è stato adottato (branch `wip/gradino2`).
+
+### Soglia di pertinenza (23 pertinenti `eval_queries` + `eval_extra`, 17 fuori tema `eval_queries` + G)
+| Soglia | Pertinenti scartate | Fuori tema accettate |
+|---|---|---|
+| 0.59 | 0/23 | 3/17 (G04, G05, G06) |
+| **0.607 (adottata)** | **0/23** | **2/17 (G05, G06)** |
+| 0.618 (minimo errori, massimo margine) | 1/23 (X06) | 1/17 (G06) |
 
 ## Limiti noti
 **Soglia e rifiuto del fuori tema**
-- La soglia 0.59 è calibrata sulle stesse 24 domande usate per misurarla: su domande nuove gli errori sono
-  possibili. Lo spazio di sicurezza è di circa 0.03 per lato.
-- Le domande fuori tema "vicine" hanno i punteggi più alti (corsa 0.56, prezzo della pasta 0.51,
-  carbonara 0.49): il rifiuto delle richieste estranee DEVE essere gestito anche nel prompt dell'agente.
+- **Nessuna soglia separa pertinenti e fuori tema sulle tre liste**: la domanda fuori tema più alta
+  (G06, «Quanti passi al giorno bisogna fare per stare in forma?», 0.661) supera 20 pertinenti su 23.
+- La soglia **0.607** è scelta per non scartare domande pertinenti; accetta 2 fuori tema "vicine" su 17
+  (G05 «Come si cucina il pesce al forno?» 0.611, G06 0.661). Le differenze con 0.59 e 0.618 riguardano
+  1–2 domande e sono **entro il rumore**: la soglia è calibrata sulle stesse domande con cui è misurata, e su
+  domande nuove gli errori sono possibili.
+- Il **rifiuto delle domande fuori tema "vicine" spetta al prompt dell'agente**: la ricerca può restituire
+  passaggi sopra soglia per domande a cui le Linee guida non rispondono; il consumatore DEVE verificare che il
+  testo risponda alla domanda prima di usarlo ([[contratto-risultati-ricerca]]).
 
-**Errori residui: limiti della lista di valutazione e errori veri** (liste congelate, non modificate dopo i risultati)
+**Errori residui: limiti della lista di valutazione ed errori veri** (liste congelate, non modificate dopo i risultati)
 
 | Domanda | Primo risultato | Classificazione |
 |---|---|---|
 | P03 «Quante unità alcoliche al giorno sono accettabili per un uomo adulto?» (atteso d8 p111) | d8 p114, tabella OMS: «meno di 20g al giorno per gli uomini adulti (circa… 2 [U.A.])» | **limite della lista di valutazione, non del modello**: il passaggio risponde, ma p114 non era tra le pagine attese |
 | X02 «Quanta acqua deve bere al giorno una donna che allatta?» (atteso d4 p64–65) | d10 p151 (0.740), «Consigli… nella nutrice»: «700ml da aggiungere alle necessità normali… 3-4 bicchieri d'acqua in più oltre ai 6-8» | **limite della lista di valutazione, non del modello**: il passaggio risponde, ma d10 p151 non era tra le pagine attese |
 | X03 «Quanto sale contiene una fetta di pane?» (atteso d7 p103) | d7 p102 (0.687), «3. Le principali fonti di sale»: il pane fornisce il 30% del sale, senza quantità per fetta | **errore vero di retrieval**: il dato (Tabella 7.1, 0.75 g per fetta da 50 g) arriva solo terzo |
+| X06 «A quanto corrisponde una porzione di burro?» (atteso d9 p132) | d5 p79 (0.611) | **errore vero di retrieval**: la riga della Tabella 9.1 non è tra i primi tre |
 
-**Qualità dei chunk** (controllo su 15 chunk del 2026-11-25; non ancora corretti, in attesa di decisione)
-- **Testo scartato nelle tabelle.** Nelle direttive vengono scartati 530 blocchi di testo su 1514 perché più
-  corti di 20 caratteri. Sono soprattutto celle di tabella: le tabelle delle porzioni (pagine 133–137 stampate),
-  i fabbisogni d'acqua per età (es. "Gravidanza 2350", "Allattamento 2700") e le porzioni di oli e grassi
-  ("olio di oliva", "10 ml – 1 cucchiaio"). Qualche blocco è una singola parola di un paragrafo normale.
-- **Intestazioni di tabella usate come sezione.** Esempi: «Tipo di olio Acidità Caratteristiche» (13 chunk),
-  «Dieta Caratteristiche principali Razionale» (14), «Quantità Energia Camminare velocemente», «Contenuto di Sale»,
-  «Età Assunzione adeguata di acqua», «Insalata – (80g)», «Tipo di alimento». Il testo che segue la tabella
-  eredita queste sezioni sbagliate, quindi la citazione indica una sezione inesistente.
-- **Sottocapitoli della direttiva 10.** I titoli «Età fertile, concepimento, gravidanza», «Menopausa», «Gli
-  sportivi e gli atleti»… vengono subito sostituiti dal titolo «Come comportarsi». Risultato: 96 chunk su 214
-  della direttiva 10 hanno sezione «Come comportarsi», senza indicare a quale fascia di popolazione si riferiscono.
-- **Tabelle linearizzate.** Righe e colonne diventano una sequenza di valori (es. tabella 1.2: «Biscotti secchi
-  (n. 2-4 unità) 20 83 21 14 57 23»), le intestazioni di colonna si perdono e talvolta la didascalia della
-  tabella successiva finisce in coda al chunk precedente.
-- **Caratteri e titoli anomali.** «Oli e Grassi$» (il `$` è nel testo del PDF), titoli troncati («Tecniche di»,
-  «Consumi fuori casa e»), spaziatura errata («Misurazione de lla composizione corporea»).
+**Qualità dei chunk** (dopo i quattro gradini; controllo ripetuto sugli stessi 15 chunk)
+- **Sei tabelle restano testo lineare** perché hanno celle spezzate (almeno il 30% di righe frammento):
+  1.3 (classificazione IMC), 2.3 (bibite e bevande, continuazione), 5.1 (oli d'oliva), 5.2 (oli vegetali),
+  prima pagina della 9.1 (porzioni per adulti), 11.2 (integratori per lo sport). Il testo c'è, ma senza
+  associazione colonna–valore.
+- Nelle tabelle strutturate alcune intestazioni di colonna si ripetono (Tabella 9.1) e nelle celle strette
+  della Tabella 9.2, ruotata, alcune parole restano spezzate («ciambell one», «cioccolat o»).
+- **«Consumi fuori casa e prodotti trasformati»** (d7 p102) è un'etichetta del grafico della Figura 7.1 usata
+  come sezione: il titolo ora è completo, ma non è un vero titolo di sezione.
+- Le sezioni sono riconosciute dal grassetto: nuove intestazioni anomale nel PDF possono ancora diventare sezioni.
 
 **Prestazioni**
-- Prima indicizzazione con bge-m3: da 276 a 686 secondi, secondo il carico di LM Studio. Gli avvii successivi
-  saltano l'indicizzazione (circa 6 secondi) perché l'ingestion è idempotente.
+- Prima indicizzazione: da 4 a 11 minuti (estrazione delle tabelle con `find_tables` ~3 minuti, poi embedding).
+  Gli avvii successivi con le stesse sorgenti la saltano in pochi secondi grazie all'impronta registrata
+  nell'indice.

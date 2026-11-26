@@ -1,5 +1,5 @@
 {
-  "eseguito": "2026-11-25T14:29:42",
+  "eseguito": "2026-11-26T12:38:21",
   "casi": [
     {
       "id": "R01",
@@ -13,6 +13,28 @@
         "messaggio": "3 passaggi trovati.",
         "risultati": [
           {
+            "id": "d09_p138_c05",
+            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — Fasce di età ALIMENTI: Dolci | 1-2 ANNI Quantità e frequenza settimana: 20 g dolci da forno | 2-3 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 4-6 ANNI Quantità e frequenza settimana: 30 g dolci da forno | 7-10 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 11-14 ANNI Quantità e frequenza settimana: 100 g dolci da forno | 15-17 ANNI Quantità e frequenza settimana: 100 g dolci da forno.",
+            "direttiva": 9,
+            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
+            "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+            "pagina": 137,
+            "punteggio": 0.72,
+            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=138"
+          },
+          {
+            "id": "d09_p139_c00",
+            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — 1-2 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 40 g dolci a cucchiaio (es.: gelato, budino, ecc.) 1 volta | 2-3 ANNI Quantità e frequenza settimana: (es.: crostat a, ciambel lone, ecc.) o 20 g cioccola to, marmel lata, ecc. o 80 g dolci a cucchiai o (es.: gelato, budino, ecc.) 1 volta | 4-6 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 2 volte | 7-10 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 25 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 3 volte | 11-14 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 4 volte | 15-17 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 5 volte.",
+            "direttiva": 9,
+            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
+            "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+            "pagina": 138,
+            "punteggio": 0.7,
+            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=139"
+          },
+          {
             "id": "d09_p129_c05",
             "testo": "Per gli “alimenti voluttuari”, invece, vista l’impossibilità di definire frequenze di consumo adeguate, ci si è limitati a suggerirne un consumo occasionale, per il piacere di determinate scelte, limitato magari ad eventi particolari. Solo per “zucchero, miele e marmellata” è stata assegnata una frequenza massima di consumo, allo scopo di regolarne l’abituale utilizzo quotidiano e suggerirne un’assunzione tale da non aumentare il rischio di obesità e carie (vedi “Zuccheri, dolci, bevande zuccherate: meno è meglio”). Nella Tabella 9.1 sono riportate le frequenze di consumo per sottogruppi e tipologie di alimenti consigliate per gli adulti. A titolo esemplificativo, per dimostrare che non tutti possono o devono mangiare le stesse quantità, le frequenze di consumo adeguate sono presentate per tre diversi livelli di assunzione calorica.",
             "direttiva": 9,
@@ -22,28 +44,6 @@
             "punteggio": 0.69,
             "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
             "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=129"
-          },
-          {
-            "id": "d06_p092_c00",
-            "testo": "• Modera il consumo di alimenti e bevande dolci nella giornata, per non superare la quantità di zuccheri consentita. • Limita il consumo di zuccheri riducendo il numero di cucchiaini che aggiungi alle bevande, le caramelle e i dolciumi; non ridurre il consumo di frutta o latte importanti per la salute indipendentemente dal loro contenuto di zuccheri. • Preferisci, tra gli alimenti dolci, i prodotti da forno che contengono meno grasso e zucchero e più amido, come ad esempio alcuni biscotti, torte non farcite, ecc. Ricordati che un dessert meno calorico rispetto ad altri è il gelato ma fai attenzione a non eccedere con le quantità. • Utilizza in quantità controllata i prodotti dolci da spalmare sul pane o sulle fette biscottate (non solo le creme ma anche marmellate, confetture di frutta, miele)",
-            "direttiva": 6,
-            "titolo_direttiva": "Zuccheri, dolci e bevande zuccherate: meno è meglio",
-            "sezione": "Come comportarsi",
-            "pagina": 91,
-            "punteggio": 0.66,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=92"
-          },
-          {
-            "id": "d09_p130_c02",
-            "testo": "Le quantità e le frequenze di consumo riportate, soprattutto in età pediatrica, possono essere un utile strumento per la loro armonizzazione nella pianificazione dietetica di comunità. Tabella 9.1 – Suggerimenti pratici, riferiti agli ADULTI, per organizzare la propria alimentazione quotidiana, equilibrata e il più possibile variata: si possono scegliere all’interno dei sottogruppi, in base alle preferenze personali, anche solo alcuni degli alimenti proposti: ad esempio se per la prima colazione si ha una preferenza per il dolce si possono scegliere, all’interno del gruppo cereali, più spesso i biscotti, considerandoli come alternative agli altri prodotti del gruppo e rispettando le quantità e le frequenze suggerite. Se si vogliono moltiplicare le occasioni di consumo per un determinato alimento, è possibile frazionare le porzioni indicate.",
-            "direttiva": 9,
-            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
-            "sezione": "4. Standard quantitativi e porzioni consigliate",
-            "pagina": 129,
-            "punteggio": 0.64,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=130"
           }
         ]
       },
@@ -83,15 +83,15 @@
             "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=63"
           },
           {
-            "id": "d04_p067_c02",
-            "testo": "I valori riportati nella Tabella 3.2 sono tratti dalle Tabelle di Composizione degli Alimenti (http://sapermangiare.mobi/tabelle_alimenti.html), Negli alimenti la quantità di acqua è molto variabile: quelli che ne contengono di più sono i vegetali e la frutta (75-95%) e pertanto una dieta ricca in frutta e verdura dà un valido contributo al raggiungimento dell’apporto giornaliero consigliato di acqua. Ricordiamo che anche il latte è una buona fonte di acqua: un bicchiere da 125ml ne apporta circa 110ml. Molte altre bevande come caffè, tè, tisane, succhi di frutta, bevande gassate, ecc. contengono acqua e possono contribuire alla idratazione tuttavia la scelta migliore rimane l’acqua, che non contiene zucchero, calorie o sostanze nervine.",
+            "id": "d04_p065_c03",
+            "testo": "Oltre che per rimpiazzare le perdite, l’acqua è anche necessaria per la crescita dei bambini. La composizione di acqua e soluti del latte materno è tale da soddisfare anche le necessità di liquidi del lattante (il latte materno contiene circa l’87% di acqua) per cui neonati sani allattati al seno ad libitum non hanno bisogno di assumere altra acqua, anche in condizioni di elevata temperatura ambientale. Nei bambini tra i 6 e 12 mesi di età è adeguato un consumo di acqua di 800ml/die, proveniente sia dal latte materno (o latte in formula) sia da cibi e bevande, inclusa l’acqua, per l’alimentazione complementare, svezzamento (vedi “Consigli speciali per…”). Anziani Negli anziani una serie di cambiamenti fisiologici influenza l'equilibrio idrico ed espone a maggiore rischio di disidratazione.",
             "direttiva": 4,
             "titolo_direttiva": "Bevi ogni giorno acqua in abbondanza",
-            "sezione": "Tipo di alimento",
-            "pagina": 66,
+            "sezione": "3. Quanta acqua dobbiamo bere",
+            "pagina": 64,
             "punteggio": 0.66,
             "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=67"
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=65"
           }
         ]
       },
