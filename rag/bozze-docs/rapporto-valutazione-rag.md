@@ -1,7 +1,7 @@
 ---
 tags: [rapporto, valutazione, rag, retrieval, casi-di-prova]
 stato: bozza
-aggiornato: 2026-11-25
+aggiornato: 2026-11-26
 ---
 
 # Rapporto di valutazione — sezione Documenti e retrieval
@@ -72,8 +72,14 @@ risultati identici domanda per domanda. Motivazione completa: [[adr-NNN-modello-
   possibili. Lo spazio di sicurezza è di circa 0.03 per lato.
 - Le domande fuori tema "vicine" hanno i punteggi più alti (corsa 0.56, prezzo della pasta 0.51,
   carbonara 0.49): il rifiuto delle richieste estranee DEVE essere gestito anche nel prompt dell'agente.
-- L'unico errore top-1 di bge-m3 (P03, unità alcoliche) dipende dalla lista delle pagine attese: il passaggio
-  restituito (d8 p114) risponde alla domanda. La lista è congelata e non è stata corretta.
+
+**Errori residui: limiti della lista di valutazione e errori veri** (liste congelate, non modificate dopo i risultati)
+
+| Domanda | Primo risultato | Classificazione |
+|---|---|---|
+| P03 «Quante unità alcoliche al giorno sono accettabili per un uomo adulto?» (atteso d8 p111) | d8 p114, tabella OMS: «meno di 20g al giorno per gli uomini adulti (circa… 2 [U.A.])» | **limite della lista di valutazione, non del modello**: il passaggio risponde, ma p114 non era tra le pagine attese |
+| X02 «Quanta acqua deve bere al giorno una donna che allatta?» (atteso d4 p64–65) | d10 p151 (0.740), «Consigli… nella nutrice»: «700ml da aggiungere alle necessità normali… 3-4 bicchieri d'acqua in più oltre ai 6-8» | **limite della lista di valutazione, non del modello**: il passaggio risponde, ma d10 p151 non era tra le pagine attese |
+| X03 «Quanto sale contiene una fetta di pane?» (atteso d7 p103) | d7 p102 (0.687), «3. Le principali fonti di sale»: il pane fornisce il 30% del sale, senza quantità per fetta | **errore vero di retrieval**: il dato (Tabella 7.1, 0.75 g per fetta da 50 g) arriva solo terzo |
 
 **Qualità dei chunk** (controllo su 15 chunk del 2026-11-25; non ancora corretti, in attesa di decisione)
 - **Testo scartato nelle tabelle.** Nelle direttive vengono scartati 530 blocchi di testo su 1514 perché più
