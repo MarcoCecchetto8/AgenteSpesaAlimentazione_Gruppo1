@@ -11,6 +11,14 @@ finché il gruppo non decide a quale ruolo assegnarlo (vedi `bozze-docs/domande-
 Bozze dei documenti di ruolo, da spostare in `docs/agenti/` quando sarà disponibile il repository
 del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo-rag.md`.
 
+## Prerequisiti
+- **LM Studio** con il modello di embedding **`text-embedding-bge-m3` caricato** e il **server attivo**
+  (porta predefinita 1234). Serve per l'ingestion e per ogni ricerca; se è spento, `cerca_linee_guida`
+  restituisce `errore` entro circa 15 secondi.
+- Se i container non raggiungono `host.docker.internal:1234`, attivare **"Serve on Local Network"** nelle
+  **Server Settings** di LM Studio (altrimenti il server ascolta solo su `localhost` dell'host).
+- **Docker Desktop** per l'avvio in container; **Python 3.12+** solo per l'esecuzione e i test in locale.
+
 ## Corpus documentale
 - File: `data/raw/linee_guida_2018.pdf` (231 pagine), scaricato da
   https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf
