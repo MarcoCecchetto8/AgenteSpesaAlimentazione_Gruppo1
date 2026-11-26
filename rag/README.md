@@ -186,7 +186,9 @@ Per cambiare modello di embedding: aggiornare `.env` ed eseguire una volta
 `docker compose run --rm ingest python -m rag.ingest --reset`. Senza `--reset` il servizio `ingest` si ferma
 con un errore esplicito invece di mescolare vettori di modelli diversi.
 
-Da verificare quando il compose sarà provato: il percorso dei dati dentro l'immagine Chroma 1.5.9 (`/data`).
+Il blocco è stato provato con `rag/docker-compose.prova.yml` (stessi servizi, volume di prova): l'indice in
+`/data` resta dopo `down`/`up`, al secondo avvio l'ingestion termina in pochi secondi, e l'ingestion parte solo
+quando l'healthcheck di Chroma è `healthy`.
 
 Il container dell'agente o del server MCP, se importa `rag.search`, deve installare `rag/requirements.txt`
 e avere le stesse variabili `LMSTUDIO_BASE_URL`, `EMBEDDING_*`, `SOGLIA_PERTINENZA` e `CHROMA_*`.
