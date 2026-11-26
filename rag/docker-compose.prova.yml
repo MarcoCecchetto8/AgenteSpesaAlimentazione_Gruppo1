@@ -1,0 +1,34 @@
+# Compose DI PROVA del solo componente rag/ (non e' il docker-compose.yml del gruppo).
+# Verifica che ingestion e ricerca funzionino in container, con Chroma come servizio e
+# LM Studio sull'host raggiunto tramite host.docker.internal.
+#
+# Uso (dalla radice del repository):
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova up --build ingest
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova run --rm cerca "Quanta acqua bisogna bere ogni giorno?"
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova down -v     # pulizia (cancella anche l'indice di prova)
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
+    volumes:
+      - chroma_prova:/data                # indice persistente tra i riavvii (volume solo di prova)
+
+  ingest:                                 # porta l'indice allo stato atteso e termina (idempotente)
+    build: { context: .., dockerfile: rag/Dockerfile }
+    image: rag-prova:latest
+    env_file: .env.example                # valori documentati: CHROMA_HOST=chroma, LM Studio su host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: [chroma]
+
+  cerca:                                  # ricerca di prova: docker compose ... run --rm cerca "<domanda>"
+    image: rag-prova:latest
+    env_file: .env.example
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: [chroma]
+    entrypoint: ["python", "-m", "rag.search"]
+    profiles: ["prova"]
+
+volumes:
+  chroma_prova:
