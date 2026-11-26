@@ -1,7 +1,7 @@
 ---
 tags: [contratto, rag, retrieval, ricerca]
 stato: proposta
-aggiornato: 2026-11-25
+aggiornato: 2026-11-26
 ---
 
 # Contratto: risultati di `cerca_linee_guida`
@@ -74,6 +74,10 @@ Il fornitore NON DEVE sollevare eccezioni: ogni problema DEVE essere restituito 
 - Con `errore` DEVE segnalare il problema all'utente senza inventare contenuti dei documenti.
 - DOVREBBE rifiutare le domande estranee alla traccia anche quando la ricerca restituisce `ok`:
   la soglia da sola non basta a escluderle (vedi [[adr-NNN-modello-embedding]]).
+- I passaggi con `punteggio` poco sopra la soglia sono **incerti**: la valutazione mostra domande fuori tema
+  "vicine" con punteggi fino a 0.66, cioè sopra la soglia e sopra molti passaggi pertinenti. Prima di usare e
+  citare un passaggio, il consumatore DEVE verificare che il suo testo risponda effettivamente alla domanda;
+  se nessun passaggio risponde, DEVE comportarsi come per `nessun_risultato`.
 
 ## Modalità di invocazione
 
