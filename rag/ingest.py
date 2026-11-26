@@ -91,6 +91,18 @@ def _riga_in_grassetto(spans: list[dict]) -> bool:
     return bool(utili) and all(s["flags"] & 16 or "Bold" in s["font"] for s in utili)
 
 
+# Direttiva 10 ("Consigli speciali per..."): ogni fascia di popolazione (gravidanza, allattamento,
+# menopausa, lattanti, bambini, adolescenti, anziani, sportivi) ha una propria sezione "Come comportarsi".
+# Il titolo della fascia viene anteposto a queste sezioni generiche, altrimenti indistinguibili.
+DIRETTIVE_CON_SOTTOCAPITOLI = {10}
+SEZIONI_GENERICHE = {"come comportarsi"}
+
+
+def _e_sottocapitolo_breve(titolo: str) -> bool:
+    """Titolo di una sola parola, es. 'Allattamento', 'Menopausa', 'Lattanti'."""
+    return bool(re.fullmatch(r"[A-ZÀ-Ü][a-zà-ü’']{3,}", titolo))
+
+
 def _e_titolo_sezione(testo: str) -> bool:
     """Distingue un vero titolo dal testo in grassetto di tabelle e figure."""
     t = pulisci(testo)
@@ -111,6 +123,7 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
     documento = pymupdf.open(percorso_pdf)
     paragrafi: list[Paragrafo] = []
     memoria_tabelle: dict = {}  # intestazione dell'ultima tabella, per quelle che continuano
+    sottocapitolo: str | None = None  # ultimo titolo in grassetto, se seguito subito da una sezione generica
     for indice_pagina in range(documento.page_count):
         pagina_pdf = indice_pagina + 1
         direttiva = direttiva_della_pagina(pagina_pdf)
@@ -136,14 +149,23 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
             titolo_in_corso: list[str] = []
 
             def chiudi_titolo() -> None:
-                nonlocal sezione
+                nonlocal sezione, sottocapitolo
                 if not titolo_in_corso:
                     return
                 candidato = " ".join(titolo_in_corso)
-                if _e_titolo_sezione(candidato):
-                    sezione = normalizza_titolo(candidato)
-                else:  # grassetto troppo lungo: e' testo evidenziato, non un titolo
+                normalizzato = normalizza_titolo(candidato)
+                if (direttiva in DIRETTIVE_CON_SOTTOCAPITOLI and sottocapitolo
+                        and normalizzato.lower() in SEZIONI_GENERICHE):
+                    # es. "Menopausa" seguito da "Come comportarsi" -> "Menopausa › Come comportarsi"
+                    sezione = f"{sottocapitolo} › {normalizzato}"
+                    sottocapitolo = None
+                elif _e_titolo_sezione(candidato):
+                    sezione = normalizzato
+                    sottocapitolo = normalizzato
+                else:  # grassetto troppo lungo o una parola sola: testo evidenziato, non un titolo
                     righe_testo.append(candidato)
+                    # una parola sola ("Allattamento", "Menopausa") puo' essere un sottocapitolo
+                    sottocapitolo = normalizzato if _e_sottocapitolo_breve(normalizzato) else None
                 titolo_in_corso.clear()
 
             def chiudi_paragrafo() -> None:
@@ -178,6 +200,7 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
                 else:
                     chiudi_titolo()
                     righe_testo.append(testo_riga)
+                    sottocapitolo = None  # testo normale: il titolo precedente non introduce piu' una sezione
             chiudi_titolo()
             chiudi_paragrafo()
         for tabella in list(da_emettere):  # tabelle senza testo riconosciuto nei blocchi

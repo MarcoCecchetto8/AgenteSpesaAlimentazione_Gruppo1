@@ -102,3 +102,13 @@ def test_intestazioni_di_tabella_non_diventano_sezioni(chunk_reali):
                          "Contenuto di Sale", "Età Assunzione adeguata di acqua",
                          "Dieta Caratteristiche principali Razionale"):
         assert intestazione not in sezioni
+
+
+def test_sottocapitoli_direttiva_10(chunk_reali):
+    sezioni_d10 = {c.sezione for c in chunk_reali if c.direttiva == 10}
+    assert "Come comportarsi" not in sezioni_d10
+    for sottocapitolo in ("Età fertile, concepimento, gravidanza", "Allattamento", "Menopausa", "Lattanti",
+                          "Bambini fino all’età scolare", "Gli adolescenti", "Gli anziani", "Gli sportivi e gli atleti"):
+        assert f"{sottocapitolo} › Come comportarsi" in sezioni_d10
+    # le altre direttive non cambiano
+    assert not any("›" in c.sezione for c in chunk_reali if c.direttiva != 10)
