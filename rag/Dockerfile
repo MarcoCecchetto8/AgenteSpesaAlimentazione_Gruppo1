@@ -3,6 +3,8 @@
 FROM python:3.12-slim
 
 WORKDIR /app
+# output non bufferizzato: i messaggi del log escono nell'ordine in cui sono scritti (stdout e stderr)
+ENV PYTHONUNBUFFERED=1
 COPY rag/requirements.txt rag/requirements.txt
 RUN pip install --no-cache-dir -r rag/requirements.txt
 # solo codice e PDF: gli indici locali (rag/data/chroma*) non entrano nell'immagine
