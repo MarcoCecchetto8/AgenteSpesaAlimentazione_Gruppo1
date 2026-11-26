@@ -65,17 +65,25 @@ def pulisci(testo: str) -> str:
     for errato, giusto in SOSTITUZIONI.items():
         testo = testo.replace(errato, giusto)
     testo = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", testo)  # parole spezzate a fine riga
+    testo = re.sub(r"(^|\n)\s*\$\s+", r"\1", testo)  # "$ tra i grassi...": richiamo di nota a inizio riga
     testo = re.sub(r"\s+", " ", testo)
     testo = re.sub(r"\s+([,.;:!?)])", r"\1", testo)
+    testo = re.sub(r"(?<=\w)\$", "", testo)  # "Oli e Grassi$": segno di nota del PDF
     return testo.strip()
 
 
 def normalizza_titolo(titolo: str) -> str:
-    titolo = re.sub(r"\s+\d+\.?$", "", pulisci(titolo)).rstrip(" :")  # "... menopausa 1."    titolo = re.sub(r"^(\d+)\s*\.\s*", r"\1. ", titolo)  # "1 .  Cereali" -> "1. Cereali"
+    titolo = re.sub(r"\s+\d+\.?$", "", pulisci(titolo)).rstrip(" :")  # "... menopausa 1."
+    titolo = re.sub(r"^(\d+)\s*\.\s*", r"\1. ", titolo)  # "1 .  Cereali" / "2.le" -> "1. Cereali" / "2. le"
+    lettera_finale = re.search(r"\s([A-Z])$", titolo)    # "IL CASO BISFENOLO A": la "A" resta maiuscola
     lettere = [c for c in titolo if c.isalpha()]
     if lettere and sum(c.isupper() for c in lettere) / len(lettere) > 0.8:
         titolo = titolo[0] + titolo[1:].lower()  # MAIUSCOLO -> Maiuscola iniziale
-        titolo = re.sub(r"^(\d+\. )(\w)", lambda m: m.group(1) + m.group(2).upper(), titolo)
+        if lettera_finale:
+            titolo = titolo[:-1] + lettera_finale.group(1)
+    titolo = re.sub(r"^(\d+\. )(\w)", lambda m: m.group(1) + m.group(2).upper(), titolo)
+    # parole spezzate a capo con uno spazio nel PDF: "de lla" -> "della", "ne gli" -> "negli"
+    titolo = re.sub(r"\b(de|ne|su|da|co)\s+(ll[aeio]|gli)\b", r"\1\2", titolo, flags=re.IGNORECASE)
     return titolo
 
 
@@ -96,6 +104,16 @@ def _riga_in_grassetto(spans: list[dict]) -> bool:
 # Il titolo della fascia viene anteposto a queste sezioni generiche, altrimenti indistinguibili.
 DIRETTIVE_CON_SOTTOCAPITOLI = {10}
 SEZIONI_GENERICHE = {"come comportarsi"}
+
+
+RE_TITOLO_INTERROTTO = re.compile(
+    r"(\s(e|o|di|da|per|in|con|a|il|la|le|lo|gli|del|della|dei|delle|degli|al|alla|nelle|nei|su|tra|fra|che)"
+    r"|,|^\d+\.?)\s*$", re.IGNORECASE)
+
+
+def _titolo_interrotto(testo: str) -> bool:
+    """Titolo che termina con una congiunzione, preposizione, virgola o solo con il numero: continua dopo."""
+    return bool(RE_TITOLO_INTERROTTO.search(pulisci(testo)))
 
 
 def _e_sottocapitolo_breve(titolo: str) -> bool:
@@ -124,6 +142,7 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
     paragrafi: list[Paragrafo] = []
     memoria_tabelle: dict = {}  # intestazione dell'ultima tabella, per quelle che continuano
     sottocapitolo: str | None = None  # ultimo titolo in grassetto, se seguito subito da una sezione generica
+    titolo_sospeso: list[str] = []    # righe di un titolo che continua nel blocco successivo
     for indice_pagina in range(documento.page_count):
         pagina_pdf = indice_pagina + 1
         direttiva = direttiva_della_pagina(pagina_pdf)
@@ -146,7 +165,8 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
 
         for blocco in pagina.get_text("dict")["blocks"]:
             righe_testo: list[str] = []
-            titolo_in_corso: list[str] = []
+            titolo_in_corso: list[str] = titolo_sospeso[:]  # titolo iniziato nel blocco precedente
+            titolo_sospeso.clear()
 
             def chiudi_titolo() -> None:
                 nonlocal sezione, sottocapitolo
@@ -201,6 +221,10 @@ def estrai_paragrafi(percorso_pdf=config.PERCORSO_PDF) -> list[Paragrafo]:
                     chiudi_titolo()
                     righe_testo.append(testo_riga)
                     sottocapitolo = None  # testo normale: il titolo precedente non introduce piu' una sezione
+            if titolo_in_corso and _titolo_interrotto(" ".join(titolo_in_corso)):
+                # "Consumi fuori casa e" / "prodotti trasformati": il titolo continua nel blocco successivo
+                titolo_sospeso.extend(titolo_in_corso)
+                titolo_in_corso.clear()
             chiudi_titolo()
             chiudi_paragrafo()
         for tabella in list(da_emettere):  # tabelle senza testo riconosciuto nei blocchi

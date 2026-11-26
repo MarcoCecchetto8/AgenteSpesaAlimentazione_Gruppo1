@@ -55,6 +55,7 @@ class TabellaPagina:
 
 
 def _pulisci(testo: str) -> str:
+    testo = re.sub(r"(?<=\w)\$", "", testo)  # "Oli e Grassi$": segno di nota del PDF
     return re.sub(r"\s+", " ", testo.replace("Ͳ", "-").replace("͘", ".")).strip()
 
 

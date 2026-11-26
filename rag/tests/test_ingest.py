@@ -1,5 +1,7 @@
 """Test di pulizia e chunking."""
 
+import re
+
 import pytest
 
 from rag import config
@@ -112,3 +114,20 @@ def test_sottocapitoli_direttiva_10(chunk_reali):
         assert f"{sottocapitolo} › Come comportarsi" in sezioni_d10
     # le altre direttive non cambiano
     assert not any("›" in c.sezione for c in chunk_reali if c.direttiva != 10)
+
+
+def test_normalizzazione_titoli_gradino_4():
+    assert normalizza_titolo("6.     Misurazione de lla composizione corporea") == "6. Misurazione della composizione corporea"
+    assert normalizza_titolo("IL CASO BISFENOLO A") == "Il caso bisfenolo A"
+    assert normalizza_titolo("2.LE ETA’ DELLA CRESCITA") == "2. Le eta’ della crescita"
+    assert pulisci("Oli e Grassi$ olio") == "Oli e Grassi olio"
+    assert pulisci("della dieta\"\n$ tra i grassi") == "della dieta\" tra i grassi"
+
+
+def test_titoli_uniti_e_senza_simboli(chunk_reali):
+    sezioni = {c.sezione for c in chunk_reali}
+    assert "Consumi fuori casa e prodotti trasformati" in sezioni
+    assert "ATTENZIONE: MAI per bambini, adolescenti, allattamento e gravidanza" in sezioni
+    assert "6. Misurazione della composizione corporea" in sezioni
+    assert not any(re.search(r"\s(e|di|per|a)$", s) for s in sezioni)
+    assert not any("$" in c.testo or "$" in c.sezione for c in chunk_reali)
