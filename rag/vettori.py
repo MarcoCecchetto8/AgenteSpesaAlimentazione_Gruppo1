@@ -12,14 +12,14 @@ class ErroreEmbedding(RuntimeError):
     """LM Studio non raggiungibile o modello di embedding non caricato."""
 
 
-def _client_lmstudio(timeout: float) -> OpenAI:
+def _client_lmstudio(timeout: float, tentativi_ripetuti: int = 1) -> OpenAI:
     # LM Studio non richiede una chiave, ma il client openai ne vuole una qualsiasi
     return OpenAI(base_url=config.LMSTUDIO_BASE_URL, api_key="lm-studio",
-                  timeout=timeout, max_retries=1)
+                  timeout=timeout, max_retries=tentativi_ripetuti)
 
 
 def calcola_embedding(testi: list[str], prefisso: str, modello: str | None = None,
-                      timeout: float | None = None) -> list[list[float]]:
+                      timeout: float | None = None, tentativi_ripetuti: int = 1) -> list[list[float]]:
     """Calcola gli embedding con LM Studio, aggiungendo il prefisso richiesto dal modello.
 
     `modello` serve solo alla valutazione (eval_compare.py); di default si usa quello del .env.
@@ -27,7 +27,7 @@ def calcola_embedding(testi: list[str], prefisso: str, modello: str | None = Non
     """
     modello = modello or config.EMBEDDING_MODEL
     try:
-        risposta = _client_lmstudio(timeout or config.EMBEDDING_TIMEOUT).embeddings.create(
+        risposta = _client_lmstudio(timeout or config.EMBEDDING_TIMEOUT, tentativi_ripetuti).embeddings.create(
             model=modello, input=[prefisso + t for t in testi])
     except Exception as errore:  # rete, timeout, modello non caricato...
         raise ErroreEmbedding(
@@ -41,7 +41,9 @@ def embedding_documenti(testi: list[str]) -> list[list[float]]:
 
 
 def embedding_query(testo: str) -> list[float]:
-    return calcola_embedding([testo], config.EMBEDDING_PREFISSO_QUERY)[0]
+    # domanda dell'agente: risposta rapida anche se LM Studio non risponde (timeout breve, nessun nuovo tentativo)
+    return calcola_embedding([testo], config.EMBEDDING_PREFISSO_QUERY,
+                             timeout=config.EMBEDDING_TIMEOUT, tentativi_ripetuti=0)[0]
 
 
 def client_chroma() -> chromadb.ClientAPI:

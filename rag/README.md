@@ -116,7 +116,7 @@ Le variabili sono documentate in `.env.example`; i valori predefiniti di `config
 | `EMBEDDING_MODEL` | `text-embedding-bge-m3` | deve essere caricato in LM Studio |
 | `EMBEDDING_PREFISSO_DOC` / `EMBEDDING_PREFISSO_QUERY` | vuoti | solo nomic richiede `search_document: ` / `search_query: ` |
 | `SOGLIA_PERTINENZA` | `0.607` | va ricalibrata se si cambia modello (metodo in `tests/eval_compare.py`) |
-| `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 30 / 120 s | domanda singola / lotto di ingestion |
+| `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 15 / 120 s | domanda singola, senza tentativi ripetuti / lotto di ingestion, 3 tentativi |
 | `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | dai container: `http://host.docker.internal:1234/v1` |
 | `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; in Docker: `chroma` |
 

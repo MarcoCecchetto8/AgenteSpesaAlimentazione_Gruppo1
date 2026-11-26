@@ -18,8 +18,9 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-bge-m3")
 # prefissi aggiunti ai testi: vuoti per bge-m3; nomic-embed-text richiede "search_document: " / "search_query: "
 EMBEDDING_PREFISSO_DOC = os.getenv("EMBEDDING_PREFISSO_DOC", "")
 EMBEDDING_PREFISSO_QUERY = os.getenv("EMBEDDING_PREFISSO_QUERY", "")
-# timeout (s) per una domanda e per un lotto di chunk in ingestion (bge-m3 su 32 chunk puo' superare 30 s)
-EMBEDDING_TIMEOUT = float(os.getenv("EMBEDDING_TIMEOUT", "30"))
+# timeout (s) per una domanda (senza tentativi ripetuti: se LM Studio non risponde, errore in ~15 s)
+# e per un lotto di chunk in ingestion (bge-m3 su 32 chunk puo' superare 30 s; 3 tentativi per lotto)
+EMBEDDING_TIMEOUT = float(os.getenv("EMBEDDING_TIMEOUT", "15"))
 EMBEDDING_TIMEOUT_INGESTION = float(os.getenv("EMBEDDING_TIMEOUT_INGESTION", "120"))
 
 # CHROMA_HOST vuoto = database locale su disco (sviluppo senza Docker)
