@@ -155,11 +155,17 @@ services:
     image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
     volumes:
       - chroma_data:/data                 # indice persistente tra i riavvii
+    healthcheck:                          # l'immagine non ha curl/wget/python: richiesta HTTP con bash e /dev/tcp
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q 'HTTP/1.[01] 200' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
 
   ingest:                                 # porta l'indice allo stato atteso e termina (idempotente)
     build: { context: ., dockerfile: rag/Dockerfile }
     # comando predefinito: python -m rag.ingest (senza --reset)
-    #  - primo avvio: costruisce l'indice (circa 5-11 minuti, serve LM Studio con bge-m3)
+    #  - primo avvio: costruisce l'indice (circa 4-11 minuti, serve LM Studio con bge-m3)
     #  - avvii successivi: indice gia' aggiornato -> termina in pochi secondi, senza chiamare LM Studio
     env_file: .env
     environment:
@@ -168,8 +174,10 @@ services:
       LMSTUDIO_BASE_URL: http://host.docker.internal:1234/v1
     extra_hosts:
       - "host.docker.internal:host-gateway"   # necessario su Linux, innocuo su Windows/macOS
-    depends_on: [chroma]
-    restart: on-failure                   # riprova se chroma non è ancora pronto
+    depends_on:
+      chroma:
+        condition: service_healthy        # parte solo quando Chroma risponde all'heartbeat
+    restart: on-failure                   # riprova se LM Studio non e' ancora pronto al primo avvio
 
 volumes:
   chroma_data:
