@@ -129,7 +129,7 @@ def main() -> None:
 
     domande = json.loads(args.domande.read_text(encoding="utf-8"))
     con_fuori_tema = bool(domande.get("fuori_tema"))
-    print(f"Domande: {args.domande} ({len(domande['pertinenti'])} pertinenti, "
+    print(f"Domande: {args.domande} ({len(domande.get('pertinenti', []))} pertinenti, "
           f"{len(domande.get('fuori_tema', []))} fuori tema)")
     if args.collezione_produzione:
         # sola lettura: nessuna ricostruzione, modello e prefissi quelli configurati per la produzione
@@ -160,7 +160,7 @@ def main() -> None:
     print(f"\nModello: {args.modello} | prefisso doc={pref_doc!r} query={pref_query!r}\n")
     print("Domande pertinenti (attesa -> primi 3 risultati: direttiva/pagina punteggio)")
     righe_p = []
-    for q in domande["pertinenti"]:
+    for q in domande.get("pertinenti", []):
         risultati = cerca(coll, args.modello, pref_query, q["domanda"])
         esiti = [corretto(r, q["attesi"]) for r in risultati]
         riga = {"id": q["id"], "domanda": q["domanda"], "risultati": risultati,
@@ -182,6 +182,27 @@ def main() -> None:
                         "max": risultati[0]["punteggio"]})
         print(f"  {q['id']} {q['domanda'][:55]:55} max {risultati[0]['punteggio']:.2f} "
               f"(d{risultati[0]['direttiva']}/p{risultati[0]['pagina']})")
+
+    if not righe_p:  # file con sole domande fuori tema (es. eval_fuori_tema_extra.json)
+        massimi = {r["id"]: r["max"] for r in righe_f}
+        piu_alta = max(righe_f, key=lambda r: r["max"])
+        sintesi = {
+            "modello": args.modello, "prefisso_doc": pref_doc, "prefisso_query": pref_query,
+            "domande": args.domande.name,
+            "punteggio_max_fuori_tema": piu_alta["max"],
+            "punteggio_medio_fuori_tema": round(statistics.mean(massimi.values()), 3),
+            "punteggio_per_domanda": massimi,
+            "fuori_tema_piu_alta": {"id": piu_alta["id"], "domanda": piu_alta["domanda"], "punteggio": piu_alta["max"]},
+        }
+        print(f"\n=== SINTESI ({args.modello}, {args.domande.name}): solo fuori tema\n"
+              f"punteggio max {piu_alta['max']:.3f} ({piu_alta['id']}), medio {sintesi['punteggio_medio_fuori_tema']:.3f}")
+        prefisso_file = "produzione_" if args.collezione_produzione else ""
+        uscita = args.uscita or CARTELLA_RISULTATI / f"{prefisso_file}{nome_collezione(args.modello)}_{args.domande.stem}.json"
+        uscita.parent.mkdir(parents=True, exist_ok=True)
+        uscita.write_text(json.dumps({"sintesi": sintesi, "pertinenti": [], "fuori_tema": righe_f},
+                                     ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"\nRisultati salvati in {uscita}")
+        return
 
     n = len(righe_p)
     top1_pert = [r["risultati"][0]["punteggio"] for r in righe_p]

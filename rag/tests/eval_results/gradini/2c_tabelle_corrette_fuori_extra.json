@@ -1,0 +1,228 @@
+{
+  "sintesi": {
+    "modello": "text-embedding-bge-m3",
+    "prefisso_doc": "",
+    "prefisso_query": "",
+    "domande": "eval_fuori_tema_extra.json",
+    "punteggio_max_fuori_tema": 0.661,
+    "punteggio_medio_fuori_tema": 0.563,
+    "punteggio_per_domanda": {
+      "G01": 0.575,
+      "G02": 0.526,
+      "G03": 0.475,
+      "G04": 0.603,
+      "G05": 0.611,
+      "G06": 0.661,
+      "G07": 0.526,
+      "G08": 0.528
+    },
+    "fuori_tema_piu_alta": {
+      "id": "G06",
+      "domanda": "Quanti passi al giorno bisogna fare per stare in forma?",
+      "punteggio": 0.661
+    }
+  },
+  "pertinenti": [],
+  "fuori_tema": [
+    {
+      "id": "G01",
+      "domanda": "Quante calorie ha un chilo di pasta cruda?",
+      "risultati": [
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.575
+        },
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.569
+        },
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.565
+        }
+      ],
+      "max": 0.575
+    },
+    {
+      "id": "G02",
+      "domanda": "Quanto costa in media un integratore multivitaminico?",
+      "risultati": [
+        {
+          "direttiva": 11,
+          "pagina": 196,
+          "sezione": "8. Gli integratori alimentari",
+          "punteggio": 0.526
+        },
+        {
+          "direttiva": 11,
+          "pagina": 196,
+          "sezione": "9. Tipologie di integratori",
+          "punteggio": 0.523
+        },
+        {
+          "direttiva": 11,
+          "pagina": 198,
+          "sezione": "11. Prodotti e integratori per la pratica sportiva",
+          "punteggio": 0.517
+        }
+      ],
+      "max": 0.526
+    },
+    {
+      "id": "G03",
+      "domanda": "Qual è la ricetta del tiramisù?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 148,
+          "sezione": "Acido folico, meglio pensarci prima",
+          "punteggio": 0.475
+        },
+        {
+          "direttiva": 9,
+          "pagina": 130,
+          "sezione": "Tabella 9.1 – Suggerimenti pratici, riferiti agli ADULTI",
+          "punteggio": 0.47
+        },
+        {
+          "direttiva": 6,
+          "pagina": 92,
+          "sezione": "Tabella 6.1 – Contenuto in carboidrati (amido e zuccheri)",
+          "punteggio": 0.462
+        }
+      ],
+      "max": 0.475
+    },
+    {
+      "id": "G04",
+      "domanda": "Quale dieta deve seguire una persona con il diabete di tipo 2?",
+      "risultati": [
+        {
+          "direttiva": 6,
+          "pagina": 94,
+          "sezione": "1. Quali e quanti zuccheri?",
+          "punteggio": 0.603
+        },
+        {
+          "direttiva": 11,
+          "pagina": 189,
+          "sezione": "Tabella 11.1 – Caratteristiche delle diete più comuni",
+          "punteggio": 0.595
+        },
+        {
+          "direttiva": 1,
+          "pagina": 27,
+          "sezione": "Insulino-resistenza, flessibilità metabolica e sindrome metabolica",
+          "punteggio": 0.578
+        }
+      ],
+      "max": 0.603
+    },
+    {
+      "id": "G05",
+      "domanda": "Come si cucina il pesce al forno?",
+      "risultati": [
+        {
+          "direttiva": 12,
+          "pagina": 215,
+          "sezione": "Tabella 12.1 – Tecniche di cottura e modificazioni nutrizionali",
+          "punteggio": 0.611
+        },
+        {
+          "direttiva": 5,
+          "pagina": 84,
+          "sezione": "7. I grassi e la cottura",
+          "punteggio": 0.599
+        },
+        {
+          "direttiva": 5,
+          "pagina": 85,
+          "sezione": "Tipologie di cottura ed effetti sui grassi",
+          "punteggio": 0.562
+        }
+      ],
+      "max": 0.611
+    },
+    {
+      "id": "G06",
+      "domanda": "Quanti passi al giorno bisogna fare per stare in forma?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 175,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.661
+        },
+        {
+          "direttiva": 1,
+          "pagina": 34,
+          "sezione": "11. Attività fisica: quanta ne dobbiamo fare?",
+          "punteggio": 0.654
+        },
+        {
+          "direttiva": 10,
+          "pagina": 169,
+          "sezione": "Attività fisica",
+          "punteggio": 0.633
+        }
+      ],
+      "max": 0.661
+    },
+    {
+      "id": "G07",
+      "domanda": "Quante calorie brucia un'ora di yoga?",
+      "risultati": [
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.526
+        },
+        {
+          "direttiva": 1,
+          "pagina": 22,
+          "sezione": "1. Il peso e il bilancio energetico",
+          "punteggio": 0.517
+        },
+        {
+          "direttiva": 1,
+          "pagina": 22,
+          "sezione": "Tabella 1 – 1 - Costi energetici di varie attività espressi",
+          "punteggio": 0.511
+        }
+      ],
+      "max": 0.526
+    },
+    {
+      "id": "G08",
+      "domanda": "Come si prepara il pane in casa con il lievito madre?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 162,
+          "sezione": "E se il bambino rifiuta la pappa?",
+          "punteggio": 0.528
+        },
+        {
+          "direttiva": 5,
+          "pagina": 79,
+          "sezione": "Conosci i differenti tipi di grassi",
+          "punteggio": 0.521
+        },
+        {
+          "direttiva": 12,
+          "pagina": 203,
+          "sezione": "La sicurezza degli alimenti dipende anche da te",
+          "punteggio": 0.514
+        }
+      ],
+      "max": 0.528
+    }
+  ]
+}
