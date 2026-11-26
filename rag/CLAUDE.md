@@ -29,7 +29,7 @@ Firma e formato di `cerca_linee_guida(query, direttiva=None, k=5)`: `bozze-docs/
 ## Stack
 - Python 3.12+ (venv `.venv` nella radice del repo), moduli eseguiti con `python -m rag.<modulo>`.
 - PDF: `pymupdf`. Embedding: LM Studio (`/v1/embeddings`, client `openai`), modello `text-embedding-bge-m3`,
-  senza prefissi; soglia 0.59. Tutto configurabile da `.env` (vedi `.env.example`).
+  senza prefissi; soglia 0.607. Tutto configurabile da `.env` (vedi `.env.example`).
 - Vector DB: ChromaDB 1.5.9 (client e immagine docker con la stessa versione), metrica cosine.
   `CHROMA_HOST` vuoto = indice locale in `rag/data/chroma/`. La collezione registra il modello usato.
 

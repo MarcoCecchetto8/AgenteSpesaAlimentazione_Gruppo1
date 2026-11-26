@@ -28,8 +28,9 @@ CHROMA_PORT = int(os.getenv("CHROMA_PORT", "8000"))
 CHROMA_PERCORSO_LOCALE = Path(os.getenv("CHROMA_PERCORSO_LOCALE", CARTELLA_RAG / "data" / "chroma"))
 CHROMA_COLLECTION = os.getenv("CHROMA_COLLECTION", "linee_guida_crea_2018")
 
-# similarita' coseno minima del passaggio; 0.59 calibrata per bge-m3 (per nomic sarebbe 0.716)
-SOGLIA_PERTINENZA = float(os.getenv("SOGLIA_PERTINENZA", "0.59"))
+# similarita' coseno minima del passaggio; 0.607 scelta per bge-m3 sulle tre liste di valutazione
+# (nessun pertinente scartato; vedi ADR del modello di embedding). Per nomic sarebbe 0.716.
+SOGLIA_PERTINENZA = float(os.getenv("SOGLIA_PERTINENZA", "0.607"))
 K_MASSIMO = 10
 
 PERCORSO_PDF = Path(os.getenv("PERCORSO_PDF", CARTELLA_RAG / "data" / "raw" / "linee_guida_2018.pdf"))

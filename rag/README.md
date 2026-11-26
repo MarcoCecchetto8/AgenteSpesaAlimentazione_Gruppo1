@@ -95,7 +95,7 @@ Risultato:
 ```
 - `pagina` è il numero **stampato** sul documento (da usare nelle citazioni); `url` apre il PDF a quella pagina.
 - `punteggio` = similarità coseno, arrotondata a 2 decimali. I passaggi con similarità inferiore a
-  `SOGLIA_PERTINENZA` (**0.59**, calibrata per bge-m3) vengono scartati; il confronto avviene sul valore esatto.
+  `SOGLIA_PERTINENZA` (**0.607**, scelta per bge-m3) vengono scartati; il confronto avviene sul valore esatto.
 
 Condizioni di errore (la funzione non solleva mai eccezioni):
 
@@ -115,7 +115,7 @@ Le variabili sono documentate in `.env.example`; i valori predefiniti di `config
 |---|---|---|
 | `EMBEDDING_MODEL` | `text-embedding-bge-m3` | deve essere caricato in LM Studio |
 | `EMBEDDING_PREFISSO_DOC` / `EMBEDDING_PREFISSO_QUERY` | vuoti | solo nomic richiede `search_document: ` / `search_query: ` |
-| `SOGLIA_PERTINENZA` | `0.59` | va ricalibrata se si cambia modello |
+| `SOGLIA_PERTINENZA` | `0.607` | va ricalibrata se si cambia modello (metodo in `tests/eval_compare.py`) |
 | `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 30 / 120 s | domanda singola / lotto di ingestion |
 | `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | dai container: `http://host.docker.internal:1234/v1` |
 | `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; in Docker: `chroma` |
@@ -184,8 +184,14 @@ Il container dell'agente o del server MCP, se importa `rag.search`, deve install
 e avere le stesse variabili `LMSTUDIO_BASE_URL`, `EMBEDDING_*`, `SOGLIA_PERTINENZA` e `CHROMA_*`.
 
 ## Limiti noti
-- La soglia 0.59 è calibrata sulle stesse 24 domande usate per misurarla: su domande nuove gli errori sono
-  possibili. Lo spazio di sicurezza è di circa 0.03 per lato (0.62 la pertinente più bassa, 0.56 la fuori
-  tema più alta). Il rifiuto delle domande fuori ambito va gestito anche nel prompt dell'agente.
-- Le tabelle del PDF vengono estratte come testo lineare: i valori numerici restano, ma la struttura righe/colonne si perde.
-- Il rilevamento delle sezioni si basa sul grassetto, quindi qualche intestazione di tabella può risultare come sezione.
+Dettagli e numeri in `bozze-docs/rapporto-valutazione-rag.md`.
+- **Nessuna soglia separa pertinenti e fuori tema "vicine"**: sulle tre liste di valutazione la domanda fuori tema
+  più alta (G06, «Quanti passi al giorno…», 0.661) supera 20 pertinenti su 23. La soglia 0.607 non scarta
+  pertinenti ma accetta 2 fuori tema su 17 (G05, G06); è calibrata sulle stesse domande con cui è misurata.
+  Il rifiuto delle domande fuori ambito spetta anche al prompt dell'agente.
+- **Tabelle**: 6 tabelle con celle spezzate restano testo lineare (1.3, 2.3, 5.1, 5.2, prima pagina della 9.1, 11.2);
+  nelle tabelle strutturate alcune intestazioni di colonna si ripetono.
+- **Sezioni**: riconosciute dal grassetto; «Consumi fuori casa e prodotti trasformati» è un'etichetta di grafico
+  (Figura 7.1) usata come sezione.
+- **Prima indicizzazione**: da 4 a 11 minuti (estrazione delle tabelle ~3 minuti + embedding); gli avvii successivi
+  con le stesse sorgenti la saltano in pochi secondi.

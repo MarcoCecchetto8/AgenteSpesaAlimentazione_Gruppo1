@@ -122,3 +122,29 @@ def test_database_non_disponibile(monkeypatch):
             raise ConnectionError("chroma spento")
     esito = search.cerca_linee_guida("dolci", collezione=CollezioneRotta())
     assert esito["status"] == "errore" and "Database vettoriale" in esito["messaggio"]
+
+
+def test_env_example_coerente_con_config(monkeypatch):
+    """I valori di rag/.env.example coincidono con i predefiniti di config.py (es. SOGLIA_PERTINENZA 0.607)."""
+    import importlib
+
+    from dotenv import dotenv_values
+
+    from rag import config
+    esempio = dotenv_values(config.CARTELLA_RAG / ".env.example")
+    for nome in ("EMBEDDING_MODEL", "EMBEDDING_PREFISSO_DOC", "EMBEDDING_PREFISSO_QUERY", "SOGLIA_PERTINENZA",
+                 "EMBEDDING_TIMEOUT", "EMBEDDING_TIMEOUT_INGESTION", "CHROMA_COLLECTION"):
+        monkeypatch.delenv(nome, raising=False)
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)  # niente .env locale: solo i predefiniti
+    predefiniti = importlib.reload(config)
+    try:
+        assert predefiniti.SOGLIA_PERTINENZA == float(esempio["SOGLIA_PERTINENZA"]) == 0.607
+        assert predefiniti.EMBEDDING_MODEL == esempio["EMBEDDING_MODEL"]
+        assert predefiniti.EMBEDDING_PREFISSO_DOC == (esempio["EMBEDDING_PREFISSO_DOC"] or "")
+        assert predefiniti.EMBEDDING_PREFISSO_QUERY == (esempio["EMBEDDING_PREFISSO_QUERY"] or "")
+        assert predefiniti.EMBEDDING_TIMEOUT == float(esempio["EMBEDDING_TIMEOUT"])
+        assert predefiniti.EMBEDDING_TIMEOUT_INGESTION == float(esempio["EMBEDDING_TIMEOUT_INGESTION"])
+        assert predefiniti.CHROMA_COLLECTION == esempio["CHROMA_COLLECTION"]
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)
