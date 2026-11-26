@@ -183,3 +183,17 @@ def test_impronta_indipendente_dai_fine_riga(tmp_path, monkeypatch):
                         if self.suffix == ".py"
                         else letture_originali(self))
     assert ingest.impronta_sorgenti(pdf) == prima
+
+
+def test_sorgenti_cambiate_con_stessi_id_ricostruisce(client, chiamate):
+    # stessi id ma impronta diversa (es. cambiano solo i metadati di sezione): va ricostruito
+    ingest.indicizza(_chunk(5), reset=True, impronta="vecchia")
+    lotti = chiamate["lotti"]
+    nuovi = _chunk(5)
+    for c in nuovi:
+        c.metadati["sezione"] = "Sezione corretta"
+    assert ingest.indicizza(nuovi, reset=False, impronta="nuova") == "sorgenti_cambiate"
+    assert chiamate["lotti"] > lotti
+    coll = client.get_collection(config.CHROMA_COLLECTION)
+    assert coll.metadata["impronta"] == "nuova"
+    assert {m["sezione"] for m in coll.get(include=["metadatas"])["metadatas"]} == {"Sezione corretta"}

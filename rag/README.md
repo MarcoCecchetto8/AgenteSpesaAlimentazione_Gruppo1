@@ -53,6 +53,7 @@ del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo
    | aggiornato (stesso modello e stessi id dei chunk) | **nessuna operazione** (pochi secondi, LM Studio non serve) | ricostruisce |
    | assente o vuoto | costruisce | costruisce |
    | incompleto (stesso modello, id diversi: ingestion interrotta, PDF o chunking cambiati) | ricostruisce | ricostruisce |
+   | sorgenti cambiate (stesso modello, impronta di PDF o codice della pipeline diversa, anche con id uguali) | ricostruisce | ricostruisce |
    | creato con un altro modello, o senza indicazione del modello | **si ferma con errore** | ricostruisce |
 
    La costruzione avviene in una collezione temporanea che sostituisce quella esistente solo a costruzione

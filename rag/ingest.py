@@ -334,7 +334,7 @@ def indice_aggiornato_rapido(client, impronta: str) -> bool:
             and meta.get("n_chunk") == coll.count() and coll.count() > 0)
 
 
-def stato_indice(client, chunk: list[Chunk]) -> str:
+def stato_indice(client, chunk: list[Chunk], impronta: str | None = None) -> str:
     """Confronta l'indice di produzione con i chunk attesi, senza modificarlo.
 
     Restituisce:
@@ -343,6 +343,9 @@ def stato_indice(client, chunk: list[Chunk]) -> str:
       "modello_diverso"     creata con un modello diverso da quello configurato
       "incompleto"          stesso modello, ma gli id non coincidono con quelli attesi
                             (ingestion interrotta, oppure PDF o chunking cambiati)
+      "sorgenti_cambiate"   stesso modello, ma l'indice registra un'impronta delle sorgenti diversa:
+                            PDF o codice della pipeline cambiati, anche se gli id coincidono
+                            (es. cambiano solo testo o metadati di sezione)
       "aggiornato"          stesso modello e stessi id: non serve fare nulla
     """
     try:
@@ -356,6 +359,10 @@ def stato_indice(client, chunk: list[Chunk]) -> str:
         return "modello_sconosciuto"
     if modello != config.EMBEDDING_MODEL:
         return "modello_diverso"
+    registrata = (coll.metadata or {}).get("impronta")
+    if impronta and registrata and registrata != impronta:
+        return "sorgenti_cambiate"
+    # indici senza impronta (versioni precedenti): si confrontano gli id dei chunk
     presenti = set(coll.get(include=[])["ids"])
     return "aggiornato" if presenti == {c.id for c in chunk} else "incompleto"
 
@@ -372,7 +379,7 @@ def indicizza(chunk: list[Chunk], reset: bool, impronta: str | None = None) -> s
     """
     client = vettori.client_chroma()
     nome = config.CHROMA_COLLECTION
-    stato = stato_indice(client, chunk)
+    stato = stato_indice(client, chunk, impronta)
 
     if not reset:
         if stato == "aggiornato":
