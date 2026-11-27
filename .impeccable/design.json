@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T16:59:27.043381+00:00",
+  "title": "Design System: Assistente per la spesa e l'alimentazione",
+  "extensions": {
+    "colorMeta": {
+      "inchiostro": {
+        "role": "neutral",
+        "displayName": "Inchiostro",
+        "canonical": "#1d1b16",
+        "tonalRamp": [
+          "#0a0908",
+          "#100f0c",
+          "#161410",
+          "#1d1b16",
+          "#615f5c",
+          "#8e8d8a",
+          "#bbbbb9",
+          "#dddddc"
+        ]
+      },
+      "inchiostro-tenue": {
+        "role": "neutral",
+        "displayName": "Inchiostro tenue",
+        "canonical": "#4a463d",
+        "tonalRamp": [
+          "#1a1815",
+          "#292622",
+          "#38342e",
+          "#4a463d",
+          "#807e77",
+          "#a4a29e",
+          "#c9c8c5",
+          "#e4e3e2"
+        ]
+      },
+      "farina": {
+        "role": "neutral",
+        "displayName": "Farina",
+        "canonical": "#f2efe8",
+        "tonalRamp": [
+          "#555451",
+          "#858380",
+          "#b6b3ae",
+          "#f2efe8",
+          "#f6f4ef",
+          "#f8f7f4",
+          "#fbfaf8",
+          "#fdfdfc"
+        ]
+      },
+      "carta": {
+        "role": "neutral",
+        "displayName": "Carta",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#595959",
+          "#8c8c8c",
+          "#bfbfbf",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "filetto-tenue": {
+        "role": "neutral",
+        "displayName": "Filetto tenue",
+        "canonical": "#ddd8cc",
+        "tonalRamp": [
+          "#4d4c47",
+          "#7a7770",
+          "#a6a299",
+          "#ddd8cc",
+          "#e7e4db",
+          "#eeece6",
+          "#f5f3f0",
+          "#faf9f7"
+        ]
+      },
+      "oliva": {
+        "role": "primary",
+        "displayName": "Oliva",
+        "canonical": "#3e4a2f",
+        "tonalRamp": [
+          "#161a10",
+          "#22291a",
+          "#2e3823",
+          "#3e4a2f",
+          "#78806d",
+          "#9ea497",
+          "#c5c9c1",
+          "#e2e4e0"
+        ]
+      },
+      "oliva-chiaro": {
+        "role": "primary",
+        "displayName": "Oliva chiaro",
+        "canonical": "#56633f",
+        "tonalRamp": [
+          "#1e2316",
+          "#2f3623",
+          "#404a2f",
+          "#56633f",
+          "#899279",
+          "#aab19f",
+          "#ccd0c5",
+          "#e6e8e2"
+        ]
+      },
+      "su-oliva": {
+        "role": "neutral",
+        "displayName": "Su-oliva",
+        "canonical": "#f4f1e8",
+        "tonalRamp": [
+          "#555451",
+          "#868580",
+          "#b7b5ae",
+          "#f4f1e8",
+          "#f7f5ef",
+          "#faf8f4",
+          "#fcfbf8",
+          "#fdfdfc"
+        ]
+      },
+      "pomodoro": {
+        "role": "secondary",
+        "displayName": "Pomodoro",
+        "canonical": "#b83c26",
+        "tonalRamp": [
+          "#40150d",
+          "#652115",
+          "#8a2d1c",
+          "#b83c26",
+          "#cd7667",
+          "#dc9e92",
+          "#eac4be",
+          "#f4e2de"
+        ]
+      },
+      "nutri-a": {
+        "role": "tertiary",
+        "displayName": "Nutri-Score A",
+        "canonical": "#038141",
+        "tonalRamp": [
+          "#012d17",
+          "#024724",
+          "#026131",
+          "#038141",
+          "#4fa77a",
+          "#81c0a0",
+          "#b3d9c6",
+          "#d9ece2"
+        ]
+      },
+      "nutri-b": {
+        "role": "tertiary",
+        "displayName": "Nutri-Score B",
+        "canonical": "#85bb2f",
+        "tonalRamp": [
+          "#2f4110",
+          "#49671a",
+          "#648c23",
+          "#85bb2f",
+          "#aacf6d",
+          "#c2dd97",
+          "#daebc1",
+          "#edf5e0"
+        ]
+      },
+      "nutri-c": {
+        "role": "tertiary",
+        "displayName": "Nutri-Score C",
+        "canonical": "#fecb02",
+        "tonalRamp": [
+          "#594701",
+          "#8c7001",
+          "#be9802",
+          "#fecb02",
+          "#fedb4e",
+          "#fee580",
+          "#ffefb3",
+          "#fff7d9"
+        ]
+      },
+      "nutri-d": {
+        "role": "tertiary",
+        "displayName": "Nutri-Score D",
+        "canonical": "#ee8100",
+        "tonalRamp": [
+          "#532d00",
+          "#834700",
+          "#b26100",
+          "#ee8100",
+          "#f3a74c",
+          "#f6c080",
+          "#fad9b2",
+          "#fcecd9"
+        ]
+      },
+      "nutri-e": {
+        "role": "tertiary",
+        "displayName": "Nutri-Score E",
+        "canonical": "#e63e11",
+        "tonalRamp": [
+          "#501606",
+          "#7e2209",
+          "#ac2e0d",
+          "#e63e11",
+          "#ee7858",
+          "#f29e88",
+          "#f8c5b8",
+          "#fbe2db"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "titolo-marchio": {
+        "displayName": "Titolo marchio",
+        "purpose": "Nome del prodotto nella barra."
+      },
+      "titolo-etichetta": {
+        "displayName": "Titolo etichetta",
+        "purpose": "Titolo dell'Etichetta della risposta, peso 900."
+      },
+      "titolo-conversazione": {
+        "displayName": "Titolo conversazione",
+        "purpose": "Intestazione, una riga."
+      },
+      "risposta": {
+        "displayName": "Risposta",
+        "purpose": "Testo dell'assistente sulla farina."
+      },
+      "corpo": {
+        "displayName": "Corpo",
+        "purpose": "Base della pagina e messaggio utente."
+      },
+      "etichetta-riga": {
+        "displayName": "Riga di etichetta",
+        "purpose": "Valori e fonti, numeri tabulari."
+      },
+      "controllo": {
+        "displayName": "Controllo",
+        "purpose": "Pillole dei selettori."
+      },
+      "titolo-giorno": {
+        "displayName": "Titolo giorno",
+        "purpose": "Gruppi per giorno nella barra, maiuscoletto."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu-galleggiante",
+        "value": "0 6px 16px rgba(29, 27, 22, 0.16)",
+        "purpose": "Elenco dei modelli."
+      },
+      {
+        "name": "menu-voce",
+        "value": "0 4px 12px rgba(29, 27, 22, 0.18)",
+        "purpose": "Azioni di rinomina ed elimina."
+      },
+      {
+        "name": "voce-aperta",
+        "value": "inset 3px 0 0 #f4f1e8",
+        "purpose": "Barra interna sulla conversazione aperta."
+      }
+    ],
+    "motion": [
+      {
+        "name": "pannello-barra",
+        "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Scivolata del pannello laterale su telefono."
+      },
+      {
+        "name": "appena-concluso",
+        "value": "1.2s ease-out",
+        "purpose": "Evidenza oliva al 18% sul passaggio appena concluso, solo durante la generazione."
+      },
+      {
+        "name": "rotellina",
+        "value": "0.8s linear infinite",
+        "purpose": "Passaggio in corso; con prefers-reduced-motion diventa un pallino pieno."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "telefono",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante di invio",
+      "kind": "button",
+      "refersTo": "pulsante-invio",
+      "description": "Cerchio pomodoro 44px: unica azione di invio.",
+      "html": "<button class=\"ds-invio\" aria-label=\"Invia\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5\"/></svg></button>",
+      "css": ".ds-invio{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:var(--pomodoro,#b83c26);color:var(--carta,#fff);border:0;border-radius:50%;cursor:pointer}.ds-invio:focus-visible{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}"
+    },
+    {
+      "name": "Nuova conversazione",
+      "kind": "button",
+      "refersTo": "pulsante-nuova",
+      "description": "Pulsante chiaro sulla barra oliva.",
+      "html": "<div class=\"ds-barra\"><button class=\"ds-nuova\">Nuova conversazione</button></div>",
+      "css": ".ds-barra{background:var(--oliva,#3e4a2f);padding:12px}.ds-nuova{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px;background:var(--su-oliva,#f4f1e8);color:var(--oliva,#3e4a2f);border:0;border-radius:6px;cursor:pointer;font-size:1rem;font-weight:700;font-family:Archivo,system-ui,sans-serif;}.ds-nuova:hover{background:var(--carta,#fff)}.ds-nuova:focus-visible{outline:2px solid var(--su-oliva,#f4f1e8);outline-offset:2px}"
+    },
+    {
+      "name": "Pillola del selettore",
+      "kind": "chip",
+      "refersTo": "pillola",
+      "description": "Selettore di modello o ragionamento.",
+      "html": "<button class=\"ds-pillola\">unsloth/qwen3.8-27b</button>",
+      "css": ".ds-pillola{display:inline-flex;align-items:center;min-height:44px;padding:0 12px 0 16px;background:var(--carta,#fff);color:var(--inchiostro,#1d1b16);border:1.5px solid var(--inchiostro,#1d1b16);border-radius:999px;font-size:.9rem;font-weight:500;cursor:pointer;font-family:Archivo,system-ui,sans-serif;}.ds-pillola:focus-visible{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}"
+    },
+    {
+      "name": "Campo messaggio",
+      "kind": "input",
+      "refersTo": "campo-messaggio",
+      "description": "Scheda bianca con bordo inchiostro e invio a destra.",
+      "html": "<div class=\"ds-campo\"><textarea rows=\"1\" placeholder=\"Chiedi qualcosa sulla spesa\"></textarea><button aria-label=\"Invia\"></button></div>",
+      "css": ".ds-campo{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;background:var(--carta,#fff);border:2px solid var(--inchiostro,#1d1b16);border-radius:16px}.ds-campo:focus-within{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}.ds-campo textarea{flex:1;min-width:0;padding:8px 0;border:0;background:transparent;color:var(--inchiostro,#1d1b16);resize:none;font-size:17px;font-family:Archivo,system-ui,sans-serif;}.ds-campo textarea:focus-visible{outline:none}.ds-campo button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--pomodoro,#b83c26)}"
+    },
+    {
+      "name": "Voce di conversazione aperta",
+      "kind": "nav",
+      "refersTo": "voce-aperta",
+      "description": "Voce corrente nella barra: oliva chiaro, grassetto e barra interna di 3px.",
+      "html": "<div class=\"ds-barra\"><div class=\"ds-voce\">Cereali per la colazione<small>unsloth/qwen3.8-27b</small></div></div>",
+      "css": ".ds-barra{background:var(--oliva,#3e4a2f);padding:12px;color:var(--su-oliva,#f4f1e8)}.ds-voce{display:flex;flex-direction:column;padding:8px;min-height:44px;border-radius:6px;background:var(--oliva-chiaro,#56633f);font-weight:700;box-shadow:inset 3px 0 0 var(--su-oliva,#f4f1e8);font-family:Archivo,system-ui,sans-serif;}.ds-voce small{font-weight:400;font-size:.85rem}"
+    },
+    {
+      "name": "Messaggio utente",
+      "kind": "card",
+      "refersTo": "messaggio-utente",
+      "description": "Scheda bianca a destra, angolo in basso a destra chiuso.",
+      "html": "<div class=\"ds-utente\">Questo yogurt contiene lattosio?</div>",
+      "css": ".ds-utente{max-width:75%;margin-left:auto;padding:14px 18px;background:var(--carta,#fff);border:1.5px solid var(--filetto-tenue,#ddd8cc);border-radius:16px 16px 4px 16px;line-height:1.5;color:var(--inchiostro,#1d1b16);font-size:17px;font-family:Archivo,system-ui,sans-serif;}"
+    },
+    {
+      "name": "Etichetta della risposta",
+      "kind": "custom",
+      "refersTo": "etichetta-risposta",
+      "description": "Elemento firma: fonti, strumenti, modello e tempi su carta e inchiostro.",
+      "html": "<section class=\"ds-etichetta\"><h3>Etichetta della risposta</h3><div class=\"r p\"><span>Strumenti usati</span><span>2</span></div><div class=\"r p\"><span>Fonti</span><span>1</span></div><div class=\"r f\"><span>Linee guida CREA 2018, p. 14</span><a href=\"#\">link</a></div><div class=\"r p\"><span>Modello</span><span>qwen3.8-27b</span></div><div class=\"r f\"><span>Primo token · velocità</span><span>1,2 s · 12,9 token/s</span></div><div class=\"r f\"><span>Durata</span><span>5,7 s</span></div></section>",
+      "css": ".ds-etichetta{background:var(--carta,#fff);border:2.5px solid var(--inchiostro,#1d1b16);padding:12px 16px 10px;font-size:15px;max-width:460px;font-variant-numeric:tabular-nums;color:var(--inchiostro,#1d1b16);font-family:Archivo,system-ui,sans-serif;}.ds-etichetta h3{margin:0;padding-bottom:6px;border-bottom:9px solid var(--inchiostro,#1d1b16);font-size:22px;font-weight:900;letter-spacing:-.01em;line-height:1.1}.ds-etichetta .r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--inchiostro,#1d1b16)}.ds-etichetta .p{font-weight:900;border-bottom-width:4px}.ds-etichetta .f{padding-left:14px}.ds-etichetta .r:last-child{border-bottom:0}.ds-etichetta a{color:inherit}"
+    },
+    {
+      "name": "Riquadro di errore",
+      "kind": "card",
+      "refersTo": "riquadro-errore",
+      "description": "Errore nella conversazione: testo e bordo pomodoro su carta.",
+      "html": "<p class=\"ds-errore\">Il modello non risponde. Riprova.</p>",
+      "css": ".ds-errore{margin:0;padding:10px 14px;color:var(--pomodoro,#b83c26);background:var(--carta,#fff);border:1px solid var(--pomodoro,#b83c26);border-radius:6px;font-size:17px;font-family:Archivo,system-ui,sans-serif;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L'etichetta",
+    "overview": "Ogni risposta esce con la propria etichetta, come una confezione: cosa contiene, da dove viene, quanto è costata. Il sistema è carta e inchiostro: barra oliva con testo farina, fondo farina, superfici bianche e inchiostro quasi nero per testo, filetti e bordi. La gerarchia si fa con peso e spessore dei filetti, non con la taglia.\n\nDensità calma per telefono, portatile e proiettore. La risposta dell'assistente sta sulla farina senza fumetto. Il colore ha un lavoro per volta: oliva marchio, pomodoro attenzione, Nutri-Score solo dati nutrizionali.",
+    "keyCharacteristics": [
+      "Un solo carattere, Archivo (autoospitato), con il peso nero 900 per i titoli di rango.",
+      "Numeri tabulari su etichetta e tabelle.",
+      "Superfici piatte: niente ombre sul contenuto, bordi inchiostro dove serve struttura.",
+      "Bersagli tattili di almeno 44px, contrasto AA verificato su ogni coppia.",
+      "Il pomodoro compare al massimo in tre ruoli, mai come decorazione."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Rule",
+        "body": "Il pomodoro ha tre lavori: invio, passaggio in corso, errore. Nessun altro uso, nemmeno per enfasi o hover. Lo stato disattivato dell'invio non usa il pomodoro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Nutrition Only Rule",
+        "body": "I colori Nutri-Score non compaiono mai fuori dai dati nutrizionali; lo stato \"fatto\" è oliva, non verde.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shape Beside Colour Rule",
+        "body": "In corso, fatto ed errore si distinguono per forma (rotellina, spunta in cerchio, croce), mai solo per colore.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Not Size Rule",
+        "body": "Il rango si esprime con peso e spessore del filetto. Non si aggiungono taglie per distinguere i livelli.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Etichetta, tabelle e durate usano numeri tabulari; \"5,7 s\" non si spezza mai tra numero e unità.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Content Rule",
+        "body": "Messaggi, etichetta, tabelle e campo non hanno ombre. L'ombra è riservata ai menu che galleggiano.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usare il pomodoro (#b83c26) solo per invio attivo, passaggio in corso ed errori.",
+      "Do riservare i colori Nutri-Score ai dati nutrizionali.",
+      "Do esprimere il rango con peso (400, 500, 700, 900) e spessore del filetto (9, 4, 1px).",
+      "Do mantenere l'Etichetta della risposta su carta bianca con filetti inchiostro e numeri tabulari.",
+      "Do dare ai controlli 44px minimi e al focus un contorno 2px inchiostro (Su-oliva sull'oliva).",
+      "Do segnalare gli stati disattivati con colore tenue esplicito, mai con opacity.",
+      "Do autoospitare i caratteri e rispettare prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't usare il verde o il rosso come decorazione; \"fatto\" è oliva.",
+      "Don't aggiungere un secondo carattere; il monospazio vale solo per il JSON.",
+      "Don't mettere un fumetto o una scheda attorno alla risposta dell'assistente.",
+      "Don't ammorbidire l'Etichetta (raggi, ombre, fondi colorati, filetti più sottili).",
+      "Don't usare ombre sul contenuto; sono solo per i menu che galleggiano.",
+      "Don't affidare un significato al solo colore: serve una forma (rotellina, spunta, croce).",
+      "Don't fare la chat AI grigia con il pulsante blu, né l'app fitness al neon."
+    ]
+  }
+}
