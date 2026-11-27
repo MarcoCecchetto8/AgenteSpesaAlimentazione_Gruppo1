@@ -1,7 +1,7 @@
 ---
 tags: [adr, decisione, modello, lm-studio, streaming, applicazione, agente]
 stato: accettata
-aggiornato: 2026-11-24
+aggiornato: 2026-11-27
 ---
 
 # ADR-004 — Modello scelto dall'utente nell'interfaccia, thinking opzionale, streaming sempre attivo
@@ -11,6 +11,8 @@ aggiornato: 2026-11-24
 2. Se il modello supporta il **ragionamento (thinking)**, l'utente può impostarne l'**intensità** (reasoning effort); il thinking viene mostrato in streaming. Se il modello non lo supporta, il controllo e il riquadro del thinking non compaiono.
 3. Lo **streaming della risposta è sempre attivo**, per tutti i modelli (UI-E01 diventa obbligatorio per questo progetto).
 4. Durante l'elaborazione l'interfaccia mostra la **fase corrente** (caricamento modello, lettura del prompt, ragionamento, uso strumenti, scrittura). Il dettaglio visivo è da progettare (vedi [[domande-aperte]] DA-07).
+
+> **Aggiornamento 2026-11-27:** il punto 2 (livelli di ragionamento) è modificato da [[adr-010-quattro-livelli-pensiero]]: l'interfaccia offre sempre off/bassa/media/alta ai modelli che ragionano.
 
 ## Base tecnica (verificata sulla documentazione LM Studio il 2026-11-24)
 - `GET /api/v1/models` (REST API nativa di LM Studio, rilasciata con la 0.4.0) restituisce per ogni modello:

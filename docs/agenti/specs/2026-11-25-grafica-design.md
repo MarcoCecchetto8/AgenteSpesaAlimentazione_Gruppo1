@@ -1,10 +1,12 @@
 ---
 tags: [design, applicazione, interfaccia, grafica]
 stato: accettata
-aggiornato: 2026-11-25
+aggiornato: 2026-11-27
 ---
 
 # Design — nuova grafica dell'interfaccia ("L'etichetta")
+
+> **Parzialmente superato** il 2026-11-27 da [[2026-11-27-grafica-v2-design]] (§4, §6, §7 punti 2–3).
 
 **Approvato dall'utente il 2026-11-25** (compresi i testi del §7). Riguarda solo `app/frontend/` (ruolo Applicazione). Contesto di prodotto in `PRODUCT.md` (root); contratto di direzione per gli strumenti di design in `.impeccable/surfaces/app-frontend.md`.
 

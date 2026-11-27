@@ -44,7 +44,8 @@ Everything runs locally: the language model runs in LM Studio on the user's own 
 
 ## Brand Commitments
 
-- Name: none yet; the current title is the descriptive "Assistente per la spesa e l'alimentazione". The owner asked for name proposals during the visual phase.
+- Name (owner, 2026-11-27): **"Assistente culinario"**.
+- Palette pinned by the owner (2026-11-27) from a reference image: plum/aubergine, mango orange, yellow, coral, near-black, white; **light and dark themes**, user-switchable with sun/moon buttons. Typography pinned: elegant roman for titles, 17th-century Fell types for the welcome line, plain sans serif for chat text. Visual reference: `.impeccable/reference/bozza-v2.html`; decisions in `docs/agenti/specs/2026-11-27-grafica-v2-design.md`.
 - Feel requested by the owner (binding, 2026-11-25): **warm and friendly**, with **colours that recall food**, cleanliness and family / home cooking.
 - Style reference named by the owner: **"uno stile simile a Claude"** (the claude.ai chat). Read as: the calm, uncluttered structure and craft level of that interface (centred reading column, assistant replies as clean text rather than bubbles, a soft composer, a quiet sidebar that collapses on small screens). It is a reference for structure and craft, not a brand to copy: no Anthropic logo, marks or brand colours.
 - Scope of the redesign (owner, 2026-11-25): visuals **and** layout/component design may change; required functions stay; visible copy stays except small corrections proposed to the owner first.

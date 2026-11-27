@@ -1,7 +1,7 @@
 ---
 tags: [contratto, integrazione, applicazione, agente]
 stato: bozza
-aggiornato: 2026-11-25
+aggiornato: 2026-11-27
 ---
 
 # Contratto backend app ↔ agente
@@ -59,7 +59,7 @@ Richiesta:
  "messaggi": [{"ruolo": "utente", "contenuto": "Sono allergico alla frutta a guscio…"}]}
 ```
 - `messaggi`: cronologia della sola conversazione, ruoli `utente` | `assistente` **alternati** (l'app unisce messaggi utente consecutivi), senza ragionamento né risultati di strumenti.
-- `livello_ragionamento`: `null` se il modello non ragiona.
+- `livello_ragionamento`: `null` se il modello non ragiona; altrimenti uno di `off | low | medium | high` ([[adr-010-quattro-livelli-pensiero]]). L'agente traduce `off` in `reasoning_effort: "none"` per LM Studio. **Da confermare con il ruolo Agente.**
 
 Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con sempre `ts_ms`: **numero intero** (millisecondi dall'epoca Unix), **obbligatorio in ogni evento**. L'agente DEVE convertirlo in intero (Python: `int(time.time() * 1000)`). Per robustezza l'app accetta anche un decimale (lo tronca) e, se `ts_ms` manca, usa l'istante di ricezione.
 

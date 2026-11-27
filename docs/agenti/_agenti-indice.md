@@ -1,7 +1,7 @@
 ---
 tags: [indice, agenti]
 stato: accettata
-aggiornato: 2026-11-24
+aggiornato: 2026-11-27
 ---
 
 # Documentazione per agenti AI
@@ -27,8 +27,9 @@ Questa cartella è la **fonte unica di verità** del progetto. Ogni agente o sub
 - [[requisiti-traccia-c]]
 - [[architettura]]
 - Brief per ruolo: [[brief-ruolo-agente]] · [[brief-ruolo-rag]] (Applicazione: vedi il design)
-- Decisioni: [[adr-001-stack-applicazione]] · [[adr-002-agente-http-stateless]] · [[adr-003-catalogo-off-versionato]] · [[adr-004-scelta-modello-dal-client]] · [[adr-005-funzionalita-interfaccia]] · [[adr-006-lista-passaggi]] · [[adr-007-monorepo]] · [[adr-008-relay-streaming]] · [[adr-009-scelte-implementazione-applicazione]]
+- Decisioni: [[adr-001-stack-applicazione]] · [[adr-002-agente-http-stateless]] · [[adr-003-catalogo-off-versionato]] · [[adr-004-scelta-modello-dal-client]] · [[adr-005-funzionalita-interfaccia]] · [[adr-006-lista-passaggi]] · [[adr-007-monorepo]] · [[adr-008-relay-streaming]] · [[adr-009-scelte-implementazione-applicazione]] · [[adr-010-quattro-livelli-pensiero]]
 - Design: [[2026-11-24-applicazione-design]] · Piano: [[2026-11-24-applicazione-piano]]
+- Grafica: [[2026-11-25-grafica-design]] · [[2026-11-25-grafica-piano]] · v2: [[2026-11-27-grafica-v2-design]] · [[2026-11-27-grafica-v2-piano]]
 - Contratti: [[contratto-app-agente]] · [[contratto-risultati-ricerca]]
 - [[domande-aperte]]
 - `specs/` — design approvati · `piani/` — piani di implementazione
