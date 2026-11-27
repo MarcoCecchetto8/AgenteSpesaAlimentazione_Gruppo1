@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { MessaggioVista } from "../stato/messaggi";
-import { EtichettaRisposta } from "./EtichettaRisposta";
+import { DettagliRisposta } from "./DettagliRisposta";
 import { ListaPassaggi } from "./ListaPassaggi";
 
 interface Props {
@@ -30,7 +30,7 @@ const componenti = {
   ),
 };
 
-// Messaggio dell'assistente, dall'alto: passaggi, testo, etichetta, errore.
+// Messaggio dell'assistente, dall'alto: passaggi, testo, dettagli, errore.
 export function MessaggioAssistente({ messaggio, inStreaming = false, connessioneInterrotta = false }: Props) {
   const inCorso = messaggio.stato === "in_corso";
   return (
@@ -43,7 +43,7 @@ export function MessaggioAssistente({ messaggio, inStreaming = false, connession
           </ReactMarkdown>
         </div>
       )}
-      <EtichettaRisposta messaggio={messaggio} />
+      <DettagliRisposta messaggio={messaggio} />
       {connessioneInterrotta && <p className="nota-stato">Connessione interrotta</p>}
       {inCorso && !inStreaming && <p className="nota-stato">Risposta in corso…</p>}
       {messaggio.stato === "errore" && messaggio.errore_messaggio !== null && (
