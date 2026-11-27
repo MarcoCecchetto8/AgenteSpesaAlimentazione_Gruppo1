@@ -4,6 +4,9 @@ import {
   etichettaLivello,
   formattaDurata,
   gruppoGiorno,
+  LIVELLI_PENSIERO,
+  livelloValido,
+  nomeBreve,
   oraBreve,
   raggruppaPerGiorno,
   rigaRiassunto,
@@ -77,10 +80,12 @@ describe("helper per gruppi, ora, livello e fonti", () => {
       ["23 novembre", 1],
     ]);
   });
-  it("etichettaLivello", () => {
-    expect(etichettaLivello("off")).toBe("spento");
-    expect(etichettaLivello("on")).toBe("acceso");
-    expect(etichettaLivello("medium")).toBe("medium");
+  it("etichettaLivello: i quattro livelli in italiano, il resto invariato (ADR-010)", () => {
+    expect(etichettaLivello("off")).toBe("off");
+    expect(etichettaLivello("low")).toBe("bassa");
+    expect(etichettaLivello("medium")).toBe("media");
+    expect(etichettaLivello("high")).toBe("alta");
+    expect(etichettaLivello("on")).toBe("on");
   });
   it("descriviFonte salta le parti assenti", () => {
     expect(descriviFonte({ documento: "Linee guida CREA 2018", direttiva: null, sezione: null, pagina: null })).toBe(
@@ -91,4 +96,35 @@ describe("helper per gruppi, ora, livello e fonti", () => {
     );
   });
   it("oraBreve", () => expect(oraBreve(iso(25, 16))).toBe("16:00"));
+});
+
+describe("nomeBreve", () => {
+  it("toglie dalla fine le parole che indicano la taglia", () => {
+    expect(nomeBreve("Gemma 4 E2B")).toBe("Gemma 4");
+    expect(nomeBreve("Qwen3.5 9B")).toBe("Qwen3.5");
+    expect(nomeBreve("Lfm2 24B A2B")).toBe("Lfm2");
+  });
+  it("si ferma alla prima parola finale che non è una taglia", () => {
+    expect(nomeBreve("Qwen3.8 27B UD")).toBe("Qwen3.8 27B UD");
+  });
+  it("se resterebbe vuoto, restituisce la prima parola", () => {
+    expect(nomeBreve("9B")).toBe("9B");
+  });
+});
+
+describe("livelli di pensiero (ADR-010)", () => {
+  it("sono quattro, con valore del contratto ed etichetta italiana", () => {
+    expect(LIVELLI_PENSIERO).toEqual([
+      { valore: "off", etichetta: "off" },
+      { valore: "low", etichetta: "bassa" },
+      { valore: "medium", etichetta: "media" },
+      { valore: "high", etichetta: "alta" },
+    ]);
+  });
+  it("livelloValido: un valore non previsto o assente diventa medium", () => {
+    expect(livelloValido("on")).toBe("medium");
+    expect(livelloValido(null)).toBe("medium");
+    expect(livelloValido("off")).toBe("off");
+    expect(livelloValido("high")).toBe("high");
+  });
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icona } from "./Icona";
 
 interface Props {
@@ -6,10 +6,14 @@ interface Props {
   disabilitato?: boolean;
   motivo?: string; // perché è disabilitato (mostrato sopra il campo)
   inAttesa?: boolean; // mostra l'indicatore di attesa (UI-04)
+  // Controlli mostrati a sinistra del pulsante di invio (la pillola del modello, spec §7).
+  // ReactNode: il campo non sa cosa siano, li mette solo al loro posto.
+  strumenti?: ReactNode;
 }
 
 // Campo di inserimento (UI-07): Invio invia, Maiusc+Invio va a capo.
-export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa = false }: Props) {
+// Una scheda con il testo in alto e, sotto a destra, gli strumenti e l'invio rotondo.
+export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa = false, strumenti }: Props) {
   const [testo, setTesto] = useState("");
 
   function invia() {
@@ -28,7 +32,7 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
         </p>
       )}
       {motivo !== undefined && <p className="motivo-disabilitato">{motivo}</p>}
-      <div className="campo-riga">
+      <div className="campo-scheda">
         <textarea
           value={testo}
           disabled={disabilitato}
@@ -42,10 +46,13 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
             }
           }}
         />
-        {/* Pulsante a icona: il nome per screen reader sta in aria-label, la freccia è decorativa. */}
-        <button onClick={invia} disabled={disabilitato} aria-label="Invia">
-          <Icona nome="invio" />
-        </button>
+        <div className="campo-azioni">
+          {strumenti}
+          {/* Pulsante a icona: il nome per screen reader sta in aria-label, la freccia è decorativa. */}
+          <button type="button" className="pulsante-invia" onClick={invia} disabled={disabilitato} aria-label="Invia">
+            <Icona nome="invio" />
+          </button>
+        </div>
       </div>
     </div>
   );

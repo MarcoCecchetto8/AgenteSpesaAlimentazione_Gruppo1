@@ -53,6 +53,16 @@ describe("CampoMessaggio", () => {
     expect(attesa.querySelector(".spinner")).not.toBeNull();
   });
 
+  it("mostra gli strumenti (la pillola del modello) prima del pulsante Invia", () => {
+    render(<CampoMessaggio onInvia={() => {}} strumenti={<button type="button">Gemma 4</button>} />);
+    const strumento = screen.getByRole("button", { name: "Gemma 4" });
+    const invia = screen.getByRole("button", { name: "Invia" });
+    // FOLLOWING: nel documento "Invia" viene dopo lo strumento, quindi sta alla sua destra.
+    expect(strumento.compareDocumentPosition(invia) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Stanno sulla stessa riga, sotto il campo di testo.
+    expect(strumento.parentElement).toBe(invia.parentElement);
+  });
+
   it("solo spazi: non invia", async () => {
     const inviati = mostra();
     await userEvent.type(screen.getByRole("textbox"), "   {Enter}");

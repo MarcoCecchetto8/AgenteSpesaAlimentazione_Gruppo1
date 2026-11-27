@@ -308,19 +308,29 @@ input, textarea { caret-color: var(--testo); }
 /* ---------- Campo di inserimento ---------- */
 
 /* Scheda sfocata ancorata in basso nella colonna di lettura.
-   Il margine laterale riprende quello dei messaggi, così i bordi si allineano. */
-.campo-messaggio { width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
-.campo-riga { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; }
-.campo-riga textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 0; border: 0; background: transparent; color: var(--testo); resize: none; }
-/* L'anello di focus sta sulla scheda intera (focus-within: un elemento dentro ha il fuoco),
-   quindi il contorno proprio del textarea si spegne per non averne due uno dentro l'altro. */
-.campo-riga:focus-within { outline: 2px solid var(--testo); outline-offset: 2px; }
-.campo-riga textarea:focus-visible { outline: none; }
-/* Pulsante tondo 44x44 (bersaglio tattile). Prugna con testo chiaro (tema chiaro) o mango con testo scuro (tema scuro): AA. */
-.campo-riga button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: var(--accento); color: var(--su-accento); border: 0; border-radius: 50%; cursor: pointer; }
-/* Disabilitato: fondo filetto e freccia tenue, senza opacity:
-   spento ma ancora leggibile, e senza il colore dell'invio attivo. */
-.campo-riga button:disabled { background: var(--filetto); color: var(--testo-tenue); cursor: not-allowed; }
+   Il margine laterale riprende quello dei messaggi, così i bordi si allineano.
+   position + z-index: il menu del modello si apre verso l'alto e deve passare SOPRA i messaggi. */
+.campo-messaggio { position: relative; z-index: 1; width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
+/* La scheda (spec §7): il testo in alto, sotto la riga con modello e invio.
+   L'ombra ha uno scostamento verso il basso: la scheda sembra appoggiata sopra la chat. */
+.campo-scheda { display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; box-shadow: 0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent); }
+.campo-scheda textarea { font: inherit; padding: 6px 0; border: 0; background: transparent; color: var(--testo); resize: none; }
+/* Mentre si scrive l'anello di focus sta sulla scheda intera (:has = "contiene un textarea a fuoco"),
+   quindi quello del textarea si spegne. Non si usa :focus-within: la pillola e il menu stanno
+   dentro la scheda e hanno già il loro anello, se ne vedrebbero due uno dentro l'altro. */
+.campo-scheda:has(textarea:focus) { outline: 2px solid var(--testo); outline-offset: 2px; }
+.campo-scheda textarea:focus-visible { outline: none; }
+/* Riga sotto il testo: strumenti (pillola del modello) e invio, allineati a destra.
+   min-width: 0 permette alla pillola di restringersi invece di uscire dalla scheda. */
+.campo-azioni { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+/* Invio rotondo: cerchio visibile di 38px (spec §7) dentro un bersaglio di 44px.
+   Il trucco: 3px di padding e background-clip: content-box, cioè il colore riempie solo
+   l'interno; i 3px intorno restano trasparenti ma cliccabili. Prugna con freccia chiara
+   (tema chiaro) o mango con freccia scura (tema scuro): AA. */
+.pulsante-invia { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 3px; background: var(--accento); background-clip: content-box; color: var(--su-accento); border: 0; border-radius: 50%; cursor: pointer; }
+/* Disabilitato: fondo filetto e freccia tenue, senza opacity: spento ma ancora leggibile.
+   background-color e non background: la scorciatoia azzererebbe il background-clip. */
+.pulsante-invia:disabled { background-color: var(--filetto); color: var(--testo-tenue); cursor: not-allowed; }
 .attesa { display: flex; align-items: center; gap: 8px; }
 .attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--testo-tenue); }
 
@@ -337,64 +347,73 @@ input, textarea { caret-color: var(--testo); }
 @keyframes gira { to { transform: rotate(360deg); } }
 .cronometro { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
 
-/* ---------- Intestazione e selettori (ADR-004) ---------- */
+/* ---------- Intestazione ---------- */
 
-/* Barra alta 64px, superficie sfocata con un filetto sotto; titolo e selettori sulla stessa riga. */
+/* Barra alta 64px, superficie sfocata con un filetto sotto: solo il titolo (spec §6). */
 .intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; background: var(--superficie); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--filetto); margin-bottom: 16px; }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
-   il "…" del titolo lungo non scatterebbe mai e il titolo spingerebbe fuori i selettori. */
+   il "…" del titolo lungo non scatterebbe mai. */
 .intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 24px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 
-/* Le due pillole gemelle (modello e ragionamento): superficie piena, bordo, estremi tondi.
-   Altezza minima 44px = bersaglio tattile. Testo, freccia SVG e 6px di spazio tra loro. */
-.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
-/* Spenta: colore tenue esplicito (niente opacity, resterebbe AA). :has(select:disabled) vale
-   per la pillola del ragionamento, che è un <label> e non può essere "disabled" da sola. */
-.pillola:disabled, .pillola:has(select:disabled) { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
-/* Un id di modello lungo (unsloth/qwen3.8-27b) si taglia con "…" dentro la pillola:
-   il taglio lo fa lo span .troncato, così la freccia resta sempre visibile. */
-.selettore-modello > .pillola { max-width: min(20rem, 100%); }
+@media (max-width: 900px) {
+  /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di
+     respiro) ed è alto 44px come il pulsante, per allinearsi a lui. */
+  .intestazione { padding: 8px 0; min-height: 0; }
+  .intestazione h2 { padding-left: 56px; line-height: 44px; }
+}
 
-/* Pillola del ragionamento: "Ragionamento" in tenue, il valore nel colore del testo.
-   Il select perde la grafica del browser (appearance: none) e si allunga in altezza
-   (align-self: stretch) e sotto la freccia (26px di riempimento, -26px di margine):
-   così quasi tutta la pillola apre il menu. pointer-events: none lascia passare il clic
-   dalla freccia al select che ci sta sotto. */
-.pillola-nome { color: var(--testo-tenue); }
-.selettore-ragionamento select { appearance: none; align-self: stretch; margin: 0 -26px 0 0; padding: 0 26px 0 0; background: transparent; color: inherit; border: 0; font: inherit; cursor: inherit; }
-.selettore-ragionamento .icona { pointer-events: none; }
-/* L'anello di focus va sulla pillola intera, non solo sulla parola del valore. */
-.selettore-ragionamento:has(select:focus-visible) { outline: 2px solid var(--testo); outline-offset: 2px; }
-.selettore-ragionamento select:focus-visible { outline: none; }
+/* ---------- Modello e intensità di pensiero (ADR-004, ADR-010) ---------- */
 
-/* L'elenco galleggia sopra la chat (z-index): superficie sfocata con bordo, come le pillole. */
-.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 5; margin: 6px 0 0; padding: 4px; list-style: none; min-width: 16rem; max-width: min(24rem, 90vw); background: var(--superficie); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 8px 30px var(--ombra); }
+/* Sta nella riga dell'invio: eventuali avvisi a sinistra, pillola a destra. Se lo spazio
+   non basta gli avvisi vanno a capo sopra. position: relative perché il menu si posiziona
+   rispetto a questo contenitore. */
+.selettore-modello { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
+/* Pillola: superficie piena, bordo, estremi tondi. Altezza minima 44px = bersaglio tattile.
+   Un nome lungo si taglia con "…": il taglio lo fa lo span .troncato, così la freccia resta visibile. */
+.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: min(20rem, 100%); min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+/* Spenta: colore tenue esplicito (niente opacity, resterebbe AA). */
+.pillola:disabled { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
+/* "· media" in tenue: il nome del modello resta la cosa principale. */
+.pillola-livello { color: var(--testo-tenue); }
+/* Avvisi accanto alla pillola: piccoli, a destra. Non sono errori del turno: restano nel
+   tenue, il colore di errore è riservato agli errori. */
+.selettore-modello .avviso, .selettore-modello .nota { color: var(--testo-tenue); font-size: 0.8rem; margin: 0; text-align: right; }
+
+/* Il menu si apre SOPRA la pillola, che sta in fondo allo schermo: bottom: 100% lo appoggia
+   sul bordo alto del contenitore, right: 0 lo allinea a destra con la pillola. Largo al
+   massimo lo schermo meno 16px per lato; se i modelli sono tanti scorre (max-height).
+   Fondo PIENO e non sfocato: il menu sta dentro la scheda, che ha già backdrop-filter, e
+   un backdrop-filter annidato non sfoca ciò che sta fuori dalla scheda (i messaggi):
+   con un fondo semitrasparente il testo delle risposte si leggerebbe attraverso il menu. */
+.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, calc(100vw - 32px)); max-height: min(70vh, 34rem); overflow-y: auto; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
+/* Titoli delle sezioni («Modello», «Intensità di pensiero»): piccole maiuscole spaziate,
+   come i giorni nella barra. Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
+.menu-titolo { margin: 12px 8px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo-tenue); }
+.menu-titolo:first-child { margin-top: 4px; }
+.elenco-modelli { margin: 0; padding: 0; list-style: none; }
 /* Ogni opzione: colonna della spunta (20px, sempre presente) e testo. */
-.opzione { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 10px 8px; min-height: 44px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.opzione { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 10px 8px; min-height: 44px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
 /* Alta quanto una riga di testo (1.6em), così la spunta è centrata sulla prima riga. */
 .opzione-segno { flex: none; display: flex; align-items: center; width: 20px; height: 1.6em; }
 .opzione:hover, .opzione:focus { background: color-mix(in srgb, var(--selezione) 18%, transparent); }
-/* Il modello scelto: spunta, grassetto e fondo mango tenue, leggibile anche da proiettore. */
+/* Il modello scelto: spunta, grassetto e fondo tenue di selezione, leggibile anche da proiettore. */
 .opzione[aria-selected="true"] { font-weight: 700; background: color-mix(in srgb, var(--selezione) 28%, transparent); }
 /* Niente opacity: sfumerebbe anche la <small> con la spiegazione portandola sotto AA.
    Si segnala "disattivata" con colore tenue esplicito, corsivo e cursore. */
 .opzione-disattivata { color: var(--testo-tenue); font-style: italic; cursor: not-allowed; }
-.opzione small, .selettore-modello .nota { display: block; color: var(--testo-tenue); font-size: 0.8rem; }
-/* Gli avvisi non sono errori del turno: restano nel tenue, il colore di errore è riservato agli errori. */
-.selettore-modello .avviso { color: var(--testo-tenue); font-size: 0.85rem; margin: 0; }
+.opzione small { display: block; color: var(--testo-tenue); font-size: 0.8rem; font-weight: 400; }
+/* Il motivo di un modello disattivato, dentro il menu sotto l'elenco. */
+.menu-modello .avviso { margin: 6px 8px; color: var(--testo-tenue); font-size: 0.85rem; }
+/* Quattro pulsanti larghi uguali (griglia a 4 colonne), alti 44px. Quello premuto ha il
+   fondo di selezione pieno, come il tema attivo nella barra: si vede anche da lontano. */
+.livelli { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
+.livelli button { min-height: 44px; padding: 0; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
+.livelli button:hover { background: color-mix(in srgb, var(--selezione) 18%, var(--superficie-piena)); }
+.livelli button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); border-color: var(--selezione); font-weight: 600; }
 
-/* Telefono: intestazione su due righe. */
 @media (max-width: 900px) {
-  /* Riga 1: il pulsante menu (fisso) e il titolo. Il rientro di 56px (44px del pulsante
-     + 12 di respiro) sta sul titolo, non sull'intestazione: così la riga 2 parte da 16px.
-     Il titolo è alto 44px come il pulsante, per allinearsi. Riga 2: le due pillole affiancate. */
-  .intestazione { flex-wrap: wrap; padding: 8px 0; min-height: 0; gap: 4px 8px; }
-  .intestazione h2 { flex: 1 1 100%; padding-left: 56px; line-height: 44px; }
-  /* Pillole un po' più strette perché a 390px stiano entrambe sulla stessa riga (sempre 44px di altezza). */
+  /* Pillola un po' più stretta: sul telefono divide la riga con l'invio (sempre 44px di altezza). */
   .pillola { padding: 0 10px 0 12px; font-size: 0.85rem; }
-  /* L'elenco parte dal bordo sinistro della pillola: largo al massimo lo schermo meno 16px per lato. */
-  .elenco-modelli { min-width: min(16rem, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
 }
 
 /* ---------- Selettore del tema (in fondo alla barra) ---------- */
@@ -408,7 +427,7 @@ input, textarea { caret-color: var(--testo); }
 
 /* Se il sistema chiede meno trasparenze, le superfici diventano piene e senza sfocatura. */
 @media (prefers-reduced-transparency: reduce) {
-  .campo-riga, .intestazione, .elenco-modelli { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .campo-scheda, .intestazione { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .macchie { display: none; }
 }
 

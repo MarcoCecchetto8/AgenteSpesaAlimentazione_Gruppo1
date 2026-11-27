@@ -137,15 +137,16 @@ export default function App() {
   }
 
   // Cambio di modello: PATCH immediato (vale dal messaggio successivo). Si imposta anche il
-  // livello predefinito del nuovo modello, o si azzera se non ragiona. Lo stato si aggiorna
-  // con la risposta del server, non con un valore calcolato prima dell'await.
+  // livello: "medium" se il nuovo modello ragiona (predefinito di ADR-010, uguale per tutti
+  // i modelli), null se non ragiona. Lo stato si aggiorna con la risposta del server,
+  // non con un valore calcolato prima dell'await.
   async function cambiaModello(modelloId: string) {
     if (apertaId === null) return;
     const nuovo = stato.modelli?.find((m) => m.id === modelloId);
     try {
       const c = await modificaConversazione(apertaId, {
         modello_id: modelloId,
-        livello_ragionamento: nuovo?.ragionamento?.predefinito ?? null,
+        livello_ragionamento: nuovo?.ragionamento ? "medium" : null,
       });
       dispatch({ tipo: "conversazione_modificata", conversazione: c });
     } catch (e) {

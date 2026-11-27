@@ -6,6 +6,7 @@ import { CampoMessaggio } from "./CampoMessaggio";
 import { Intestazione } from "./Intestazione";
 import { MessaggioAssistente } from "./MessaggioAssistente";
 import { MessaggioUtente } from "./MessaggioUtente";
+import { SelettoreModello } from "./SelettoreModello";
 
 interface Props {
   conversazioneId: string;
@@ -59,15 +60,7 @@ export function VistaChat({
 
   return (
     <section className="vista-chat">
-      <Intestazione
-        titolo={titolo}
-        conversazione={conversazione}
-        modelli={modelli}
-        agenteRaggiungibile={agenteRaggiungibile}
-        generando={qui}
-        onCambiaModello={onCambiaModello}
-        onCambiaLivello={onCambiaLivello}
-      />
+      <Intestazione titolo={titolo} />
       <div className="messaggi" onScroll={(e) => (vicinoFondo.current = vicinoAlFondo(e.currentTarget))}>
         {messaggi.map((m, i) =>
           m.ruolo === "utente" ? (
@@ -87,6 +80,20 @@ export function VistaChat({
         onInvia={invia}
         disabilitato={altrove || qui || modelloAssente}
         inAttesa={qui}
+        strumenti={
+          // Pillola del modello accanto all'invio (spec §7). Spenta durante una generazione in
+          // questa conversazione: il cambio varrebbe solo dal messaggio successivo e confonderebbe.
+          // Spenta anche finché la conversazione non è caricata (non sapremmo cosa modificare).
+          <SelettoreModello
+            modelli={modelli}
+            selezionato={modelloId}
+            agenteRaggiungibile={agenteRaggiungibile}
+            disabilitato={qui || conversazione === null}
+            livello={conversazione?.livello_ragionamento ?? null}
+            onCambia={onCambiaModello}
+            onCambiaLivello={onCambiaLivello}
+          />
+        }
         motivo={
           altrove
             ? "Risposta in corso in un'altra conversazione"

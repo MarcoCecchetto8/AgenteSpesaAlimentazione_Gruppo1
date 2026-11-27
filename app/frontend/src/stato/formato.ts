@@ -106,11 +106,43 @@ export function oraBreve(iso: string): string {
   return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Nomi dei livelli di ragionamento per l'utente. Un livello sconosciuto (es. "medium")
-// resta com'è: meglio mostrarlo grezzo che inventare un'etichetta.
+// I quattro livelli di intensità di pensiero, uguali per ogni modello che ragiona
+// (ADR-010). `valore` è quello del contratto, inviato all'agente; `etichetta` è
+// quella che legge l'utente. L'ordine è quello dei pulsanti nel menu.
+export const LIVELLI_PENSIERO: { valore: string; etichetta: string }[] = [
+  { valore: "off", etichetta: "off" },
+  { valore: "low", etichetta: "bassa" },
+  { valore: "medium", etichetta: "media" },
+  { valore: "high", etichetta: "alta" },
+];
+
+// Il livello da mostrare per un modello che ragiona. Le conversazioni salvate prima
+// di ADR-010 possono avere "on" (o nessun livello): per la nuova regola non è valido,
+// quindi si mostra il predefinito "medium".
+export function livelloValido(valore: string | null): string {
+  const trovato = LIVELLI_PENSIERO.find((l) => l.valore === valore);
+  return trovato ? trovato.valore : "medium";
+}
+
+// Nome del livello per l'utente ("medium" -> "media"). Un valore sconosciuto (es. "on"
+// salvato in un messaggio vecchio) resta com'è: meglio mostrarlo grezzo che inventarlo.
 export function etichettaLivello(livello: string): string {
-  const nomi: Record<string, string> = { off: "spento", on: "acceso" };
-  return nomi[livello] ?? livello;
+  return LIVELLI_PENSIERO.find((l) => l.valore === livello)?.etichetta ?? livello;
+}
+
+// Una parola che indica la taglia del modello: "9B", "24B", "E2B", "A2B", "1.5B".
+// Una lettera facoltativa, un numero (anche con decimali) e la B di "billion".
+const TAGLIA = /^[A-Za-z]?\d+(\.\d+)?B$/i;
+
+// Nome breve per la pillola: "Gemma 4 E2B" -> "Gemma 4", "Lfm2 24B A2B" -> "Lfm2".
+// Si tolgono le taglie solo dalla FINE: ci si ferma alla prima parola che non lo è,
+// così "Qwen3.8 27B UD" resta intero. Se non resta nulla ("9B") si tiene la prima parola.
+export function nomeBreve(nome: string): string {
+  const parole = nome.split(" ").filter((p) => p !== "");
+  let fine = parole.length;
+  while (fine > 0 && TAGLIA.test(parole[fine - 1])) fine--;
+  if (fine === 0) return parole[0] ?? nome;
+  return parole.slice(0, fine).join(" ");
 }
 
 // Riga di fonte: "Linee guida CREA 2018 · direttiva 6 · sezione Dolci · pagina 87".
