@@ -5,6 +5,7 @@ import { Icona } from "./Icona";
 
 const TESTO_SENZA_STRUMENTI =
   "Disattivato: il modello non supporta il tool calling, necessario per cercare prodotti e linee guida.";
+// Frase lunga: solo accanto alla pillola chiusa (ADR-004). Nel menu bastano le etichette brevi.
 const TESTO_NON_CARICATO = "non in memoria: la prima risposta sarà più lenta";
 
 interface Props {
@@ -62,6 +63,12 @@ export function SelettoreModello({
     return () => document.removeEventListener("pointerdown", suPressione);
   }, [aperto]);
 
+  // Se la pillola si spegne (generazione iniziata) con il menu aperto, lo chiudiamo davvero:
+  // altrimenti `aperto` resterebbe true e il menu ricomparirebbe a fine generazione.
+  useEffect(() => {
+    if (disabilitato) chiudi(false);
+  }, [disabilitato]);
+
   function chiudi(riportaFuoco: boolean) {
     setAperto(false);
     setMotivo(null);
@@ -100,7 +107,8 @@ export function SelettoreModello({
       setMotivo(TESTO_SENZA_STRUMENTI); // spiega, ma NON cambia la selezione
       return;
     }
-    onCambia(modello.id);
+    // Stesso modello: niente cambio (App azzererebbe il livello di pensiero), solo chiusura.
+    if (modello.id !== selezionato) onCambia(modello.id);
     chiudi(true);
   }
 
@@ -115,8 +123,8 @@ export function SelettoreModello({
       }}
     >
       {assente && <span className="avviso">modello non più disponibile</span>}
-      {/* Con il menu chiuso l'avviso "non in memoria" sta accanto alla pillola;
-          con il menu aperto sta sotto ogni opzione (così non compare due volte). */}
+      {/* Con il menu chiuso la frase lunga sta accanto alla pillola; con il menu aperto
+          ogni opzione ha invece l'etichetta breve «in memoria» / «da caricare». */}
       {!menuVisibile && corrente !== undefined && !corrente.caricato && (
         <span className="nota">{TESTO_NON_CARICATO}</span>
       )}
@@ -126,6 +134,7 @@ export function SelettoreModello({
         ref={pillola}
         type="button"
         className="pillola"
+        aria-haspopup="true" // il menu contiene un elenco e un gruppo di pulsanti: non è un semplice "menu" ARIA
         aria-expanded={menuVisibile}
         aria-controls={menuVisibile ? `${id}-menu` : undefined}
         disabled={disabilitato}
@@ -169,10 +178,9 @@ export function SelettoreModello({
                 {/* Il modello scelto ha spunta, grassetto e fondo tenue: si riconosce anche dal proiettore.
                     Lo spazio della spunta c'è sempre, così i nomi restano allineati. */}
                 <span className="opzione-segno">{m.id === selezionato && <Icona nome="spunta" />}</span>
-                <span>
-                  {m.nome}
-                  {!m.caricato && <small> {TESTO_NON_CARICATO}</small>}
-                </span>
+                <span className="opzione-nome">{m.nome}</span>
+                {/* Etichetta breve a destra, sulla stessa riga: tiene bassa ogni riga (spec §7). */}
+                <small>{m.caricato ? "in memoria" : "da caricare"}</small>
               </li>
             ))}
           </ul>

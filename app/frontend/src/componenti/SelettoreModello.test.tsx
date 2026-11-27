@@ -188,10 +188,50 @@ describe("SelettoreModello: regole di ADR-004", () => {
     expect(screen.getByText("non in memoria: la prima risposta sarà più lenta")).toBeInTheDocument();
   });
 
-  it("modello non caricato: l'avviso compare anche accanto all'opzione", async () => {
+  it("nel menu ogni opzione ha l'etichetta breve «in memoria» / «da caricare», non la frase lunga", async () => {
     mostra("qwen");
     await apri();
-    expect(screen.getByText("non in memoria: la prima risposta sarà più lenta")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Qwen 3/ })).toHaveTextContent("in memoria");
+    expect(screen.getByRole("option", { name: /Llama 3/ })).toHaveTextContent("da caricare");
+    expect(screen.queryByText("non in memoria: la prima risposta sarà più lenta")).toBeNull();
+  });
+
+  it("la pillola dichiara di aprire un menu (aria-haspopup)", () => {
+    mostra("qwen");
+    expect(screen.getByRole("button", { name: "Qwen 3" })).toHaveAttribute("aria-haspopup", "true");
+  });
+
+  it("con molti modelli la sezione «Intensità di pensiero» c'è comunque", async () => {
+    const molti: ModelloAgente[] = Array.from({ length: 9 }, (_, i) => ({
+      id: `m${i}`, nome: `Modello ${i}`, caricato: i % 2 === 0, supporta_strumenti: true, ragionamento: null,
+    }));
+    molti.push(MODELLI[3]);
+    mostra("gemma4", { modelli: molti, livello: "medium" });
+    await apri();
+    expect(screen.getByText("Intensità di pensiero")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "alta" })).toBeInTheDocument();
+  });
+
+  it("scegliere il modello già selezionato non chiama onCambia e chiude il menu", async () => {
+    const { onCambia } = mostra("qwen");
+    await apri();
+    await userEvent.click(screen.getByRole("option", { name: /Qwen 3/ }));
+    expect(onCambia).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("se la pillola si spegne con il menu aperto, il menu si chiude e non ricompare a fine generazione", async () => {
+    const onCambia = vi.fn();
+    const props = {
+      modelli: MODELLI, selezionato: "qwen", agenteRaggiungibile: true, livello: null,
+      onCambia, onCambiaLivello: vi.fn(),
+    };
+    const { rerender } = render(<SelettoreModello {...props} disabilitato={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Qwen 3" }));
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    rerender(<SelettoreModello {...props} disabilitato={true} />);
+    rerender(<SelettoreModello {...props} disabilitato={false} />);
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("modello selezionato assente dall'elenco ottenuto: modello non più disponibile", () => {

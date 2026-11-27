@@ -63,8 +63,10 @@ export function VistaChat({
     <section className="vista-chat">
       <Intestazione titolo={titolo} />
       <div className="messaggi" onScroll={(e) => (vicinoFondo.current = vicinoAlFondo(e.currentTarget))}>
-        {/* Chat ancora vuota: al posto dei messaggi, il saluto (sparisce al primo messaggio). */}
-        {messaggi.length === 0 && <Benvenuto />}
+        {/* Chat vuota: al posto dei messaggi, il saluto (sparisce al primo messaggio).
+            Solo a conversazione caricata: prima, `messaggi` è vuoto anche per una chat con
+            storia e il saluto lampeggerebbe. */}
+        {conversazione !== null && messaggi.length === 0 && <Benvenuto />}
         {messaggi.map((m, i) =>
           m.ruolo === "utente" ? (
             <MessaggioUtente key={m.id} messaggio={m} />

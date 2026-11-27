@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { Conversazione } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
 import { VistaChat } from "./VistaChat";
 
@@ -12,10 +13,15 @@ const messaggio: MessaggioVista = {
   token_generati: null, creato_il: "2026-11-27T10:00:00Z", passaggi: [], fonti: [],
 };
 
-function vista(messaggi: MessaggioVista[]) {
+const conversazione: Conversazione = {
+  id: "c1", titolo: "Prova", titolo_manuale: false, modello_id: null, livello_ragionamento: null,
+  creata_il: "2026-11-27T10:00:00Z", aggiornata_il: "2026-11-27T10:00:00Z",
+};
+
+function vista(messaggi: MessaggioVista[], conv: Conversazione | null = conversazione) {
   return render(
     <VistaChat
-      conversazioneId="c1" titolo="Prova" conversazione={null} modelli={null}
+      conversazioneId="c1" titolo="Prova" conversazione={conv} modelli={null}
       agenteRaggiungibile={true} onCambiaModello={vi.fn()} onCambiaLivello={vi.fn()}
       messaggi={messaggi} generazioneAttiva={null} inStreaming={false} interrotta={false}
       suInvia={vi.fn()}
@@ -28,6 +34,11 @@ describe("Benvenuto", () => {
     const { container } = vista([]);
     expect(screen.getByRole("heading", { name: NOME })).toBeInTheDocument();
     expect(container.querySelector(".iniziale")?.textContent).toBe("B");
+  });
+
+  it("non compare finché la conversazione non è caricata (niente lampo all'apertura)", () => {
+    vista([], null);
+    expect(screen.queryByRole("heading", { name: NOME })).not.toBeInTheDocument();
   });
 
   it("non compare quando c'è almeno un messaggio", () => {

@@ -352,10 +352,11 @@ input, textarea { caret-color: var(--testo); }
 
 /* ---------- Intestazione ---------- */
 
-/* Barra alta 64px, superficie piena con un filetto sotto: solo il titolo (spec §6).
-   Sta FUORI dall'area che scorre (.messaggi), quindi nulla passa sotto di lei: una sfocatura
-   non avrebbe niente da sfocare. Niente backdrop-filter, solo il colore pieno. */
-.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; background: var(--superficie-piena); border-bottom: 1px solid var(--filetto); margin-bottom: 16px; }
+/* Barra alta 64px da bordo a bordo dell'area destra (spec §6): i margini negativi
+   annullano i 16px di .area-destra in alto e ai lati, il padding li rida al solo titolo, che
+   resta dov'era. Fondo semitrasparente e sfocato come nella bozza: le macchie dietro si
+   intravedono. Il filetto sotto la separa dai messaggi. */
+.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: -16px -16px 16px; padding: 0 16px; background: var(--superficie); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--filetto); }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
    il "…" del titolo lungo non scatterebbe mai. */
 .intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 26px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -363,7 +364,7 @@ input, textarea { caret-color: var(--testo); }
 @media (max-width: 900px) {
   /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di
      respiro) ed è alto 44px come il pulsante, per allinearsi a lui. */
-  .intestazione { padding: 8px 0; min-height: 0; }
+  .intestazione { padding: 8px 16px; min-height: 0; }
   .intestazione h2 { padding-left: 56px; line-height: 44px; }
 }
 
@@ -394,25 +395,30 @@ input, textarea { caret-color: var(--testo); }
    Fondo PIENO e non sfocato: il menu sta dentro la scheda, che ha già backdrop-filter, e
    un backdrop-filter annidato non sfoca ciò che sta fuori dalla scheda (i messaggi):
    con un fondo semitrasparente il testo delle risposte si leggerebbe attraverso il menu. */
-.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); max-height: min(70vh, 34rem); overflow-y: auto; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
+.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
 /* Titoli delle sezioni («Modello», «Intensità di pensiero»): piccole maiuscole spaziate,
    come i giorni nella barra. Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
 .menu-titolo { margin: 12px 8px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo-tenue); }
 .menu-titolo:first-child { margin-top: 4px; }
-.elenco-modelli { margin: 0; padding: 0; list-style: none; }
+/* Scorre solo l'elenco, mai il menu intero: la sezione dei livelli resta sempre in vista.
+   Altezza: 40vh con un tetto di 15rem, così titoli + livelli (circa 9rem) stanno sempre sopra
+   il campo messaggio anche su telefono basso. */
+.elenco-modelli { margin: 0; padding: 0; list-style: none; max-height: min(40vh, 15rem); overflow-y: auto; }
 /* Ogni opzione: colonna della spunta (20px, sempre presente) e testo. */
-.opzione { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 10px 8px; min-height: 44px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.opzione { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; min-height: 44px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
 /* Alta quanto una riga di testo (1.6em), così la spunta è centrata sulla prima riga. */
 .opzione-segno { flex: none; display: flex; align-items: center; width: 20px; height: 1.6em; }
+.opzione-nome { flex: 1; min-width: 0; }
 .opzione:hover, .opzione:focus { background: color-mix(in srgb, var(--selezione) 18%, transparent); }
 /* Il modello scelto: spunta, grassetto e fondo tenue di selezione, leggibile anche da proiettore. */
 .opzione[aria-selected="true"] { font-weight: 700; background: color-mix(in srgb, var(--selezione) 28%, transparent); }
 /* Niente opacity: sfumerebbe anche la <small> con la spiegazione portandola sotto AA.
    Si segnala "disattivata" con colore tenue esplicito, corsivo e cursore. */
 .opzione-disattivata { color: var(--testo-tenue); font-style: italic; cursor: not-allowed; }
-.opzione small { display: block; color: var(--testo-tenue); font-size: 0.8rem; font-weight: 400; }
+/* Etichetta breve a destra sulla stessa riga del nome; non va a capo. */
+.opzione small { flex: none; color: var(--testo-tenue); font-size: 0.8rem; font-weight: 400; font-style: normal; white-space: nowrap; }
 /* Il motivo di un modello disattivato, dentro il menu sotto l'elenco. */
-.menu-modello .avviso { margin: 6px 8px; color: var(--testo-tenue); font-size: 0.85rem; }
+.menu-modello .avviso { margin: 6px 8px; color: var(--testo-tenue); font-size: 0.85rem; text-align: left; }
 /* Quattro pulsanti larghi uguali (griglia a 4 colonne), alti 44px. Quello premuto ha il
    fondo di selezione pieno, come il tema attivo nella barra: si vede anche da lontano. */
 .livelli { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
