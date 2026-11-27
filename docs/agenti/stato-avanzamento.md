@@ -1,7 +1,7 @@
 ---
 tags: [stato, avanzamento, ripresa, agenti]
 stato: accettata
-aggiornato: 2026-11-25
+aggiornato: 2026-11-27
 ---
 
 # Stato di avanzamento e istruzioni di ripresa
@@ -16,7 +16,7 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Decisioni | ADR 001–008 in `decisioni/` (tutti `accettata`, tranne parti marcate `proposta` in ADR-002, ADR-003, ADR-007); **ADR-009 `proposta`**: scelte prese dall'agente durante l'implementazione, da confermare ([[adr-009-scelte-implementazione-applicazione]]) |
 | Design componente Applicazione | **approvato** dall'utente: [[2026-11-24-applicazione-design]] (§7.1 aggiornata con il campo facoltativo `strumento_invocazione_id`) |
 | Piano componente Applicazione | [[2026-11-24-applicazione-piano]] — **Task 0–11 completati** |
-| Componente Applicazione | **completo** sul branch `feat/applicazione`: backend Rust (73 test), agente finto, frontend React (56 test), Docker. Ogni task revisionato; revisione finale dell'intero branch eseguita e correzioni applicate e verificate |
+| Componente Applicazione | **completo e unito in `main`** (2026-11-27): backend Rust (77 test), agente finto, frontend React (97 test), Docker. Ogni task revisionato; revisione finale dell'intero branch eseguita e correzioni applicate e verificate |
 | Checkpoint 2026-12-03 | **raggiunto il 2026-11-24** (Task 3: conversazioni su SQLite, persistenti dopo il riavvio). Il fallback FastAPI di [[adr-001-stack-applicazione]] non serve |
 | Verifica CONS-06 (2026-11-25) | (a) `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build` → app su `http://localhost:8080`, risposta in streaming; (b) dati presenti dopo `down` + `up`; (c) senza agente → "Agente non raggiungibile", errore nella conversazione, interfaccia usabile. Tutte superate. Immagine: 146 MB |
 | Verifica nel browser | eseguita con l'agente finto: scenario normale, `[errore]`, `[strumento-ko]`, cambio conversazione durante la risposta, selettori dei modelli |
@@ -25,10 +25,10 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Ambiente | Rust in **WSL Ubuntu-24.04** (cargo 1.100.0 + build-essential; in Windows la build è bloccata da Smart App Control); Node 24 e npm funzionano in Windows; Docker 29, Git 2.56; **`gh` (GitHub CLI) non installato** |
 | Push su GitHub | **non fatto**: nessun remote; l'utente deve creare un repository vuoto e fornire l'URL |
 | Agente ponte (TEMPORANEO) | `app/backend/src/ponte.rs` + `src/bin/agente_ponte.rs` + `docker-compose.lmstudio.yml`: inoltra il contratto v0.1 a LM Studio sull'host, **senza strumenti né fonti**, per provare l'interfaccia con un modello vero. Avvio: `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`. **Usa e getta**: si toglie con `git revert` del suo commit dedicato quando arriva l'agente vero. Scoperto il 2026-11-25: LM Studio elenca i livelli di ragionamento come `off`/`on`, ma `/v1/chat/completions` accetta solo `none…xhigh` (il ponte traduce `off`→`none`, `on`→campo omesso): l'agente vero dovrà fare lo stesso |
-| Grafica «L'etichetta» | design [[2026-11-25-grafica-design]] approvato; piano [[2026-11-25-grafica-piano]] **Task 1-7 completati** via subagenti, con revisione per ogni task e revisioni finali di codice e di design. Test frontend: 97. Branch `feat/applicazione`. `DESIGN.md` e `PRODUCT.md` nella root del repository. Nome del prodotto ancora da scegliere (`NOME_PRODOTTO` in `app/frontend/src/marchio.ts`, oggi `null`) |
+| Grafica «L'etichetta» | design [[2026-11-25-grafica-design]] approvato; piano [[2026-11-25-grafica-piano]] **Task 1-7 completati** via subagenti, con revisione per ogni task e revisioni finali di codice e di design. Test frontend: 97. Unita in `main`. `DESIGN.md` e `PRODUCT.md` nella root del repository. Nome del prodotto ancora da scegliere (`NOME_PRODOTTO` in `app/frontend/src/marchio.ts`, oggi `null`) |
 | Parte RAG | sospesa per decisione dell'utente (non la sviluppa il ruolo Applicazione); il brief resta valido |
 
-Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti rispetto a `main`). L'unione in `main` va decisa dall'utente.
+Branch: tutto è in `main` (unione del 2026-11-27, fast-forward). Il branch `feat/applicazione` è stato eliminato dopo l'unione; il prossimo lavoro del ruolo Applicazione parte da un nuovo branch creato da `main`.
 
 ## Regole vincolanti per chi riprende
 1. **Prima di scrivere qualsiasi codice**, dire esplicitamente all'utente: "Ora inizio a scrivere il codice: …" e cosa verrà scritto.
@@ -38,12 +38,12 @@ Branch: `main` (documentazione) e `feat/applicazione` (codice dell'app, avanti r
 5. Il volume Docker `progetto_finale_traccia4_app-data` contiene conversazioni di prova; si cancella con `docker compose down -v`.
 
 ## Prossimi passi
-- **Decisioni dell'utente**: confermare [[adr-009-scelte-implementazione-applicazione]]; DA-17 (lista dei passaggi a righe alternate) in [[domande-aperte]]; unione di `feat/applicazione` in `main`.
+- **Decisioni dell'utente**: confermare [[adr-009-scelte-implementazione-applicazione]]; DA-17 (lista dei passaggi a righe alternate) in [[domande-aperte]]; quando arriva l'agente vero, togliere l'agente ponte con `git revert 46edb2e`.
 - **Rilievi minori lasciati aperti** (nessuno blocca la consegna): accessibilità dei menu (frecce, `aria-expanded`, focus che torna al pulsante), richieste con metodo sbagliato (405) senza la forma `{"errore": …}`, l'evento con `ts_ms` non numerico accettato con l'ora di ricezione, due commit (`642c219`, `0c0d8bc`) senza ID dei requisiti.
 - **Nome del prodotto**: sceglierlo (una costante, `NOME_PRODOTTO` in `app/frontend/src/marchio.ts`, più il `<title>` in `app/frontend/index.html`).
 - **Integrazione con i compagni**: quando l'agente vero esiste, aggiungere il servizio `agente` nel `docker-compose.yml` (blocco commentato già presente) e provare con LM Studio.
 
 ## In sospeso, fuori dal codice
-- **Push su GitHub**: serve l'URL di un repository vuoto (consigliato privato, con i compagni ed eventualmente il docente come collaboratori). Pushare `main` e `feat/applicazione`; il login a GitHub lo fa l'utente.
+- **Push su GitHub**: serve l'URL di un repository vuoto (consigliato privato, con i compagni ed eventualmente il docente come collaboratori). Pushare `main`; il login a GitHub lo fa l'utente.
 - **Cartella `agent/` e `agent.zip`** nella root: creati dall'utente, non versionati, contengono copie di `AGENTS.md`, `CLAUDE.md`, `README.md`. Non includerli nei commit; l'utente decide se eliminarli. Anche `.claude/launch.json` (configurazione locale dell'anteprima) non è versionato.
 - **Conferme dai compagni** (proposta: entro il 2026-11-27): formato v0.1 di [[contratto-app-agente]] (incluso `ts_ms` intero, DA-18), [[contratto-risultati-ricerca]], struttura delle cartelle e due server MCP ([[adr-007-monorepo]]), domande DA-10..DA-16 e DA-18 in [[domande-aperte]].
