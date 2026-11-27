@@ -81,7 +81,7 @@ Nutri-Score A–E (`#038141 #85BB2F #FECB02 #EE8100 #E63E11`) restano **solo** p
 - Messaggio utente: fondo `--accento` (prugna; scuro `#6B2C5A`), testo chiaro, raggio 18/18/6/18. Tabelle Markdown su `--superficie-piena` con angoli arrotondati e filetti sottili.
 
 ## 10. Testi nuovi (approvati)
-«Assistente culinario»; «Benvenuto, accomodati a tavola.»; «Tema chiaro», «Tema scuro»; «Riduci la barra», «Espandi la barra»; «Modello», «Intensità di pensiero»; livelli «off», «bassa», «media», «alta»; «Dettagli della risposta» (solo per screen reader). Scompaiono: «Etichetta della risposta», il sottotitolo nella barra, l'etichetta «Ragionamento» della testata.
+«Assistente culinario»; «Benvenuto, accomodati a tavola.»; «Tema chiaro», «Tema scuro»; «Riduci la barra», «Espandi la barra»; «Modello», «Intensità di pensiero»; livelli «off», «bassa», «media», «alta»; «Dettagli della risposta» (solo per screen reader); «acceso» (nei dettagli dei messaggi vecchi salvati con livello `on`); «Tema» (nome accessibile del gruppo sole/luna). Scompaiono: «Etichetta della risposta», il sottotitolo nella barra, l'etichetta «Ragionamento» della testata.
 
 ## 11. Vincoli
 Validi quelli di [[2026-11-25-grafica-design]] §8: un solo file CSS con token, nessuna libreria di componenti, logica di stato/SSE/API invariata (salvo la regola dei livelli in `App.tsx`), test esistenti verdi o aggiornati solo dove il markup cambia di proposito, materiale di studio aggiornato, codice spiegabile alla lavagna. Bersagli tattili ≥ 44 px (il pulsante di invio da 38 px ha un'area cliccabile di almeno 44 px). Animazioni spente con `prefers-reduced-motion`.

@@ -1,270 +1,284 @@
 ---
-name: Assistente per la spesa e l'alimentazione
-description: Chat a carta e inchiostro con barra oliva; ogni risposta porta la propria etichetta di fonti, strumenti e tempi.
+name: Assistente culinario
+description: Una chat calma su una tavola di casa, di giorno e di notte, con i colori del cibo e un solo ghirigoro antico, la B capolettera del benvenuto.
 colors:
-  inchiostro: "#1d1b16"
-  inchiostro-tenue: "#4a463d"
-  farina: "#f2efe8"
-  carta: "#ffffff"
-  filetto-tenue: "#ddd8cc"
-  oliva: "#3e4a2f"
-  oliva-chiaro: "#56633f"
-  su-oliva: "#f4f1e8"
-  pomodoro: "#b83c26"
+  fondo-chiaro: "#fbf7f2"
+  superficie-piena-chiaro: "#ffffff"
+  inchiostro-prugna: "#2a1b26"
+  testo-tenue-chiaro: "#6a5662"
+  prugna: "#4a1d3f"
+  su-prugna: "#fbeff4"
+  petalo: "#f4e6ed"
+  mango: "#f29f3d"
+  fondo-notte: "#1c1726"
+  superficie-piena-notte: "#2b2238"
+  testo-notte: "#f6eff3"
+  testo-tenue-notte: "#c2b2be"
+  prugna-profonda: "#2e1229"
+  prugna-chiara: "#6b2c5a"
+  giallo: "#f6c744"
+  errore-chiaro: "#c62d3b"
+  errore-notte: "#f2737f"
   nutri-a: "#038141"
   nutri-b: "#85bb2f"
   nutri-c: "#fecb02"
   nutri-d: "#ee8100"
   nutri-e: "#e63e11"
 typography:
-  titolo-marchio:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1.1rem"
-    fontWeight: 900
-    lineHeight: 1.25
-  titolo-etichetta:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "22px"
-    fontWeight: 900
-    lineHeight: 1.1
-    letterSpacing: "-0.01em"
-  titolo-conversazione:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "18px"
-    fontWeight: 700
-  risposta:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "17.5px"
+  benvenuto:
+    fontFamily: "IM Fell English, serif"
+    fontSize: "clamp(28px, 7vw, 44px)"
     fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.01em"
+  capolettera:
+    fontFamily: "IM Fell French Canon, serif"
+    fontSize: "2.6em"
+    fontWeight: 400
+    lineHeight: 0
+  titolo:
+    fontFamily: "EB Garamond, serif"
+    fontSize: "26px"
+    fontWeight: 500
     lineHeight: 1.6
+  marchio:
+    fontFamily: "EB Garamond, serif"
+    fontSize: "1.4rem"
+    fontWeight: 600
   corpo:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.6
-  etichetta-riga:
+  risposta:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "17.5px"
+    fontWeight: 400
+    lineHeight: 1.6
+  voce:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
-    fontFeature: "tnum"
-  controllo:
+    lineHeight: 1.3
+  dettagli:
     fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "0.9rem"
+    fontSize: "13.5px"
+    fontWeight: 400
+    lineHeight: 1.6
+  etichetta:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "12px"
     fontWeight: 500
-  titolo-giorno:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "0.8rem"
-    fontWeight: 700
     letterSpacing: "0.08em"
 rounded:
   controllo: "6px"
-  voce-menu: "8px"
-  elenco: "12px"
-  campo: "16px"
+  opzione: "10px"
+  riquadro: "12px"
+  menu: "16px"
+  scheda: "20px"
+  fumetto: "18px 18px 6px 18px"
   pillola: "999px"
-  tondo: "50%"
 spacing:
-  xs: "4px"
+  xs: "6px"
   sm: "8px"
   md: "12px"
   lg: "16px"
   xl: "20px"
   barra: "288px"
-  colonna-lettura: "760px"
-  bersaglio-tattile: "44px"
+  barra-ridotta: "72px"
+  colonna: "760px"
+  bersaglio: "44px"
 components:
-  pulsante-invio:
-    backgroundColor: "{colors.pomodoro}"
-    textColor: "{colors.carta}"
-    rounded: "{rounded.tondo}"
-    size: "44px"
-  pulsante-invio-disabilitato:
-    backgroundColor: "{colors.filetto-tenue}"
-    textColor: "{colors.inchiostro-tenue}"
-  pulsante-nuova:
-    backgroundColor: "{colors.su-oliva}"
-    textColor: "{colors.oliva}"
-    rounded: "{rounded.controllo}"
-    padding: "10px"
-    height: "44px"
-  pulsante-nuova-hover:
-    backgroundColor: "{colors.carta}"
-  barra-laterale:
-    backgroundColor: "{colors.oliva}"
-    textColor: "{colors.su-oliva}"
-    padding: "12px"
-    width: "288px"
-  voce-aperta:
-    backgroundColor: "{colors.oliva-chiaro}"
-    textColor: "{colors.su-oliva}"
-    rounded: "{rounded.controllo}"
-  pillola:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.inchiostro}"
-    rounded: "{rounded.pillola}"
-    typography: "{typography.controllo}"
-    padding: "0 12px 0 16px"
-    height: "44px"
-  campo-messaggio:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.inchiostro}"
-    rounded: "{rounded.campo}"
-    padding: "8px 8px 8px 16px"
   messaggio-utente:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.inchiostro}"
-    rounded: "{rounded.campo}"
+    backgroundColor: "{colors.prugna}"
+    textColor: "{colors.su-prugna}"
+    rounded: "{rounded.fumetto}"
     padding: "14px 18px"
-  etichetta-risposta:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.inchiostro}"
-    typography: "{typography.etichetta-riga}"
-    padding: "12px 16px 10px"
-    width: "460px"
+  pulsante-invia:
+    backgroundColor: "{colors.prugna}"
+    textColor: "{colors.su-prugna}"
+    rounded: "{rounded.pillola}"
+    size: "44px"
+  pulsante-invia-notte:
+    backgroundColor: "{colors.mango}"
+    textColor: "{colors.fondo-notte}"
+    rounded: "{rounded.pillola}"
+    size: "44px"
+  pillola-modello:
+    backgroundColor: "{colors.superficie-piena-chiaro}"
+    textColor: "{colors.inchiostro-prugna}"
+    rounded: "{rounded.pillola}"
+    height: "44px"
+    padding: "0 12px 0 16px"
+  livello-scelto:
+    backgroundColor: "{colors.mango}"
+    textColor: "{colors.inchiostro-prugna}"
+    rounded: "{rounded.opzione}"
+    height: "44px"
+  livello-scelto-notte:
+    backgroundColor: "{colors.giallo}"
+    textColor: "{colors.fondo-notte}"
+    rounded: "{rounded.opzione}"
+    height: "44px"
+  voce-aperta:
+    backgroundColor: "{colors.mango}"
+    textColor: "{colors.inchiostro-prugna}"
+    rounded: "{rounded.riquadro}"
+    height: "44px"
+  barra-laterale:
+    backgroundColor: "{colors.petalo}"
+    textColor: "{colors.prugna}"
+    width: "288px"
+    padding: "12px"
+  menu-modello:
+    backgroundColor: "{colors.superficie-piena-chiaro}"
+    textColor: "{colors.inchiostro-prugna}"
+    rounded: "{rounded.menu}"
+    padding: "8px"
   riquadro-errore:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.pomodoro}"
+    backgroundColor: "{colors.superficie-piena-chiaro}"
+    textColor: "{colors.errore-chiaro}"
     rounded: "{rounded.controllo}"
     padding: "10px 14px"
 ---
 
-# Design System: Assistente per la spesa e l'alimentazione
+# Design System: Assistente culinario
 
 ## Overview
 
-**Creative North Star: "L'etichetta"**
+**Creative North Star: "La tavola di casa"**
 
-Ogni risposta esce con la propria etichetta, come una confezione: cosa contiene, da dove viene, quanto è costata. Il sistema è carta e inchiostro: una barra laterale oliva con testo farina, un fondo farina caldo, superfici bianche "da stampa" e un inchiostro quasi nero (#1d1b16) per testo, filetti e bordi. La gerarchia si fa con il peso (400, 500, 700, 900) e lo spessore dei filetti, non con la dimensione dei caratteri.
+Una tavola di cucina calda, a pranzo e a cena: i colori del cibo (prugna, mango, giallo) su una chat tranquilla, con un solo ghirigoro d'altri tempi, la B in IM Fell French Canon che accoglie ogni nuova conversazione. Il sistema rifiuta il clone grigio delle chat AI e l'app fitness al neon. Il mondo è stato fissato dal proprietario il 2026-11-27 con una bozza cliccabile approvata e sostituisce la direzione precedente "L'etichetta".
 
-Densità calma, adatta a telefono, portatile e proiettore in aula. La risposta dell'assistente sta direttamente sulla farina, senza fumetto; solo il messaggio dell'utente è una scheda bianca. Il colore è scarso e ha un solo lavoro per volta: l'oliva è il marchio e la navigazione, il pomodoro è "sta succedendo qualcosa o è andato storto", i colori Nutri-Score appartengono ai dati nutrizionali.
-
-Rifiuta la chat AI grigia con il pulsante blu e l'app fitness al neon.
+La densità è quella di una chat: colonna di lettura da 760px, risposta senza fumetto direttamente sul fondo, fumetto solo per l'utente. Telefono, portatile e proiettore dell'aula contano allo stesso modo, in tema chiaro e scuro. L'attesa è uno stato primario (le risposte durano da secondi a oltre un minuto) e ha un linguaggio proprio: passaggi con spunta gialla/mango, cronometro, spinner.
 
 **Key Characteristics:**
-- Un solo carattere, Archivo (autoospitato), con il peso nero 900 per i titoli di rango.
-- Numeri tabulari su etichetta e tabelle.
-- Superfici piatte: niente ombre sul contenuto, bordi inchiostro dove serve struttura.
-- Bersagli tattili di almeno 44px, contrasto AA verificato su ogni coppia.
-- Il pomodoro compare al massimo in tre ruoli, mai come decorazione.
+- Due temi equivalenti, stessi nomi di token ridefiniti in `[data-tema="scuro"]`; nessuna regola sa quale tema è attivo.
+- Un compito per colore: selezione mango (giallo di notte), accento prugna (mango di notte), rosso solo errori, Nutri-Score solo dati nutrizionali.
+- Tre macchie di colore sfocate dietro a tutto; testata e campo traslucidi con sfocatura.
+- Tre voci tipografiche: Archivo per interfaccia e chat, EB Garamond per marchio e titolo, IM Fell per il benvenuto.
+- Bersagli di tocco da 44px ovunque; contrasto AA verificato in entrambi i temi.
 
 ## Colors
 
-Una palette da dispensa: farina, carta, inchiostro, oliva, un solo rosso pomodoro.
+Una tavolozza di frutta e vino su neutri caldi: prugna come inchiostro e accento, mango come segno di scelta, giallo come mango della notte.
 
 ### Primary
-- **Oliva** (#3e4a2f): colore del marchio. Riempie la barra laterale, i pallini di "passaggio concluso" e la selezione del testo. Con testo Su-oliva.
-- **Oliva chiaro** (#56633f): hover del pulsante menu e voce di conversazione aperta sulla barra.
+- **Prugna** (#4a1d3f): accento del tema chiaro: pulsante di invio, fondo del messaggio utente, capolettera, testo e icone sulla barra.
+- **Mango** (#f29f3d): selezione del tema chiaro (conversazione aperta, tema attivo, livello scelto, spunta dei passaggi) e accento del tema scuro (pulsante di invio, con freccia scura).
+- **Giallo** (#f6c744): selezione del tema scuro; contrasto oltre 9:1 sul viola notte.
 
 ### Secondary
-- **Pomodoro** (#b83c26): attenzione, e basta. Tre ruoli esatti: il pulsante di invio attivo, il passaggio in corso (bordo della rotellina) e gli errori (testo e bordo di riquadri e banner, croce dei passaggi falliti). Contrasto circa 4,9:1 su farina e circa 5,7:1 con testo bianco: è stato scurito da #c8442d (4,2:1, sotto AA).
-
-### Tertiary
-- **Nutri-Score A-E** (#038141, #85bb2f, #fecb02, #ee8100, #e63e11): solo per dati nutrizionali (il marchio Nutri-Score dei prodotti). Definiti come token ma ancora non usati dalla UI attuale.
+- **Prugna chiara** (#6b2c5a): fondo del messaggio utente di notte; il mango pieno come fondo sarebbe troppo squillante.
+- **Prugna profonda** (#2e1229): barra laterale di notte.
 
 ### Neutral
-- **Farina** (#f2efe8): fondo della pagina e hover/selezione delle opzioni nei menu.
-- **Carta** (#ffffff): superfici in rilievo, cioè messaggio utente, tabelle, etichetta, campo di scrittura, pillole, menu.
-- **Inchiostro** (#1d1b16): testo, bordi strutturali, filetti spessi, anello di focus.
-- **Inchiostro tenue** (#4a463d): testo secondario, segnaposto, stati disattivati (AA su farina e carta).
-- **Filetto tenue** (#ddd8cc): separatori sottili e bordo del messaggio utente.
-- **Su-oliva** (#f4f1e8): testo e anello di focus sopra l'oliva.
+- **Fondo caldo** (#fbf7f2): area conversazione, tema chiaro. **Fondo notte** (#1c1726): tema scuro.
+- **Bianco pieno** (#ffffff) e **Superficie notte** (#2b2238): tabelle, pillole, menu, riquadri (superficie piena).
+- **Inchiostro prugna** (#2a1b26) e **Testo notte** (#f6eff3): testo; **Testo tenue** (#6a5662 / #c2b2be, circa 6:1 e 8:1): dettagli, segnaposto, avvisi.
+- **Petalo** (#f4e6ed): barra laterale chiara.
+- **Filetti**: prugna al 12% per i separatori, prugna al 55% (bianco al 50% di notte) per i bordi dei controlli (almeno 3:1, WCAG 1.4.11).
+- **Vetro** (bianco al 72% chiaro, viola al 62% scuro): testata e campo messaggio, sfocati.
+
+### Semantic
+- **Errore** (#c62d3b chiaro, #f2737f notte): solo errori, con bordo e testo, mai decorazione.
+- **Nutri-Score** (#038141, #85bb2f, #fecb02, #ee8100, #e63e11, da A a E): riservati ai dati nutrizionali.
 
 ### Named Rules
-**The One Job Rule.** Il pomodoro ha tre lavori: invio, passaggio in corso, errore. Nessun altro uso, nemmeno per enfasi o hover. Lo stato disattivato dell'invio non usa il pomodoro.
-**The Nutrition Only Rule.** I colori Nutri-Score non compaiono mai fuori dai dati nutrizionali; lo stato "fatto" è oliva, non verde.
-**The Shape Beside Colour Rule.** In corso, fatto ed errore si distinguono per forma (rotellina, spunta in cerchio, croce), mai solo per colore.
+**The One Job Rule.** Ogni colore ha un solo compito: selezione = mango/giallo, accento = prugna/mango, errore = rosso, nutrizione = Nutri-Score. Un colore non cambia mestiere per far comodo a un componente.
+
+**The Two Themes Rule.** Ogni colore nuovo nasce come token in `:root` e viene ridefinito in `[data-tema="scuro"]`; nessun colore letterale nelle regole. La preferenza si salva solo quando l'utente sceglie, altrimenti si segue il sistema.
+
+**The Blobs Are Quiet Rule.** Le macchie (mango 35%, corallo 22%, giallo 30%; di notte mango 22%, corallo 20%, prugna 45%) restano tenui perché il testo sta direttamente sopra e deve restare AA.
 
 ## Typography
 
-**Display Font:** Archivo (con system-ui, sans-serif), pacchetto locale con pesi 400, 500, 700, 900
-**Body Font:** Archivo
-**Label/Mono Font:** nessuno; il monospazio compare solo nel JSON degli argomenti e dell'esito degli strumenti.
+**Display Font:** IM Fell English (con serif) per il benvenuto; IM Fell French Canon solo per la B
+**Title Font:** EB Garamond (con serif) per marchio e titolo della conversazione
+**Body Font:** Archivo (con system-ui, sans-serif) per interfaccia e chat
 
-**Character:** un grotesco robusto con un peso nero vero. Il rango si legge dal peso, non dalla taglia: titolo etichetta 22px a 900, righe a 15px.
+**Character:** Un sans solido e neutro per leggere a lungo, con due serif da stampa antica che compaiono solo dove si dà il benvenuto o si nomina qualcosa: il contrasto tra le due epoche è il ghirigoro del sistema.
 
 ### Hierarchy
-- **Titolo marchio** (900, 1.1rem, 1.25): nome o sottotitolo del prodotto nella barra.
-- **Titolo etichetta** (900, 22px, 1.1, -0.01em): "Etichetta della risposta", sotto un filetto da 9px.
-- **Titolo conversazione** (700, 18px): intestazione, su una riga con "…".
-- **Risposta** (400, 17.5px, 1.6): testo dell'assistente, colonna di 760px al massimo.
-- **Corpo** (400, 17px, 1.6): base della pagina e messaggio utente (1.5).
-- **Riga di etichetta** (400 e 900 per le righe principali, 15px, numeri tabulari): valori e fonti.
-- **Controlli** (500, 0.9rem): pillole dei selettori; pulsante "Nuova conversazione" a 700, 1rem.
-- **Titolo giorno** (700, 0.8rem, +0.08em, maiuscolo): gruppi per giorno nella barra.
+- **Benvenuto** (IM Fell English 400, clamp 28-44px, 1.1): una frase centrata, un po' sopra il centro, a conversazione vuota; la B iniziale è a 2.6em in French Canon.
+- **Titolo** (EB Garamond 500, 26px): titolo della conversazione nella testata, su una riga con puntini.
+- **Marchio** (EB Garamond 600, 1.4rem): "Assistente culinario" nella barra.
+- **Corpo** (Archivo 400, 17px, 1.6): interfaccia; **risposta** 17.5px, colonna al massimo 760px.
+- **Voce** (Archivo 15px, 1.3; sottotitolo 12.5px): conversazioni nella barra.
+- **Dettagli** (Archivo 13.5px, cifre tabulari): riga sommessa sotto la risposta (fonti, modello, tempo).
+- **Etichetta** (Archivo 500, 12px, spaziatura 0.08em, maiuscolo): intestazioni dei gruppi di giorni e del menu.
 
 ### Named Rules
-**The Weight Not Size Rule.** Il rango si esprime con peso e spessore del filetto. Non si aggiungono taglie per distinguere i livelli.
-**The Tabular Rule.** Etichetta, tabelle e durate usano numeri tabulari; "5,7 s" non si spezza mai tra numero e unità.
+**The Three Voices Rule.** Archivo parla, Garamond nomina, Fell accoglie. Le serif non entrano nel corpo della chat, né Archivo nel benvenuto.
+
+**The Tabular Rule.** Tabelle e dettagli usano `font-variant-numeric: tabular-nums`: i numeri nutrizionali si leggono in colonna.
 
 ## Layout
 
-Due aree: barra laterale fissa di 288px a sinistra, colonna destra con intestazione di 64px, messaggi e campo. I messaggi stanno in una colonna di lettura centrata di 760px; il riempimento laterale cresce con lo schermo così la barra di scorrimento resta sul bordo della finestra. Ritmo a multipli di 4px (4, 8, 12, 16, 20); 20px tra messaggi.
-
-Sotto i 900px la barra diventa un pannello a scomparsa (max 320px o 85vw) che scivola da sinistra in 200ms dietro un velo scuro; il pulsante menu 44px resta fisso in alto. L'intestazione passa su due righe: titolo, poi le due pillole affiancate. Il campo rispetta l'area sicura in basso (safe-area-inset-bottom). L'etichetta è larga al massimo 460px, allineata a sinistra della colonna.
+Due aree in griglia a tutta altezza (100dvh): barra a sinistra (288px, oppure 72px ridotta sopra i 900px) e area chat a destra. Nell'area chat: testata da 64px, colonna di lettura centrata da 760px dove il riempimento laterale cresce con lo schermo (lo scorrimento resta sul bordo finestra), campo messaggio in fondo con la stessa larghezza. Sotto i 900px la barra diventa un pannello a scomparsa dietro un pulsante menu (larghezza min(320px, 85vw), 200ms). Il ritmo è su 6, 8, 12, 16, 20px; tra i messaggi 20px. Ogni controllo ha un bersaglio di almeno 44px, anche quando il disegno è più piccolo (invio: cerchio 38px dentro 44px).
 
 ## Elevation & Depth
 
-Piatto per scelta: la profondità viene dalla carta bianca sul fondo farina e da bordi inchiostro, non da ombre. Le uniche ombre servono a elementi che galleggiano sopra la chat.
+Ibrido di strati traslucidi e ombre morbide. Testata e campo messaggio sono vetro: fondo semitrasparente con sfocatura (14px e 16px) sopra le tre macchie sfocate. Sotto `prefers-reduced-transparency` diventano superficie piena senza sfocatura. Il menu del modello ha fondo pieno, non sfocato: sta dentro la scheda che ha già un backdrop-filter, e uno annidato non sfocherebbe ciò che sta fuori dalla scheda.
 
 ### Shadow Vocabulary
-- **Menu galleggiante** (`box-shadow: 0 6px 16px rgba(29, 27, 22, 0.16)`): elenco dei modelli.
-- **Menu della voce** (`box-shadow: 0 4px 12px rgba(29, 27, 22, 0.18)`): azioni di rinomina ed elimina.
-- **Voce aperta** (`box-shadow: inset 3px 0 0 var(--su-oliva)`): barra sinistra di 3px sulla conversazione aperta, scelta deliberata dell'utente.
+- **Scheda appoggiata** (`box-shadow: 0 8px 30px` ombra al 50%): campo messaggio, posato sopra la chat.
+- **Menu sollevato** (`box-shadow: 0 16px 40px var(--ombra)`): menu del modello.
+- **Menu piccolo** (`box-shadow: 0 4px 12px var(--ombra)`): menu della voce di conversazione.
 
 ### Named Rules
-**The Flat Content Rule.** Messaggi, etichetta, tabelle e campo non hanno ombre. L'ombra è riservata ai menu che galleggiano.
+**The Solid Where It Floats Rule.** Ciò che galleggia sopra altro vetro (menu) ha fondo pieno; la sfocatura sta solo su testata e campo, e si spegne con la trasparenza ridotta.
 
 ## Shapes
 
-Forme sobrie e a due famiglie: spigoli quasi vivi (6px) per controlli, banner e riquadri; schede e campo ampi (16px); pillole totali (999px) per i selettori; cerchio pieno per invio e spunta. L'etichetta è l'eccezione voluta: angoli retti, bordo inchiostro da 2,5px, come il riquadro di una confezione. Icone SVG a tratto di 2px con estremi arrotondati su griglia 20px, colore del testo (currentColor).
+Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opzioni e livelli), 12px (voci, tabelle), 16px (menu), 20px (scheda del campo), cerchio pieno per invio, spunta e pulsante pannello, pillola (999px) per modello, "+" e selettore tema. Il fumetto dell'utente ha l'angolo in basso a destra chiuso (18px 18px 6px 18px). Bordi sottili da 1px in filetto; nessun clip decorativo.
 
 ## Components
 
 ### Buttons
-- **Invio:** cerchio 44px pomodoro con freccia carta (#ffffff su #b83c26, circa 5,7:1). Disattivato: fondo filetto tenue e freccia inchiostro tenue, mai opacità.
-- **Nuova conversazione:** su oliva, fondo Su-oliva con testo oliva, 6px, 44px, 700; hover diventa carta.
-- **Menu (telefono):** 44px, oliva con hover oliva chiaro.
-- **Focus:** contorno 2px inchiostro con 2px di distanza; sull'oliva il contorno è Su-oliva; nei menu bianchi dentro la barra torna inchiostro.
+- **Invio:** cerchio prugna con freccia chiara (di notte mango con freccia scura), 38px visibili dentro 44px (padding 3px e `background-clip: content-box`). Disabilitato: fondo filetto, freccia tenue, senza opacity.
+- **Nuova conversazione ("+"):** pillola prugna al 10%, la scritta compare dopo 1.5s di mouse sopra (subito col focus da tastiera).
+- **Pulsante pannello / menu:** 44px, tondo, nessun fondo.
+- **Focus:** contorno di 2px nel colore del testo, offset 2px, su ogni controllo; sulla barra nel colore del testo della barra.
 
-### Chips (pillole dei selettori)
-- **Style:** carta, bordo 1,5px inchiostro, estremi tondi, 44px; modello e ragionamento sono gemelli, con freccia SVG. "Ragionamento" in tenue, il valore in inchiostro.
-- **State:** spenta = testo e bordo inchiostro tenue, cursore non consentito, senza opacità.
+### Chips (pillola del modello e livelli)
+- **Pillola:** superficie piena, bordo filetto forte, 44px, "Gemma 4" con livello ("· media") in tenue.
+- **Livelli** (4: off, bassa, media, alta): quattro bottoni da 44px; il livello scelto prende la selezione (mango/giallo) con testo scuro.
 
 ### Cards / Containers
-- **Messaggio utente:** carta, bordo 1,5px filetto tenue, raggio 16px con angolo in basso a destra a 4px, allineato a destra, al massimo 75%.
-- **Risposta dell'assistente:** nessun contenitore, testo sulla farina.
-- **Tabelle:** carta, intestazione 900 con filetto inchiostro da 3px, righe con filetto tenue.
+- **Campo messaggio:** scheda traslucida da 20px con testo sopra e riga con modello e invio sotto; l'anello di focus sta sulla scheda intera (`:has(textarea:focus)`).
+- **Tabelle:** superficie piena, angoli 12px, filetti sottili, scorrimento orizzontale.
+- **Messaggio assistente:** nessun fumetto, testo sul fondo. **Messaggio utente:** fumetto prugna, al massimo 75%.
 
 ### Inputs / Fields
-- **Campo messaggio:** scheda carta con bordo 2px inchiostro e raggio 16px, ancorata in basso nella colonna di lettura; textarea senza bordo.
-- **Focus:** l'anello sta sull'intera scheda (focus-within), non sul textarea.
-- **Errore:** riquadro carta con bordo 1px e testo pomodoro; banner globale con "×" da 44px su telefono.
+- **Style:** textarea trasparente dentro la scheda; segnaposto in testo tenue (opacity 1, per Firefox).
+- **Error:** riquadro con bordo e testo `--errore` su superficie piena; avvisi non-errore restano in tenue.
 
 ### Navigation
-- Barra oliva con titoli dei giorni in maiuscoletto. Voce di conversazione: 44px minimo, hover farina al 12%, aperta oliva chiaro in grassetto con barra interna di 3px. Menu a tre puntini con carta e bordo tenue. Sul telefono diventa pannello a scomparsa.
+- **Barra:** petalo (notte prugna profonda), testo prugna. Voci da 15px in gruppi per giorno; la voce aperta prende la selezione a pieno colore; il menu della voce compare al passaggio (sempre visibile sui dispositivi senza hover). In basso sole e luna affiancati (impilati nella barra ridotta) per il tema.
+- **Testata:** 64px traslucida con il titolo in Garamond.
 
-### Etichetta della risposta (elemento firma)
-Il pannello sotto la risposta: carta bianca, bordo inchiostro 2,5px, titolo a 900 sotto un filetto da 9px, righe principali a 900 con filetto da 4px (Strumenti usati, Fonti, Modello), righe figlie con filetto da 1px e rientro 14px (singole fonti, Ragionamento, velocità, durata), valori a destra con numeri tabulari. Compare solo se esistono dati. Rango dato da peso e spessore del filetto; nessun colore (né oliva né Nutri-Score). Non si ammorbidisce: niente raggi, ombre o fondi colorati.
+### Benvenuto con capolettera (signature)
+La frase "Benvenuto, accomodati a tavola." in IM Fell English, centrata a circa 18vh dall'alto, con la B in IM Fell French Canon a 2.6em, attaccata alla parola, in prugna (giallo di notte). Compare solo a conversazione vuota.
 
-### Lista dei passaggi
-Riga riassuntiva in tenue a 700; elenco vivo sotto. In corso = rotellina con bordo pomodoro, fatto = spunta in cerchio oliva 20px, errore = croce e testo pomodoro, atteso = cerchio tenue. Il passaggio appena concluso resta evidenziato 1,2s con oliva al 18% che sfuma, solo mentre si genera. Il dettaglio JSON usa monospazio su carta; il ragionamento è prosa tenue.
+### Dettagli e passaggi
+Sotto la risposta, una riga tenue con filetto sopra (fonti, modello, tempi). Durante l'attesa, un elenco di passaggi con spunta tonda a colore di selezione; il passaggio appena concluso lampeggia con un velo di selezione che svanisce in 1.2s. Il dettaglio tecnico si apre sotto il nome del passaggio, rientrato di 26px.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usare il pomodoro (#b83c26) solo per invio attivo, passaggio in corso ed errori.
-- **Do** riservare i colori Nutri-Score ai dati nutrizionali.
-- **Do** esprimere il rango con peso (400, 500, 700, 900) e spessore del filetto (9, 4, 1px).
-- **Do** mantenere l'Etichetta della risposta su carta bianca con filetti inchiostro e numeri tabulari.
-- **Do** dare ai controlli 44px minimi e al focus un contorno 2px inchiostro (Su-oliva sull'oliva).
-- **Do** segnalare gli stati disattivati con colore tenue esplicito, mai con opacity.
-- **Do** autoospitare i caratteri e rispettare `prefers-reduced-motion`.
+- **Do** definire ogni colore come token in `:root` e ridefinirlo in `[data-tema="scuro"]`.
+- **Do** usare mango (giallo di notte) solo per la selezione e prugna (mango di notte) solo per l'accento.
+- **Do** tenere ogni bersaglio di tocco a 44px e ogni bordo di controllo almeno a 3:1.
+- **Do** dare fondo pieno a ciò che galleggia sopra il vetro e superficie piena a testata e campo con `prefers-reduced-transparency`.
+- **Do** spegnere animazioni e transizioni con `prefers-reduced-motion`.
+- **Do** scrivere in ogni sezione di `stili.css` prima la regola base e poi la `@media` del telefono.
 
 ### Don't:
-- **Don't** usare il verde o il rosso come decorazione; "fatto" è oliva.
-- **Don't** aggiungere un secondo carattere; il monospazio vale solo per il JSON.
-- **Don't** mettere un fumetto o una scheda attorno alla risposta dell'assistente.
-- **Don't** ammorbidire l'Etichetta (raggi, ombre, fondi colorati, filetti più sottili).
-- **Don't** usare ombre sul contenuto; sono solo per i menu che galleggiano.
-- **Don't** affidare un significato al solo colore: serve una forma (rotellina, spunta, croce).
-- **Don't** fare la chat AI grigia con il pulsante blu, né l'app fitness al neon.
+- **Don't** usare il rosso per altro che errori, né i colori Nutri-Score per decorare.
+- **Don't** mettere un fondo mango pieno al messaggio utente di notte: si usa la prugna chiara.
+- **Don't** usare Garamond o Fell nel corpo della chat, né Archivo nel benvenuto.
+- **Don't** annidare un `backdrop-filter` dentro un altro: non sfoca ciò che sta fuori dal genitore.
+- **Don't** salvare la preferenza del tema finché l'utente non sceglie: l'impostazione predefinita segue il sistema.
+- **Don't** tornare a oliva, farina, pomodoro o al pannello a etichetta della direzione "L'etichetta": è superata.
+- **Don't** produrre una chat grigia da clone AI né un'app fitness al neon.

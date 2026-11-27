@@ -1,420 +1,142 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T16:59:27.043381+00:00",
-  "title": "Design System: Assistente per la spesa e l'alimentazione",
+  "generatedAt": "2026-11-27T12:00:00Z",
+  "title": "Design System: Assistente culinario",
   "extensions": {
     "colorMeta": {
-      "inchiostro": {
-        "role": "neutral",
-        "displayName": "Inchiostro",
-        "canonical": "#1d1b16",
-        "tonalRamp": [
-          "#0a0908",
-          "#100f0c",
-          "#161410",
-          "#1d1b16",
-          "#615f5c",
-          "#8e8d8a",
-          "#bbbbb9",
-          "#dddddc"
-        ]
-      },
-      "inchiostro-tenue": {
-        "role": "neutral",
-        "displayName": "Inchiostro tenue",
-        "canonical": "#4a463d",
-        "tonalRamp": [
-          "#1a1815",
-          "#292622",
-          "#38342e",
-          "#4a463d",
-          "#807e77",
-          "#a4a29e",
-          "#c9c8c5",
-          "#e4e3e2"
-        ]
-      },
-      "farina": {
-        "role": "neutral",
-        "displayName": "Farina",
-        "canonical": "#f2efe8",
-        "tonalRamp": [
-          "#555451",
-          "#858380",
-          "#b6b3ae",
-          "#f2efe8",
-          "#f6f4ef",
-          "#f8f7f4",
-          "#fbfaf8",
-          "#fdfdfc"
-        ]
-      },
-      "carta": {
-        "role": "neutral",
-        "displayName": "Carta",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "#595959",
-          "#8c8c8c",
-          "#bfbfbf",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff"
-        ]
-      },
-      "filetto-tenue": {
-        "role": "neutral",
-        "displayName": "Filetto tenue",
-        "canonical": "#ddd8cc",
-        "tonalRamp": [
-          "#4d4c47",
-          "#7a7770",
-          "#a6a299",
-          "#ddd8cc",
-          "#e7e4db",
-          "#eeece6",
-          "#f5f3f0",
-          "#faf9f7"
-        ]
-      },
-      "oliva": {
-        "role": "primary",
-        "displayName": "Oliva",
-        "canonical": "#3e4a2f",
-        "tonalRamp": [
-          "#161a10",
-          "#22291a",
-          "#2e3823",
-          "#3e4a2f",
-          "#78806d",
-          "#9ea497",
-          "#c5c9c1",
-          "#e2e4e0"
-        ]
-      },
-      "oliva-chiaro": {
-        "role": "primary",
-        "displayName": "Oliva chiaro",
-        "canonical": "#56633f",
-        "tonalRamp": [
-          "#1e2316",
-          "#2f3623",
-          "#404a2f",
-          "#56633f",
-          "#899279",
-          "#aab19f",
-          "#ccd0c5",
-          "#e6e8e2"
-        ]
-      },
-      "su-oliva": {
-        "role": "neutral",
-        "displayName": "Su-oliva",
-        "canonical": "#f4f1e8",
-        "tonalRamp": [
-          "#555451",
-          "#868580",
-          "#b7b5ae",
-          "#f4f1e8",
-          "#f7f5ef",
-          "#faf8f4",
-          "#fcfbf8",
-          "#fdfdfc"
-        ]
-      },
-      "pomodoro": {
-        "role": "secondary",
-        "displayName": "Pomodoro",
-        "canonical": "#b83c26",
-        "tonalRamp": [
-          "#40150d",
-          "#652115",
-          "#8a2d1c",
-          "#b83c26",
-          "#cd7667",
-          "#dc9e92",
-          "#eac4be",
-          "#f4e2de"
-        ]
-      },
-      "nutri-a": {
-        "role": "tertiary",
-        "displayName": "Nutri-Score A",
-        "canonical": "#038141",
-        "tonalRamp": [
-          "#012d17",
-          "#024724",
-          "#026131",
-          "#038141",
-          "#4fa77a",
-          "#81c0a0",
-          "#b3d9c6",
-          "#d9ece2"
-        ]
-      },
-      "nutri-b": {
-        "role": "tertiary",
-        "displayName": "Nutri-Score B",
-        "canonical": "#85bb2f",
-        "tonalRamp": [
-          "#2f4110",
-          "#49671a",
-          "#648c23",
-          "#85bb2f",
-          "#aacf6d",
-          "#c2dd97",
-          "#daebc1",
-          "#edf5e0"
-        ]
-      },
-      "nutri-c": {
-        "role": "tertiary",
-        "displayName": "Nutri-Score C",
-        "canonical": "#fecb02",
-        "tonalRamp": [
-          "#594701",
-          "#8c7001",
-          "#be9802",
-          "#fecb02",
-          "#fedb4e",
-          "#fee580",
-          "#ffefb3",
-          "#fff7d9"
-        ]
-      },
-      "nutri-d": {
-        "role": "tertiary",
-        "displayName": "Nutri-Score D",
-        "canonical": "#ee8100",
-        "tonalRamp": [
-          "#532d00",
-          "#834700",
-          "#b26100",
-          "#ee8100",
-          "#f3a74c",
-          "#f6c080",
-          "#fad9b2",
-          "#fcecd9"
-        ]
-      },
-      "nutri-e": {
-        "role": "tertiary",
-        "displayName": "Nutri-Score E",
-        "canonical": "#e63e11",
-        "tonalRamp": [
-          "#501606",
-          "#7e2209",
-          "#ac2e0d",
-          "#e63e11",
-          "#ee7858",
-          "#f29e88",
-          "#f8c5b8",
-          "#fbe2db"
-        ]
-      }
+      "prugna": { "role": "primary", "displayName": "Prugna", "canonical": "#4a1d3f", "tonalRamp": ["#1a0a16", "#2e1229", "#4a1d3f", "#6b2c5a", "#8f5a80", "#b58aa8", "#e2c6da", "#f4e6ed"] },
+      "mango": { "role": "primary", "displayName": "Mango", "canonical": "#f29f3d", "tonalRamp": ["#5c3305", "#8a4f0b", "#b8691a", "#d98428", "#f29f3d", "#f7b96a", "#fbd6a2", "#fdeed9"] },
+      "giallo": { "role": "primary", "displayName": "Giallo", "canonical": "#f6c744", "tonalRamp": ["#5a4505", "#876907", "#b08a10", "#d4a82a", "#f6c744", "#f9d874", "#fce8aa", "#fef5d9"] },
+      "fondo-chiaro": { "role": "neutral", "displayName": "Fondo caldo", "canonical": "#fbf7f2", "tonalRamp": ["#2a1b26", "#4d3d48", "#6a5662", "#948390", "#bfb1b9", "#ddd2d5", "#f0e9e6", "#fbf7f2"] },
+      "fondo-notte": { "role": "neutral", "displayName": "Fondo notte", "canonical": "#1c1726", "tonalRamp": ["#1c1726", "#2b2238", "#3d3350", "#574b6b", "#7d7290", "#a89eb8", "#c2b2be", "#f6eff3"] },
+      "errore-chiaro": { "role": "semantic", "displayName": "Errore", "canonical": "#c62d3b", "tonalRamp": ["#4a0e14", "#7a1822", "#a3222e", "#c62d3b", "#e0626d", "#f2737f", "#f8b0b6", "#fce4e6"] }
     },
     "typographyMeta": {
-      "titolo-marchio": {
-        "displayName": "Titolo marchio",
-        "purpose": "Nome del prodotto nella barra."
-      },
-      "titolo-etichetta": {
-        "displayName": "Titolo etichetta",
-        "purpose": "Titolo dell'Etichetta della risposta, peso 900."
-      },
-      "titolo-conversazione": {
-        "displayName": "Titolo conversazione",
-        "purpose": "Intestazione, una riga."
-      },
-      "risposta": {
-        "displayName": "Risposta",
-        "purpose": "Testo dell'assistente sulla farina."
-      },
-      "corpo": {
-        "displayName": "Corpo",
-        "purpose": "Base della pagina e messaggio utente."
-      },
-      "etichetta-riga": {
-        "displayName": "Riga di etichetta",
-        "purpose": "Valori e fonti, numeri tabulari."
-      },
-      "controllo": {
-        "displayName": "Controllo",
-        "purpose": "Pillole dei selettori."
-      },
-      "titolo-giorno": {
-        "displayName": "Titolo giorno",
-        "purpose": "Gruppi per giorno nella barra, maiuscoletto."
-      }
+      "benvenuto": { "displayName": "Benvenuto", "purpose": "Frase di accoglienza a conversazione vuota, IM Fell English." },
+      "capolettera": { "displayName": "Capolettera", "purpose": "Solo la B del benvenuto, IM Fell French Canon a 2.6em." },
+      "titolo": { "displayName": "Titolo", "purpose": "Titolo della conversazione nella testata, EB Garamond." },
+      "marchio": { "displayName": "Marchio", "purpose": "Nome dell'app nella barra, EB Garamond." },
+      "corpo": { "displayName": "Corpo", "purpose": "Interfaccia e chat, Archivo." },
+      "risposta": { "displayName": "Risposta", "purpose": "Testo della risposta dell'assistente." },
+      "voce": { "displayName": "Voce", "purpose": "Conversazioni nella barra." },
+      "dettagli": { "displayName": "Dettagli", "purpose": "Riga sommessa sotto la risposta." },
+      "etichetta": { "displayName": "Etichetta", "purpose": "Intestazioni maiuscole dei gruppi." }
     },
     "shadows": [
-      {
-        "name": "menu-galleggiante",
-        "value": "0 6px 16px rgba(29, 27, 22, 0.16)",
-        "purpose": "Elenco dei modelli."
-      },
-      {
-        "name": "menu-voce",
-        "value": "0 4px 12px rgba(29, 27, 22, 0.18)",
-        "purpose": "Azioni di rinomina ed elimina."
-      },
-      {
-        "name": "voce-aperta",
-        "value": "inset 3px 0 0 #f4f1e8",
-        "purpose": "Barra interna sulla conversazione aperta."
-      }
+      { "name": "scheda-appoggiata", "value": "0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent)", "purpose": "Campo messaggio posato sopra la chat." },
+      { "name": "menu-sollevato", "value": "0 16px 40px var(--ombra)", "purpose": "Menu del modello." },
+      { "name": "menu-piccolo", "value": "0 4px 12px var(--ombra)", "purpose": "Menu della voce di conversazione." }
     ],
     "motion": [
-      {
-        "name": "pannello-barra",
-        "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Scivolata del pannello laterale su telefono."
-      },
-      {
-        "name": "appena-concluso",
-        "value": "1.2s ease-out",
-        "purpose": "Evidenza oliva al 18% sul passaggio appena concluso, solo durante la generazione."
-      },
-      {
-        "name": "rotellina",
-        "value": "0.8s linear infinite",
-        "purpose": "Passaggio in corso; con prefers-reduced-motion diventa un pallino pieno."
-      }
+      { "name": "cassetto", "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Barra a scomparsa su telefono." },
+      { "name": "barra-ridotta", "value": "0.25s ease", "purpose": "Larghezza della barra su desktop." },
+      { "name": "cambio-tema", "value": "0.3s", "purpose": "Fondo e testo al cambio tema." },
+      { "name": "appena-concluso", "value": "1.2s ease-out", "purpose": "Velo di selezione sul passaggio concluso." }
     ],
     "breakpoints": [
-      {
-        "name": "telefono",
-        "value": "900px"
-      }
+      { "name": "telefono", "value": "900px" }
     ]
   },
   "components": [
     {
       "name": "Pulsante di invio",
       "kind": "button",
-      "refersTo": "pulsante-invio",
-      "description": "Cerchio pomodoro 44px: unica azione di invio.",
-      "html": "<button class=\"ds-invio\" aria-label=\"Invia\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5\"/></svg></button>",
-      "css": ".ds-invio{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:var(--pomodoro,#b83c26);color:var(--carta,#fff);border:0;border-radius:50%;cursor:pointer}.ds-invio:focus-visible{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}"
+      "refersTo": "pulsante-invia",
+      "description": "Cerchio prugna (mango di notte) da 38px dentro un bersaglio di 44px.",
+      "html": "<button class=\"ds-invia\" aria-label=\"Invia\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button>",
+      "css": ".ds-invia { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 3px; background: var(--accento); background-clip: content-box; color: var(--su-accento); border: 0; border-radius: 50%; cursor: pointer; } .ds-invia:focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }"
     },
     {
-      "name": "Nuova conversazione",
-      "kind": "button",
-      "refersTo": "pulsante-nuova",
-      "description": "Pulsante chiaro sulla barra oliva.",
-      "html": "<div class=\"ds-barra\"><button class=\"ds-nuova\">Nuova conversazione</button></div>",
-      "css": ".ds-barra{background:var(--oliva,#3e4a2f);padding:12px}.ds-nuova{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px;background:var(--su-oliva,#f4f1e8);color:var(--oliva,#3e4a2f);border:0;border-radius:6px;cursor:pointer;font-size:1rem;font-weight:700;font-family:Archivo,system-ui,sans-serif;}.ds-nuova:hover{background:var(--carta,#fff)}.ds-nuova:focus-visible{outline:2px solid var(--su-oliva,#f4f1e8);outline-offset:2px}"
-    },
-    {
-      "name": "Pillola del selettore",
+      "name": "Pillola del modello",
       "kind": "chip",
-      "refersTo": "pillola",
-      "description": "Selettore di modello o ragionamento.",
-      "html": "<button class=\"ds-pillola\">unsloth/qwen3.8-27b</button>",
-      "css": ".ds-pillola{display:inline-flex;align-items:center;min-height:44px;padding:0 12px 0 16px;background:var(--carta,#fff);color:var(--inchiostro,#1d1b16);border:1.5px solid var(--inchiostro,#1d1b16);border-radius:999px;font-size:.9rem;font-weight:500;cursor:pointer;font-family:Archivo,system-ui,sans-serif;}.ds-pillola:focus-visible{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}"
+      "refersTo": "pillola-modello",
+      "description": "Apre il menu di modello e livello di pensiero, accanto a invio.",
+      "html": "<button class=\"ds-pillola\">Gemma 4 <span class=\"ds-liv\">· media</span></button>",
+      "css": ".ds-pillola { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; } .ds-liv { color: var(--testo-tenue); } .ds-pillola:focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }"
     },
     {
-      "name": "Campo messaggio",
-      "kind": "input",
-      "refersTo": "campo-messaggio",
-      "description": "Scheda bianca con bordo inchiostro e invio a destra.",
-      "html": "<div class=\"ds-campo\"><textarea rows=\"1\" placeholder=\"Chiedi qualcosa sulla spesa\"></textarea><button aria-label=\"Invia\"></button></div>",
-      "css": ".ds-campo{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;background:var(--carta,#fff);border:2px solid var(--inchiostro,#1d1b16);border-radius:16px}.ds-campo:focus-within{outline:2px solid var(--inchiostro,#1d1b16);outline-offset:2px}.ds-campo textarea{flex:1;min-width:0;padding:8px 0;border:0;background:transparent;color:var(--inchiostro,#1d1b16);resize:none;font-size:17px;font-family:Archivo,system-ui,sans-serif;}.ds-campo textarea:focus-visible{outline:none}.ds-campo button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--pomodoro,#b83c26)}"
-    },
-    {
-      "name": "Voce di conversazione aperta",
-      "kind": "nav",
-      "refersTo": "voce-aperta",
-      "description": "Voce corrente nella barra: oliva chiaro, grassetto e barra interna di 3px.",
-      "html": "<div class=\"ds-barra\"><div class=\"ds-voce\">Cereali per la colazione<small>unsloth/qwen3.8-27b</small></div></div>",
-      "css": ".ds-barra{background:var(--oliva,#3e4a2f);padding:12px;color:var(--su-oliva,#f4f1e8)}.ds-voce{display:flex;flex-direction:column;padding:8px;min-height:44px;border-radius:6px;background:var(--oliva-chiaro,#56633f);font-weight:700;box-shadow:inset 3px 0 0 var(--su-oliva,#f4f1e8);font-family:Archivo,system-ui,sans-serif;}.ds-voce small{font-weight:400;font-size:.85rem}"
+      "name": "Livello scelto",
+      "kind": "chip",
+      "refersTo": "livello-scelto",
+      "description": "Uno dei quattro livelli di pensiero; quello attivo prende la selezione.",
+      "html": "<button class=\"ds-livello\" aria-pressed=\"true\">media</button>",
+      "css": ".ds-livello { min-height: 44px; padding: 0 16px; background: var(--selezione); color: var(--su-selezione); border: 1px solid var(--selezione); border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; } .ds-livello:focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }"
     },
     {
       "name": "Messaggio utente",
       "kind": "card",
       "refersTo": "messaggio-utente",
-      "description": "Scheda bianca a destra, angolo in basso a destra chiuso.",
+      "description": "Fumetto prugna con l'angolo in basso a destra chiuso.",
       "html": "<div class=\"ds-utente\">Questo yogurt contiene lattosio?</div>",
-      "css": ".ds-utente{max-width:75%;margin-left:auto;padding:14px 18px;background:var(--carta,#fff);border:1.5px solid var(--filetto-tenue,#ddd8cc);border-radius:16px 16px 4px 16px;line-height:1.5;color:var(--inchiostro,#1d1b16);font-size:17px;font-family:Archivo,system-ui,sans-serif;}"
+      "css": ".ds-utente { max-width: 320px; background: var(--accento-utente); color: var(--su-utente); border-radius: 18px 18px 6px 18px; padding: 14px 18px; line-height: 1.5; }"
     },
     {
-      "name": "Etichetta della risposta",
+      "name": "Voce di conversazione",
+      "kind": "nav",
+      "refersTo": "voce-aperta",
+      "description": "Riga della barra; quella aperta prende la selezione a pieno colore.",
+      "html": "<div class=\"ds-voce ds-voce-aperta\"><span>Yogurt senza lattosio<small>oggi</small></span></div>",
+      "css": ".ds-voce { display: flex; flex-direction: column; min-height: 44px; padding: 8px; border-radius: 12px; font-size: 15px; line-height: 1.3; color: var(--su-barra); } .ds-voce small { font-size: 12.5px; margin-top: 2px; } .ds-voce:hover { background: color-mix(in srgb, var(--su-barra) 10%, transparent); } .ds-voce-aperta, .ds-voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }"
+    },
+    {
+      "name": "Campo messaggio",
+      "kind": "input",
+      "refersTo": "pillola-modello",
+      "description": "Scheda traslucida da 20px con il testo sopra e gli strumenti sotto.",
+      "html": "<div class=\"ds-campo\"><textarea rows=\"1\" placeholder=\"Scrivi un messaggio\"></textarea></div>",
+      "css": ".ds-campo { display: flex; flex-direction: column; padding: 10px 10px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; box-shadow: 0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent); } .ds-campo textarea { font: inherit; padding: 6px 0; border: 0; background: transparent; color: var(--testo); resize: none; outline: none; } .ds-campo:has(textarea:focus) { outline: 2px solid var(--testo); outline-offset: 2px; }"
+    },
+    {
+      "name": "Benvenuto con capolettera",
       "kind": "custom",
-      "refersTo": "etichetta-risposta",
-      "description": "Elemento firma: fonti, strumenti, modello e tempi su carta e inchiostro.",
-      "html": "<section class=\"ds-etichetta\"><h3>Etichetta della risposta</h3><div class=\"r p\"><span>Strumenti usati</span><span>2</span></div><div class=\"r p\"><span>Fonti</span><span>1</span></div><div class=\"r f\"><span>Linee guida CREA 2018, p. 14</span><a href=\"#\">link</a></div><div class=\"r p\"><span>Modello</span><span>qwen3.8-27b</span></div><div class=\"r f\"><span>Primo token · velocità</span><span>1,2 s · 12,9 token/s</span></div><div class=\"r f\"><span>Durata</span><span>5,7 s</span></div></section>",
-      "css": ".ds-etichetta{background:var(--carta,#fff);border:2.5px solid var(--inchiostro,#1d1b16);padding:12px 16px 10px;font-size:15px;max-width:460px;font-variant-numeric:tabular-nums;color:var(--inchiostro,#1d1b16);font-family:Archivo,system-ui,sans-serif;}.ds-etichetta h3{margin:0;padding-bottom:6px;border-bottom:9px solid var(--inchiostro,#1d1b16);font-size:22px;font-weight:900;letter-spacing:-.01em;line-height:1.1}.ds-etichetta .r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--inchiostro,#1d1b16)}.ds-etichetta .p{font-weight:900;border-bottom-width:4px}.ds-etichetta .f{padding-left:14px}.ds-etichetta .r:last-child{border-bottom:0}.ds-etichetta a{color:inherit}"
+      "refersTo": "benvenuto",
+      "description": "Frase in IM Fell English con la B in French Canon.",
+      "html": "<p class=\"ds-benvenuto\"><span class=\"ds-iniziale\">B</span>envenuto, accomodati a tavola.</p>",
+      "css": ".ds-benvenuto { margin: 0; text-align: center; font-family: 'IM Fell English', serif; font-weight: 400; font-size: clamp(28px, 7vw, 44px); line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; } .ds-iniziale { font-family: 'IM Fell French Canon', serif; font-size: 2.6em; line-height: 0; vertical-align: -0.12em; color: var(--accento); }"
     },
     {
-      "name": "Riquadro di errore",
+      "name": "Riquadro errore",
       "kind": "card",
       "refersTo": "riquadro-errore",
-      "description": "Errore nella conversazione: testo e bordo pomodoro su carta.",
-      "html": "<p class=\"ds-errore\">Il modello non risponde. Riprova.</p>",
-      "css": ".ds-errore{margin:0;padding:10px 14px;color:var(--pomodoro,#b83c26);background:var(--carta,#fff);border:1px solid var(--pomodoro,#b83c26);border-radius:6px;font-size:17px;font-family:Archivo,system-ui,sans-serif;}"
+      "description": "Il solo posto dove compare il rosso.",
+      "html": "<p class=\"ds-errore\">Il modello non risponde.</p>",
+      "css": ".ds-errore { margin: 0; color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 10px 14px; border-radius: 6px; }"
     }
   ],
   "narrative": {
-    "northStar": "L'etichetta",
-    "overview": "Ogni risposta esce con la propria etichetta, come una confezione: cosa contiene, da dove viene, quanto è costata. Il sistema è carta e inchiostro: barra oliva con testo farina, fondo farina, superfici bianche e inchiostro quasi nero per testo, filetti e bordi. La gerarchia si fa con peso e spessore dei filetti, non con la taglia.\n\nDensità calma per telefono, portatile e proiettore. La risposta dell'assistente sta sulla farina senza fumetto. Il colore ha un lavoro per volta: oliva marchio, pomodoro attenzione, Nutri-Score solo dati nutrizionali.",
+    "northStar": "La tavola di casa",
+    "overview": "Una tavola di cucina calda, a pranzo e a cena: i colori del cibo (prugna, mango, giallo) su una chat tranquilla, con un solo ghirigoro d'altri tempi, la B in IM Fell French Canon che accoglie ogni nuova conversazione. Il sistema rifiuta il clone grigio delle chat AI e l'app fitness al neon. Il mondo è stato fissato dal proprietario il 2026-11-27 con una bozza cliccabile approvata e sostituisce la direzione precedente \"L'etichetta\".",
     "keyCharacteristics": [
-      "Un solo carattere, Archivo (autoospitato), con il peso nero 900 per i titoli di rango.",
-      "Numeri tabulari su etichetta e tabelle.",
-      "Superfici piatte: niente ombre sul contenuto, bordi inchiostro dove serve struttura.",
-      "Bersagli tattili di almeno 44px, contrasto AA verificato su ogni coppia.",
-      "Il pomodoro compare al massimo in tre ruoli, mai come decorazione."
+      "Due temi equivalenti, stessi nomi di token ridefiniti in [data-tema=\"scuro\"]; nessuna regola sa quale tema è attivo.",
+      "Un compito per colore: selezione mango (giallo di notte), accento prugna (mango di notte), rosso solo errori, Nutri-Score solo dati nutrizionali.",
+      "Tre macchie di colore sfocate dietro a tutto; testata e campo traslucidi con sfocatura.",
+      "Tre voci tipografiche: Archivo per interfaccia e chat, EB Garamond per marchio e titolo, IM Fell per il benvenuto.",
+      "Bersagli di tocco da 44px ovunque; contrasto AA verificato in entrambi i temi."
     ],
     "rules": [
-      {
-        "name": "The One Job Rule",
-        "body": "Il pomodoro ha tre lavori: invio, passaggio in corso, errore. Nessun altro uso, nemmeno per enfasi o hover. Lo stato disattivato dell'invio non usa il pomodoro.",
-        "section": "colors"
-      },
-      {
-        "name": "The Nutrition Only Rule",
-        "body": "I colori Nutri-Score non compaiono mai fuori dai dati nutrizionali; lo stato \"fatto\" è oliva, non verde.",
-        "section": "colors"
-      },
-      {
-        "name": "The Shape Beside Colour Rule",
-        "body": "In corso, fatto ed errore si distinguono per forma (rotellina, spunta in cerchio, croce), mai solo per colore.",
-        "section": "colors"
-      },
-      {
-        "name": "The Weight Not Size Rule",
-        "body": "Il rango si esprime con peso e spessore del filetto. Non si aggiungono taglie per distinguere i livelli.",
-        "section": "typography"
-      },
-      {
-        "name": "The Tabular Rule",
-        "body": "Etichetta, tabelle e durate usano numeri tabulari; \"5,7 s\" non si spezza mai tra numero e unità.",
-        "section": "typography"
-      },
-      {
-        "name": "The Flat Content Rule",
-        "body": "Messaggi, etichetta, tabelle e campo non hanno ombre. L'ombra è riservata ai menu che galleggiano.",
-        "section": "elevation"
-      }
+      { "name": "The One Job Rule", "body": "Ogni colore ha un solo compito: selezione = mango/giallo, accento = prugna/mango, errore = rosso, nutrizione = Nutri-Score. Un colore non cambia mestiere per far comodo a un componente.", "section": "colors" },
+      { "name": "The Two Themes Rule", "body": "Ogni colore nuovo nasce come token in :root e viene ridefinito in [data-tema=\"scuro\"]; nessun colore letterale nelle regole. La preferenza si salva solo quando l'utente sceglie, altrimenti si segue il sistema.", "section": "colors" },
+      { "name": "The Blobs Are Quiet Rule", "body": "Le macchie restano tenui perché il testo sta direttamente sopra e deve restare AA.", "section": "colors" },
+      { "name": "The Three Voices Rule", "body": "Archivo parla, Garamond nomina, Fell accoglie. Le serif non entrano nel corpo della chat, né Archivo nel benvenuto.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Tabelle e dettagli usano font-variant-numeric: tabular-nums: i numeri nutrizionali si leggono in colonna.", "section": "typography" },
+      { "name": "The Solid Where It Floats Rule", "body": "Ciò che galleggia sopra altro vetro (menu) ha fondo pieno; la sfocatura sta solo su testata e campo, e si spegne con la trasparenza ridotta.", "section": "elevation" }
     ],
     "dos": [
-      "Do usare il pomodoro (#b83c26) solo per invio attivo, passaggio in corso ed errori.",
-      "Do riservare i colori Nutri-Score ai dati nutrizionali.",
-      "Do esprimere il rango con peso (400, 500, 700, 900) e spessore del filetto (9, 4, 1px).",
-      "Do mantenere l'Etichetta della risposta su carta bianca con filetti inchiostro e numeri tabulari.",
-      "Do dare ai controlli 44px minimi e al focus un contorno 2px inchiostro (Su-oliva sull'oliva).",
-      "Do segnalare gli stati disattivati con colore tenue esplicito, mai con opacity.",
-      "Do autoospitare i caratteri e rispettare prefers-reduced-motion."
+      "Do definire ogni colore come token in :root e ridefinirlo in [data-tema=\"scuro\"].",
+      "Do usare mango (giallo di notte) solo per la selezione e prugna (mango di notte) solo per l'accento.",
+      "Do tenere ogni bersaglio di tocco a 44px e ogni bordo di controllo almeno a 3:1.",
+      "Do dare fondo pieno a ciò che galleggia sopra il vetro e superficie piena a testata e campo con prefers-reduced-transparency.",
+      "Do spegnere animazioni e transizioni con prefers-reduced-motion.",
+      "Do scrivere in ogni sezione di stili.css prima la regola base e poi la @media del telefono."
     ],
     "donts": [
-      "Don't usare il verde o il rosso come decorazione; \"fatto\" è oliva.",
-      "Don't aggiungere un secondo carattere; il monospazio vale solo per il JSON.",
-      "Don't mettere un fumetto o una scheda attorno alla risposta dell'assistente.",
-      "Don't ammorbidire l'Etichetta (raggi, ombre, fondi colorati, filetti più sottili).",
-      "Don't usare ombre sul contenuto; sono solo per i menu che galleggiano.",
-      "Don't affidare un significato al solo colore: serve una forma (rotellina, spunta, croce).",
-      "Don't fare la chat AI grigia con il pulsante blu, né l'app fitness al neon."
+      "Don't usare il rosso per altro che errori, né i colori Nutri-Score per decorare.",
+      "Don't mettere un fondo mango pieno al messaggio utente di notte: si usa la prugna chiara.",
+      "Don't usare Garamond o Fell nel corpo della chat, né Archivo nel benvenuto.",
+      "Don't annidare un backdrop-filter dentro un altro: non sfoca ciò che sta fuori dal genitore.",
+      "Don't salvare la preferenza del tema finché l'utente non sceglie: l'impostazione predefinita segue il sistema.",
+      "Don't tornare a oliva, farina, pomodoro o al pannello a etichetta della direzione \"L'etichetta\": è superata.",
+      "Don't produrre una chat grigia da clone AI né un'app fitness al neon."
     ]
   }
 }
