@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Conversazione, ModelloAgente } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
 import { vicinoAlFondo } from "../stato/scorrimento";
+import { Benvenuto } from "./Benvenuto";
 import { CampoMessaggio } from "./CampoMessaggio";
 import { Intestazione } from "./Intestazione";
 import { MessaggioAssistente } from "./MessaggioAssistente";
@@ -62,6 +63,8 @@ export function VistaChat({
     <section className="vista-chat">
       <Intestazione titolo={titolo} />
       <div className="messaggi" onScroll={(e) => (vicinoFondo.current = vicinoAlFondo(e.currentTarget))}>
+        {/* Chat ancora vuota: al posto dei messaggi, il saluto (sparisce al primo messaggio). */}
+        {messaggi.length === 0 && <Benvenuto />}
         {messaggi.map((m, i) =>
           m.ruolo === "utente" ? (
             <MessaggioUtente key={m.id} messaggio={m} />

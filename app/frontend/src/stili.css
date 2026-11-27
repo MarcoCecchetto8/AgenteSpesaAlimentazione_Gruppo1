@@ -229,6 +229,15 @@ input, textarea { caret-color: var(--testo); }
 .messaggio-utente { align-self: flex-end; max-width: 75%; background: var(--accento-utente); color: #fbeff4; border-radius: 18px 18px 6px 18px; padding: 14px 18px; line-height: 1.5; overflow-wrap: anywhere; }
 /* Assistente: nessun fumetto, il testo sta direttamente sul fondo. */
 .messaggio-assistente { align-self: stretch; font-size: 17.5px; }
+/* Benvenuto (spec §8): frase centrata in IM Fell English, un po' sopra il centro. clamp() la
+   rimpicciolisce su telefono (min 28px) fino a 44px su schermo largo; text-wrap: balance
+   spezza le righe in modo equilibrato. */
+.benvenuto { margin: 18vh auto 0; text-align: center; font-family: "IM Fell English", serif; font-weight: 400; font-size: clamp(28px, 7vw, 44px); line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
+/* Capolettera: la B resta dentro la parola, solo più grande (em: scala con la frase), nel corpo
+   French Canon. line-height: 0 evita che ingrandisca la riga. Colore: accento (prugna), giallo di
+   selezione nel tema scuro dove la prugna non si leggerebbe. */
+.iniziale { font-family: "IM Fell French Canon", serif; font-size: 2.6em; line-height: 0; vertical-align: -0.12em; color: var(--accento); margin-right: 0.02em; }
+[data-tema="scuro"] .iniziale { color: var(--selezione); }
 .markdown p { white-space: normal; margin: 8px 0; }
 
 /* Tabelle: superficie piena, intestazione con filetto spesso, righe con filetto tenue.
@@ -350,11 +359,13 @@ input, textarea { caret-color: var(--testo); }
 
 /* ---------- Intestazione ---------- */
 
-/* Barra alta 64px, superficie sfocata con un filetto sotto: solo il titolo (spec §6). */
-.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; background: var(--superficie); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--filetto); margin-bottom: 16px; }
+/* Barra alta 64px, superficie piena con un filetto sotto: solo il titolo (spec §6).
+   Sta FUORI dall'area che scorre (.messaggi), quindi nulla passa sotto di lei: una sfocatura
+   non avrebbe niente da sfocare. Niente backdrop-filter, solo il colore pieno. */
+.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; background: var(--superficie-piena); border-bottom: 1px solid var(--filetto); margin-bottom: 16px; }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
    il "…" del titolo lungo non scatterebbe mai. */
-.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 24px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 26px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 900px) {
   /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di
@@ -432,7 +443,7 @@ input, textarea { caret-color: var(--testo); }
 
 /* Se il sistema chiede meno trasparenze, le superfici diventano piene e senza sfocatura. */
 @media (prefers-reduced-transparency: reduce) {
-  .campo-scheda, .intestazione { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .campo-scheda { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .macchie { display: none; }
 }
 
