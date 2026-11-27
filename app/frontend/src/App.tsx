@@ -35,6 +35,11 @@ export default function App() {
     document.documentElement.dataset.tema = tema;
     salvaPreferenza("tema", tema);
   }, [tema]);
+  // Barra ridotta (solo icone, desktop): preferenza salvata a ogni cambio, come il tema.
+  const [barraRidotta, setBarraRidotta] = useState(() => leggiPreferenza("barra-ridotta") === "1");
+  useEffect(() => {
+    salvaPreferenza("barra-ridotta", barraRidotta ? "1" : "0");
+  }, [barraRidotta]);
   // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
   const [barraAperta, setBarraAperta] = useState(false);
   const pulsanteMenu = useRef<HTMLButtonElement>(null);
@@ -221,7 +226,7 @@ export default function App() {
   }
 
   return (
-    <div className="layout">
+    <div className={barraRidotta ? "layout ridotta" : "layout"}>
       {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
       <div className="macchie" aria-hidden="true">
         <i />
@@ -241,6 +246,8 @@ export default function App() {
         }}
         suRinomina={rinomina}
         suElimina={(id) => void elimina(id)}
+        ridotta={barraRidotta}
+        suRiduci={() => setBarraRidotta(!barraRidotta)}
         tema={tema}
         suCambiaTema={setTema}
       />

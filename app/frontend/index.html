@@ -6,6 +6,20 @@
          (in stili.css) restituisce l'altezza vera della barra dei gesti invece di 0. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Assistente culinario</title>
+    <!-- Il tema va messo PRIMA del primo disegno: se lo facesse React in un effetto, per un istante
+         si vedrebbe il tema sbagliato (lampo bianco in tema scuro). Stessa regola di
+         temaIniziale() in src/stato/preferenze.ts: scelta salvata, altrimenti il sistema.
+         try/catch perché localStorage può essere bloccato. -->
+    <script>
+      (function () {
+        var tema = null;
+        try { tema = localStorage.getItem("tema"); } catch (e) {}
+        if (tema !== "chiaro" && tema !== "scuro") {
+          tema = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro";
+        }
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
   </head>
   <body>
     <div id="radice"></div>

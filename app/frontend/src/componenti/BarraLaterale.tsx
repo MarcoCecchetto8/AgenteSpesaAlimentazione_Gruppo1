@@ -17,6 +17,8 @@ interface Props {
   suApri: (id: string) => void;
   suRinomina: (id: string, titolo: string) => Promise<void>;
   suElimina: (id: string) => void;
+  ridotta: boolean; // preferenza desktop: solo icone, 72px. Su telefono non conta (vedi `compatta`)
+  suRiduci: () => void; // alterna espansa/ridotta
   tema: Tema;
   suCambiaTema: (t: Tema) => void;
 }
@@ -24,7 +26,7 @@ interface Props {
 // Colonna di sinistra (UI-01, UI-02): non ha stato proprio sulla lista,
 // mostra solo ciò che gli passa App. Su telefono diventa un pannello a scomparsa (UI-E02).
 export function BarraLaterale({
-  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, tema, suCambiaTema,
+  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, ridotta, suRiduci, tema, suCambiaTema,
 }: Props) {
   // Esc chiude il pannello, ma l'ascolto esiste solo mentre è aperto:
   // il cleanup toglie il listener alla chiusura, così non resta attaccato alla finestra.
@@ -44,6 +46,10 @@ export function BarraLaterale({
     if (aperta) nuovaRef.current?.focus();
   }, [aperta]);
 
+  // Disposizione effettiva: il pannello a scomparsa del telefono (aperta) è sempre espanso,
+  // qualunque sia la preferenza salvata. Su desktop `aperta` è sempre falso.
+  const compatta = ridotta && !aperta;
+
   const gruppi = raggruppaPerGiorno(conversazioni, new Date());
 
   // Nome leggibile del modello, come nella pillola. Ripiego sull'id se l'elenco non c'è
@@ -58,14 +64,30 @@ export function BarraLaterale({
       {/* Il velo sta fuori dall'aside: copre la pagina dietro il pannello e un tocco lo chiude. */}
       {aperta && <button className="velo" aria-label="Chiudi elenco conversazioni" onClick={suChiudi} />}
       <aside className={aperta ? "barra-laterale aperta" : "barra-laterale"}>
-        {/* Con il nome scelto, in testa alla barra compare solo il nome (spec §2). */}
-        <div className="marchio">
-          <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
+        <div className="cima">
+          <button
+            className="pulsante-pannello"
+            aria-label={compatta ? "Espandi la barra" : "Riduci la barra"}
+            aria-expanded={!compatta}
+            onClick={suRiduci}
+          >
+            <Icona nome="pannello" />
+          </button>
+          {/* Con il nome scelto, in testa alla barra compare solo il nome (spec §2). */}
+          {!compatta && (
+            <div className="marchio">
+              <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
+            </div>
+          )}
         </div>
-        <button ref={nuovaRef} className="pulsante-nuova" onClick={suNuova}>
-          <Icona nome="piu" /> Nuova conversazione
+        {/* Il nome accessibile sta in aria-label: la scritta è solo un'anteprima che compare
+            dopo 1,5 s di mouse sopra (CSS), quindi è nascosta agli screen reader. */}
+        <button ref={nuovaRef} className="pulsante-nuova" aria-label="Nuova conversazione" onClick={suNuova}>
+          <Icona nome="piu" />
+          <span className="scritta" aria-hidden="true">Nuova conversazione</span>
         </button>
-        <div className="gruppi">
+        {/* Barra ridotta: l'elenco non c'è proprio (non solo nascosto), così Tab non entra in voci invisibili. */}
+        {!compatta && <div className="gruppi">
           {gruppi.map((g) => (
             <section key={g.etichetta}>
               <h3>{g.etichetta}</h3>
@@ -84,8 +106,8 @@ export function BarraLaterale({
               </ul>
             </section>
           ))}
-        </div>
-        <SelettoreTema tema={tema} onCambia={suCambiaTema} />
+        </div>}
+        <SelettoreTema tema={tema} onCambia={suCambiaTema} verticale={compatta} />
       </aside>
     </>
   );

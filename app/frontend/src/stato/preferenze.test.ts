@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leggiPreferenza, salvaPreferenza, temaIniziale } from "./preferenze";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear(); // i test non devono lasciarsi dietro valori salvati
+});
 
 describe("temaIniziale", () => {
   it("usa il tema salvato, se valido", () => {

@@ -11,7 +11,8 @@ export type NomeIcona =
   | "invio" // freccia in su
   | "menu" // tre linee
   | "sole" // tema chiaro
-  | "luna"; // tema scuro
+  | "luna" // tema scuro
+  | "pannello"; // riquadro con colonna a sinistra: riduci/espandi la barra
 
 // Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
 // quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
@@ -42,6 +43,12 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
     </>
   ),
   luna: <path d="M16.5 12A7 7 0 0 1 8 3.5a7 7 0 1 0 8.5 8.5z" />,
+  pannello: (
+    <>
+      <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+      <path d="M7.5 3.5v13" />
+    </>
+  ),
 };
 
 // Icona decorativa: aria-hidden la nasconde agli screen reader (il nome lo dà il pulsante

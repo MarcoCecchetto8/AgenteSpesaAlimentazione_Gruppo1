@@ -15,6 +15,8 @@ function mostra(
   suChiudi: () => void = () => {},
   elenco = conversazioni,
   modelli: ModelloAgente[] | null = null,
+  ridotta = false,
+  suRiduci: () => void = () => {},
 ) {
   const chiamate: [string, string][] = [];
   const suRinomina = async (id: string, titolo: string) => {
@@ -31,6 +33,8 @@ function mostra(
       suApri={() => {}}
       suRinomina={suRinomina}
       suElimina={() => {}}
+      ridotta={ridotta}
+      suRiduci={suRiduci}
       tema="chiaro"
       suCambiaTema={() => {}}
     />,
@@ -132,5 +136,55 @@ describe("BarraLaterale", () => {
     expect(menu.textContent).toBe("");
     const nuova = screen.getByRole("button", { name: "Nuova conversazione" });
     expect(nuova.querySelector("svg.icona-piu")).not.toBeNull();
+  });
+
+  describe("barra riducibile (UI-01, UI-02)", () => {
+    it("barra espansa: il pulsante «Riduci la barra» ha aria-expanded true e chiama suRiduci", async () => {
+      const suRiduci = vi.fn();
+      mostra(false, () => {}, conversazioni, null, false, suRiduci);
+      const pulsante = screen.getByRole("button", { name: "Riduci la barra" });
+      expect(pulsante).toHaveAttribute("aria-expanded", "true");
+      await userEvent.click(pulsante);
+      expect(suRiduci).toHaveBeenCalledTimes(1);
+    });
+
+    it("barra ridotta: «Espandi la barra», niente elenco, resta «Nuova conversazione»", () => {
+      mostra(false, () => {}, conversazioni, null, true);
+      expect(screen.getByRole("button", { name: "Espandi la barra" })).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("listitem")).toBeNull();
+      expect(screen.queryByRole("heading")).toBeNull();
+      expect(screen.getByRole("button", { name: "Nuova conversazione" })).toBeInTheDocument();
+    });
+
+    it("sole e luna sono verticali solo a barra ridotta", () => {
+      mostra(false, () => {}, conversazioni, null, false);
+      expect(screen.getByRole("group", { name: "Tema" })).not.toHaveClass("verticale");
+    });
+    it("sole e luna verticali con la barra ridotta", () => {
+      mostra(false, () => {}, conversazioni, null, true);
+      expect(screen.getByRole("group", { name: "Tema" })).toHaveClass("verticale");
+    });
+
+    it("su telefono il pannello aperto ha la disposizione espansa anche se la preferenza è «ridotta»", () => {
+      mostra(true, () => {}, conversazioni, null, true);
+      expect(screen.getAllByRole("listitem")).toHaveLength(2);
+      expect(screen.getByRole("group", { name: "Tema" })).not.toHaveClass("verticale");
+    });
+
+    it("la voce aperta ha solo la classe voce-aperta, senza elementi per una barretta", () => {
+      mostra();
+      const voce = screen.getAllByRole("listitem")[1];
+      expect(voce).toHaveClass("voce-aperta");
+      expect(voce.children).toHaveLength(2); // titolo e menu, nient'altro
+    });
+
+    it("«Nuova conversazione» contiene l'icona + e la scritta nascosta agli screen reader", () => {
+      mostra();
+      const nuova = screen.getByRole("button", { name: "Nuova conversazione" });
+      expect(nuova.querySelector("svg.icona-piu")).not.toBeNull();
+      const scritta = nuova.querySelector("span.scritta");
+      expect(scritta).toHaveTextContent("Nuova conversazione");
+      expect(scritta).toHaveAttribute("aria-hidden", "true");
+    });
   });
 });
