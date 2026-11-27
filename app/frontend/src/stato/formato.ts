@@ -124,6 +124,21 @@ export function livelloValido(valore: string | null): string {
   return trovato ? trovato.valore : "medium";
 }
 
+// Vero se la conversazione aperta ha un livello da correggere: il suo modello ragiona ma
+// il livello salvato non è uno dei quattro (es. "on" di prima di ADR-010, o null). Allora
+// l'App lo salva come "medium", così all'agente arriva lo stesso livello che vede l'utente.
+// Senza elenco modelli, o con un modello che non c'è più, non si sa se ragiona: si lascia stare.
+// I tipi elencano solo i campi usati, così nei test bastano oggetti piccoli.
+export function livelloDaNormalizzare(
+  conversazione: { modello_id: string | null; livello_ragionamento: string | null } | null,
+  modelli: { id: string; ragionamento: unknown }[] | null,
+): boolean {
+  if (conversazione === null || modelli === null) return false;
+  const modello = modelli.find((m) => m.id === conversazione.modello_id);
+  if (modello === undefined || modello.ragionamento === null) return false;
+  return !LIVELLI_PENSIERO.some((l) => l.valore === conversazione.livello_ragionamento);
+}
+
 // Nome del livello per l'utente ("medium" -> "media"). Un valore sconosciuto (es. "on"
 // salvato in un messaggio vecchio) resta com'è: meglio mostrarlo grezzo che inventarlo.
 export function etichettaLivello(livello: string): string {

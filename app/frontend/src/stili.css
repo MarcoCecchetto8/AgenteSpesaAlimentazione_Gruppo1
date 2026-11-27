@@ -312,8 +312,9 @@ input, textarea { caret-color: var(--testo); }
    position + z-index: il menu del modello si apre verso l'alto e deve passare SOPRA i messaggi. */
 .campo-messaggio { position: relative; z-index: 1; width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
 /* La scheda (spec §7): il testo in alto, sotto la riga con modello e invio.
-   L'ombra ha uno scostamento verso il basso: la scheda sembra appoggiata sopra la chat. */
-.campo-scheda { display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; box-shadow: 0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent); }
+   L'ombra ha uno scostamento verso il basso: la scheda sembra appoggiata sopra la chat.
+   position: relative: il menu del modello si posiziona rispetto alla scheda (vedi .menu-modello). */
+.campo-scheda { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; box-shadow: 0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent); }
 .campo-scheda textarea { font: inherit; padding: 6px 0; border: 0; background: transparent; color: var(--testo); resize: none; }
 /* Mentre si scrive l'anello di focus sta sulla scheda intera (:has = "contiene un textarea a fuoco"),
    quindi quello del textarea si spegne. Non si usa :focus-within: la pillola e il menu stanno
@@ -365,9 +366,9 @@ input, textarea { caret-color: var(--testo); }
 /* ---------- Modello e intensità di pensiero (ADR-004, ADR-010) ---------- */
 
 /* Sta nella riga dell'invio: eventuali avvisi a sinistra, pillola a destra. Se lo spazio
-   non basta gli avvisi vanno a capo sopra. position: relative perché il menu si posiziona
-   rispetto a questo contenitore. */
-.selettore-modello { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
+   non basta gli avvisi vanno a capo sopra. Volutamente NON è position: relative, così il
+   menu si appoggia alla scheda intera e non a questo contenitore (vedi .menu-modello). */
+.selettore-modello { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
 /* Pillola: superficie piena, bordo, estremi tondi. Altezza minima 44px = bersaglio tattile.
    Un nome lungo si taglia con "…": il taglio lo fa lo span .troncato, così la freccia resta visibile. */
 .pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: min(20rem, 100%); min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
@@ -379,13 +380,17 @@ input, textarea { caret-color: var(--testo); }
    tenue, il colore di errore è riservato agli errori. */
 .selettore-modello .avviso, .selettore-modello .nota { color: var(--testo-tenue); font-size: 0.8rem; margin: 0; text-align: right; }
 
-/* Il menu si apre SOPRA la pillola, che sta in fondo allo schermo: bottom: 100% lo appoggia
-   sul bordo alto del contenitore, right: 0 lo allinea a destra con la pillola. Largo al
-   massimo lo schermo meno 16px per lato; se i modelli sono tanti scorre (max-height).
+/* Il menu si apre SOPRA la scheda del campo, che sta in fondo allo schermo. Il riferimento
+   è la scheda (.campo-scheda, position: relative), non la pillola: bottom: 100% lo appoggia
+   sul bordo alto della scheda, right: 0 lo allinea al suo bordo destro. Così non può uscire
+   dallo schermo: la pillola sta 62px più a sinistra (invio 44 + spazio 8 + margine 10) e, ancorato a lei, su un
+   telefono da 390px il menu largo quasi quanto lo schermo finirebbe oltre il bordo sinistro.
+   La larghezza è al massimo 20rem e mai più della scheda (100% = larghezza della scheda,
+   che su telefono è lo schermo meno 16px per lato). Se i modelli sono tanti scorre (max-height).
    Fondo PIENO e non sfocato: il menu sta dentro la scheda, che ha già backdrop-filter, e
    un backdrop-filter annidato non sfoca ciò che sta fuori dalla scheda (i messaggi):
    con un fondo semitrasparente il testo delle risposte si leggerebbe attraverso il menu. */
-.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, calc(100vw - 32px)); max-height: min(70vh, 34rem); overflow-y: auto; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
+.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); max-height: min(70vh, 34rem); overflow-y: auto; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
 /* Titoli delle sezioni («Modello», «Intensità di pensiero»): piccole maiuscole spaziate,
    come i giorni nella barra. Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
 .menu-titolo { margin: 12px 8px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo-tenue); }

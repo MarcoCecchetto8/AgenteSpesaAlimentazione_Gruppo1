@@ -5,6 +5,7 @@ import {
   formattaDurata,
   gruppoGiorno,
   LIVELLI_PENSIERO,
+  livelloDaNormalizzare,
   livelloValido,
   nomeBreve,
   oraBreve,
@@ -126,5 +127,28 @@ describe("livelli di pensiero (ADR-010)", () => {
     expect(livelloValido(null)).toBe("medium");
     expect(livelloValido("off")).toBe("off");
     expect(livelloValido("high")).toBe("high");
+  });
+});
+
+describe("livelloDaNormalizzare (ADR-010)", () => {
+  const ragiona = { id: "gemma4", ragionamento: { livelli: ["off", "on"], predefinito: "on" } };
+  const nonRagiona = { id: "qwen", ragionamento: null };
+  const modelli = [ragiona, nonRagiona];
+  const conv = (modello_id: string | null, livello_ragionamento: string | null) => ({ modello_id, livello_ragionamento });
+
+  it("modello che ragiona con livello vecchio o assente: va portato a medium", () => {
+    expect(livelloDaNormalizzare(conv("gemma4", "on"), modelli)).toBe(true);
+    expect(livelloDaNormalizzare(conv("gemma4", null), modelli)).toBe(true);
+  });
+  it("modello che ragiona con un livello dei quattro: niente da fare", () => {
+    expect(livelloDaNormalizzare(conv("gemma4", "medium"), modelli)).toBe(false);
+    expect(livelloDaNormalizzare(conv("gemma4", "off"), modelli)).toBe(false);
+  });
+  it("modello che non ragiona, modello assente, elenco o conversazione mancanti: niente da fare", () => {
+    expect(livelloDaNormalizzare(conv("qwen", null), modelli)).toBe(false);
+    expect(livelloDaNormalizzare(conv("vecchio", "on"), modelli)).toBe(false);
+    expect(livelloDaNormalizzare(conv(null, null), modelli)).toBe(false);
+    expect(livelloDaNormalizzare(conv("gemma4", "on"), null)).toBe(false);
+    expect(livelloDaNormalizzare(null, modelli)).toBe(false);
   });
 });

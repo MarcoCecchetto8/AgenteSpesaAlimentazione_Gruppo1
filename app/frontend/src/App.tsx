@@ -14,6 +14,7 @@ import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
+import { livelloDaNormalizzare } from "./stato/formato";
 import { leggiPreferenza, salvaPreferenza, temaIniziale, type Tema } from "./stato/preferenze";
 
 // Ogni quanto si ricarica la conversazione mentre il backend lavora senza di noi (design §8.2).
@@ -120,6 +121,19 @@ export default function App() {
       clearInterval(timer);
     };
   }, [generazioneAttiva, inStreaming, apertaId]);
+
+  // ADR-010: le conversazioni salvate prima dei quattro livelli possono avere "on" (o null)
+  // con un modello che ragiona. La pillola le mostra come «media», quindi le salviamo come
+  // "medium": così dal messaggio successivo l'agente riceve proprio il livello mostrato.
+  // Niente ciclo: dopo il PATCH il livello è "medium" e la condizione diventa falsa; se il
+  // PATCH fallisce le dipendenze non cambiano e l'effetto non riparte da solo. Si aspetta
+  // la fine di ogni generazione e l'elenco modelli (senza, non sappiamo se il modello ragiona).
+  const conversazioneAperta = stato.conversazioneAperta;
+  useEffect(() => {
+    if (generazioneAttiva !== null || conversazioneAperta === null || conversazioneAperta.id !== apertaId) return;
+    if (livelloDaNormalizzare(conversazioneAperta, stato.modelli)) void cambiaLivello("medium");
+    // Dipendenze scelte a mano: id, modello e livello della conversazione, non l'oggetto intero.
+  }, [apertaId, conversazioneAperta?.id, conversazioneAperta?.modello_id, conversazioneAperta?.livello_ragionamento, stato.modelli, generazioneAttiva]);
 
   async function nuova() {
     try {
