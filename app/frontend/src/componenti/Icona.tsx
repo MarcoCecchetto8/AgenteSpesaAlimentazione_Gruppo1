@@ -9,7 +9,9 @@ export type NomeIcona =
   | "puntini" // menu della voce
   | "piu"
   | "invio" // freccia in su
-  | "menu"; // tre linee
+  | "menu" // tre linee
+  | "sole" // tema chiaro
+  | "luna"; // tema scuro
 
 // Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
 // quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
@@ -32,6 +34,14 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
   piu: <path d="M10 4.5v11M4.5 10h11" />,
   invio: <path d="M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5" />,
   menu: <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />,
+  // Sole: cerchio e otto raggi. Luna: mezzaluna (stessi disegni della bozza, scalati a 20x20).
+  sole: (
+    <>
+      <circle cx="10" cy="10" r="3.5" />
+      <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" />
+    </>
+  ),
+  luna: <path d="M16.5 12A7 7 0 0 1 8 3.5a7 7 0 1 0 8.5 8.5z" />,
 };
 
 // Icona decorativa: aria-hidden la nasconde agli screen reader (il nome lo dà il pulsante

@@ -31,6 +31,8 @@ function mostra(
       suApri={() => {}}
       suRinomina={suRinomina}
       suElimina={() => {}}
+      tema="chiaro"
+      suCambiaTema={() => {}}
     />,
   );
   return chiamate;

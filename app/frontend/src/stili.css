@@ -1,25 +1,35 @@
 /* Stile in un unico file, senza librerie né preprocessori.
-   Direzione grafica "L'etichetta": carta e inchiostro, un verde oliva come
-   colore del marchio, il pomodoro solo dove serve attenzione.
+   Direzione grafica "Assistente culinario": prugna, mango e giallo su fondo caldo,
+   in due temi (chiaro e scuro) scelti con l'attributo data-tema su <html>.
 
    Regola d'ordine valida per tutto il file: in ogni sezione prima le regole base,
    POI il blocco @media del telefono. Una media query non aggiunge specificità:
    tra due regole con lo stesso selettore vince l'ultima scritta, quindi una
    @media messa prima della regola base verrebbe annullata senza avvisi. */
 
-/* Token: ogni colore del sito vive qui, così cambiarlo è un ritocco in un punto. */
+/* Token: ogni colore del sito vive qui. Il tema scuro ridefinisce gli stessi nomi,
+   quindi le regole sotto non sanno quale tema è attivo (spec §3.1). */
 :root {
-  --inchiostro: #1d1b16;        /* testo principale */
-  --inchiostro-tenue: #4a463d;  /* testo secondario (contrasto AA su farina e carta) */
-  --farina: #f2efe8;            /* fondo della pagina */
-  --carta: #ffffff;             /* superfici in rilievo: risposte, campi, menu */
-  --filetto-tenue: #ddd8cc;     /* linee di separazione sottili */
-  --oliva: #3e4a2f;             /* colore del marchio: barra laterale, titoli */
-  --oliva-chiaro: #56633f;      /* variante per hover e stati attivi su oliva */
-  --su-oliva: #f4f1e8;          /* testo sopra l'oliva */
-  /* SOLO invio, passaggio in corso, errori. Ritoccato da #c8442d (4,2:1 su farina, sotto AA)
-     a #b83c26: ~4,9:1 su farina, ~5,7:1 con testo bianco sopra. */
-  --pomodoro: #b83c26;
+  --fondo: #fbf7f2;                          /* area conversazione */
+  --superficie: rgba(255, 255, 255, 0.72);   /* superfici sfocate: testata, campo, menu */
+  --superficie-piena: #ffffff;               /* tabelle, pillole, riquadri */
+  --testo: #2a1b26;
+  --testo-tenue: #6a5662;                    /* ~6:1 su fondo: AA */
+  --filetto: rgba(74, 29, 63, 0.12);         /* separatori */
+  --filetto-forte: rgba(74, 29, 63, 0.45);   /* bordi dei controlli: devono vedersi (>= 3:1) */
+  --barra: #f4e6ed;                          /* fondo della barra laterale */
+  --su-barra: #4a1d3f;                       /* testo e icone sulla barra */
+  --selezione: #f29f3d;                      /* conversazione aperta, tema attivo, livello scelto */
+  --su-selezione: #2a1b26;
+  --accento: #4a1d3f;                        /* invio, capolettera */
+  --accento-utente: #4a1d3f;                 /* fondo del messaggio utente */
+  --su-accento: #fbeff4;
+  --errore: #c62d3b;                         /* solo errori (~5,3:1 su fondo) */
+  --macchia-1: rgba(242, 159, 61, 0.35);     /* mango */
+  --macchia-2: rgba(232, 69, 90, 0.22);      /* corallo */
+  --macchia-3: rgba(246, 199, 68, 0.3);      /* giallo */
+  --ombra: rgba(42, 27, 38, 0.16);
+  --velo: rgba(42, 27, 38, 0.4);
 
   /* Nutri-Score: riservati ai dati nutrizionali, mai alla decorazione. */
   --nutri-a: #038141;
@@ -30,6 +40,33 @@
 
   --larghezza-barra: 288px;
   --colonna-lettura: 760px;     /* righe di testo né troppo lunghe né troppo corte */
+  color-scheme: light;          /* anche barre di scorrimento e campi del browser seguono il tema */
+}
+
+/* Tema scuro: stessi nomi, valori della spec. Il giallo come selezione e il mango come
+   accento hanno contrasto alto sul viola scuro (> 9:1). */
+[data-tema="scuro"] {
+  --fondo: #1c1726;
+  --superficie: rgba(43, 34, 56, 0.62);
+  --superficie-piena: #2b2238;
+  --testo: #f6eff3;
+  --testo-tenue: #c2b2be;                    /* ~8:1 su fondo */
+  --filetto: rgba(255, 255, 255, 0.12);
+  --filetto-forte: rgba(255, 255, 255, 0.5);
+  --barra: #2e1229;
+  --su-barra: #fbeff4;
+  --selezione: #f6c744;
+  --su-selezione: #1c1726;
+  --accento: #f29f3d;
+  --accento-utente: #6b2c5a;                 /* prugna più chiara: il mango come fondo sarebbe troppo squillante */
+  --su-accento: #1c1726;
+  --errore: #f2737f;                         /* ~6:1 su fondo scuro */
+  --macchia-1: rgba(242, 159, 61, 0.22);
+  --macchia-2: rgba(232, 69, 90, 0.2);
+  --macchia-3: rgba(107, 44, 90, 0.45);      /* prugna */
+  --ombra: rgba(0, 0, 0, 0.45);
+  --velo: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -39,26 +76,27 @@ body {
   font-family: "Archivo", system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.6;
-  background: var(--farina);
-  color: var(--inchiostro);
+  background: var(--fondo);
+  color: var(--testo);
+  transition: background 0.3s, color 0.3s;
 }
 
 /* Gli elementi di modulo non ereditano il carattere da soli. */
 button, input, select, textarea { font-family: inherit; }
 
 /* Anche le parti che disegna il browser prendono i colori della palette. */
-::selection { background: var(--oliva); color: var(--su-oliva); }
+::selection { background: var(--selezione); color: var(--su-selezione); }
 /* opacity: 1 perché Firefox schiarisce il segnaposto da solo, portandolo sotto AA. */
-::placeholder { color: var(--inchiostro-tenue); opacity: 1; }
-input, textarea { caret-color: var(--inchiostro); }
+::placeholder { color: var(--testo-tenue); opacity: 1; }
+input, textarea { caret-color: var(--testo); }
 
-/* Focus ben visibile per chi usa la tastiera: contorno scuro su ogni controllo. */
-:focus-visible { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
-/* Sull'oliva scuro il contorno inchiostro sparirebbe: lì serve il chiaro. */
-.barra-laterale :focus-visible { outline-color: var(--su-oliva); }
-/* Il menu della voce e il campo di rinomina hanno fondo bianco dentro la barra:
-   lì il contorno chiaro sparirebbe, quindi si torna all'inchiostro. */
-.voce-menu :focus-visible, .voce-rinomina input:focus-visible { outline-color: var(--inchiostro); }
+/* Focus ben visibile per chi usa la tastiera: contorno del colore del testo su ogni controllo. */
+:focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
+/* Sulla barra il contorno prende il colore del testo della barra (cambia con il tema). */
+.barra-laterale :focus-visible { outline-color: var(--su-barra); }
+/* Il menu della voce e il campo di rinomina hanno fondo pieno diverso da quello della barra:
+   lì si torna al colore del testo normale. */
+.voce-menu :focus-visible, .voce-rinomina input:focus-visible { outline-color: var(--testo); }
 
 /* Icone SVG (Icona.tsx): non si restringono dentro i contenitori flex e, fuori da essi,
    stanno centrate sulla riga di testo invece che appoggiate sulla linea di base. */
@@ -69,22 +107,31 @@ input, textarea { caret-color: var(--inchiostro); }
 /* Due aree: barra fissa a sinistra, il resto a destra.
    100dvh evita che la barra del browser su telefono tagli il fondo. */
 .layout { display: grid; grid-template-columns: var(--larghezza-barra) 1fr; height: 100vh; height: 100dvh; }
-.barra-laterale { background: var(--oliva); color: var(--su-oliva); display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
+.barra-laterale { background: var(--barra); color: var(--su-barra); transition: background 0.3s, color 0.3s; display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
 /* Colonna di destra: intestazione, messaggi e campo uno sotto l'altro. */
 .area-destra { display: flex; flex-direction: column; padding: 16px; overflow-y: auto; min-width: 0; }
 
+/* Macchie di colore sfocate dietro a tutto (spec §3.2): tre cerchi fissi, solo decorazione.
+   z-index -1 le manda dietro al contenuto; il testo delle risposte sta su fondo pieno,
+   non sulla sfocatura. pointer-events: none perché non intercettino i clic. */
+.macchie { position: fixed; inset: 0; z-index: -1; filter: blur(70px); pointer-events: none; overflow: hidden; }
+.macchie i { position: absolute; border-radius: 50%; }
+.macchie i:nth-child(1) { width: 520px; height: 520px; background: var(--macchia-1); top: -120px; right: 8%; }
+.macchie i:nth-child(2) { width: 420px; height: 420px; background: var(--macchia-2); bottom: -140px; left: 30%; }
+.macchie i:nth-child(3) { width: 360px; height: 360px; background: var(--macchia-3); top: 35%; right: -80px; }
+
 /* Il menu a tre linee serve solo dove la barra è un pannello (telefono). */
-.pulsante-menu { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; margin: 0 0 8px; background: var(--oliva); color: var(--su-oliva); border: 0; border-radius: 6px; cursor: pointer; }
-.pulsante-menu:hover { background: var(--oliva-chiaro); }
+.pulsante-menu { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; margin: 0 0 8px; background: var(--barra); color: var(--su-barra); border: 0; border-radius: 6px; cursor: pointer; }
+.pulsante-menu:hover { background: color-mix(in srgb, var(--barra), var(--su-barra) 12%); }
 .velo { display: none; }
 
-/* Errore globale: bordo e testo pomodoro su carta, così resta leggibile (AA).
+/* Errore globale: bordo e testo di errore su superficie piena, così resta leggibile (AA).
    Testo a sinistra, "×" a destra. */
-.errore-globale { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 6px 6px 6px 12px; border-radius: 6px; margin: 0 0 12px; }
+.errore-globale { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 6px 6px 6px 12px; border-radius: 6px; margin: 0 0 12px; }
 .errore-globale button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; color: inherit; border: 0; border-radius: 6px; cursor: pointer; }
 
 /* Stato vuoto: centrato nello spazio della colonna di destra. */
-.vuoto { color: var(--inchiostro-tenue); max-width: var(--colonna-lettura); margin: auto; text-align: center; padding: 16px; }
+.vuoto { color: var(--testo-tenue); max-width: var(--colonna-lettura); margin: auto; text-align: center; padding: 16px; }
 
 /* Sotto i 900px la barra diventa un pannello a scomparsa che scivola da sinistra:
    la chat tiene tutto lo schermo e l'elenco si apre solo quando serve. */
@@ -95,7 +142,7 @@ input, textarea { caret-color: var(--inchiostro); }
      così l'uscita resta animata; all'apertura torna visibile subito. */
   .barra-laterale.aperta { transform: translateX(0); visibility: visible; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   /* Velo a tutto schermo dietro il pannello: un tocco fuori lo chiude. */
-  .velo { display: block; position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: rgba(29, 27, 22, 0.4); cursor: pointer; }
+  .velo { display: block; position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: var(--velo); cursor: pointer; }
   /* Il menu resta fisso in alto a sinistra: non scorre via con i messaggi e si raggiunge
      sempre. Sta nella stessa riga del titolo, perché il titolo ha 56px di rientro a
      sinistra (vedi l'intestazione). z-index 5: sopra la chat, sotto il velo (10) e il pannello (20). */
@@ -111,37 +158,34 @@ input, textarea { caret-color: var(--inchiostro); }
 /* Testo lungo su una riga sola, con "…" invece di uscire dal contenitore. */
 .troncato { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
-/* Titolo della barra: il nome del prodotto se c'è, altrimenti il sottotitolo.
-   text-wrap: balance divide il titolo su due righe di lunghezza simile.
-   Più aria sotto il titolo (8px + 12px di gap) che sopra (4px + 12px della barra). */
-.marchio { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 8px; line-height: 1.25; }
-.marchio strong { font-size: 1.1rem; font-weight: 900; text-wrap: balance; }
-.marchio span { font-size: 0.85rem; font-weight: 500; }
+/* Titolo della barra: solo il nome del prodotto, in EB Garamond (spec §2, §4). */
+.marchio { padding: 4px 8px 8px; line-height: 1.15; }
+.marchio strong { font-family: "EB Garamond", serif; font-size: 1.4rem; font-weight: 600; text-wrap: balance; }
 
 /* Il pulsante fa gruppo con il titolo: più spazio sotto (verso l'elenco) che sopra. */
-.pulsante-nuova { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; min-height: 44px; margin-bottom: 16px; background: var(--su-oliva); color: var(--oliva); border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 700; }
-.pulsante-nuova:hover { background: var(--carta); }
+.pulsante-nuova { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; min-height: 44px; margin-bottom: 16px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; }
+.pulsante-nuova:hover { background: color-mix(in srgb, var(--su-barra) 16%, transparent); }
 
-/* Barra di scorrimento sottile e chiara sull'oliva, non il grigio del sistema. */
-.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--filetto-tenue) transparent; }
+/* Barra di scorrimento sottile nel colore della barra, non il grigio del sistema. */
+.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--su-barra) 35%, transparent) transparent; }
 /* Titoli dei giorni: piccole maiuscole spaziate; più aria sopra che sotto. */
 .gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .voce { position: relative; display: flex; align-items: center; border-radius: 6px; }
 /* Hover più tenue dello stato aperto: la voce corrente resta riconoscibile anche passandoci sopra. */
-.voce:hover { background: rgba(244, 241, 232, 0.12); }
-.voce-aperta, .voce-aperta:hover { background: var(--oliva-chiaro); font-weight: 700; box-shadow: inset 3px 0 0 var(--su-oliva); }
+.voce:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
+.voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 700; }
 .voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
-/* Piena su-oliva (niente opacità): su oliva-chiaro l'80% scendeva a ~4,3:1, sotto AA. */
-.voce-titolo small { color: var(--su-oliva); font-weight: 400; font-size: 0.85rem; }
+/* Colore pieno ereditato (niente opacità): sul fondo di selezione l'80% scenderebbe sotto AA. */
+.voce-titolo small { color: inherit; font-weight: 400; font-size: 0.85rem; }
 .voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; }
-.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--filetto-tenue); border-radius: 6px; box-shadow: 0 4px 12px rgba(29, 27, 22, 0.18); display: flex; flex-direction: column; }
+.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto); border-radius: 6px; box-shadow: 0 4px 12px var(--ombra); display: flex; flex-direction: column; }
 .voce-menu button { background: none; color: inherit; border: 0; padding: 12px 16px; min-height: 44px; text-align: left; cursor: pointer; }
-.voce-menu button:hover { background: var(--farina); }
+.voce-menu button:hover { background: var(--fondo); }
 .voce-rinomina { flex-direction: column; align-items: stretch; padding: 4px; }
 .voce-rinomina input { padding: 6px; font: inherit; }
-/* Si trova sulla barra oliva: testo chiaro (il pomodoro scuro lì non ha contrasto). */
-.errore-voce { color: var(--su-oliva); margin: 4px 0 0; font-size: 0.85rem; }
+/* Si trova sulla barra: testo della barra (il colore di errore lì non ha contrasto sicuro). */
+.errore-voce { color: var(--su-barra); margin: 4px 0 0; font-size: 0.85rem; }
 
 /* ---------- Chat ---------- */
 
@@ -150,24 +194,24 @@ input, textarea { caret-color: var(--inchiostro); }
    scorrimento resta sul bordo della finestra ma il testo non supera i 760px. */
 .messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 max(16px, calc((100% - var(--colonna-lettura)) / 2)) 12px; }
 /* Barre di scorrimento sottili nei colori della palette (messaggi, tabelle, riquadri dei passaggi). */
-.messaggi, .tabella-scorrevole, .dettaglio pre { scrollbar-width: thin; scrollbar-color: var(--inchiostro-tenue) transparent; }
+.messaggi, .tabella-scorrevole, .dettaglio pre { scrollbar-width: thin; scrollbar-color: var(--testo-tenue) transparent; }
 .messaggio { max-width: 100%; }
 .messaggio p { margin: 0; white-space: pre-wrap; }
-/* Utente: carta con filetto tenue, angolo in basso a destra più chiuso come un fumetto di parlato. */
-.messaggio-utente { align-self: flex-end; max-width: 75%; background: var(--carta); border: 1.5px solid var(--filetto-tenue); border-radius: 16px 16px 4px 16px; padding: 14px 18px; line-height: 1.5; overflow-wrap: anywhere; }
-/* Assistente: nessun fumetto, il testo sta direttamente sulla farina. */
+/* Utente: fumetto di colore accento (prugna, più chiara nel tema scuro; testo #fbeff4 in entrambi: >7:1), angolo in basso a destra più chiuso. */
+.messaggio-utente { align-self: flex-end; max-width: 75%; background: var(--accento-utente); color: #fbeff4; border-radius: 18px 18px 6px 18px; padding: 14px 18px; line-height: 1.5; overflow-wrap: anywhere; }
+/* Assistente: nessun fumetto, il testo sta direttamente sul fondo. */
 .messaggio-assistente { align-self: stretch; font-size: 17.5px; }
 .markdown p { white-space: normal; margin: 8px 0; }
 
-/* Tabelle: carta, intestazione con filetto inchiostro spesso, righe con filetto tenue.
+/* Tabelle: superficie piena, intestazione con filetto spesso, righe con filetto tenue.
    Il contenitore scorre in orizzontale se la tabella è più larga dello schermo. */
 .tabella-scorrevole { overflow-x: auto; margin: 8px 0 14px; }
-.markdown table { width: 100%; border-collapse: collapse; background: var(--carta); font-size: 16px; font-variant-numeric: tabular-nums; }
-.markdown th { text-align: left; font-weight: 900; border-bottom: 3px solid var(--inchiostro); padding: 8px 12px; }
-.markdown td { padding: 9px 12px; border-bottom: 1px solid var(--filetto-tenue); }
+.markdown table { width: 100%; border-collapse: collapse; background: var(--superficie-piena); font-size: 16px; font-variant-numeric: tabular-nums; }
+.markdown th { text-align: left; font-weight: 900; border-bottom: 3px solid var(--testo); padding: 8px 12px; }
+.markdown td { padding: 9px 12px; border-bottom: 1px solid var(--filetto); }
 
-.nota-stato { color: var(--inchiostro-tenue); font-style: italic; }
-.riquadro-errore { color: var(--pomodoro); background: var(--carta); border: 1px solid var(--pomodoro); padding: 10px 14px; border-radius: 6px; margin-top: 8px !important; }
+.nota-stato { color: var(--testo-tenue); font-style: italic; }
+.riquadro-errore { color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 10px 14px; border-radius: 6px; margin-top: 8px !important; }
 
 @media (max-width: 900px) {
   /* Su telefono il testo sta a 16px dal bordo come l'intestazione (li dà già .area-destra).
@@ -178,14 +222,14 @@ input, textarea { caret-color: var(--inchiostro); }
 
 /* ---------- Etichetta della risposta ---------- */
 
-/* Come l'etichetta nutrizionale, carta e inchiostro (niente verde/rosso:
+/* Come l'etichetta nutrizionale, superficie e testo (niente verde/rosso:
    i colori Nutri-Score restano per i dati nutrizionali). */
-.etichetta { background: var(--carta); border: 2.5px solid var(--inchiostro); padding: 12px 16px 10px; font-size: 15px; width: 100%; max-width: 460px; margin-top: 12px; font-variant-numeric: tabular-nums; }
-.etichetta h3 { margin: 0; padding-bottom: 6px; border-bottom: 9px solid var(--inchiostro); font-size: 22px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
+.etichetta { background: var(--superficie-piena); border: 2.5px solid var(--testo); padding: 12px 16px 10px; font-size: 15px; width: 100%; max-width: 460px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.etichetta h3 { margin: 0; padding-bottom: 6px; border-bottom: 9px solid var(--testo); font-size: 22px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
 /* Selettori limitati a .etichetta: "riga" è un nome comune e non deve toccare altri componenti.
    Entrambe le colonne possono andare a capo con nomi lunghi senza spazi (min-width: 0 lascia
    restringere l'elemento flex, overflow-wrap: anywhere spezza la parola). */
-.etichetta .riga { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--inchiostro); }
+.etichetta .riga { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--testo); }
 .etichetta .riga > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .etichetta .riga > :last-child { overflow-wrap: anywhere; }
 /* A destra solo il valore di una riga a due colonne: una fonte senza link ha un solo
@@ -204,29 +248,29 @@ input, textarea { caret-color: var(--inchiostro); }
 .lista-passaggi ul { list-style: none; margin: 6px 0 0; padding-left: 12px; }
 /* Icona, nome e durata in fila, centrati sulla stessa linea. */
 .lista-passaggi button { display: inline-flex; align-items: center; gap: 6px; background: none; color: inherit; border: 0; cursor: pointer; padding: 2px 0; min-height: 28px; font: inherit; text-align: left; }
-.lista-passaggi .riassunto { gap: 8px; min-height: 44px; color: var(--inchiostro-tenue); font-weight: 700; }
+.lista-passaggi .riassunto { gap: 8px; min-height: 44px; color: var(--testo-tenue); font-weight: 700; }
 /* Rotellina da 14px + 3px di margine = 20px, come le icone: i testi restano allineati. */
 .lista-passaggi .spinner { flex: none; width: 14px; height: 14px; margin: 3px; }
-/* Spunta in cerchio oliva: dice "fatto" senza usare il verde dei dati nutrizionali. */
-.spunta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--oliva); color: var(--su-oliva); }
-/* Croce nella riga riassuntiva: stessa misura del cerchio, pomodoro perché è un errore. */
-.errore-riassunto { display: inline-flex; color: var(--pomodoro); }
+/* Spunta in cerchio mango/giallo: dice "fatto" senza usare il verde dei dati nutrizionali. */
+.spunta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--selezione); color: var(--su-selezione); }
+/* Croce nella riga riassuntiva: stessa misura del cerchio, colore di errore perché è un errore. */
+.errore-riassunto { display: inline-flex; color: var(--errore); }
 /* In corso e in errore si distinguono per forma, non solo per colore:
-   in corso = rotellina + testo normale; errore = croce + testo pomodoro. */
-.passaggio-errore button { color: var(--pomodoro); }
-.passaggio-in_corso button { color: var(--inchiostro); }
+   in corso = rotellina + testo normale; errore = croce + testo di errore. */
+.passaggio-errore button { color: var(--errore); }
+.passaggio-in_corso button { color: var(--testo); }
 .passaggio { border-radius: 6px; }
-/* Evidenza "appena concluso": sfondo oliva tenue che sfuma. Vale solo mentre si genera,
+/* Evidenza "appena concluso": sfondo mango tenue che sfuma. Vale solo mentre si genera,
    così riaprendo una vecchia conversazione non lampeggia nulla. */
 .lista-passaggi.in-corso .passaggio-ok { animation: appena-concluso 1.2s ease-out; }
-@keyframes appena-concluso { from { background: rgba(62, 74, 47, 0.18); } to { background: transparent; } }
-.passaggio-atteso { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--inchiostro-tenue); padding: 2px 0; }
+@keyframes appena-concluso { from { background: color-mix(in srgb, var(--selezione) 25%, transparent); } to { background: transparent; } }
+.passaggio-atteso { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--testo-tenue); padding: 2px 0; }
 /* Rientro di 26px = icona (20) + spazio (6): il dettaglio parte sotto il nome del passaggio. */
 .dettaglio { margin: 2px 0 6px 26px; }
 /* Monospazio solo per il JSON di argomenti ed esito: è codice, va letto carattere per carattere. */
-.dettaglio pre { margin: 2px 0 6px; padding: 8px 10px; background: var(--carta); border: 1px solid var(--filetto-tenue); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
+.dettaglio pre { margin: 2px 0 6px; padding: 8px 10px; background: var(--superficie-piena); border: 1px solid var(--filetto); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
 /* Il ragionamento invece è prosa: stesso carattere del resto della pagina. */
-.testo-ragionamento { font-family: inherit; max-height: 10rem; overflow-y: auto; color: var(--inchiostro-tenue); }
+.testo-ragionamento { font-family: inherit; max-height: 10rem; overflow-y: auto; color: var(--testo-tenue); }
 
 @media (max-width: 900px) {
   /* Bersagli tattili di almeno 44px per aprire e chiudere i passaggi col dito. */
@@ -235,22 +279,22 @@ input, textarea { caret-color: var(--inchiostro); }
 
 /* ---------- Campo di inserimento ---------- */
 
-/* Scheda di carta ancorata in basso nella colonna di lettura.
+/* Scheda sfocata ancorata in basso nella colonna di lettura.
    Il margine laterale riprende quello dei messaggi, così i bordi si allineano. */
 .campo-messaggio { width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
-.campo-riga { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; background: var(--carta); border: 2px solid var(--inchiostro); border-radius: 16px; }
-.campo-riga textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 0; border: 0; background: transparent; color: var(--inchiostro); resize: none; }
+.campo-riga { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; }
+.campo-riga textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 0; border: 0; background: transparent; color: var(--testo); resize: none; }
 /* L'anello di focus sta sulla scheda intera (focus-within: un elemento dentro ha il fuoco),
    quindi il contorno proprio del textarea si spegne per non averne due uno dentro l'altro. */
-.campo-riga:focus-within { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
+.campo-riga:focus-within { outline: 2px solid var(--testo); outline-offset: 2px; }
 .campo-riga textarea:focus-visible { outline: none; }
-/* Pulsante tondo 44x44 (bersaglio tattile). Testo carta su pomodoro: ~5,7:1, AA. */
-.campo-riga button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: var(--pomodoro); color: var(--carta); border: 0; border-radius: 50%; cursor: pointer; }
-/* Disabilitato: fondo filetto tenue e freccia inchiostro tenue (~6,7:1), senza opacity:
-   spento ma ancora leggibile, e niente pomodoro (riservato all'invio attivo). */
-.campo-riga button:disabled { background: var(--filetto-tenue); color: var(--inchiostro-tenue); cursor: not-allowed; }
+/* Pulsante tondo 44x44 (bersaglio tattile). Prugna con testo chiaro (tema chiaro) o mango con testo scuro (tema scuro): AA. */
+.campo-riga button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: var(--accento); color: var(--su-accento); border: 0; border-radius: 50%; cursor: pointer; }
+/* Disabilitato: fondo filetto e freccia tenue, senza opacity:
+   spento ma ancora leggibile, e senza il colore dell'invio attivo. */
+.campo-riga button:disabled { background: var(--filetto); color: var(--testo-tenue); cursor: not-allowed; }
 .attesa { display: flex; align-items: center; gap: 8px; }
-.attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--inchiostro-tenue); }
+.attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--testo-tenue); }
 
 @media (max-width: 900px) {
   /* Su telefono i 16px dal bordo li dà già .area-destra (niente riempimento laterale in più);
@@ -261,56 +305,56 @@ input, textarea { caret-color: var(--inchiostro); }
 
 /* ---------- Indicatore animato ---------- */
 
-.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--filetto-tenue); border-top-color: var(--pomodoro); border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
+.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--filetto-forte); border-top-color: var(--accento); border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
 @keyframes gira { to { transform: rotate(360deg); } }
-.cronometro { color: var(--inchiostro-tenue); font-variant-numeric: tabular-nums; }
+.cronometro { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
 
 /* ---------- Intestazione e selettori (ADR-004) ---------- */
 
-/* Barra alta 64px con un filetto tenue sotto; titolo e selettori sulla stessa riga. */
-.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--filetto-tenue); margin-bottom: 16px; }
+/* Barra alta 64px, superficie sfocata con un filetto sotto; titolo e selettori sulla stessa riga. */
+.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; background: var(--superficie); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--filetto); margin-bottom: 16px; }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
    il "…" del titolo lungo non scatterebbe mai e il titolo spingerebbe fuori i selettori. */
-.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 24px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .selettore-modello { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 
-/* Le due pillole gemelle (modello e ragionamento): carta, bordo inchiostro, estremi tondi.
+/* Le due pillole gemelle (modello e ragionamento): superficie piena, bordo, estremi tondi.
    Altezza minima 44px = bersaglio tattile. Testo, freccia SVG e 6px di spazio tra loro. */
-.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 12px 0 16px; background: var(--carta); color: var(--inchiostro); border: 1.5px solid var(--inchiostro); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
 /* Spenta: colore tenue esplicito (niente opacity, resterebbe AA). :has(select:disabled) vale
    per la pillola del ragionamento, che è un <label> e non può essere "disabled" da sola. */
-.pillola:disabled, .pillola:has(select:disabled) { cursor: not-allowed; color: var(--inchiostro-tenue); border-color: var(--inchiostro-tenue); }
+.pillola:disabled, .pillola:has(select:disabled) { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
 /* Un id di modello lungo (unsloth/qwen3.8-27b) si taglia con "…" dentro la pillola:
    il taglio lo fa lo span .troncato, così la freccia resta sempre visibile. */
 .selettore-modello > .pillola { max-width: min(20rem, 100%); }
 
-/* Pillola del ragionamento: "Ragionamento" in tenue, il valore in inchiostro.
+/* Pillola del ragionamento: "Ragionamento" in tenue, il valore nel colore del testo.
    Il select perde la grafica del browser (appearance: none) e si allunga in altezza
    (align-self: stretch) e sotto la freccia (26px di riempimento, -26px di margine):
    così quasi tutta la pillola apre il menu. pointer-events: none lascia passare il clic
    dalla freccia al select che ci sta sotto. */
-.pillola-nome { color: var(--inchiostro-tenue); }
+.pillola-nome { color: var(--testo-tenue); }
 .selettore-ragionamento select { appearance: none; align-self: stretch; margin: 0 -26px 0 0; padding: 0 26px 0 0; background: transparent; color: inherit; border: 0; font: inherit; cursor: inherit; }
 .selettore-ragionamento .icona { pointer-events: none; }
 /* L'anello di focus va sulla pillola intera, non solo sulla parola del valore. */
-.selettore-ragionamento:has(select:focus-visible) { outline: 2px solid var(--inchiostro); outline-offset: 2px; }
+.selettore-ragionamento:has(select:focus-visible) { outline: 2px solid var(--testo); outline-offset: 2px; }
 .selettore-ragionamento select:focus-visible { outline: none; }
 
-/* L'elenco galleggia sopra la chat (z-index): carta con bordo inchiostro, come le pillole. */
-.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 5; margin: 6px 0 0; padding: 4px; list-style: none; min-width: 16rem; max-width: min(24rem, 90vw); background: var(--carta); border: 1.5px solid var(--inchiostro); border-radius: 12px; box-shadow: 0 6px 16px rgba(29, 27, 22, 0.16); }
+/* L'elenco galleggia sopra la chat (z-index): superficie sfocata con bordo, come le pillole. */
+.elenco-modelli { position: absolute; top: 100%; left: 0; z-index: 5; margin: 6px 0 0; padding: 4px; list-style: none; min-width: 16rem; max-width: min(24rem, 90vw); background: var(--superficie); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 8px 30px var(--ombra); }
 /* Ogni opzione: colonna della spunta (20px, sempre presente) e testo. */
 .opzione { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 10px 8px; min-height: 44px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
 /* Alta quanto una riga di testo (1.6em), così la spunta è centrata sulla prima riga. */
 .opzione-segno { flex: none; display: flex; align-items: center; width: 20px; height: 1.6em; }
-.opzione:hover, .opzione:focus { background: var(--farina); }
-/* Il modello scelto: spunta, grassetto e fondo farina, leggibile anche da proiettore. */
-.opzione[aria-selected="true"] { font-weight: 700; background: var(--farina); }
+.opzione:hover, .opzione:focus { background: color-mix(in srgb, var(--selezione) 18%, transparent); }
+/* Il modello scelto: spunta, grassetto e fondo mango tenue, leggibile anche da proiettore. */
+.opzione[aria-selected="true"] { font-weight: 700; background: color-mix(in srgb, var(--selezione) 28%, transparent); }
 /* Niente opacity: sfumerebbe anche la <small> con la spiegazione portandola sotto AA.
    Si segnala "disattivata" con colore tenue esplicito, corsivo e cursore. */
-.opzione-disattivata { color: var(--inchiostro-tenue); font-style: italic; cursor: not-allowed; }
-.opzione small, .selettore-modello .nota { display: block; color: var(--inchiostro-tenue); font-size: 0.8rem; }
-/* Gli avvisi non sono errori del turno: restano nel tenue, il pomodoro è riservato agli errori. */
-.selettore-modello .avviso { color: var(--inchiostro-tenue); font-size: 0.85rem; margin: 0; }
+.opzione-disattivata { color: var(--testo-tenue); font-style: italic; cursor: not-allowed; }
+.opzione small, .selettore-modello .nota { display: block; color: var(--testo-tenue); font-size: 0.8rem; }
+/* Gli avvisi non sono errori del turno: restano nel tenue, il colore di errore è riservato agli errori. */
+.selettore-modello .avviso { color: var(--testo-tenue); font-size: 0.85rem; margin: 0; }
 
 /* Telefono: intestazione su due righe. */
 @media (max-width: 900px) {
@@ -325,9 +369,24 @@ input, textarea { caret-color: var(--inchiostro); }
   .elenco-modelli { min-width: min(16rem, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
 }
 
+/* ---------- Selettore del tema (in fondo alla barra) ---------- */
+
+/* Due pulsanti tondi 44x44 in una capsula; margin-top: auto li spinge in fondo alla barra.
+   Quello attivo ha il fondo pieno di selezione. */
+.selettore-tema { margin-top: auto; align-self: flex-start; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); }
+.selettore-tema.verticale { flex-direction: column; align-self: center; }
+.selettore-tema button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-barra); cursor: pointer; }
+.selettore-tema button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); }
+
+/* Se il sistema chiede meno trasparenze, le superfici diventano piene e senza sfocatura. */
+@media (prefers-reduced-transparency: reduce) {
+  .campo-riga, .intestazione, .elenco-modelli { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .macchie { display: none; }
+}
+
 /* Animazioni spente per chi lo chiede nelle impostazioni del sistema. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* Senza rotazione la rotellina diventerebbe un cerchio con un lato colorato: meglio un pallino pieno fisso. */
-  .spinner { background: var(--pomodoro); border-color: var(--pomodoro); }
+  .spinner { background: var(--accento); border-color: var(--accento); }
 }

@@ -14,6 +14,7 @@ import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
+import { leggiPreferenza, salvaPreferenza, temaIniziale, type Tema } from "./stato/preferenze";
 
 // Ogni quanto si ricarica la conversazione mentre il backend lavora senza di noi (design §8.2).
 const INTERVALLO_RICARICA_MS = 2000;
@@ -25,6 +26,15 @@ export default function App() {
   const { apertaId, generazioneAttiva, inStreaming } = stato;
   // Il controllore per interrompere la lettura dello stream in corso.
   const controllore = useRef<AbortController | null>(null);
+  // Tema chiaro/scuro: parte da quello salvato o da quello del sistema (UI-01, UI-02).
+  const [tema, setTema] = useState<Tema>(() =>
+    temaIniziale(leggiPreferenza("tema"), window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false),
+  );
+  // Il tema è solo un attributo su <html>: i colori cambiano via CSS, senza toccare lo stato della chat.
+  useEffect(() => {
+    document.documentElement.dataset.tema = tema;
+    salvaPreferenza("tema", tema);
+  }, [tema]);
   // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
   const [barraAperta, setBarraAperta] = useState(false);
   const pulsanteMenu = useRef<HTMLButtonElement>(null);
@@ -212,6 +222,12 @@ export default function App() {
 
   return (
     <div className="layout">
+      {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
+      <div className="macchie" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
       <BarraLaterale
         conversazioni={stato.conversazioni}
         apertaId={apertaId}
@@ -225,6 +241,8 @@ export default function App() {
         }}
         suRinomina={rinomina}
         suElimina={(id) => void elimina(id)}
+        tema={tema}
+        suCambiaTema={setTema}
       />
       <main className="area-destra">
         <button

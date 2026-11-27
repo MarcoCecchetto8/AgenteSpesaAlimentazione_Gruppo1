@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { ConversazioneSintesi, ModelloAgente } from "../api/tipi";
 import { NOME_PRODOTTO, SOTTOTITOLO } from "../marchio";
+import type { Tema } from "../stato/preferenze";
 import { raggruppaPerGiorno } from "../stato/formato";
 import { Icona } from "./Icona";
+import { SelettoreTema } from "./SelettoreTema";
 import { VoceConversazione } from "./VoceConversazione";
 
 interface Props {
@@ -15,12 +17,14 @@ interface Props {
   suApri: (id: string) => void;
   suRinomina: (id: string, titolo: string) => Promise<void>;
   suElimina: (id: string) => void;
+  tema: Tema;
+  suCambiaTema: (t: Tema) => void;
 }
 
 // Colonna di sinistra (UI-01, UI-02): non ha stato proprio sulla lista,
 // mostra solo ciò che gli passa App. Su telefono diventa un pannello a scomparsa (UI-E02).
 export function BarraLaterale({
-  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina,
+  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, tema, suCambiaTema,
 }: Props) {
   // Esc chiude il pannello, ma l'ascolto esiste solo mentre è aperto:
   // il cleanup toglie il listener alla chiusura, così non resta attaccato alla finestra.
@@ -54,17 +58,9 @@ export function BarraLaterale({
       {/* Il velo sta fuori dall'aside: copre la pagina dietro il pannello e un tocco lo chiude. */}
       {aperta && <button className="velo" aria-label="Chiudi elenco conversazioni" onClick={suChiudi} />}
       <aside className={aperta ? "barra-laterale aperta" : "barra-laterale"}>
-        {/* Finché il nome del prodotto non è scelto, il sottotitolo fa da titolo della barra;
-            quando c'è, il nome è il titolo e il sottotitolo va sotto, più piccolo. */}
+        {/* Con il nome scelto, in testa alla barra compare solo il nome (spec §2). */}
         <div className="marchio">
-          {NOME_PRODOTTO !== null ? (
-            <>
-              <strong>{NOME_PRODOTTO}</strong>
-              <span>{SOTTOTITOLO}</span>
-            </>
-          ) : (
-            <strong>{SOTTOTITOLO}</strong>
-          )}
+          <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
         </div>
         <button ref={nuovaRef} className="pulsante-nuova" onClick={suNuova}>
           <Icona nome="piu" /> Nuova conversazione
@@ -89,6 +85,7 @@ export function BarraLaterale({
             </section>
           ))}
         </div>
+        <SelettoreTema tema={tema} onCambia={suCambiaTema} />
       </aside>
     </>
   );
