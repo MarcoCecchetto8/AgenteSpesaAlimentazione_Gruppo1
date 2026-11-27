@@ -188,6 +188,11 @@ input, textarea { caret-color: var(--testo); }
 .pulsante-nuova .scritta { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; transition-delay: 0s; }
 .pulsante-nuova:hover .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 1.5s; }
 .pulsante-nuova:focus-visible .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 0s; }
+/* Barra ridotta: l'align-self del pulsante vincerebbe sull'align-items della barra, quindi
+   va annullato qui, dopo la regola base, per tenere il + centrato nei 72px. */
+@media (min-width: 901px) {
+  .layout.ridotta .pulsante-nuova { align-self: center; }
+}
 
 /* Barra di scorrimento sottile nel colore della barra, non il grigio del sistema. */
 .gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--su-barra) 35%, transparent) transparent; }
