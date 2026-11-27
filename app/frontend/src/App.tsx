@@ -32,15 +32,24 @@ export default function App() {
     temaIniziale(leggiPreferenza("tema"), window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false),
   );
   // Il tema è solo un attributo su <html>: i colori cambiano via CSS, senza toccare lo stato della chat.
+  // L'effetto NON salva: al primo avvio il tema viene dal sistema (impostazione predefinita) e,
+  // se lo salvassimo, dalla visita dopo l'app non seguirebbe più il sistema. Si salva solo
+  // una preferenza SCELTA dall'utente, cioè al clic su sole/luna (scegliTema).
   useEffect(() => {
     document.documentElement.dataset.tema = tema;
-    salvaPreferenza("tema", tema);
   }, [tema]);
-  // Barra ridotta (solo icone, desktop): preferenza salvata a ogni cambio, come il tema.
+  function scegliTema(t: Tema) {
+    setTema(t);
+    salvaPreferenza("tema", t);
+  }
+  // Barra ridotta (solo icone, desktop): stessa regola del tema, si salva solo quando
+  // l'utente usa il pulsante pannello, non all'avvio.
   const [barraRidotta, setBarraRidotta] = useState(() => leggiPreferenza("barra-ridotta") === "1");
-  useEffect(() => {
-    salvaPreferenza("barra-ridotta", barraRidotta ? "1" : "0");
-  }, [barraRidotta]);
+  function alternaBarra() {
+    const ridotta = !barraRidotta;
+    setBarraRidotta(ridotta);
+    salvaPreferenza("barra-ridotta", ridotta ? "1" : "0");
+  }
   // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
   const [barraAperta, setBarraAperta] = useState(false);
   const pulsanteMenu = useRef<HTMLButtonElement>(null);
@@ -262,9 +271,9 @@ export default function App() {
         suRinomina={rinomina}
         suElimina={(id) => void elimina(id)}
         ridotta={barraRidotta}
-        suRiduci={() => setBarraRidotta(!barraRidotta)}
+        suRiduci={alternaBarra}
         tema={tema}
-        suCambiaTema={setTema}
+        suCambiaTema={scegliTema}
       />
       <main className="area-destra">
         <button

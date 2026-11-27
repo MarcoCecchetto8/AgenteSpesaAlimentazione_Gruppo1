@@ -41,11 +41,15 @@ export function SelettoreModello({
   const id = useId();
 
   // All'apertura il fuoco va sul modello scelto (o sul primo): da tastiera si parte da lì
-  // con Tab e Invio, senza dover cercare il menu.
+  // con Tab e Invio, senza dover cercare il menu. Con tanti modelli l'elenco scorre:
+  // scrollIntoView con "nearest" porta in vista il modello scelto spostando l'elenco il
+  // minimo indispensabile. Il "?." serve perché jsdom (i test) non ha scrollIntoView.
   useEffect(() => {
     if (!aperto || elenco.current === null) return;
     const scelto = elenco.current.querySelector<HTMLElement>('[aria-selected="true"]');
-    (scelto ?? elenco.current.querySelector<HTMLElement>('[role="option"]'))?.focus();
+    const bersaglio = scelto ?? elenco.current.querySelector<HTMLElement>('[role="option"]');
+    bersaglio?.focus();
+    bersaglio?.scrollIntoView?.({ block: "nearest" });
   }, [aperto]);
 
   // Click fuori dal selettore: il menu si chiude. L'ascoltatore sta sul documento solo
@@ -129,12 +133,14 @@ export function SelettoreModello({
         <span className="nota">{TESTO_NON_CARICATO}</span>
       )}
       {/* Il testo sta in uno span .troncato: il "…" taglia il nome lungo e la freccia resta
-          visibile. Il nome accessibile è il testo stesso, es. "Gemma 4 · media". */}
+          visibile. Il nome accessibile è il testo stesso, es. "Gemma 4 · media".
+          Schema "disclosure" (pulsante che mostra/nasconde un pannello): aria-expanded dice se
+          è aperto, aria-controls quale pannello comanda. Niente aria-haspopup: "true" vuol dire
+          "menu", e il pannello NON è un role="menu" (contiene un elenco e un gruppo di pulsanti). */}
       <button
         ref={pillola}
         type="button"
         className="pillola"
-        aria-haspopup="true" // il menu contiene un elenco e un gruppo di pulsanti: non è un semplice "menu" ARIA
         aria-expanded={menuVisibile}
         aria-controls={menuVisibile ? `${id}-menu` : undefined}
         disabled={disabilitato}

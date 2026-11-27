@@ -116,16 +116,16 @@ input, textarea { caret-color: var(--testo); }
   .layout { transition: grid-template-columns 0.25s ease; }
   .layout.ridotta { --larghezza-barra: 72px; }
   .layout.ridotta .barra-laterale { align-items: center; padding: 12px 0; }
-  /* Ridotta: niente scritta, anche con mouse o focus sopra (non c'è spazio per allargarsi). */
-  .layout.ridotta .pulsante-nuova .scritta { display: none; }
 }
 
 /* Colonna di destra: intestazione, messaggi e campo uno sotto l'altro. */
 .area-destra { display: flex; flex-direction: column; padding: 16px; overflow-y: auto; min-width: 0; }
 
 /* Macchie di colore sfocate dietro a tutto (spec §3.2): tre cerchi fissi, solo decorazione.
-   z-index -1 le manda dietro al contenuto; il testo delle risposte sta su fondo pieno,
-   non sulla sfocatura. pointer-events: none perché non intercettino i clic. */
+   z-index -1 le manda dietro al contenuto. Dietro le risposte non c'è nessun pannello di
+   vetro: il testo sta direttamente sul fondo con le macchie, che sono tenui (trasparenza
+   22-45%), e il contrasto del testo su di esse è stato verificato (AA in entrambi i temi).
+   pointer-events: none perché non intercettino i clic. */
 .macchie { position: fixed; inset: 0; z-index: -1; filter: blur(70px); pointer-events: none; overflow: hidden; }
 .macchie i { position: absolute; border-radius: 50%; }
 .macchie i:nth-child(1) { width: 520px; height: 520px; background: var(--macchia-1); top: -120px; right: 8%; }
@@ -154,13 +154,14 @@ input, textarea { caret-color: var(--testo); }
      così l'uscita resta animata; all'apertura torna visibile subito. */
   .barra-laterale.aperta { transform: translateX(0); visibility: visible; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   /* Velo a tutto schermo dietro il pannello: un tocco fuori lo chiude. */
-  /* Sul telefono si chiude con il velo o Esc: il pulsante pannello non serve. */
-  .pulsante-pannello { display: none; }
   .velo { display: block; position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: var(--velo); cursor: pointer; }
   /* Il menu resta fisso in alto a sinistra: non scorre via con i messaggi e si raggiunge
-     sempre. Sta nella stessa riga del titolo, perché il titolo ha 56px di rientro a
-     sinistra (vedi l'intestazione). z-index 5: sopra la chat, sotto il velo (10) e il pannello (20). */
-  .pulsante-menu { display: inline-flex; position: fixed; top: 24px; left: 16px; z-index: 5; margin: 0; }
+     sempre. La testata va da bordo a bordo e parte da y 0: la riga del titolo sta tra y 8 e
+     y 52 (8px di padding + 44px di altezza), quindi top: 8px mette il pulsante proprio su
+     quella riga, sopra il filetto della testata (y 60). Il titolo ha 56px di rientro a
+     sinistra per fargli posto (vedi l'intestazione). z-index 5: sopra la chat, sotto il
+     velo (10) e il pannello (20). */
+  .pulsante-menu { display: inline-flex; position: fixed; top: 8px; left: 16px; z-index: 5; margin: 0; }
   /* L'errore globale sta in alto, dove c'è il pulsante menu: si sposta a destra di esso. */
   .errore-globale { margin-left: 56px; }
   /* Bersaglio tattile di almeno 44px per chiudere l'errore col dito. */
@@ -181,6 +182,12 @@ input, textarea { caret-color: var(--testo); }
 .pulsante-pannello { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-barra); cursor: pointer; }
 .pulsante-pannello:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
 .cima .marchio { padding: 0 8px 0 0; }
+/* Sul telefono il pannello si chiude con il velo o Esc: il pulsante pannello non serve.
+   Questa @media sta DOPO la regola base qui sopra (display: grid): messa prima, verrebbe
+   annullata e il pulsante comparirebbe nel pannello senza fare nulla. */
+@media (max-width: 900px) {
+  .pulsante-pannello { display: none; }
+}
 
 /* Nuova conversazione: tondo, solo icona +. La scritta ha larghezza 0 e compare dopo 1,5 s
    di mouse sopra (transition-delay), subito con il focus da tastiera. Il pulsante non ha
@@ -194,21 +201,36 @@ input, textarea { caret-color: var(--testo); }
    va annullato qui, dopo la regola base, per tenere il + centrato nei 72px. */
 @media (min-width: 901px) {
   .layout.ridotta .pulsante-nuova { align-self: center; }
+  /* Ridotta: niente scritta, anche con mouse o focus sopra (non c'è spazio per allargarsi). */
+  .layout.ridotta .pulsante-nuova .scritta { display: none; }
 }
 
 /* Barra di scorrimento sottile nel colore della barra, non il grigio del sistema. */
 .gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--su-barra) 35%, transparent) transparent; }
-/* Titoli dei giorni: piccole maiuscole spaziate; più aria sopra che sotto. */
-.gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Titoli dei giorni: piccole maiuscole spaziate, più leggere delle voci (come nella bozza);
+   più aria sopra che sotto. Colore attenuato al 75%: resta AA (~5,6:1 sulla barra chiara,
+   ~9:1 su quella scura). */
+.gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
 .elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.voce { position: relative; display: flex; align-items: center; border-radius: 6px; }
+.voce { position: relative; display: flex; align-items: center; border-radius: 12px; }
 /* Hover più tenue dello stato aperto: la voce corrente resta riconoscibile anche passandoci sopra. */
 .voce:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
-.voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 700; }
-.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; }
+.voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }
+/* Densità della bozza: titolo 15px e interlinea stretta, così in barra stanno più voci.
+   font-size va DOPO "font: inherit", che altrimenti lo riporterebbe a 17px. */
+.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; font-size: 15px; line-height: 1.3; }
 /* Colore pieno ereditato (niente opacità): sul fondo di selezione l'80% scenderebbe sotto AA. */
-.voce-titolo small { color: inherit; font-weight: 400; font-size: 0.85rem; }
-.voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; }
+.voce-titolo small { color: inherit; font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+/* «•••»: nascosto finché la voce non ha il mouse sopra, il fuoco dentro (:focus-within, per chi
+   arriva con Tab), il suo menu aperto (:has) o è la conversazione aperta. Si nasconde solo con
+   l'opacità: un elemento a opacità 0 resta nell'ordine di tabulazione e si può cliccare, mentre
+   display: none o visibility: hidden lo toglierebbero alla tastiera. */
+.voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; opacity: 0; transition: opacity 0.15s; }
+.voce:hover .voce-menu-pulsante, .voce:focus-within .voce-menu-pulsante, .voce:has(.voce-menu) .voce-menu-pulsante, .voce-aperta .voce-menu-pulsante { opacity: 1; }
+/* Senza mouse (telefono, tablet) non esiste l'hover: il pulsante resta sempre visibile. */
+@media (hover: none) {
+  .voce-menu-pulsante { opacity: 1; }
+}
 .voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto); border-radius: 6px; box-shadow: 0 4px 12px var(--ombra); display: flex; flex-direction: column; }
 .voce-menu button { background: none; color: inherit; border: 0; padding: 12px 16px; min-height: 44px; text-align: left; cursor: pointer; }
 .voce-menu button:hover { background: var(--fondo); }
@@ -360,6 +382,10 @@ input, textarea { caret-color: var(--testo); }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
    il "…" del titolo lungo non scatterebbe mai. */
 .intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 26px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Con il banner di errore globale (reso in App PRIMA della chat) la testata non è più in cima:
+   il margine negativo in alto la tirerebbe sopra il banner, coprendolo. "+" = la chat che
+   segue subito il banner: lì si annulla solo il margine in alto, i lati restano a tutta larghezza. */
+.errore-globale + .vista-chat .intestazione { margin-top: 0; }
 
 @media (max-width: 900px) {
   /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di
@@ -391,19 +417,27 @@ input, textarea { caret-color: var(--testo); }
    dallo schermo: la pillola sta 62px più a sinistra (invio 44 + spazio 8 + margine 10) e, ancorato a lei, su un
    telefono da 390px il menu largo quasi quanto lo schermo finirebbe oltre il bordo sinistro.
    La larghezza è al massimo 20rem e mai più della scheda (100% = larghezza della scheda,
-   che su telefono è lo schermo meno 16px per lato). Se i modelli sono tanti scorre (max-height).
+   che su telefono è lo schermo meno 16px per lato).
+   Altezza: mai più dello spazio sopra la scheda. 180px = 16 (margine sotto la scheda) +
+   ~134 (la scheda: il testo ha 2 righe fisse) + 8 (margin-bottom del menu) + ~22 di respiro
+   in alto. Conta su telefono in orizzontale (schermo alto ~390px): lì il menu si accorcia,
+   scorre solo l'elenco dei modelli (flex in colonna, vedi .elenco-modelli) e i livelli restano.
+   La prima riga con vh è il ripiego per i browser che non conoscono dvh.
    Fondo PIENO e non sfocato: il menu sta dentro la scheda, che ha già backdrop-filter, e
    un backdrop-filter annidato non sfoca ciò che sta fuori dalla scheda (i messaggi):
    con un fondo semitrasparente il testo delle risposte si leggerebbe attraverso il menu. */
-.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
+.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); display: flex; flex-direction: column; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
 /* Titoli delle sezioni («Modello», «Intensità di pensiero»): piccole maiuscole spaziate,
    come i giorni nella barra. Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
 .menu-titolo { margin: 12px 8px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo-tenue); }
 .menu-titolo:first-child { margin-top: 4px; }
 /* Scorre solo l'elenco, mai il menu intero: la sezione dei livelli resta sempre in vista.
-   Altezza: 40vh con un tetto di 15rem, così titoli + livelli (circa 9rem) stanno sempre sopra
-   il campo messaggio anche su telefono basso. */
-.elenco-modelli { margin: 0; padding: 0; list-style: none; max-height: min(40vh, 15rem); overflow-y: auto; }
+   Altezza massima = 5 righe intere (ogni opzione è alta 44px): niente mezza riga tagliata
+   sopra «Intensità di pensiero». Se il menu ha meno spazio (telefono in orizzontale) l'elenco
+   si restringe: è l'unico figlio con min-height: 0, quindi l'unico che il flex può accorciare
+   sotto il suo contenuto; titoli e livelli tengono la loro altezza.
+   Barra di scorrimento sottile e colorata: dice che sotto ci sono altri modelli. */
+.elenco-modelli { margin: 0; padding: 0; list-style: none; max-height: calc(5 * 44px); min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--testo-tenue) transparent; }
 /* Ogni opzione: colonna della spunta (20px, sempre presente) e testo. */
 .opzione { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; min-height: 44px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
 /* Alta quanto una riga di testo (1.6em), così la spunta è centrata sulla prima riga. */
@@ -442,7 +476,7 @@ input, textarea { caret-color: var(--testo); }
 
 /* Se il sistema chiede meno trasparenze, le superfici diventano piene e senza sfocatura. */
 @media (prefers-reduced-transparency: reduce) {
-  .campo-scheda { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .campo-scheda, .intestazione { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .macchie { display: none; }
 }
 

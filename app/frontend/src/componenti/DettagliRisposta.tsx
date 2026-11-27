@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ModelloAgente } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
 import { descriviFonte, etichettaLivello, formattaDurata } from "../stato/formato";
 
@@ -10,7 +11,7 @@ function nomeLivello(livello: string): string {
 
 // Riga discreta sotto la risposta: fonti, modello e tempi (UI-04, UI-05, UI-06).
 // Compare solo se c'è almeno un dato; il titolo lo legge solo lo screen reader.
-export function DettagliRisposta({ messaggio: m }: { messaggio: MessaggioVista }) {
+export function DettagliRisposta({ messaggio: m, modelli }: { messaggio: MessaggioVista; modelli: ModelloAgente[] | null }) {
   // Ogni valore con la sua unità in uno span che non va a capo ("5,7 s", "12,9 token/s"):
   // su telefono si va a capo tra un valore e l'altro, mai tra il numero e l'unità.
   const valori: string[] = [];
@@ -18,7 +19,12 @@ export function DettagliRisposta({ messaggio: m }: { messaggio: MessaggioVista }
   if (m.token_al_secondo !== null) valori.push(`${m.token_al_secondo.toFixed(1).replace(".", ",")} token/s`);
   if (m.durata_ms !== null) valori.push(formattaDurata(m.durata_ms));
 
-  const modello = [m.modello_id, m.livello_ragionamento !== null ? `pensiero ${nomeLivello(m.livello_ragionamento)}` : null]
+  // Nome leggibile del modello ("Gemma 4 E2B"), cercato nell'elenco come fa la barra laterale.
+  // Ripiego sull'id se l'elenco non c'è (agente giù) o il modello non è più installato.
+  // (Se modello_id è null, find non trova nulla e nomeModello resta null.)
+  const trovato = modelli?.find((x) => x.id === m.modello_id);
+  const nomeModello = trovato?.nome ?? m.modello_id;
+  const modello = [nomeModello, m.livello_ragionamento !== null ? `pensiero ${nomeLivello(m.livello_ragionamento)}` : null]
     .filter((p): p is string => p !== null)
     .join(" · ");
 

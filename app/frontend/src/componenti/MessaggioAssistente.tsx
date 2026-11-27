@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ModelloAgente } from "../api/tipi";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { MessaggioVista } from "../stato/messaggi";
@@ -9,6 +10,8 @@ interface Props {
   messaggio: MessaggioVista;
   inStreaming?: boolean; // questo browser sta leggendo lo stream di questo messaggio
   connessioneInterrotta?: boolean;
+  // Elenco dei modelli, solo per mostrare nei dettagli il nome leggibile (null = non ottenuto).
+  modelli?: ModelloAgente[] | null;
 }
 
 // Sicurezza: react-markdown NON interpreta l'HTML grezzo (lo mostra come testo),
@@ -31,7 +34,7 @@ const componenti = {
 };
 
 // Messaggio dell'assistente, dall'alto: passaggi, testo, dettagli, errore.
-export function MessaggioAssistente({ messaggio, inStreaming = false, connessioneInterrotta = false }: Props) {
+export function MessaggioAssistente({ messaggio, inStreaming = false, connessioneInterrotta = false, modelli = null }: Props) {
   const inCorso = messaggio.stato === "in_corso";
   return (
     <div className="messaggio messaggio-assistente">
@@ -43,7 +46,7 @@ export function MessaggioAssistente({ messaggio, inStreaming = false, connession
           </ReactMarkdown>
         </div>
       )}
-      <DettagliRisposta messaggio={messaggio} />
+      <DettagliRisposta messaggio={messaggio} modelli={modelli} />
       {connessioneInterrotta && <p className="nota-stato">Connessione interrotta</p>}
       {inCorso && !inStreaming && <p className="nota-stato">Risposta in corso…</p>}
       {messaggio.stato === "errore" && messaggio.errore_messaggio !== null && (

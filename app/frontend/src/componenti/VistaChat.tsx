@@ -76,6 +76,7 @@ export function VistaChat({
               messaggio={m}
               inStreaming={inStreaming}
               connessioneInterrotta={interrotta && i === messaggi.length - 1}
+              modelli={modelli}
             />
           ),
         )}

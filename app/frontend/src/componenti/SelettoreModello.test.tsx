@@ -196,9 +196,28 @@ describe("SelettoreModello: regole di ADR-004", () => {
     expect(screen.queryByText("non in memoria: la prima risposta sarà più lenta")).toBeNull();
   });
 
-  it("la pillola dichiara di aprire un menu (aria-haspopup)", () => {
+  // Modello "disclosure": il pannello non è un role="menu", quindi niente aria-haspopup
+  // (che vale "menu"). Bastano aria-expanded e aria-controls.
+  it("la pillola è un pulsante disclosure: aria-expanded e aria-controls, niente aria-haspopup", async () => {
     mostra("qwen");
-    expect(screen.getByRole("button", { name: "Qwen 3" })).toHaveAttribute("aria-haspopup", "true");
+    const pillola = screen.getByRole("button", { name: "Qwen 3" });
+    expect(pillola).not.toHaveAttribute("aria-haspopup");
+    expect(pillola).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(pillola);
+    expect(pillola).toHaveAttribute("aria-expanded", "true");
+    const pannello = document.getElementById(pillola.getAttribute("aria-controls") ?? "");
+    expect(pannello).toContainElement(screen.getByRole("listbox"));
+  });
+
+  it("all'apertura porta in vista il modello selezionato", async () => {
+    // jsdom non ha scrollIntoView: lo aggiungiamo finto solo per questo test.
+    const scorri = vi.fn();
+    Element.prototype.scrollIntoView = scorri;
+    mostra("llama");
+    await userEvent.click(screen.getByRole("button", { name: /Llama 3/ }));
+    expect(scorri).toHaveBeenCalledWith({ block: "nearest" });
+    expect(scorri.mock.contexts[0]).toBe(screen.getByRole("option", { name: /Llama 3/ }));
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
   });
 
   it("con molti modelli la sezione «Intensità di pensiero» c'è comunque", async () => {

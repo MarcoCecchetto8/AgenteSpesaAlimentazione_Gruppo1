@@ -124,6 +124,15 @@ describe("BarraLaterale", () => {
     expect(screen.getByText(/google\/gemma-4-e2b/)).toBeInTheDocument();
   });
 
+  // Il pulsante «•••» è nascosto con la sola opacità (CSS) finché la voce non ha mouse o
+  // fuoco: deve restare nell'ordine di tabulazione, altrimenti da tastiera non si raggiunge.
+  it("il pulsante «•••» resta raggiungibile con Tab subito dopo il titolo della voce", async () => {
+    mostra();
+    await userEvent.click(screen.getByRole("button", { name: /Prima/ }));
+    await userEvent.tab();
+    expect(screen.getAllByLabelText("Menu conversazione")[0]).toHaveFocus();
+  });
+
   it("modello non più installato: la voce mostra l'id", () => {
     mostra(false, () => {}, conGemma, []);
     expect(screen.getByText(/google\/gemma-4-e2b/)).toBeInTheDocument();

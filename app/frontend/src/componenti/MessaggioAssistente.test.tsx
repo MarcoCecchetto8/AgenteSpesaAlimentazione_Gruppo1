@@ -136,6 +136,31 @@ describe("MessaggioAssistente", () => {
     expect(screen.getByRole("link", { name: "link" })).toHaveAttribute("target", "_blank");
   });
 
+  // Spec §9: nei dettagli il nome leggibile del modello, come nella barra laterale.
+  it("con l'elenco modelli i dettagli mostrano il nome leggibile, non l'id", () => {
+    const modelli = [
+      { id: "google/gemma-4-e2b", nome: "Gemma 4 E2B", caricato: true, supporta_strumenti: true, ragionamento: null },
+    ];
+    render(
+      <MessaggioAssistente
+        messaggio={messaggio({ modello_id: "google/gemma-4-e2b", livello_ragionamento: "medium" })}
+        modelli={modelli}
+      />,
+    );
+    expect(screen.getByText("Gemma 4 E2B · pensiero media")).toBeInTheDocument();
+    expect(screen.queryByText(/google\/gemma-4-e2b/)).toBeNull();
+  });
+
+  it("senza elenco modelli (o modello non più installato) i dettagli mostrano l'id", () => {
+    const { unmount } = render(
+      <MessaggioAssistente messaggio={messaggio({ modello_id: "google/gemma-4-e2b" })} modelli={null} />,
+    );
+    expect(screen.getByText("google/gemma-4-e2b")).toBeInTheDocument();
+    unmount();
+    render(<MessaggioAssistente messaggio={messaggio({ modello_id: "google/gemma-4-e2b" })} modelli={[]} />);
+    expect(screen.getByText("google/gemma-4-e2b")).toBeInTheDocument();
+  });
+
   it("un livello vecchio «on» si legge «acceso»", () => {
     render(<MessaggioAssistente messaggio={messaggio({ modello_id: "gemma", livello_ragionamento: "on" })} />);
     expect(screen.getByText("gemma · pensiero acceso")).toBeInTheDocument();
