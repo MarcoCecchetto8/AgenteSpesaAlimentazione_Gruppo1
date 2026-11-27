@@ -1,7 +1,7 @@
 ---
 tags: [studio, frontend, react, sse, umani]
 stato: bozza
-aggiornato: 2026-11-25
+aggiornato: 2026-11-27
 ---
 
 # Studio: il frontend React (tappe 8, 9 e 10)
@@ -165,6 +165,8 @@ L'elenco dei modelli viene dall'agente. Se `GET /api/modelli` fallisce, lo stato
 
 ## La nuova grafica «L'etichetta»
 
+> **Superata** dalla grafica v2: vedi [[#La grafica v2 «Assistente culinario»]] in fondo a questa pagina. Resta come storia e per le tecniche ancora valide (variabili CSS, `100dvh`, off-canvas).
+
 Spec: [[2026-11-25-grafica-design]]; piano: [[2026-11-25-grafica-piano]]. L'idea: ogni risposta ha la sua "etichetta nutrizionale" (strumenti, fonti, tempi), su carta e inchiostro con un verde oliva. Qui spieghiamo le tecniche usate, con il codice vero.
 
 ### Colori come variabili CSS: un colore, un compito
@@ -308,3 +310,103 @@ Il selettore richiede la classe `in-corso` sulla lista: l'animazione vale **solo
 - **Perché i font non vengono da Google?** Con `@fontsource` sono nel pacchetto: nessuna richiesta esterna, funziona offline.
 - **A cosa serve `stopPropagation` nel campo di rinomina?** Esc deve annullare solo la rinomina; senza lo stop l'evento salirebbe alla finestra e chiuderebbe anche il pannello.
 - **Perché `gruppoGiorno` usa un numero come 20261125?** Confrontare giorni *locali* come numeri evita gli errori di fuso orario e di cambio d'ora che si hanno con le stringhe UTC o sottraendo 24 ore.
+
+
+## La grafica v2 «Assistente culinario»
+
+Spec: [[2026-11-27-grafica-v2-design]]; piano: [[2026-11-27-grafica-v2-piano]]; livelli di pensiero: [[adr-010-quattro-livelli-pensiero]]. Il nome del prodotto è stato scelto («Assistente culinario»). Rispetto alla v1 cambiano tavolozza (prugna e mango), barra laterale riducibile, pillola del modello nel campo di scrittura e dettagli della risposta. Qui le tecniche nuove, con il codice vero.
+
+### Due temi con le variabili CSS
+Il tema chiaro è in `:root`; quello scuro **ridefinisce le stesse variabili** quando `<html>` ha `data-tema="scuro"`:
+
+```css
+[data-tema="scuro"] {
+  --fondo: #1c1726;
+  --superficie: rgba(43, 34, 56, 0.62);
+  --superficie-piena: #2b2238;
+```
+Nessun componente sa di che tema è: usano `var(--fondo)` e il browser prende il valore giusto.
+
+### Lo script in `index.html`: il tema prima del primo disegno
+Se il tema lo impostasse React in un effetto, in tema scuro si vedrebbe per un istante la pagina chiara (il «lampo bianco»). Per questo in `index.html` c'è un piccolo script **inline**, eseguito prima che il browser disegni:
+
+```js
+var tema = null;
+try { tema = localStorage.getItem("tema"); } catch (e) {}
+if (tema !== "chiaro" && tema !== "scuro") {
+  tema = matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro";
+}
+document.documentElement.dataset.tema = tema;
+```
+Deve seguire la stessa regola di `temaIniziale()` in `stato/preferenze.ts`: prima la scelta salvata, poi il sistema.
+
+### `localStorage` in `try/catch` e «salva solo se l'utente sceglie»
+In navigazione privata o con i dati del sito bloccati `localStorage` **lancia un'eccezione**: `leggiPreferenza` e `salvaPreferenza` la assorbono, così l'app funziona comunque (la scelta vale solo per la sessione). Inoltre si salva **solo quando l'utente clicca** il selettore del tema, mai all'avvio: finché non sceglie, il tema segue il sistema (il *default*); appena sceglie, la sua *preferenza* vince.
+
+### Barra laterale ridotta a 72 px
+Il layout è una griglia la cui prima colonna legge una variabile; ridurre la barra vuol dire solo **ridefinirla**:
+
+```css
+.layout { display: grid; grid-template-columns: var(--larghezza-barra) 1fr; }
+@media (min-width: 901px) {
+  .layout { transition: grid-template-columns 0.25s ease; }
+  .layout.ridotta { --larghezza-barra: 72px; }
+}
+```
+Sotto i 900 px la barra è il pannello a scomparsa e non si riduce.
+
+### Il «+» che mostra la scritta dopo 1,5 s
+La scritta «Nuova conversazione» ha `max-width: 0` e compare con il mouse sopra, **ritardata** da `transition-delay`; con la tastiera (`:focus-visible`) compare subito, perché chi naviga con Tab non deve aspettare:
+
+```css
+.pulsante-nuova:hover .scritta { max-width: 220px; opacity: 1; transition-delay: 1.5s; }
+.pulsante-nuova:focus-visible .scritta { max-width: 220px; opacity: 1; transition-delay: 0s; }
+```
+Il ritardo evita che la scritta lampeggi quando il mouse passa solo di lì.
+
+### Vetro, sfocature e un fondo che deve essere pieno
+`backdrop-filter: blur(16px)` sfoca ciò che sta **dietro** un elemento semitrasparente (l'effetto vetro del campo di scrittura e della testata). Attenzione: un elemento con `backdrop-filter` diventa il «backdrop root» per i suoi figli, quindi un secondo `backdrop-filter` annidato **non sfoca** ciò che sta fuori dal genitore. Il menu del modello sta dentro la scheda del campo: con un fondo semitrasparente si leggerebbero i messaggi attraverso il menu, perciò usa un fondo pieno (`background: var(--superficie-piena)`).
+
+Le «macchie» colorate dietro la pagina sono tre cerchi con `filter: blur(70px)` su un contenitore `position: fixed; z-index: -1; pointer-events: none` (così non intercettano i clic). Chi ha attivato `prefers-reduced-transparency` toglie il vetro:
+
+```css
+@media (prefers-reduced-transparency: reduce) {
+  .campo-scheda, .intestazione { background: var(--superficie-piena); backdrop-filter: none; }
+}
+```
+
+### Font storici locali e il capolettera
+I font vengono dai pacchetti `@fontsource` (importati in `main.tsx`, nessuna richiesta a Google a runtime): **IM Fell English** e **French Canon** sono i caratteri «Fell», incisi intorno al 1670 a Oxford. Il capolettera del benvenuto è una `<span>` **attaccata** al resto della parola:
+
+```tsx
+<h2 className="benvenuto"><span className="iniziale">B</span>envenuto, accomodati a tavola.</h2>
+```
+Senza spazi tra la span e «envenuto» lo screen reader legge «Benvenuto» intero: il nome accessibile non si spezza.
+
+### La pillola del modello e i quattro livelli
+La pillola mostra un nome breve. `nomeBreve` toglie le taglie **dalla fine** con una regex (una lettera facoltativa, un numero, la B):
+
+```ts
+const TAGLIA = /^[A-Za-z]?\d+(\.\d+)?B$/i;   // "Gemma 4 E2B" -> "Gemma 4"
+```
+I livelli sono quattro (`off`, `bassa`, `media`, `alta`, ADR-010). Le conversazioni vecchie possono avere `"on"` o niente: `livelloDaNormalizzare` dice se il livello salvato non è tra i quattro, e un `useEffect` in `App.tsx` lo salva come `"medium"`, così all'agente arriva lo stesso livello che l'utente vede. Scegliere **lo stesso modello** già selezionato non azzera il livello.
+
+### Il pattern «disclosure»
+Il pulsante della pillola apre un pannello: schema *disclosure*. Si usano `aria-expanded` (aperto o chiuso) e `aria-controls` (quale pannello). Non `aria-haspopup="true"`: significa «apre un **menu**» (role `menu`, con frecce e tutto il resto), e il nostro pannello contiene una lista di scelta e quattro pulsanti, non è un menu.
+
+### Invio rotondo: 38 px visibili, 44 px cliccabili
+Il bersaglio minimo è 44 px, ma il disegno ne vuole 38. Si fa un pulsante da 44 px con `padding: 3px` e `background-clip: content-box`: il colore riempie solo l'interno, i 3 px intorno sono trasparenti ma cliccabili. Da disabilitato si usa `background-color` e non `background`, perché la scorciatoia azzererebbe il `background-clip`.
+
+### Un titolo visibile solo a chi non vede
+Nei dettagli della risposta c'è `<h3 className="solo-lettore-schermo">Dettagli della risposta</h3>`: la classe lo nasconde alla vista ma non allo screen reader, che lo trova saltando di titolo in titolo. La `<section>` resta senza nome (con `aria-labelledby` diventerebbe un landmark `region`, e in una chat lunga ce ne sarebbero decine uguali).
+
+### La regola della cascata e il bug vero
+A parità di specificità vince la regola scritta **dopo**. Ogni `@media` che modifica una regola base deve quindi stare **dopo** quella regola. Il bug reale: `.pulsante-pannello { display: none }` nel blocco per telefono stava *prima* della regola base `.pulsante-pannello`, che lo annullava: su telefono il pulsante «Riduci la barra» restava visibile e inutile. Corretto spostandolo in un `@media (max-width: 900px)` dopo la regola base.
+
+### Domande che potrebbero farti alla lavagna (grafica v2)
+1. **Perché uno script inline in `index.html` e non un effetto React?** Perché deve girare prima del primo disegno; un effetto parte dopo e si vedrebbe il lampo del tema sbagliato.
+2. **Perché `try/catch` attorno a `localStorage`?** In navigazione privata o con dati bloccati lancia eccezioni; così l'app funziona lo stesso, senza salvare.
+3. **Perché il menu del modello ha il fondo pieno?** `backdrop-filter` annidato non sfoca ciò che sta fuori dalla scheda: con il fondo semitrasparente si leggerebbero i messaggi attraverso.
+4. **Perché `aria-expanded` e non `aria-haspopup`?** Il pannello non è un menu (role `menu`); `aria-haspopup="true"` promette frecce e comportamento da menu che non abbiamo.
+5. **Come fa l'invio a essere 38 px ma cliccabile su 44?** `padding: 3px` e `background-clip: content-box`: il colore copre solo l'interno.
+6. **Perché la scritta del «+» ha un ritardo di 1,5 s?** Per non farla lampeggiare al passaggio del mouse; con la tastiera (`:focus-visible`) invece compare subito.
