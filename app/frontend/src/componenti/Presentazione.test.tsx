@@ -68,6 +68,16 @@ describe("Presentazione", () => {
     expect(suFine).toHaveBeenCalledTimes(1);
   });
 
+  it("Esc non arriva ai listener a bolla della finestra (non chiude il pannello del telefono)", () => {
+    const altro = vi.fn();
+    window.addEventListener("keydown", altro);
+    render(<Presentazione versione="lunga" movimentoRidotto={false} suFine={() => {}} />);
+    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
+    expect(radice()).toHaveAttribute("data-stato", "chiusa");
+    expect(altro).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", altro);
+  });
+
   it("click sullo strato chiude", () => {
     const suFine = vi.fn();
     render(<Presentazione versione="lunga" movimentoRidotto={false} suFine={suFine} />);

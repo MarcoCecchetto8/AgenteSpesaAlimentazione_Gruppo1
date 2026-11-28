@@ -67,12 +67,17 @@ describe("App: presentazione", () => {
     expect(strato()).toHaveAttribute("data-versione", "corta");
   });
 
-  it("il clic sul nome fa ripartire la lunga", () => {
-    localStorage.setItem("presentazione-vista", "1");
-    render(<App />);
+  it("il clic sul nome fa ripartire la lunga da capo", () => {
+    vi.useFakeTimers();
+    const avanza = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    render(<App />); // prima apertura: lunga, 4500 ms
+    avanza(3000);
     fireEvent.click(screen.getByRole("button", { name: "Assistente culinario" }));
-    expect(document.querySelectorAll(".presentazione")).toHaveLength(1);
-    expect(strato()).toHaveAttribute("data-versione", "lunga");
+    // Senza il rimontaggio (key) il vecchio timer scadrebbe a 4500 ms dall'inizio, cioè 1500 ms dopo il clic.
+    avanza(3000);
+    expect(strato()).not.toBeNull();
+    avanza(DURATA_MS.lunga - 3000);
+    expect(strato()).toBeNull();
   });
 
   it("localStorage che lancia: lunga e nessun errore", () => {

@@ -57,11 +57,17 @@ export function Presentazione({ versione, movimentoRidotto, suFine }: Props) {
     if (fase !== "in-corso") return;
     const durata = movimentoRidotto ? DURATA_MS.corta : DURATA_MS[versione];
     const timer = window.setTimeout(finisci, durata);
-    const suTasto = (e: KeyboardEvent) => { if (e.key === "Escape") chiudi(); };
-    window.addEventListener("keydown", suTasto);
+    // Fase di cattura sulla finestra: gira prima del listener (a bolla) con cui il pannello del telefono
+    // si chiude con Esc. stopPropagation evita che Esc chiuda anche il pannello dietro la presentazione.
+    const suTasto = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      chiudi();
+    };
+    window.addEventListener("keydown", suTasto, true);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("keydown", suTasto);
+      window.removeEventListener("keydown", suTasto, true);
     };
     // finisci e chiudi usano solo ref e props stabili per la vita del componente
   }, [fase, versione, movimentoRidotto]);
@@ -85,15 +91,17 @@ export function Presentazione({ versione, movimentoRidotto, suFine }: Props) {
       data-stato={fase}
       onClick={chiudi}
     >
-      <svg viewBox="0 0 640 260">
-        <text className="lettera" x="20" y="200">A</text>
-        <text className="resto" x="154" y="200">
-          {NOME.split("").map((c, i) => (
-            <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</tspan>
-          ))}
-        </text>
-        <path className="svolazzo" d="M175 222 C 260 238, 380 214, 470 226 S 590 236, 615 212 c 8 -8 -4 -16 -10 -8" />
-      </svg>
+      <div className="presentazione-scena">
+        <svg viewBox="0 0 640 260">
+          <text className="lettera" x="20" y="200">A</text>
+          <text className="resto" x="154" y="200">
+            {NOME.split("").map((c, i) => (
+              <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</tspan>
+            ))}
+          </text>
+          <path className="svolazzo" d="M175 222 C 260 238, 380 214, 470 226 S 590 236, 615 212 c 8 -8 -4 -16 -10 -8" />
+        </svg>
+      </div>
     </div>
   );
 }
