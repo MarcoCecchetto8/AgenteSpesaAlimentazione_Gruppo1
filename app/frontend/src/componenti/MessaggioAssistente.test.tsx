@@ -63,6 +63,49 @@ describe("MessaggioAssistente", () => {
     expect(screen.getByText(/"trovati": 3/)).toBeInTheDocument();
   });
 
+  // Lettura domanda, scrittura e caricamento non hanno contenuto (il contratto manda solo inizio e
+  // fine): niente pulsante, niente riquadro vuoto. Si aprono solo ragionamento e strumenti.
+  describe("passaggi apribili solo se hanno qualcosa da mostrare", () => {
+    const base = { stato: "ok" as const, inizio_ms: 0, strumento_nome: null, strumento_invocazione_id: null,
+      argomenti_json: null, esito_json: null, espanso: false };
+    const lettura: PassaggioVista = { ...base, id: "l", posizione: 0, tipo: "lettura_prompt", durata_ms: 581, testo: null };
+    const ragionamento: PassaggioVista = { ...base, id: "r", posizione: 1, tipo: "ragionamento", durata_ms: 2000, testo: "Penso ai biscotti" };
+    const scrittura: PassaggioVista = { ...base, id: "s", posizione: 2, tipo: "scrittura", durata_ms: 3000, testo: null };
+
+    async function apriLista(passaggi: PassaggioVista[]) {
+      render(<MessaggioAssistente messaggio={messaggio({ passaggi })} />);
+      await userEvent.click(screen.getByRole("button", { expanded: false }));
+    }
+
+    it("lettura domanda e scrittura risposta sono righe semplici, non pulsanti", async () => {
+      await apriLista([lettura, ragionamento, scrittura]);
+      expect(screen.getByText("Lettura domanda").closest("button")).toBeNull();
+      expect(screen.getByText("Scrittura risposta").closest("button")).toBeNull();
+      // La durata resta visibile anche senza pulsante.
+      expect(screen.getByText("Lettura domanda").closest(".riga-passaggio")).toHaveTextContent("0,58 s");
+    });
+
+    it("il ragionamento con testo si apre e si chiude, con aria-expanded", async () => {
+      await apriLista([lettura, ragionamento, scrittura]);
+      const pulsante = screen.getByText("Ragionamento").closest("button") as HTMLElement;
+      expect(pulsante).toHaveAttribute("aria-expanded", "false");
+      await userEvent.click(pulsante);
+      expect(pulsante).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByText("Penso ai biscotti")).toBeInTheDocument();
+    });
+
+    it("un ragionamento finito senza testo non si apre", async () => {
+      await apriLista([{ ...ragionamento, testo: "" }]);
+      expect(screen.getByText("Ragionamento").closest("button")).toBeNull();
+    });
+
+    it("un ragionamento in corso si apre anche se il testo non è ancora arrivato", () => {
+      const inCorso: PassaggioVista = { ...ragionamento, stato: "in_corso", durata_ms: null, testo: "", espanso: true };
+      render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [inCorso] })} inStreaming />);
+      expect(screen.getByText("Ragionamento").closest("button")).toHaveAttribute("aria-expanded", "true");
+    });
+  });
+
   it("messaggio in corso aperto da altrove: mostra Risposta in corso…", () => {
     render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso" })} inStreaming={false} />);
     expect(screen.getByText("Risposta in corso…")).toBeInTheDocument();

@@ -26,6 +26,18 @@ function etichetta(p: PassaggioVista): string {
   }
 }
 
+// Un passaggio si può aprire solo se ha qualcosa da mostrare. Per il contratto con l'agente
+// (contratto-app-agente, evento `fase`) lettura della domanda, scrittura e caricamento del modello
+// mandano solo inizio e fine: il loro riquadro sarebbe sempre vuoto.
+// - strumento: ha sempre argomenti ed esito;
+// - ragionamento: ha il testo del thinking. Mentre è in corso si apre anche vuoto (il testo sta
+//   arrivando); finito senza testo non ha niente da mostrare.
+function haDettaglio(p: PassaggioVista): boolean {
+  if (p.tipo === "strumento") return true;
+  if (p.tipo === "ragionamento") return p.stato === "in_corso" || (p.testo ?? "") !== "";
+  return false;
+}
+
 // Cronometro del passaggio in corso: si ridisegna 5 volte al secondo.
 // inizio_ms è l'istante di inizio (ms epoch) preso dall'orologio dell'agente: se
 // l'orologio è un po' avanti rispetto al browser la differenza sarebbe negativa,
@@ -72,21 +84,41 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
       {aperta && (
         <ul>
           {passaggi.map((p) => {
+            // Icona di stato, nome e durata: uguali per le righe apribili e per quelle semplici.
+            const contenuto = (
+              <>
+                {p.stato === "in_corso" ? (
+                  <span className="spinner" role="img" aria-label="in corso" />
+                ) : (
+                  <Icona nome={p.stato === "ok" ? "spunta" : "croce"} />
+                )}
+                <span>{etichetta(p)}</span>
+                {p.stato === "in_corso" ? (
+                  <Cronometro inizioMs={p.inizio_ms} />
+                ) : (
+                  p.durata_ms !== null && <small> {formattaDurata(p.durata_ms)}</small>
+                )}
+              </>
+            );
+            // Riga semplice: non c'è niente da aprire, quindi niente pulsante (e niente riquadro vuoto).
+            if (!haDettaglio(p)) {
+              return (
+                <li key={p.id} className={`passaggio passaggio-${p.stato}`}>
+                  <div className="riga-passaggio">{contenuto}</div>
+                </li>
+              );
+            }
             const espansa = righe[p.id] ?? p.espanso;
             return (
               <li key={p.id} className={`passaggio passaggio-${p.stato}`}>
-                <button onClick={() => setRighe({ ...righe, [p.id]: !espansa })}>
-                  {p.stato === "in_corso" ? (
-                    <span className="spinner" role="img" aria-label="in corso" />
-                  ) : (
-                    <Icona nome={p.stato === "ok" ? "spunta" : "croce"} />
-                  )}
-                  <span>{etichetta(p)}</span>
-                  {p.stato === "in_corso" ? (
-                    <Cronometro inizioMs={p.inizio_ms} />
-                  ) : (
-                    p.durata_ms !== null && <small> {formattaDurata(p.durata_ms)}</small>
-                  )}
+                {/* aria-expanded: lo screen reader sa se il dettaglio è aperto; la freccia lo mostra a chi vede. */}
+                <button
+                  className="riga-passaggio"
+                  aria-expanded={espansa}
+                  onClick={() => setRighe({ ...righe, [p.id]: !espansa })}
+                >
+                  {contenuto}
+                  <Icona nome={espansa ? "freccia-giu" : "freccia-destra"} />
                 </button>
                 {espansa && <DettaglioPassaggio passaggio={p} />}
               </li>
