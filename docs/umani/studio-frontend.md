@@ -452,3 +452,30 @@ Un click fuori chiude la voce (ascoltiamo `pointerdown` sul documento, solo quan
 ### Domande che potrebbero farti alla lavagna (azioni nella voce)
 1. **Perché un solo `useState<Modo>` e non tre booleani?** Con tre booleani ci sono 8 combinazioni e solo 4 hanno senso; con un'unione di stringhe le combinazioni impossibili non esistono.
 2. **Perché un menu `position: absolute` in un `overflow: auto` dava problemi?** Perché il contenitore scorrevole ne include l'area: sull'ultima voce allunga lo scroll o il menu viene tagliato; trasformare la riga nel flusso evita il problema.
+
+## Domande di esempio, ricerca e «Copia»
+
+Il design è in [[2026-11-28-esempi-cerca-copia-design]], il piano in [[2026-11-28-esempi-cerca-copia-piano]]. Tre aggiunte piccole, ognuna con un'idea da saper spiegare.
+
+### Lo stato «sollevato» e il componente controllato
+Prima il testo del campo stava dentro `CampoMessaggio` (`useState` lì dentro). Le domande di esempio però stanno **fuori** dal campo, in `VistaChat`: un componente non può cambiare lo stato interno di un altro. La soluzione classica di React è **sollevare lo stato** al genitore comune: ora `VistaChat` ha `const [testo, setTesto] = useState("")` e lo passa giù a `CampoMessaggio` come props `testo` e `suCambiaTesto`.
+
+Un campo il cui valore arriva dalle props si chiama **componente controllato**: il `<textarea>` mostra sempre `value={testo}` e a ogni tasto chiama `suCambiaTesto`. Così chi sta sopra può anche *scrivere* nel campo: il click su una pillola fa `setTesto(domanda)`. Dopo serve mettere il cursore alla fine, ma il `<textarea>` contiene il nuovo testo solo dopo il disegno: per questo `scegliDomanda` usa `flushSync`, che applica subito l'aggiornamento, e poi `setSelectionRange(lunghezza, lunghezza)`. Il click **non invia**: chi presenta può ancora correggere la domanda.
+
+### Cercare senza accenti: la normalizzazione NFD
+In Unicode «é» si può scrivere come un carattere solo oppure come «e» + accento a parte. `testo.normalize("NFD")` sceglie sempre la seconda forma («scompone»); poi una espressione regolare toglie gli accenti (`/[\u0300-\u036f]/g`) e `toLowerCase()` toglie le maiuscole. Così «perche», «PERCHÉ» e «Perchè» diventano tutti «perche» (vedi `normalizzaRicerca` in `stato/formato.ts`).
+
+Per evidenziare la parte trovata con `<mark>` serve la sua posizione nel titolo **originale**. Se il titolo fosse già scomposto, togliendo gli accenti le posizioni si sposterebbero: `trovaInTitolo` normalizza una lettera alla volta e ricorda da quale lettera originale viene ogni carattere. Il filtro si applica **prima** di raggruppare per giorno: così i gruppi senza voci trovate non nascono proprio. Il testo cercato è stato locale di `BarraLaterale` e non si salva: ricaricando riparte vuoto. Esc nel campo svuota la ricerca e chiama `stopPropagation()`, altrimenti su telefono lo stesso Esc chiuderebbe anche il pannello.
+
+### Gli appunti e il «contesto sicuro»
+`navigator.clipboard.writeText(testo)` è il modo moderno di copiare, ma il browser lo offre solo in un **contesto sicuro**: `https://` oppure `localhost`. Se l'app è aperta da un telefono via `http://192.168.…`, `navigator.clipboard` non esiste. Per quel caso `copiaTesto` (in `stato/appunti.ts`) usa il vecchio ripiego: una `<textarea>` invisibile con il testo, `select()`, `document.execCommand("copy")`, poi la toglie e rimette il focus dove era. La funzione non lancia mai eccezioni: restituisce `true` o `false`, e il pulsante mostra «Copiata» o «Copia non riuscita» per 2 secondi. Si copia il Markdown così com'è salvato: incollato nel rapporto di valutazione mantiene grassetti ed elenchi. Il pulsante c'è solo a risposta **completata**: durante lo streaming il testo è ancora a metà.
+
+Un'area `aria-live="polite"` sempre presente nella pagina annuncia «Risposta copiata»: lo screen reader legge ciò che vi compare dentro, aspettando di aver finito la frase in corso.
+
+### Un trabocchetto di flexbox trovato nel browser
+Nella colonna della barra (`display: flex; flex-direction: column`) ogni elemento può **restringersi** (`flex-shrink: 1`) se l'elenco è più lungo dello spazio. Il «+» ha `height: 44px` ma, in un contenitore flex, il minimo di default è il suo contenuto (31 px): con 10 conversazioni scendeva a 31 px, e filtrando con la ricerca tornava a 44 px, facendo saltare il campo «Cerca…». Con `flex: none` l'elemento non si restringe più: a ridursi è solo l'elenco, che ha `overflow-y: auto` e scorre.
+
+### Domande che potrebbero farti alla lavagna (esempi, ricerca, copia)
+1. **Perché il testo del campo sta in `VistaChat` e non in `CampoMessaggio`?** Perché anche le domande di esempio, che stanno fuori dal campo, devono poterlo cambiare: lo stato si solleva al genitore comune e il campo diventa controllato.
+2. **Come fa «perche» a trovare «Perché»?** `normalize("NFD")` separa la lettera dall'accento, una regex toglie gli accenti e `toLowerCase()` le maiuscole, sia sul titolo sia sul testo cercato.
+3. **Perché c'è un ripiego per la copia?** `navigator.clipboard` esiste solo in un contesto sicuro (https o localhost); aprendo l'app da un altro dispositivo in http serve il vecchio `execCommand("copy")` su una textarea temporanea.

@@ -140,6 +140,22 @@ components:
     textColor: "{colors.errore-chiaro}"
     rounded: "{rounded.controllo}"
     padding: "10px 14px"
+  domanda-esempio:
+    backgroundColor: "{colors.superficie-piena-chiaro}"
+    textColor: "{colors.inchiostro-prugna}"
+    rounded: "{rounded.pillola}"
+    height: "44px"
+    padding: "10px 16px"
+  campo-cerca:
+    textColor: "{colors.prugna}"
+    rounded: "{rounded.pillola}"
+    height: "40px"
+    padding: "0 5px 0 12px"
+  pulsante-copia:
+    textColor: "{colors.testo-tenue-chiaro}"
+    rounded: "{rounded.pillola}"
+    height: "40px"
+    padding: "0 12px"
 ---
 
 # Design System: Assistente culinario
@@ -215,7 +231,7 @@ Una tavolozza di frutta e vino su neutri caldi: prugna come inchiostro e accento
 
 ## Layout
 
-Due aree in griglia a tutta altezza (100dvh): barra a sinistra (288px, oppure 72px ridotta sopra i 900px) e area chat a destra. Nell'area chat: testata da 64px, colonna di lettura centrata da 760px dove il riempimento laterale cresce con lo schermo (lo scorrimento resta sul bordo finestra), campo messaggio in fondo con la stessa larghezza. Sotto i 900px la barra diventa un pannello a scomparsa dietro un pulsante menu (larghezza min(320px, 85vw), 200ms). Il ritmo è su 6, 8, 12, 16, 20px; tra i messaggi 20px. Ogni controllo ha un bersaglio di almeno 44px, anche quando il disegno è più piccolo (invio: cerchio 38px dentro 44px).
+Due aree in griglia a tutta altezza (100dvh): barra a sinistra (288px, oppure 72px ridotta sopra i 900px) e area chat a destra. Nell'area chat: testata da 64px, colonna di lettura centrata da 760px dove il riempimento laterale cresce con lo schermo (lo scorrimento resta sul bordo finestra), campo messaggio in fondo con la stessa larghezza. Sotto i 900px la barra diventa un pannello a scomparsa dietro un pulsante menu (larghezza min(320px, 85vw), 200ms). Il ritmo è su 6, 8, 12, 16, 20px; tra i messaggi 20px. Ogni controllo ha un bersaglio di almeno 44px, anche quando il disegno è più piccolo (invio: cerchio 38px dentro 44px). Uniche eccezioni, a 40px perché non sono azioni primarie: il campo «Cerca…» e il pulsante «Copia».
 
 ## Elevation & Depth
 
@@ -224,13 +240,14 @@ Ibrido di strati traslucidi e ombre morbide. Testata e campo messaggio sono vetr
 ### Shadow Vocabulary
 - **Scheda appoggiata** (`box-shadow: 0 8px 30px` ombra al 50%): campo messaggio, posato sopra la chat.
 - **Menu sollevato** (`box-shadow: 0 16px 40px var(--ombra)`): menu del modello.
+- **Pillola sollevata** (`box-shadow: 0 6px 16px var(--ombra)` con `translateY(-1px)`): domanda di esempio al passaggio del mouse.
 
 ### Named Rules
 **The Solid Where It Floats Rule.** Ciò che galleggia sopra altro vetro (menu) ha fondo pieno; la sfocatura sta solo su testata e campo, e si spegne con la trasparenza ridotta.
 
 ## Shapes
 
-Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opzioni e livelli), 12px (voci, tabelle), 16px (menu), 20px (scheda del campo), cerchio pieno per invio, spunta e pulsante pannello, pillola (999px) per modello, "+" e selettore tema. Il fumetto dell'utente ha l'angolo in basso a destra chiuso (18px 18px 6px 18px). Bordi sottili da 1px in filetto; nessun clip decorativo.
+Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opzioni e livelli), 12px (voci, tabelle), 16px (menu), 20px (scheda del campo), cerchio pieno per invio, spunta e pulsante pannello, pillola (999px) per modello, "+", selettore tema, domande di esempio, campo «Cerca…» e «Copia». Il fumetto dell'utente ha l'angolo in basso a destra chiuso (18px 18px 6px 18px). Bordi sottili da 1px in filetto; nessun clip decorativo.
 
 ## Components
 
@@ -238,11 +255,13 @@ Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opz
 - **Invio:** cerchio prugna con freccia chiara (di notte mango con freccia scura), 38px visibili dentro 44px (padding 3px e `background-clip: content-box`). Disabilitato: fondo filetto, freccia tenue, senza opacity.
 - **Nuova conversazione ("+"):** pillola prugna al 10%, la scritta compare dopo 1.5s di mouse sopra (subito col focus da tastiera).
 - **Pulsante pannello / menu:** 44px, tondo, nessun fondo.
+- **Copia:** in fondo alla riga dei dettagli della risposta, allineato a destra; icona due fogli + «Copia», 40px, senza fondo, testo tenue (al passaggio velo di testo al 7%). Dopo il click spunta e «Copiata» su selezione al 30% per 2 s («Copia non riuscita» con la croce se fallisce). Solo su risposte completate.
 - **Focus:** contorno di 2px nel colore del testo, offset 2px, su ogni controllo; sulla barra nel colore del testo della barra.
 
 ### Chips (pillola del modello e livelli)
 - **Pillola:** superficie piena, bordo filetto forte, 44px, "Gemma 4" con livello ("· media") in tenue.
 - **Livelli** (4: off, bassa, media, alta): quattro bottoni da 44px; il livello scelto prende la selezione (mango/giallo) con testo scuro.
+- **Domande di esempio:** pillole sotto il benvenuto, solo a conversazione vuota, centrate in un blocco largo al massimo 640px (una per riga quando non ci stanno affiancate, su telefono il testo va a capo dentro la pillola, allineato a sinistra). Superficie piena, bordo filetto forte, 44px, testo 15px. Al passaggio bordo accento, ombra morbida e sollevamento di 1px (niente sollevamento con movimento ridotto). Spente come la pillola del modello: testo tenue e bordo filetto, senza opacity. Il click riempie il campo, non invia (vedi [[2026-11-28-esempi-cerca-copia-design]]).
 
 ### Cards / Containers
 - **Campo messaggio:** scheda traslucida da 20px con testo sopra e riga con modello e invio sotto; l'anello di focus sta sulla scheda intera (`:has(textarea:focus)`).
@@ -252,9 +271,10 @@ Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opz
 ### Inputs / Fields
 - **Style:** textarea trasparente dentro la scheda; segnaposto in testo tenue (opacity 1, per Firefox).
 - **Error:** riquadro con bordo e testo `--errore` su superficie piena; avvisi non-errore restano in tenue.
+- **Cerca (barra):** pillola da 40px sotto il «+», fondo del testo della barra all'8%, lente decorativa, ✕ «Svuota la ricerca» da 32px solo con testo. Con il focus (anche sulla ✕) superficie piena, testo `--testo` e anello di 2px nell'accento, come il campo di rinomina.
 
 ### Navigation
-- **Barra:** petalo (notte prugna profonda), testo prugna. Voci da 15px in gruppi per giorno; la voce aperta prende la selezione a pieno colore; il «•••» della voce compare al passaggio (sempre visibile sui dispositivi senza hover) e, cliccato, trasforma la riga stessa: azioni (matita, cestino, ✕), conferma «Eliminare?» o campo di rinomina, senza menu fluttuanti (vedi [[2026-11-28-voce-azioni-design]]). Cestino `--errore`, sulla voce aperta nel colore del testo; il campo ha l'anello dell'accento. In basso sole e luna affiancati (impilati nella barra ridotta) per il tema.
+- **Barra:** petalo (notte prugna profonda), testo prugna. Voci da 15px in gruppi per giorno; la voce aperta prende la selezione a pieno colore; il «•••» della voce compare al passaggio (sempre visibile sui dispositivi senza hover) e, cliccato, trasforma la riga stessa: azioni (matita, cestino, ✕), conferma «Eliminare?» o campo di rinomina, senza menu fluttuanti (vedi [[2026-11-28-voce-azioni-design]]). Cestino `--errore`, sulla voce aperta nel colore del testo; il campo ha l'anello dell'accento. Sotto il «+» il campo «Cerca…» filtra le voci per titolo (senza accenti né maiuscole): i gruppi vuoti spariscono, la parte trovata ha un `<mark>` a selezione velata (55% di giorno, 30% di notte, 18% del testo sulla voce aperta), e senza risultati compare «Nessuna conversazione trovata.» in tenue. Il campo non c'è nella barra ridotta. Il «+» e il campo hanno `flex: none`, così un elenco lungo non li schiaccia. In basso sole e luna affiancati (impilati nella barra ridotta) per il tema.
 - **Testata:** 64px traslucida con il titolo in Garamond.
 
 ### Benvenuto con capolettera (signature)
