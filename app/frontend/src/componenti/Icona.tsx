@@ -15,7 +15,8 @@ export type NomeIcona =
   | "sole" // tema chiaro
   | "luna" // tema scuro
   | "pannello" // riquadro con colonna a sinistra: riduci/espandi la barra
-  | "lente"; // campo di ricerca
+  | "lente" // campo di ricerca
+  | "copia"; // due fogli sovrapposti: copia la risposta
 
 // Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
 // quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
@@ -59,6 +60,13 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
     <>
       <circle cx="9" cy="9" r="5.5" />
       <path d="M13 13l3.5 3.5" />
+    </>
+  ),
+  // Copia: foglio davanti (quadrato) e bordo di quello dietro che spunta in alto a sinistra.
+  copia: (
+    <>
+      <rect x="7" y="7" width="9" height="9" rx="2" />
+      <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" />
     </>
   ),
 };

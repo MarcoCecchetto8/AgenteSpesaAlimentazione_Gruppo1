@@ -380,10 +380,18 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 
 /* Riga discreta sotto la risposta: filetto sottile sopra, testo tenue. Le voci vanno a capo
    intere (flex-wrap), con i numeri tabulari per allineare i tempi. */
-.dettagli-risposta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--filetto); color: var(--testo-tenue); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dettagli-risposta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--filetto); color: var(--testo-tenue); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .dettagli-risposta a { color: inherit; text-underline-offset: 2px; }
 /* "5,7 s" e "12,9 token/s" non si spezzano mai tra numero e unità. */
 .parte-valore { white-space: nowrap; }
+/* «Copia» (spec esempi-cerca-copia §3.3): margin-left auto lo spinge in fondo a destra, anche
+   quando va a capo da solo su telefono. Alto 40px: non è un'azione primaria, ma si tocca bene.
+   Tenue come il resto della riga; al passaggio prende il colore del testo. */
+.pulsante-copia { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--testo-tenue); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.pulsante-copia:hover { background: color-mix(in srgb, var(--testo) 7%, transparent); color: var(--testo); }
+.pulsante-copia .icona { width: 16px; height: 16px; }
+/* Dopo la copia: velo mango/giallo come le altre cose «fatte» (la spunta dei passaggi). */
+.pulsante-copia.fatto { background: color-mix(in srgb, var(--selezione) 30%, transparent); color: var(--testo); }
 /* Visibile solo agli screen reader (schema standard: ritagliato a 1px, non display:none). */
 .solo-lettore-schermo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 

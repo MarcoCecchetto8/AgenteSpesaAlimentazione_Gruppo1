@@ -1,8 +1,13 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { copiaTesto } from "../stato/appunti";
 import type { MessaggioVista, PassaggioVista } from "../stato/messaggi";
 import { MessaggioAssistente } from "./MessaggioAssistente";
+
+// La copia vera (appunti del sistema) è provata in appunti.test.ts: qui basta decidere l'esito.
+vi.mock("../stato/appunti", () => ({ copiaTesto: vi.fn() }));
+const copiaFinta = vi.mocked(copiaTesto);
 
 function messaggio(extra: Partial<MessaggioVista> = {}): MessaggioVista {
   return {
@@ -214,5 +219,84 @@ describe("MessaggioAssistente", () => {
     render(<MessaggioAssistente messaggio={messaggio({ modello_id: "gemma", ttft_ms: 5700, token_al_secondo: 12.9 })} />);
     expect(screen.getByText("5,7 s")).toHaveClass("parte-valore");
     expect(screen.getByText("12,9 token/s")).toHaveClass("parte-valore");
+  });
+
+  // Spec esempi-cerca-copia §3.3: «Copia» solo su risposte completate con testo.
+  describe("pulsante Copia", () => {
+    it("c'è su una risposta completata con testo, anche senza altri dettagli", () => {
+      render(<MessaggioAssistente messaggio={messaggio({ contenuto: "Ciao" })} />);
+      expect(screen.getByRole("button", { name: "Copia" })).toBeInTheDocument();
+    });
+
+    it("non c'è durante lo streaming né su una risposta in corso", () => {
+      const { rerender } = render(
+        <MessaggioAssistente messaggio={messaggio({ stato: "in_corso", contenuto: "Ci" })} inStreaming />,
+      );
+      expect(screen.queryByRole("button", { name: "Copia" })).toBeNull();
+      rerender(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", contenuto: "Ci" })} />);
+      expect(screen.queryByRole("button", { name: "Copia" })).toBeNull();
+    });
+
+    it("non c'è su una risposta in errore né su una risposta vuota", () => {
+      const { rerender } = render(
+        <MessaggioAssistente messaggio={messaggio({ stato: "errore", contenuto: "Mezza", modello_id: "gemma" })} />,
+      );
+      expect(screen.queryByRole("button", { name: "Copia" })).toBeNull();
+      rerender(<MessaggioAssistente messaggio={messaggio({ contenuto: "", modello_id: "gemma" })} />);
+      expect(screen.queryByRole("button", { name: "Copia" })).toBeNull();
+    });
+
+    it("copia il Markdown salvato; «Copiata» e annuncio per 2000 ms, poi torna «Copia»", async () => {
+      vi.useFakeTimers();
+      try {
+        copiaFinta.mockReset().mockResolvedValue(true);
+        render(
+          <MessaggioAssistente
+            messaggio={messaggio({ contenuto: "**Sì**, i biscotti", modello_id: "gemma", ttft_ms: 1000 })}
+          />,
+        );
+        // act asincrono: aspetta che la promessa di copiaTesto si risolva prima di controllare.
+        await act(async () => {
+          fireEvent.click(screen.getByRole("button", { name: "Copia" }));
+        });
+        expect(copiaFinta).toHaveBeenCalledWith("**Sì**, i biscotti");
+        const pulsante = screen.getByRole("button", { name: "Copiata" });
+        expect(pulsante).toHaveClass("fatto");
+        expect(pulsante.querySelector(".icona-spunta")).not.toBeNull();
+        const annuncio = screen.getByText("Risposta copiata");
+        expect(annuncio).toHaveAttribute("aria-live", "polite");
+
+        act(() => {
+          vi.advanceTimersByTime(1999);
+        });
+        expect(screen.getByRole("button", { name: "Copiata" })).toBeInTheDocument();
+        act(() => {
+          vi.advanceTimersByTime(1);
+        });
+        expect(screen.getByRole("button", { name: "Copia" })).not.toHaveClass("fatto");
+        expect(screen.queryByText("Risposta copiata")).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("copia non riuscita → «Copia non riuscita» per 2000 ms", async () => {
+      vi.useFakeTimers();
+      try {
+        copiaFinta.mockReset().mockResolvedValue(false);
+        render(<MessaggioAssistente messaggio={messaggio({ contenuto: "Ciao" })} />);
+        await act(async () => {
+          fireEvent.click(screen.getByRole("button", { name: "Copia" }));
+        });
+        expect(screen.getByRole("button", { name: "Copia non riuscita" })).toBeInTheDocument();
+        expect(screen.queryByText("Risposta copiata")).toBeNull();
+        act(() => {
+          vi.advanceTimersByTime(2000);
+        });
+        expect(screen.getByRole("button", { name: "Copia" })).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });
