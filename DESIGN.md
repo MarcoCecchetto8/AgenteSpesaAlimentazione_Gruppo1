@@ -224,7 +224,6 @@ Ibrido di strati traslucidi e ombre morbide. Testata e campo messaggio sono vetr
 ### Shadow Vocabulary
 - **Scheda appoggiata** (`box-shadow: 0 8px 30px` ombra al 50%): campo messaggio, posato sopra la chat.
 - **Menu sollevato** (`box-shadow: 0 16px 40px var(--ombra)`): menu del modello.
-- **Menu piccolo** (`box-shadow: 0 4px 12px var(--ombra)`): menu della voce di conversazione.
 
 ### Named Rules
 **The Solid Where It Floats Rule.** Ciò che galleggia sopra altro vetro (menu) ha fondo pieno; la sfocatura sta solo su testata e campo, e si spegne con la trasparenza ridotta.
@@ -255,7 +254,7 @@ Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opz
 - **Error:** riquadro con bordo e testo `--errore` su superficie piena; avvisi non-errore restano in tenue.
 
 ### Navigation
-- **Barra:** petalo (notte prugna profonda), testo prugna. Voci da 15px in gruppi per giorno; la voce aperta prende la selezione a pieno colore; il menu della voce compare al passaggio (sempre visibile sui dispositivi senza hover). In basso sole e luna affiancati (impilati nella barra ridotta) per il tema.
+- **Barra:** petalo (notte prugna profonda), testo prugna. Voci da 15px in gruppi per giorno; la voce aperta prende la selezione a pieno colore; il «•••» della voce compare al passaggio (sempre visibile sui dispositivi senza hover) e, cliccato, trasforma la riga stessa: azioni (matita, cestino, ✕), conferma «Eliminare?» o campo di rinomina, senza menu fluttuanti (vedi [[2026-11-28-voce-azioni-design]]). Cestino `--errore`, sulla voce aperta nel colore del testo; il campo ha l'anello dell'accento. In basso sole e luna affiancati (impilati nella barra ridotta) per il tema.
 - **Testata:** 64px traslucida con il titolo in Garamond.
 
 ### Benvenuto con capolettera (signature)

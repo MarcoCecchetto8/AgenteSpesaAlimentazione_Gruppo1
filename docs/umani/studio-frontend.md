@@ -1,7 +1,7 @@
 ---
 tags: [studio, frontend, react, sse, umani]
 stato: bozza
-aggiornato: 2026-11-27
+aggiornato: 2026-11-28
 ---
 
 # Studio: il frontend React (tappe 8, 9 e 10)
@@ -435,3 +435,20 @@ Esc è ascoltato sulla finestra in **fase di cattura** e ferma la propagazione: 
 1. **Perché un timer e non `animationend`?** Perché le animazioni sono molte, non si sa quale finisce per ultima, e con movimento ridotto non partono: il timer è prevedibile e testabile.
 2. **Come riparte la presentazione quando clicco il nome?** Cambia la `key` del componente: React lo rimonta e tutto riparte da zero.
 3. **Come si «disegna» una lettera con il CSS?** `stroke-dasharray` pari alla lunghezza del tratto e `stroke-dashoffset` animato fino a 0.
+
+## Le azioni dentro la voce (rinomina ed elimina)
+
+Il design è in [[2026-11-28-voce-azioni-design]]. Prima, «•••» apriva un menu fluttuante; ora la voce stessa si trasforma.
+
+### Perché il menu fluttuante allungava l'elenco
+Un elemento con `position: absolute` dentro un contenitore con `overflow: auto` (qui `.gruppi`) conta nell'area scorrevole: se esce dal bordo in basso, il contenitore diventa più lungo e compare lo scroll, oppure il menu resta tagliato. Succedeva soprattutto sull'ultima voce. La soluzione è non uscire dal flusso: la riga cambia contenuto, resta nello stesso posto e cresce al massimo di una riga (il suggerimento «Invio per salvare…»). Per quell'unico caso, aprendo la rinomina chiamiamo `scrollIntoView({ block: "nearest" })`, così la riga dei tasti non resta fuori vista.
+
+### Un solo stato `modo`, non più booleani
+Con più booleani (`staModificando`, `staEliminando`...) la combinazione «modifico ed elimino insieme» sarebbe possibile per errore. Con `type Modo = "riposo" | "azioni" | "conferma" | "rinomina"` e `useState<Modo>` la voce è in **un solo** modo alla volta: gli stati impossibili non si possono nemmeno scrivere, e il JSX è un semplice elenco di `modo === "..."`.
+
+### Click fuori: perché non sposta il focus
+Un click fuori chiude la voce (ascoltiamo `pointerdown` sul documento, solo quando `modo !== "riposo"`). Ma l'utente ha appena scelto un'altra cosa su cui cliccare: se rimettessimo il focus su «•••» gli ruberemmo quello che ha scelto. Esc, ✕ e Annulla invece riportano il focus su «•••», perché chi usa la tastiera deve ritrovare il punto da cui era partito.
+
+### Domande che potrebbero farti alla lavagna (azioni nella voce)
+1. **Perché un solo `useState<Modo>` e non tre booleani?** Con tre booleani ci sono 8 combinazioni e solo 4 hanno senso; con un'unione di stringhe le combinazioni impossibili non esistono.
+2. **Perché un menu `position: absolute` in un `overflow: auto` dava problemi?** Perché il contenitore scorrevole ne include l'area: sull'ultima voce allunga lo scroll o il menu viene tagliato; trasformare la riga nel flusso evita il problema.

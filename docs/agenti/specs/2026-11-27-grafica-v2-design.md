@@ -58,6 +58,7 @@ Nutri-Score A–E (`#038141 #85BB2F #FECB02 #EE8100 #E63E11`) restano **solo** p
   - **ridotta (72 px)**: solo icone: pannello, **+** (nuova conversazione), e in fondo sole e luna **impilati in verticale**. Elenco conversazioni nascosto.
 - **Telefono (< 900 px)**: resta il pannello a scomparsa attuale (stato «ridotta» non usato); dentro il pannello la disposizione è quella espansa.
 - **Conversazione aperta**: fondo pieno `--selezione`, testo `--su-selezione`, angoli arrotondati; **nessuna barretta laterale**.
+- **Azioni della voce** (rinomina, elimina): non sono più un menu a comparsa ma una trasformazione della riga stessa; vedi [[2026-11-28-voce-azioni-design]] (UI-01, UI-02).
 - **Pulsante nuova conversazione** (barra espansa): tondo, solo icona **+**, senza bordo, fondo appena accennato (`--su-barra` al 10%). Restando con il mouse sopra per **1,5 s** si allarga e compare la scritta «Nuova conversazione» (`transition-delay: 1.5s`); con il focus da tastiera la scritta compare subito; nome accessibile sempre «Nuova conversazione». Con movimento ridotto la scritta compare senza animazione.
 
 ## 6. Testata
