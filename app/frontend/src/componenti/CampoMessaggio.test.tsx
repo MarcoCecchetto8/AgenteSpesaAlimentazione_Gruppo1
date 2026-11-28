@@ -1,11 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState, type ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 import { CampoMessaggio } from "./CampoMessaggio";
 
+// Il campo è controllato: il testo lo tiene chi lo usa (nell'app, VistaChat).
+// Questo involucro fa la stessa cosa, così i test provano il campo come nell'app.
+function CampoConStato(props: Omit<ComponentProps<typeof CampoMessaggio>, "testo" | "suCambiaTesto">) {
+  const [testo, setTesto] = useState("");
+  return <CampoMessaggio {...props} testo={testo} suCambiaTesto={setTesto} />;
+}
+
 function mostra(disabilitato = false) {
   const inviati: string[] = [];
-  render(<CampoMessaggio onInvia={(t) => inviati.push(t)} disabilitato={disabilitato} />);
+  render(<CampoConStato onInvia={(t) => inviati.push(t)} disabilitato={disabilitato} />);
   return inviati;
 }
 
@@ -47,20 +55,25 @@ describe("CampoMessaggio", () => {
   });
 
   it("in attesa: rotellina e testo, senza emoji", () => {
-    render(<CampoMessaggio onInvia={() => {}} inAttesa />);
+    render(<CampoConStato onInvia={() => {}} inAttesa />);
     const attesa = screen.getByRole("status");
     expect(attesa.textContent?.trim()).toBe("Elaborazione in corso…");
     expect(attesa.querySelector(".spinner")).not.toBeNull();
   });
 
   it("mostra gli strumenti (la pillola del modello) prima del pulsante Invia", () => {
-    render(<CampoMessaggio onInvia={() => {}} strumenti={<button type="button">Gemma 4</button>} />);
+    render(<CampoConStato onInvia={() => {}} strumenti={<button type="button">Gemma 4</button>} />);
     const strumento = screen.getByRole("button", { name: "Gemma 4" });
     const invia = screen.getByRole("button", { name: "Invia" });
     // FOLLOWING: nel documento "Invia" viene dopo lo strumento, quindi sta alla sua destra.
     expect(strumento.compareDocumentPosition(invia) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Stanno sulla stessa riga, sotto il campo di testo.
     expect(strumento.parentElement).toBe(invia.parentElement);
+  });
+
+  it("mostra il testo ricevuto da fuori (es. una domanda di esempio)", () => {
+    render(<CampoMessaggio onInvia={() => {}} testo="Domanda pronta" suCambiaTesto={() => {}} />);
+    expect(screen.getByRole("textbox")).toHaveValue("Domanda pronta");
   });
 
   it("solo spazi: non invia", async () => {

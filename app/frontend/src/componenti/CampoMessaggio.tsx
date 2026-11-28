@@ -1,7 +1,12 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Icona } from "./Icona";
 
 interface Props {
+  // Campo controllato: il testo lo tiene VistaChat, così le domande di esempio possono riempirlo.
+  testo: string;
+  suCambiaTesto: (testo: string) => void;
+  // Riferimento al <textarea>: serve a VistaChat per dargli il focus e spostare il cursore.
+  campoRef?: Ref<HTMLTextAreaElement>;
   onInvia: (testo: string) => void;
   disabilitato?: boolean;
   motivo?: string; // perché è disabilitato (mostrato sopra il campo)
@@ -13,14 +18,14 @@ interface Props {
 
 // Campo di inserimento (UI-07): Invio invia, Maiusc+Invio va a capo.
 // Una scheda con il testo in alto e, sotto a destra, gli strumenti e l'invio rotondo.
-export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa = false, strumenti }: Props) {
-  const [testo, setTesto] = useState("");
-
+export function CampoMessaggio({
+  testo, suCambiaTesto, campoRef, onInvia, disabilitato = false, motivo, inAttesa = false, strumenti,
+}: Props) {
   function invia() {
     const pulito = testo.trim();
     if (disabilitato || pulito === "") return;
     onInvia(pulito);
-    setTesto("");
+    suCambiaTesto("");
   }
 
   return (
@@ -34,11 +39,12 @@ export function CampoMessaggio({ onInvia, disabilitato = false, motivo, inAttesa
       {motivo !== undefined && <p className="motivo-disabilitato">{motivo}</p>}
       <div className="campo-scheda">
         <textarea
+          ref={campoRef}
           value={testo}
           disabled={disabilitato}
           placeholder="Scrivi un messaggio…"
           rows={2}
-          onChange={(e) => setTesto(e.target.value)}
+          onChange={(e) => suCambiaTesto(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault(); // senza questo Invio aggiungerebbe un a capo

@@ -309,6 +309,23 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
    selezione nel tema scuro dove la prugna non si leggerebbe. */
 .iniziale { font-family: "IM Fell French Canon", serif; font-size: 2.6em; line-height: 0; vertical-align: -0.12em; color: var(--accento); margin-right: 0.02em; }
 [data-tema="scuro"] .iniziale { color: var(--selezione); }
+/* Domande di esempio (spec esempi-cerca-copia §3.1): pillole centrate sotto il saluto.
+   flex-wrap le affianca finché ci stanno, poi le manda a capo (una per riga su telefono).
+   margin auto ai lati + max-width: l'elenco resta stretto e centrato nella colonna.
+   Il margine in alto si somma ai 20px di gap di .messaggi (≈ 28px dal saluto, come nella bozza). */
+.domande-esempio { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 640px; margin: 8px auto 0; padding: 0; }
+/* text-align: left: se una domanda va su due righe, si legge come un testo normale.
+   min-height 44px: bersaglio comodo anche col dito. */
+.domande-esempio button { font: inherit; font-size: 15px; line-height: 1.35; text-align: left; color: var(--testo); background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+/* :not(:disabled): una pillola spenta non deve reagire al mouse. */
+.domande-esempio button:hover:not(:disabled) { border-color: var(--accento); box-shadow: 0 6px 16px var(--ombra); transform: translateY(-1px); }
+/* Spenta come la pillola del modello: testo tenue e bordo leggero, senza opacity (resta leggibile). */
+.domande-esempio button:disabled { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
+/* Chi chiede meno movimento: niente sollevamento (la @media in fondo spegne solo le transizioni).
+   Sta DOPO la regola :hover qui sopra, altrimenti verrebbe annullata. */
+@media (prefers-reduced-motion: reduce) {
+  .domande-esempio button:hover:not(:disabled) { transform: none; }
+}
 .markdown p { white-space: normal; margin: 8px 0; }
 
 /* Tabelle: superficie piena con angoli arrotondati, filetti sottili.

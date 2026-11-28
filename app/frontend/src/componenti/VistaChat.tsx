@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Conversazione, ModelloAgente } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
 import { vicinoAlFondo } from "../stato/scorrimento";
 import { Benvenuto } from "./Benvenuto";
 import { CampoMessaggio } from "./CampoMessaggio";
+import { DomandeEsempio } from "./DomandeEsempio";
 import { Intestazione } from "./Intestazione";
 import { MessaggioAssistente } from "./MessaggioAssistente";
 import { MessaggioUtente } from "./MessaggioUtente";
@@ -30,6 +32,10 @@ export function VistaChat({
   messaggi, generazioneAttiva, inStreaming, interrotta, suInvia,
 }: Props) {
   const fondo = useRef<HTMLDivElement>(null);
+  // Il testo del campo sta qui e non dentro CampoMessaggio: così le domande di esempio,
+  // che sono fuori dal campo, possono riempirlo.
+  const [testo, setTesto] = useState("");
+  const campo = useRef<HTMLTextAreaElement>(null);
   // Ricordiamo (senza ridisegnare) se l'utente è vicino al fondo: se ha scorso in
   // alto per rileggere, token e ricaricamenti non devono riportarlo giù.
   const vicinoFondo = useRef(true);
@@ -49,6 +55,17 @@ export function VistaChat({
     suInvia(testo);
   }
 
+  // Click su una domanda di esempio: sostituisce il testo, non invia (si può ancora correggere).
+  // flushSync scrive subito il nuovo testo nel <textarea>: solo dopo sappiamo la sua lunghezza
+  // e possiamo mettere il cursore alla fine, pronto per Invio o per aggiungere parole.
+  function scegliDomanda(domanda: string) {
+    flushSync(() => setTesto(domanda));
+    const c = campo.current;
+    if (c === null) return;
+    c.focus();
+    c.setSelectionRange(c.value.length, c.value.length);
+  }
+
   const altrove = generazioneAttiva !== null && generazioneAttiva !== conversazioneId;
   const qui = generazioneAttiva === conversazioneId;
 
@@ -58,15 +75,23 @@ export function VistaChat({
   // blocca: ci pensa il backend con l'errore `nessun_modello`.
   const modelloId = conversazione?.modello_id ?? null;
   const modelloAssente = modelli !== null && modelloId !== null && !modelli.some((m) => m.id === modelloId);
+  // Un nome solo per «campo spento»: lo usano il campo e le domande di esempio, che devono
+  // spegnersi insieme (riempire un campo che non può inviare non servirebbe).
+  const campoSpento = altrove || qui || modelloAssente;
 
   return (
     <section className="vista-chat">
       <Intestazione titolo={titolo} />
       <div className="messaggi" onScroll={(e) => (vicinoFondo.current = vicinoAlFondo(e.currentTarget))}>
-        {/* Chat vuota: al posto dei messaggi, il saluto (sparisce al primo messaggio).
+        {/* Chat vuota: al posto dei messaggi, il saluto e le domande di esempio (spariscono al primo messaggio).
             Solo a conversazione caricata: prima, `messaggi` è vuoto anche per una chat con
             storia e il saluto lampeggerebbe. */}
-        {conversazione !== null && messaggi.length === 0 && <Benvenuto />}
+        {conversazione !== null && messaggi.length === 0 && (
+          <>
+            <Benvenuto />
+            <DomandeEsempio suScegli={scegliDomanda} disabilitato={campoSpento} />
+          </>
+        )}
         {messaggi.map((m, i) =>
           m.ruolo === "utente" ? (
             <MessaggioUtente key={m.id} messaggio={m} />
@@ -83,8 +108,11 @@ export function VistaChat({
         <div ref={fondo} />
       </div>
       <CampoMessaggio
+        testo={testo}
+        suCambiaTesto={setTesto}
+        campoRef={campo}
         onInvia={invia}
-        disabilitato={altrove || qui || modelloAssente}
+        disabilitato={campoSpento}
         inAttesa={qui}
         strumenti={
           // Pillola del modello accanto all'invio (spec §7). Spenta durante una generazione in
