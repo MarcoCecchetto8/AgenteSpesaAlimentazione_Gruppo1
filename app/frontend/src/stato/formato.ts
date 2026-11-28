@@ -101,6 +101,40 @@ export function raggruppaPerGiorno<T extends { aggiornata_il: string }>(
   return gruppi;
 }
 
+// Toglie accenti e maiuscole: "Perché" -> "perche". NFD separa la lettera dal suo accento
+// ("é" diventa "e" + accento a parte); poi si cancellano gli accenti (U+0300–U+036F).
+function senzaAccenti(testo: string): string {
+  return testo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// Testo cercato nella forma usata per il confronto: niente accenti, maiuscole e spazi ai lati
+// (spec esempi-cerca-copia §3.2). Così «perche» trova «Perché».
+export function normalizzaRicerca(testo: string): string {
+  return senzaAccenti(testo).trim();
+}
+
+// Dove sta la ricerca nel titolo ORIGINALE (per il <mark>), oppure null se non c'è.
+// Non basta cercare nel titolo normalizzato e usare quella posizione: se il titolo è in NFD
+// (lettera + accento separati) l'accento sparisce e le posizioni si spostano. Allora si
+// normalizza una lettera alla volta e si ricorda da quale lettera originale viene ogni
+// carattere (`origine`).
+export function trovaInTitolo(titolo: string, ricerca: string): { inizio: number; fine: number } | null {
+  const cercato = normalizzaRicerca(ricerca);
+  if (cercato === "") return null;
+  let normale = "";
+  const origine: number[] = [];
+  for (let i = 0; i < titolo.length; i++) {
+    for (const carattere of senzaAccenti(titolo[i])) {
+      normale += carattere;
+      origine.push(i);
+    }
+  }
+  const posizione = normale.indexOf(cercato);
+  if (posizione === -1) return null;
+  // fine esclusa, come in slice(): l'ultima lettera trovata più uno.
+  return { inizio: origine[posizione], fine: origine[posizione + cercato.length - 1] + 1 };
+}
+
 // Ora "16:04": nelle liste dei giorni la data è già nel titolo del gruppo.
 export function oraBreve(iso: string): string {
   return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });

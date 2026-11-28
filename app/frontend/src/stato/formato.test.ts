@@ -8,9 +8,11 @@ import {
   livelloDaNormalizzare,
   livelloValido,
   nomeBreve,
+  normalizzaRicerca,
   oraBreve,
   raggruppaPerGiorno,
   rigaRiassunto,
+  trovaInTitolo,
 } from "./formato";
 
 describe("formattaDurata", () => {
@@ -150,5 +152,32 @@ describe("livelloDaNormalizzare (ADR-010)", () => {
     expect(livelloDaNormalizzare(conv(null, null), modelli)).toBe(false);
     expect(livelloDaNormalizzare(conv("gemma4", "on"), null)).toBe(false);
     expect(livelloDaNormalizzare(null, modelli)).toBe(false);
+  });
+});
+
+describe("ricerca tra le conversazioni (UI-02)", () => {
+  it("normalizzaRicerca toglie accenti, maiuscole e spazi ai lati", () => {
+    expect(normalizzaRicerca("  Perché ")).toBe("perche");
+    expect(normalizzaRicerca("CAFFÈ e Più")).toBe("caffe e piu");
+    expect(normalizzaRicerca("   ")).toBe("");
+  });
+  it("trovaInTitolo ignora accenti e maiuscole", () => {
+    expect(trovaInTitolo("Perché i dolci?", "perche")).toEqual({ inizio: 0, fine: 6 });
+    expect(trovaInTitolo("perche i dolci?", "PERCHÉ")).toEqual({ inizio: 0, fine: 6 });
+  });
+  it("trovaInTitolo ignora gli spazi ai lati della ricerca, non quelli in mezzo", () => {
+    expect(trovaInTitolo("Frutta a guscio", "  a gus ")).toEqual({ inizio: 7, fine: 12 });
+    expect(trovaInTitolo("Frutta a guscio", "aguscio")).toBeNull();
+  });
+  it("trovaInTitolo: posizione giusta nel titolo originale anche dopo lettere accentate", () => {
+    // C-a-f-f-è-spazio-e-spazio-p-i-ù: «piu» parte dall'indice 8 e finisce all'11 (escluso).
+    expect(trovaInTitolo("Caffè e più", "piu")).toEqual({ inizio: 8, fine: 11 });
+    expect(trovaInTitolo("Caffè e più", "Caffe")).toEqual({ inizio: 0, fine: 5 });
+    // Titolo con accento separato (NFD: \u0301 è l'accento, all'indice 6): «no» resta agli indici 8-10.
+    expect(trovaInTitolo("Perche\u0301 no", "no")).toEqual({ inizio: 8, fine: 10 });
+  });
+  it("trovaInTitolo: nessuna corrispondenza o ricerca vuota -> null", () => {
+    expect(trovaInTitolo("Spesa della settimana", "yogurt")).toBeNull();
+    expect(trovaInTitolo("Spesa della settimana", "   ")).toBeNull();
   });
 });

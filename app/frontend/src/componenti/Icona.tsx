@@ -14,7 +14,8 @@ export type NomeIcona =
   | "menu" // tre linee
   | "sole" // tema chiaro
   | "luna" // tema scuro
-  | "pannello"; // riquadro con colonna a sinistra: riduci/espandi la barra
+  | "pannello" // riquadro con colonna a sinistra: riduci/espandi la barra
+  | "lente"; // campo di ricerca
 
 // Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
 // quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
@@ -51,6 +52,13 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
     <>
       <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
       <path d="M7.5 3.5v13" />
+    </>
+  ),
+  // Lente: cerchio e manico in diagonale (come nella bozza esempi-cerca-copia).
+  lente: (
+    <>
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="M13 13l3.5 3.5" />
     </>
   ),
 };

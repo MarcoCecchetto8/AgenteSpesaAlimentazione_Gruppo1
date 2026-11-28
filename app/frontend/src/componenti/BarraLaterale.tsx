@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConversazioneSintesi, ModelloAgente } from "../api/tipi";
 import { NOME_PRODOTTO, SOTTOTITOLO } from "../marchio";
 import type { Tema } from "../stato/preferenze";
-import { raggruppaPerGiorno } from "../stato/formato";
+import { normalizzaRicerca, raggruppaPerGiorno, trovaInTitolo } from "../stato/formato";
 import { Icona } from "./Icona";
 import { SelettoreTema } from "./SelettoreTema";
 import { VoceConversazione } from "./VoceConversazione";
@@ -24,8 +24,9 @@ interface Props {
   suCambiaTema: (t: Tema) => void;
 }
 
-// Colonna di sinistra (UI-01, UI-02): non ha stato proprio sulla lista,
-// mostra solo ciò che gli passa App. Su telefono diventa un pannello a scomparsa (UI-E02).
+// Colonna di sinistra (UI-01, UI-02): la lista arriva da App; l'unico stato proprio è il testo
+// della ricerca, che non serve a nessun altro e non va salvato (ricaricando riparte vuoto).
+// Su telefono diventa un pannello a scomparsa (UI-E02).
 export function BarraLaterale({
   conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, ridotta, suRiduci, suPresentazione, tema, suCambiaTema,
 }: Props) {
@@ -51,7 +52,31 @@ export function BarraLaterale({
   // qualunque sia la preferenza salvata. Su desktop `aperta` è sempre falso.
   const compatta = ridotta && !aperta;
 
-  const gruppi = raggruppaPerGiorno(conversazioni, new Date());
+  // Ricerca tra le conversazioni (UI-02): filtro nel browser sull'elenco già caricato, per titolo.
+  const [ricerca, setRicerca] = useState("");
+  const campoRicercaRef = useRef<HTMLInputElement>(null);
+  const cercando = normalizzaRicerca(ricerca) !== "";
+  // Si filtra PRIMA di raggruppare: così un giorno senza voci trovate non crea il suo gruppo
+  // (gruppi vuoti nascosti senza codice in più). La conversazione aperta resta aperta a destra
+  // anche se qui sparisce: apertaId sta in App e il filtro non lo tocca.
+  const trovate = cercando ? conversazioni.filter((c) => trovaInTitolo(c.titolo, ricerca) !== null) : conversazioni;
+  const gruppi = raggruppaPerGiorno(trovate, new Date());
+
+  function svuotaRicerca() {
+    setRicerca("");
+    // Dopo la ✕ il focus torna nel campo: il pulsante sparisce e il focus andrebbe perso.
+    campoRicercaRef.current?.focus();
+  }
+
+  // Esc nel campo svuota la ricerca. stopPropagation (come nella voce): su telefono il pannello
+  // ascolta Esc sulla finestra, e senza lo stop lo stesso Esc chiuderebbe anche il pannello.
+  // A campo vuoto non c'è niente da svuotare: Esc arriva alla finestra e chiude il pannello.
+  function suTastoRicerca(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape" && ricerca !== "") {
+      e.stopPropagation();
+      setRicerca("");
+    }
+  }
 
   // Nome leggibile del modello, come nella pillola. Ripiego sull'id se l'elenco non c'è
   // (agente giù) o se il modello non è più installato: meglio l'id che niente.
@@ -92,8 +117,32 @@ export function BarraLaterale({
           <Icona nome="piu" />
           <span className="scritta" aria-hidden="true">Nuova conversazione</span>
         </button>
+        {/* Campo di ricerca: solo a barra espansa (e nel pannello del telefono), come l'elenco.
+            role="search" lo segnala agli screen reader come zona di ricerca. type="text" e non
+            "search": quest'ultimo in alcuni browser aggiunge una sua ✕, doppione della nostra. */}
+        {!compatta && (
+          <div className="cerca" role="search">
+            <Icona nome="lente" />
+            <input
+              ref={campoRicercaRef}
+              type="text"
+              value={ricerca}
+              placeholder="Cerca…"
+              aria-label="Cerca tra le conversazioni"
+              autoComplete="off"
+              onChange={(e) => setRicerca(e.target.value)}
+              onKeyDown={suTastoRicerca}
+            />
+            {ricerca !== "" && (
+              <button type="button" className="cerca-svuota" aria-label="Svuota la ricerca" onClick={svuotaRicerca}>
+                <Icona nome="croce" />
+              </button>
+            )}
+          </div>
+        )}
         {/* Barra ridotta: l'elenco non c'è proprio (non solo nascosto), così Tab non entra in voci invisibili. */}
         {!compatta && <div className="gruppi">
+          {cercando && trovate.length === 0 && <p className="nessuna-trovata">Nessuna conversazione trovata.</p>}
           {gruppi.map((g) => (
             <section key={g.etichetta}>
               <h3>{g.etichetta}</h3>
@@ -107,6 +156,7 @@ export function BarraLaterale({
                     suApri={() => suApri(c.id)}
                     suRinomina={(titolo) => suRinomina(c.id, titolo)}
                     suElimina={() => suElimina(c.id)}
+                    evidenzia={cercando ? trovaInTitolo(c.titolo, ricerca) : null}
                   />
                 ))}
               </ul>

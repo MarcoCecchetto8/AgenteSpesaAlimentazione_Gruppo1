@@ -12,6 +12,9 @@ interface Props {
   // Restituisce una promessa: se fallisce (es. 422) mostriamo il messaggio nella voce.
   suRinomina: (titolo: string) => Promise<void>;
   suElimina: () => void;
+  // Parte del titolo trovata dalla ricerca della barra (UI-02), da evidenziare con <mark>.
+  // Assente o null = nessuna ricerca in corso: il titolo si mostra intero.
+  evidenzia?: { inizio: number; fine: number } | null;
 }
 
 // Stesse regole del backend (design §7, PATCH): titolo non vuoto dopo il trim, al massimo 100 caratteri.
@@ -25,7 +28,7 @@ export function validaTitolo(titolo: string): string | null {
 
 type Modo = "riposo" | "azioni" | "conferma" | "rinomina";
 
-export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, suRinomina, suElimina }: Props) {
+export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, suRinomina, suElimina, evidenzia }: Props) {
   // La voce è sempre la stessa <li>: cambia solo il contenuto, secondo il modo.
   // Tutto resta nel flusso normale della pagina (niente menu fluttuanti che escono dalla vista).
   const [modo, setModo] = useState<Modo>("riposo");
@@ -124,6 +127,19 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
     if (e.key === "Enter") void salva();
   }
 
+  // Titolo in tre pezzi: prima, parte trovata (dentro <mark>), dopo. React mette il testo
+  // così com'è (niente HTML costruito a mano), quindi un titolo con "<" non rompe nulla.
+  const titolo = conversazione.titolo;
+  const titoloMostrato = evidenzia ? (
+    <>
+      {titolo.slice(0, evidenzia.inizio)}
+      <mark>{titolo.slice(evidenzia.inizio, evidenzia.fine)}</mark>
+      {titolo.slice(evidenzia.fine)}
+    </>
+  ) : (
+    titolo
+  );
+
   return (
     <li
       ref={voceRef}
@@ -134,7 +150,7 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
       {modo === "riposo" && (
         <>
           <button ref={titoloRef} className="voce-titolo" onClick={suApri}>
-            <span className="troncato">{conversazione.titolo}</span>
+            <span className="troncato">{titoloMostrato}</span>
             <small className="troncato">
               {oraBreve(conversazione.aggiornata_il)}
               {nomeModello ? ` · ${nomeModello}` : ""}

@@ -242,4 +242,86 @@ describe("BarraLaterale", () => {
     mostra(false, () => {}, conversazioni, null, true);
     expect(screen.queryByRole("button", { name: "Assistente culinario" })).toBeNull();
   });
+
+  describe("ricerca tra le conversazioni (UI-02)", () => {
+    // Due giorni diversi: «Perché i dolci?» da solo nel primo gruppo, le altre due nel secondo.
+    // La conversazione aperta (apertaId "b" in mostra) è «Spesa della settimana».
+    const elenco: ConversazioneSintesi[] = [
+      { id: "a", titolo: "Perché i dolci?", aggiornata_il: "2026-11-24T10:00:00Z", modello_id: null },
+      { id: "b", titolo: "Spesa della settimana", aggiornata_il: "2026-11-23T10:00:00Z", modello_id: null },
+      { id: "c", titolo: "Yogurt per la colazione", aggiornata_il: "2026-11-23T09:00:00Z", modello_id: null },
+    ];
+    const campo = () => screen.getByRole("textbox", { name: "Cerca tra le conversazioni" });
+
+    it("campo «Cerca…» con nome accessibile e lente decorativa", () => {
+      mostra(false, () => {}, elenco);
+      expect(campo()).toHaveAttribute("placeholder", "Cerca…");
+      expect(campo().parentElement?.querySelector("svg.icona-lente")).not.toBeNull();
+      // Con il campo vuoto la ✕ non c'è: non ci sarebbe niente da svuotare.
+      expect(screen.queryByRole("button", { name: "Svuota la ricerca" })).toBeNull();
+    });
+
+    it("filtra senza badare ad accenti e maiuscole e nasconde i gruppi vuoti", async () => {
+      mostra(false, () => {}, elenco);
+      expect(screen.getAllByRole("heading")).toHaveLength(2);
+      await userEvent.type(campo(), "PERCHE");
+      expect(screen.getAllByRole("listitem")).toHaveLength(1);
+      expect(screen.getByRole("button", { name: /Perché i dolci\?/ })).toBeInTheDocument();
+      expect(screen.getAllByRole("heading")).toHaveLength(1);
+    });
+
+    it("evidenzia con <mark> la parte trovata del titolo", async () => {
+      mostra(false, () => {}, elenco);
+      await userEvent.type(campo(), "dolci");
+      const evidenziata = screen.getByText("dolci", { selector: "mark" });
+      expect(evidenziata.closest("button")).toHaveAccessibleName(/Perché i dolci\?/);
+    });
+
+    it("nessun risultato: «Nessuna conversazione trovata.» al posto dell'elenco", async () => {
+      mostra(false, () => {}, elenco);
+      await userEvent.type(campo(), "lasagne");
+      expect(screen.getByText("Nessuna conversazione trovata.")).toBeInTheDocument();
+      expect(screen.queryByRole("listitem")).toBeNull();
+      expect(screen.queryByRole("heading")).toBeNull();
+    });
+
+    it("«Svuota la ricerca» svuota, rimette tutto l'elenco e il focus nel campo", async () => {
+      mostra(false, () => {}, elenco);
+      await userEvent.type(campo(), "yogurt");
+      await userEvent.click(screen.getByRole("button", { name: "Svuota la ricerca" }));
+      expect(campo()).toHaveValue("");
+      expect(campo()).toHaveFocus();
+      expect(screen.getAllByRole("listitem")).toHaveLength(3);
+      expect(screen.queryByRole("button", { name: "Svuota la ricerca" })).toBeNull();
+    });
+
+    it("Esc nel campo svuota la ricerca senza chiudere il pannello", async () => {
+      const suChiudi = vi.fn();
+      mostra(true, suChiudi, elenco);
+      await userEvent.type(campo(), "yogurt");
+      await userEvent.keyboard("{Escape}");
+      expect(campo()).toHaveValue("");
+      expect(screen.getAllByRole("listitem")).toHaveLength(3);
+      expect(suChiudi).not.toHaveBeenCalled();
+    });
+
+    it("la conversazione aperta nascosta dal filtro ricompare evidenziata svuotando", async () => {
+      mostra(false, () => {}, elenco);
+      await userEvent.type(campo(), "yogurt");
+      expect(screen.queryByRole("button", { name: /Spesa della settimana/ })).toBeNull();
+      await userEvent.keyboard("{Escape}");
+      const voce = screen.getByRole("button", { name: /Spesa della settimana/ }).closest("li");
+      expect(voce).toHaveAttribute("aria-current", "true");
+    });
+
+    it("a barra ridotta il campo di ricerca non c'è", () => {
+      mostra(false, () => {}, elenco, null, true);
+      expect(screen.queryByRole("textbox", { name: "Cerca tra le conversazioni" })).toBeNull();
+    });
+
+    it("nel pannello del telefono il campo c'è anche con la preferenza «ridotta»", () => {
+      mostra(true, () => {}, elenco, null, true);
+      expect(campo()).toBeInTheDocument();
+    });
+  });
 });

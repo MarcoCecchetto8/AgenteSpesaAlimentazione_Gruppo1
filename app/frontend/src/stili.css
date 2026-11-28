@@ -203,8 +203,10 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 
 /* Nuova conversazione: tondo, solo icona +. La scritta ha larghezza 0 e compare dopo 1,5 s
    di mouse sopra (transition-delay), subito con il focus da tastiera. Il pulsante non ha
-   larghezza fissa, quindi si allarga da solo quando la scritta cresce. */
-.pulsante-nuova { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; margin-bottom: 16px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+   larghezza fissa, quindi si allarga da solo quando la scritta cresce.
+   Nessun margine sotto: a barra espansa subito sotto c'è il campo di ricerca (basta il gap di
+   12px della barra); lo spazio prima dell'elenco lo dà il campo stesso. */
+.pulsante-nuova { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; white-space: nowrap; }
 .pulsante-nuova:hover { background: color-mix(in srgb, var(--su-barra) 16%, transparent); }
 .pulsante-nuova .scritta { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; transition-delay: 0s; }
 .pulsante-nuova:hover .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 1.5s; }
@@ -216,6 +218,27 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
   /* Ridotta: niente scritta, anche con mouse o focus sopra (non c'è spazio per allargarsi). */
   .layout.ridotta .pulsante-nuova .scritta { display: none; }
 }
+
+/* Campo di ricerca (spec esempi-cerca-copia §3.2): pillola alta 40px, appena velata dal colore
+   del testo della barra (8%). Con il focus diventa una superficie piena con l'anello dell'accento,
+   come il campo di rinomina: :focus-within vale anche quando il focus è sulla ✕ dentro.
+   flex: none: nella colonna della barra il campo non si schiaccia quando l'elenco è lungo. */
+.cerca { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 5px 0 12px; margin-bottom: 4px; border-radius: 999px; background: color-mix(in srgb, var(--su-barra) 8%, transparent); color: var(--su-barra); transition: background 0.15s, box-shadow 0.15s; }
+.cerca:focus-within { background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
+.cerca .icona-lente { width: 17px; height: 17px; opacity: 0.7; }
+/* L'anello del focus lo disegna già la pillola: il contorno dell'input sarebbe un doppione.
+   Serve :focus-visible nel selettore per pesare più di `.barra-laterale :focus-visible`. */
+.cerca input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-size: 15px; }
+.cerca input:focus-visible { outline: none; }
+.cerca input::placeholder { color: color-mix(in srgb, currentColor 65%, transparent); }
+/* ✕ «Svuota la ricerca»: tonda, 32px (sta dentro un campo da 40px, non è un'azione principale).
+   Sul fondo pieno del campo il contorno del focus prende il colore del testo normale. */
+.cerca-svuota { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.cerca-svuota:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.cerca-svuota .icona { width: 15px; height: 15px; }
+.cerca :focus-visible { outline-color: var(--testo); }
+/* Nessun risultato: stesso colore attenuato dei titoli dei giorni (AA sulla barra). */
+.nessuna-trovata { margin: 0; padding: 8px; font-size: 14px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
 
 /* Barra di scorrimento sottile nel colore della barra, non il grigio del sistema. */
 .gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--su-barra) 35%, transparent) transparent; }
@@ -232,6 +255,13 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 .voce:not(.voce-aperta):has(.voce-rinomina):hover { background: none; }
 /* Anche con il mouse sopra, la voce aperta tiene il suo fondo (più forte dell'hover). */
 .voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }
+/* Parte del titolo trovata dalla ricerca: velo del colore di selezione, testo invariato.
+   Sulla voce aperta (fondo già di selezione) il velo è invece il suo testo al 18%.
+   Nel tema scuro il giallo al 55% schiarirebbe troppo il fondo sotto il testo chiaro
+   (~3,7:1): al 30% il contrasto torna sopra 7:1. */
+.voce mark { background: color-mix(in srgb, var(--selezione) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+[data-tema="scuro"] .voce mark { background: color-mix(in srgb, var(--selezione) 30%, transparent); }
+.voce-aperta mark, [data-tema="scuro"] .voce-aperta mark { background: color-mix(in srgb, var(--su-selezione) 18%, transparent); }
 /* Densità della bozza: titolo 15px e interlinea stretta, così in barra stanno più voci.
    font-size va DOPO "font: inherit", che altrimenti lo riporterebbe a 17px. */
 .voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; font-size: 15px; line-height: 1.3; }
