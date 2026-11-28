@@ -1,7 +1,7 @@
 ---
 tags: [architettura, agenti]
 stato: proposta
-aggiornato: 2026-11-24
+aggiornato: 2026-11-28
 ---
 
 # Architettura del sistema
@@ -17,18 +17,18 @@ Stato `proposta`: la struttura generale è concordata con l'utente; i dettagli m
 └─────────┘                    │ statica di React     │                    └──────────┬──────────┘
                                └──────────┬───────────┘                               │ MCP
                                           │ sqlx                                       ▼
-                                 ┌────────▼────────┐                       ┌─────────────────────┐
-                                 │ SQLite          │                       │ server MCP (Python) │
-                                 │ conversazioni   │                       │ cerca_linee_guida   │
-                                 │ (volume Docker) │                       │ cerca_prodotto      │
-                                 └─────────────────┘                       │ verifica_allergeni  │
-                                                                           │ confronta_prodotti? │
-                                                                           └───┬─────────────┬───┘
-                                                                               ▼             ▼
-                                                                     ┌──────────────┐ ┌──────────────┐
-                                                                     │ DB vettoriale│ │ catalogo OFF │
-                                                                     │ (linee guida)│ │ locale (DB)  │
-                                                                     └──────────────┘ └──────────────┘
+                                 ┌────────▼────────┐                 ┌───────────────────┐ ┌────────────────────┐
+                                 │ SQLite          │                 │ mcp-linee-guida   │ │ mcp-prodotti       │
+                                 │ conversazioni   │                 │ (rag/, proposta)  │ │ (agente/, proposta)│
+                                 │ (volume Docker) │                 │ cerca_linee_guida │ │ cerca_prodotto     │
+                                 └─────────────────┘                 │                   │ │ verifica_allergeni │
+                                                                     │                   │ │ confronta_prodotti?│
+                                                                     └─────────┬─────────┘ └─────────┬──────────┘
+                                                                               ▼                     ▼
+                                                                     ┌──────────────┐       ┌──────────────┐
+                                                                     │ DB vettoriale│       │ catalogo OFF │
+                                                                     │ (linee guida)│       │ locale (DB)  │
+                                                                     └──────────────┘       └──────────────┘
                     host (fuori da Docker):  LM Studio  ◀── http://host.docker.internal:1234/v1 ── agente
 ```
 
@@ -49,10 +49,13 @@ Stato `proposta`: la struttura generale è concordata con l'utente; i dettagli m
 
 | Servizio | Immagine/build | Porte | Volumi | Note |
 |---|---|---|---|---|
-| `app` | build multi-stage: Node (build React) → Rust (build Axum) → runtime slim | `8080:8080` | `app-data:/data` (SQLite) | serve `/api/*` e i file statici di React |
-| `agente` | build Python | interna | — | variabile `LLM_BASE_URL=http://host.docker.internal:1234/v1`; su Linux serve `extra_hosts: ["host.docker.internal:host-gateway"]` |
-| `mcp` | build Python | interna | catalogo, se file | trasporto MCP **[DA DEFINIRE]** (stdio dentro il container agente vs. HTTP/SSE come servizio separato) |
-| `vectordb` | **[DA DEFINIRE]** | interna | `vector-data:/...` | l'ingestion è un comando separato documentato nel README |
+| `app` | build multi-stage: Node (build React) → Rust (build Axum) → runtime slim | `127.0.0.1:8080:8080` (solo dal PC stesso) | `app-data:/data` (SQLite) | serve `/api/*` e i file statici di React |
+| `agente` | build Python (`./agente`) | interna, **8000** (l'app usa `AGENTE_URL=http://agente:8000`) | — | proposta di variabile `LM_STUDIO_URL=http://host.docker.internal:1234`; su Linux serve `extra_hosts: ["host.docker.internal:host-gateway"]` |
+| `mcp-prodotti` | build Python (`./agente`) | interna, 8001 *(proposta)* | `./data/off` in sola lettura | trasporto MCP **[DA DEFINIRE]** (DA-12); proposta: Streamable HTTP |
+| `mcp-linee-guida` | build Python (`./rag`) | interna, 8002 *(proposta)* | `./data/linee-guida` in sola lettura | trasporto MCP **[DA DEFINIRE]** (DA-12); proposta: Streamable HTTP |
+| `vectordb` | **[DA DEFINIRE]** (DA-13; proposta: Qdrant) | interna | `vector-data:/...` | l'ingestion è un comando separato documentato nel README |
+
+I blocchi YAML proposti per questi servizi sono nelle guide [[brief-ruolo-agente]] § 11 e [[brief-ruolo-rag]] § 8.
 
 Chiamate verso LM Studio (solo dal servizio `agente`, vedi [[adr-004-scelta-modello-dal-client]]):
 - `GET /api/v1/models` (API nativa) per l'elenco modelli con capacità e stato di caricamento;

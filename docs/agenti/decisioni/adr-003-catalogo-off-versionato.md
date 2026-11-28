@@ -21,4 +21,4 @@ C-O03: limiti OFF di 15 req/min (prodotti) e 10 req/min (ricerche) **per IP**, c
 
 ## Conseguenze
 - Conservare nel file i campi grezzi necessari a `verifica_allergeni` (es. `allergens_tags`, `traces_tags`, `allergens_from_ingredients`, `ingredients_text`) per poter indicare "il campo del prodotto da cui deriva" (C-T03).
-- Scegliere prodotti che includano casi utili ai test: allergeni presenti, solo tracce, campi vuoti (→ `non verificabile`), Nutri-Score diversi.
+- Scegliere prodotti che includano casi utili ai test: allergeni presenti, solo tracce, prodotti senza ingredienti né dati sugli allergeni (→ `non verificabile`), Nutri-Score diversi. Un campo assente in OFF resta assente nel file (non diventa `[]`): serve a distinguere «nessun allergene» da «nessun dato» (regole in [[brief-ruolo-agente]] § 5).

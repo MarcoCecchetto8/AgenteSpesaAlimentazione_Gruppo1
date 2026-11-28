@@ -1,12 +1,12 @@
 ---
 tags: [squadra, onboarding, umani]
-stato: bozza
-aggiornato: 2026-11-24
+stato: proposta
+aggiornato: 2026-11-28
 ---
 
 # Guida per la squadra
 
-Benvenuti nel repository del progetto finale. Questa pagina vi porta, in dieci minuti, da "ho appena clonato" a "so cosa devo fare". Le regole precise stanno nella cartella degli agenti; qui le spieghiamo.
+Benvenuti nel repository del progetto finale. Questa pagina vi porta, in dieci minuti, da «ho appena clonato» a «so cosa devo fare e come farlo fare alla mia AI». Le regole precise stanno nella cartella degli agenti; qui le spieghiamo.
 
 ## 1. Il progetto in due minuti
 Costruiamo un **assistente in chat** che aiuta a scegliere prodotti alimentari confezionati (Traccia C). Sa:
@@ -18,67 +18,100 @@ La regola d'oro della traccia: **il modello non deve inventare**. Dati e citazio
 
 Il percorso completo di una domanda, passo per passo: [[panoramica-progetto]]. Tutti i requisiti con il loro codice (es. `C-T03`): [[requisiti-traccia-c]].
 
-## 2. Chi fa cosa
+## 2. A che punto siamo (28 novembre)
+| Pezzo | Stato |
+|---|---|
+| **Applicazione** (interfaccia React, backend Rust, database SQLite, Docker) | **finita** e su GitHub. Si prova già con un agente finto o con LM Studio (vedi sotto) |
+| **Agente e strumenti** (`agente/`) | da fare: catalogo OFF, server MCP prodotti, agente LangGraph |
+| **Documenti e retrieval** (`rag/`) | da fare: PDF delle linee guida, chunk, database vettoriale, `cerca_linee_guida` |
 
-| Ruolo | Cartella | Il vostro brief |
+L'interfaccia si può già vedere in due modi, senza aspettare gli altri pezzi:
+- **agente finto** (risposte preconfezionate, niente LM Studio): `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build`;
+- **agente ponte** (chat vera con LM Studio, ma senza strumenti né fonti): `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`.
+
+Poi si apre `http://localhost:8080`. Il ponte è **temporaneo**: sparirà quando arriva l'agente vero.
+
+## 3. Chi fa cosa
+| Ruolo | Cartella | La vostra guida passo per passo |
 |---|---|---|
-| Applicazione | `app/` | [[2026-11-24-applicazione-design]] |
-| Agente e strumenti | `agente/` | [[brief-ruolo-agente]] |
-| Documenti e retrieval | `rag/` | [[brief-ruolo-rag]] |
+| Applicazione | `app/`, `docker-compose.yml` | [[2026-11-24-applicazione-design]] (fatto) |
+| Agente e strumenti | `agente/`, `data/off/` | [[brief-ruolo-agente]] |
+| Documenti e retrieval | `rag/`, `data/linee-guida/` | [[brief-ruolo-rag]] |
 
-Alla lavagna **ognuno deve saper spiegare ogni parte**, non solo la propria (requisito ORG-01). Per questo la documentazione è condivisa.
+Le due guide sono scritte **per la vostra AI**: dicono cosa costruire, in che ordine, con quali formati esatti e come verificare che funzioni insieme all'app. Leggetele anche voi: alla lavagna **ognuno deve saper spiegare ogni parte**, non solo la propria (ORG-01).
 
-## 3. Come è organizzata la documentazione
-- Aprite **`docs/` come vault in Obsidian** (non la root del repository, che conterrà migliaia di file di codice e dipendenze).
-- `docs/agenti/` è la **fonte di verità**: requisiti, decisioni (ADR), contratti tra componenti, design, piani. È scritta in modo tecnico e preciso, perché la leggono gli assistenti AI.
-- `docs/umani/` **spiega** quelle cose a noi: perché, con esempi. Non ricopia le regole: le collega con i `[[wikilink]]`. Così un requisito si aggiorna in un posto solo.
-- Ogni file ha in testa uno `stato`: `bozza`, `proposta` (qualcuno l'ha proposto, va confermato), `accettata` (deciso), `superata`.
+## 4. Come far lavorare la vostra AI (passo per passo)
+1. **Clonate** il repository e create il vostro branch: `git switch -c feat/agente` oppure `git switch -c feat/rag`.
+2. **Aprite l'AI nella root del repository** (non dentro una sottocartella): così legge da sola `AGENTS.md` con le regole comuni. Claude Code lo legge tramite `CLAUDE.md`; Codex, Cursor, Copilot e altri leggono `AGENTS.md` direttamente.
+3. **Incollate il messaggio di avvio** del vostro ruolo (qui sotto). Dice all'AI per chi lavora e da dove partire.
+4. **Fatele chiudere prima le decisioni** (§ 2 della guida: database vettoriale, trasporto MCP, contratto…). Non lasciatela scegliere in silenzio: le decisioni diventano ADR e si concordano nel gruppo.
+5. **Poi il codice, un passo alla volta**, nell'ordine della guida, con i test. Dopo ogni passo chiedetele di spiegarvi cosa ha fatto (servirà alla lavagna).
+6. **Provate con l'app** prima di aprire la pull request (guida Agente § 12, guida RAG § 9).
 
-## 4. Se usate un assistente AI
-Il file `AGENTS.md` nella root contiene le regole comuni ed è letto automaticamente da Claude Code, Codex, Cursor, Copilot e altri. Le regole principali:
-- l'assistente **chiede** in caso di dubbio e **segnala** le scelte incoerenti con il progetto;
-- deve sapere **per quale ruolo** state lavorando (ditelo voi all'inizio);
-- **non tocca le cartelle degli altri ruoli**;
-- prima di cambiare qualcosa tra due componenti, propone la modifica al **contratto**.
+**Messaggio di avvio — Agente e strumenti**
+```
+Lavoro per il ruolo "Agente e strumenti" di questo repository.
+Leggi AGENTS.md, poi docs/agenti/stato-avanzamento.md e docs/agenti/brief-ruolo-agente.md
+e i documenti che cita (requisiti, contratto app-agente, contratto risultati ricerca, domande aperte).
+Segui la guida passo per passo, partendo dal § 2 (decisioni da chiudere): per ogni decisione
+proponimi le opzioni con pro e contro e aspetta la mia scelta prima di scrivere l'ADR.
+Il codice va solo in agente/ e data/off/; nei documenti condivisi (ADR, contratti, domande aperte,
+.env.example, proposta per docker-compose.yml) scrivi solo quando la guida lo chiede.
+Non toccare app/ e rag/. Prima di scrivere codice dimmi cosa stai per scrivere.
+```
 
-Quando create la vostra cartella (`agente/` o `rag/`), aggiungete un vostro `AGENTS.md` con stack, comandi e regole del componente (esempio: `app/AGENTS.md`).
+**Messaggio di avvio — Documenti e retrieval**
+```
+Lavoro per il ruolo "Documenti e retrieval" di questo repository.
+Leggi AGENTS.md, poi docs/agenti/stato-avanzamento.md e docs/agenti/brief-ruolo-rag.md
+e i documenti che cita (requisiti, contratto risultati ricerca, guida del ruolo Agente § 8.2, 10 e 11, domande aperte).
+Segui la guida passo per passo, partendo dal § 2 (decisioni da chiudere): per ogni decisione
+proponimi le opzioni con pro e contro e aspetta la mia scelta prima di scrivere l'ADR.
+Il codice va solo in rag/ e data/linee-guida/; nei documenti condivisi (ADR, contratti, domande aperte,
+.env.example, proposta per docker-compose.yml) scrivi solo quando la guida lo chiede.
+Non toccare app/ e agente/. Prima di scrivere codice dimmi cosa stai per scrivere.
+```
 
-## 5. Le regole d'oro del lavoro insieme
-1. **Un branch per ruolo** (`feat/agente`, `feat/rag`, `feat/applicazione`); in `main` si entra con una pull request, solo con cose funzionanti.
-2. **Contratti prima del codice**: se la vostra modifica cambia cosa ricevono o mandano gli altri, aggiornate prima il file in `docs/agenti/contratti/` e avvisate il gruppo.
-3. **Decisioni scritte**: ogni scelta tecnica importante diventa un ADR in `docs/agenti/decisioni/` (copiate la forma di quelli esistenti).
-4. **Dubbi scritti**: quello che non è ancora deciso va in [[domande-aperte]]; quando lo decidete, toglietelo da lì e scrivetelo nel posto giusto.
-5. **Nei commit citate i requisiti** soddisfatti (es. `feat(rag): filtro per direttiva (C-D04)`).
+## 5. Come i pezzi si collegano
+```
+Browser ──▶ app (Rust) ──HTTP + SSE──▶ agente (Python) ──MCP──▶ mcp-prodotti ──▶ catalogo OFF
+                                            │            └─MCP──▶ mcp-linee-guida ──▶ database vettoriale
+                                            └──HTTP──▶ LM Studio (sul PC, fuori da Docker)
+```
+- **App ↔ agente**: [[contratto-app-agente]]. È già implementato dalla parte dell'app; la sezione «Come l'app legge davvero lo stream» dice esattamente cosa l'agente deve mandare.
+- **Agente ↔ RAG**: [[contratto-risultati-ricerca]], lo strumento `cerca_linee_guida`.
+- **Solo l'agente parla con LM Studio.** L'app parla solo con l'agente.
 
-## 6. Cosa è già deciso
+## 6. Come è organizzata la documentazione
+- Aprite **`docs/` come vault in Obsidian** (non la root del repository).
+- `docs/agenti/` è la **fonte di verità**: requisiti, decisioni (ADR), contratti, guide dei ruoli, design, piani. Scritta in modo tecnico, perché la leggono le AI.
+- `docs/umani/` **spiega** quelle cose a noi, con esempi. Non ricopia le regole: le collega con i `[[wikilink]]`.
+- Ogni file ha in testa uno `stato`: `bozza`, `proposta` (va confermato), `accettata` (deciso), `superata`.
+
+## 7. Le regole d'oro del lavoro insieme
+1. **Un branch per ruolo** (`feat/agente`, `feat/rag`); in `main` si entra con una pull request, solo con cose funzionanti.
+2. **Contratti prima del codice**: se una modifica cambia cosa ricevono o mandano gli altri, si aggiorna prima il file in `docs/agenti/contratti/` e si avvisa il gruppo.
+3. **Decisioni scritte**: ogni scelta tecnica importante diventa un ADR in `docs/agenti/decisioni/`. Per non creare due volte lo stesso numero da branch diversi: Agente usa `adr-011`…`adr-019`, RAG `adr-020`…`adr-029`, Applicazione `adr-030` in poi.
+4. **Dubbi scritti**: ciò che non è deciso sta in [[domande-aperte]]; quando lo decidete, toglietelo da lì.
+5. **Nei commit citate i requisiti** (es. `feat(rag): filtro per direttiva (C-D04)`).
+6. **`docker-compose.yml` è condiviso**: ognuno propone nella sua pull request il blocco del proprio servizio (gli esempi sono nelle guide: Agente § 11, RAG § 8); il ruolo Applicazione lo integra.
+7. **Mai chiamare Open Food Facts mentre l'app gira**: il catalogo si scarica una volta e si salva nel repository.
+
+## 8. Cosa è già deciso
 Spiegazione semplice di ogni decisione: [[decisioni-spiegate]]. In breve:
-- l'app è React + Rust + SQLite, un solo container;
-- l'**agente non ha memoria**: riceve a ogni domanda tutta la conversazione dall'app ([[adr-002-agente-http-stateless]]);
-- l'**utente sceglie il modello** tra quelli installati in LM Studio; quelli che non sanno usare strumenti sono disattivati ([[adr-004-scelta-modello-dal-client]]);
-- **streaming sempre attivo**, con fasi, ragionamento e strumenti mostrati in una lista di passaggi ([[adr-006-lista-passaggi]]);
+- l'app è React + Rust + SQLite, un solo container ([[adr-001-stack-applicazione]]);
+- l'**agente non ha memoria**: riceve a ogni domanda tutta la conversazione dall'app ([[adr-002-agente-http-stateless]], da confermare dal ruolo Agente);
+- l'**utente sceglie il modello** tra quelli di LM Studio; quelli senza strumenti sono disattivati ([[adr-004-scelta-modello-dal-client]]); il pensiero ha quattro livelli: off, bassa, media, alta ([[adr-010-quattro-livelli-pensiero]]);
+- **streaming sempre attivo**, con fasi, ragionamento e strumenti in una lista di passaggi ([[adr-006-lista-passaggi]]);
 - **un solo repository** per tutti ([[adr-007-monorepo]]).
 
-## 7. Cosa serve da voi, adesso
-Proposte da confermare o cambiare **entro il 27 novembre** (data proposta), perché l'app ne dipende per l'integrazione:
-
-**Ruolo Agente e strumenti** ([[brief-ruolo-agente]]):
-- leggere e approvare o modificare la **proposta v0.1** del formato in [[contratto-app-agente]];
-- confermare che il **catalogo OFF** viene scaricato una volta e salvato nel repository ([[adr-003-catalogo-off-versionato]]);
-- decidere come espone il server MCP (DA-12).
-
-**Ruolo Documenti e retrieval** ([[brief-ruolo-rag]]):
-- confermare i campi dei risultati di ricerca in [[contratto-risultati-ricerca]];
-- scegliere database vettoriale e modello di embedding (DA-13).
-
-**Insieme**:
-- confermare la struttura delle cartelle e la proposta di **due server MCP** (uno per i prodotti in `agente/`, uno per le linee guida in `rag/`) in [[adr-007-monorepo]];
-- scegliere il **modello da consigliare** per demo e casi di prova (DA-14).
-
-## 8. Calendario
-
+## 9. Calendario *(proposta: da confermare insieme)*
 | Data | Cosa |
 |---|---|
-| 27 novembre *(proposta)* | contratti concordati |
-| 3 dicembre | checkpoint backend Rust |
-| entro 10 dicembre *(proposta)* | sistema integrato e casi di prova TC-01..TC-07 eseguiti |
+| ~~27 novembre~~ | contratti concordati — **slittato** |
+| 1 dicembre | contratti `accettata`; ADR su database vettoriale, embedding e trasporto MCP |
+| 3 dicembre | checkpoint backend Rust — **già superato** |
+| 6 dicembre | catalogo OFF, `mcp-prodotti`, ingestion e `cerca_linee_guida` funzionanti da soli |
+| 10 dicembre | sistema integrato con `docker compose up`; casi di prova TC-01..TC-07 eseguiti |
+| 14 dicembre | rapporto di valutazione (casi di prova e limiti noti) e README di consegna |
 | 16 dicembre | consegna e presentazione |

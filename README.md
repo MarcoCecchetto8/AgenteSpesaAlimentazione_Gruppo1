@@ -4,19 +4,19 @@ Progetto finale ITS: un assistente che chatta e aiuta a scegliere prodotti alime
 
 Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, strumenti esposti via MCP, ricerca documentale (RAG) su database vettoriale, interfaccia web con storico delle conversazioni. Tutto si avvia con `docker compose up`.
 
-> **Stato (2026-11-27):** il componente Applicazione (backend Rust, frontend React, Docker) è completo e in `main`; mancano l'agente e la parte RAG dei compagni. Stato dettagliato: [`docs/agenti/stato-avanzamento.md`](docs/agenti/stato-avanzamento.md). Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
+> **Stato (2026-11-28):** il componente Applicazione (backend Rust, frontend React, Docker) è completo e in `main`; mancano l'agente e la parte RAG dei compagni, per i quali ci sono guide passo per passo (sotto). Stato dettagliato: [`docs/agenti/stato-avanzamento.md`](docs/agenti/stato-avanzamento.md). Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
 
 ---
 
 ## Per la squadra: da dove iniziare
 
-1. **Leggi la guida per la squadra**: [`docs/umani/guida-squadra.md`](docs/umani/guida-squadra.md). Spiega come è organizzato il progetto, cosa è già deciso e cosa serve da ciascuno di noi.
+1. **Leggi la guida per la squadra**: [`docs/umani/guida-squadra.md`](docs/umani/guida-squadra.md). Spiega a che punto siamo, chi fa cosa, come far lavorare la tua AI (con il messaggio di avvio da incollare) e il calendario.
 2. **Apri `docs/` come vault in Obsidian** (non tutta la cartella del repository). Il punto di ingresso è `docs/00-indice.md`; con Ctrl+G vedi il grafo dei collegamenti.
-3. **Leggi il brief del tuo ruolo**:
+3. **Leggi la guida passo per passo del tuo ruolo** (scritta anche per la tua AI):
    - Agente e strumenti → [`docs/agenti/brief-ruolo-agente.md`](docs/agenti/brief-ruolo-agente.md)
    - Documenti e retrieval → [`docs/agenti/brief-ruolo-rag.md`](docs/agenti/brief-ruolo-rag.md)
    - Applicazione → [`docs/agenti/specs/2026-11-24-applicazione-design.md`](docs/agenti/specs/2026-11-24-applicazione-design.md)
-4. **Se usi un assistente AI** (Claude Code, Codex, Cursor, Copilot…): legge da solo [`AGENTS.md`](AGENTS.md), che contiene le regole comuni. Digli per quale ruolo stai lavorando.
+4. **Se usi un assistente AI** (Claude Code, Codex, Cursor, Copilot…): legge da solo [`AGENTS.md`](AGENTS.md), che contiene le regole comuni. Aprilo nella root del repository e digli per quale ruolo stai lavorando.
 
 ## Ruoli
 
@@ -32,13 +32,16 @@ Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, s
 AGENTS.md            regole comuni per gli assistenti AI (CLAUDE.md lo importa)
 README.md            questo file; diventerà il documento di consegna
 docker-compose.yml   avvio del sistema (per ora solo l'app; gli altri servizi in arrivo)
+docker-compose.mock.yml       aggiunta: agente finto con scenari scriptati (prove senza LM Studio)
+docker-compose.lmstudio.yml   aggiunta TEMPORANEA: agente ponte verso LM Studio, senza strumenti
+.env.example         variabili d'ambiente con i valori predefiniti
 docs/                vault Obsidian: solo documentazione .md
-  agenti/            fonte di verità: requisiti con ID, decisioni (ADR), contratti, design, piani
+  agenti/            fonte di verità: requisiti con ID, decisioni (ADR), contratti, guide dei ruoli, design, piani
   umani/             spiegazioni, glossario, guida per la squadra, materiale di studio
 app/                 componente Applicazione
 agente/              (da creare) componente Agente e strumenti
 rag/                 (da creare) componente Documenti e retrieval
-data/                (da creare) corpus e catalogo prodotti versionati
+data/                (da creare) corpus (data/linee-guida/) e catalogo prodotti (data/off/) versionati
 valutazione/         (da creare) casi di prova e rapporto di valutazione
 ```
 
@@ -54,9 +57,12 @@ valutazione/         (da creare) casi di prova e rapporto di valutazione
 
 | Data | Cosa |
 |---|---|
-| 2026-11-27 *(proposta)* | contratti tra componenti concordati (formato agente ↔ app, risultati della ricerca) |
-| 2026-12-03 | checkpoint del backend Rust (altrimenti si passa a FastAPI) |
+| 2026-12-01 *(proposta, slittata dal 27/11)* | contratti tra componenti concordati (formato agente ↔ app, risultati della ricerca) |
+| 2026-12-03 | checkpoint del backend Rust — superato il 2026-11-24 |
+| 2026-12-10 *(proposta)* | sistema integrato e casi di prova TC-01..TC-07 eseguiti |
 | 2026-12-16 | **consegna** del repository e presentazione alla lavagna |
+
+Calendario completo: [`docs/umani/guida-squadra.md`](docs/umani/guida-squadra.md) § 9.
 
 ---
 
@@ -76,6 +82,12 @@ Poi apri `http://localhost:8080`. Per provare scenari diversi scrivi nel messagg
 - `[silenzio]`: l'agente smette di inviare eventi senza chiudere (prova del timeout).
 - `[tronca]`: lo stream finisce a metà, senza `done` (errore `stream_interrotto`).
 - `[strumento-ko]`: uno strumento fallisce ma la risposta si completa lo stesso.
+
+**Avvio con l'agente ponte** (TEMPORANEO: chat vera con un modello di LM Studio, ma senza strumenti né fonti; richiede LM Studio acceso con il server sulla porta 1234):
+
+```
+docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build
+```
 
 **Avvio normale** (richiede l'agente vero, definito dagli altri ruoli, e LM Studio in esecuzione sull'host):
 

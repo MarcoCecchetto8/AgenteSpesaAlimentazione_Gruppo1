@@ -1,7 +1,7 @@
 ---
 tags: [contratto, integrazione, applicazione, agente]
 stato: bozza
-aggiornato: 2026-11-27
+aggiornato: 2026-11-28
 ---
 
 # Contratto backend app ↔ agente
@@ -75,8 +75,50 @@ Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con se
 | `error` | `{"codice": "...", "messaggio": "..."}` | errore **fatale** del turno (es. LM Studio spento); messaggio in italiano |
 | `done` | `{}` | ultimo evento |
 
+### Come l'app legge davvero lo stream (verificato nel codice il 2026-11-28)
+Regole ricavate da `app/backend/src/agente.rs`, `generazione.rs`, `cronologia.rs`, `config.rs`. Un agente che le rispetta funziona con l'app così com'è; dove il codice è più tollerante della tabella sopra, l'agente DEVE comunque seguire la tabella.
+
+**Richiesta `/chat`**
+- Il corpo ha sempre le quattro chiavi `versione` (`"0.1"`), `modello`, `livello_ragionamento` (stringa oppure `null`, chiave sempre presente), `messaggi`.
+- `messaggi`: ruoli `"utente"` / `"assistente"`, nessun messaggio di sistema (il prompt di sistema è dell'agente). Le risposte dell'assistente non completate (errore, interrotte) sono escluse; i messaggi utente rimasti consecutivi sono uniti con `"\n\n"`. L'ultimo elemento è sempre la domanda nuova.
+- `livello_ragionamento` può valere `off | low | medium | high | null`; conversazioni vecchie possono contenere ancora `"on"`: l'agente DOVREBBE trattarlo come «livello predefinito del modello» (campo omesso verso LM Studio).
+- Se la conversazione non ha un modello, l'app non chiama l'agente (errore `nessun_modello`).
+
+**`/health` e `/models`**
+- `/health`: conta solo lo stato 2xx entro **2 s** (fisso); il corpo non è letto.
+- `/models`: risposta entro **10 s** (fisso). Chiave `modelli` obbligatoria. Per ogni modello `id`, `nome` (string), `caricato`, `supporta_strumenti` (bool) sono obbligatori; `ragionamento` è `null`, assente oppure `{"livelli": [...], "predefinito": "..."}` con **entrambi** i campi. **Un solo modello malformato fa fallire l'intero elenco** (l'interfaccia mostra «Agente non raggiungibile»). L'app è chiamata a ogni avvio e a ogni cambio di conversazione: nessuna cache lato app.
+
+**Stream SSE**
+- `POST /chat` DEVE rispondere **sempre `200`** con lo stream, anche per errori: qualunque stato non 2xx (compreso un 422 di validazione automatica) diventa per l'utente «L'agente non è raggiungibile» e il corpo viene scartato. Gli errori vanno inviati come evento `error` dentro lo stream (es. `codice: "richiesta_non_valida"`).
+- Ogni evento DEVE avere la riga `event: <tipo>` e una riga `data:` con un **oggetto** JSON. Un evento senza `event:` vale `message` ed è ignorato; un `data` non valido o un campo obbligatorio mancante/di tipo sbagliato fa **scartare quell'evento** (il turno prosegue). Il `Content-Type` non è controllato, ma DOVREBBE essere `text/event-stream`.
+- Campi obbligatori per tipo (oltre a `ts_ms`): `fase` → `fase`; `thinking_delta`, `text_delta` → `testo`; `tool_start` → `invocazione_id`, `nome`; `tool_end` → `invocazione_id`, `nome`, `esito` (un `tool_end` senza `nome` viene scartato e lo strumento risulta in errore a fine turno); `sources` → `fonti`, e in ogni fonte `documento` (una fonte senza `documento` fa scartare **l'intero** evento); `error` → `codice`, `messaggio`. Tutto il resto è facoltativo.
+- Eventi con nome sconosciuto: ignorati. **Battito**: le righe di commento SSE (`: keepalive`) **non** azzerano il timeout di inattività; per tenere viva la connessione durante un'attesa lunga l'agente PUÒ mandare `event: ping` / `data: {"ts_ms": …}` (ignorato, ma azzera il timer).
+- Tipi dei campi: `pagina`, `ttft_ms`, `token_generati`, `durata_ms` DEVONO essere **interi** (un `12.0` o `"12"` fa scartare l'intero evento); `token_al_secondo` può essere decimale; `risultato_sintesi` ed `errore` di `tool_end` DEVONO essere stringhe o `null` (un oggetto fa scartare l'evento); nelle fonti `documento` è una stringa e `direttiva`, `sezione`, `url`, `chunk_id` DEVONO essere **stringhe** o `null` (un `"direttiva": 6` numerico fa scartare l'intero evento `sources`; un `url` vuoto `""` produce un collegamento vuoto: usare `null`). `argomenti` di `tool_start` è un oggetto JSON: l'app **conserva l'ordine delle chiavi** e l'interfaccia mostra nell'etichetta del passaggio il **primo valore di tipo stringa**, quindi l'argomento più significativo va per primo.
+- `fase`: valori riconosciuti `caricamento_modello`, `lettura_prompt`, `ragionamento`, `scrittura`. Ogni `fase` riconosciuta **chiude** il passaggio di fase aperto e ne apre uno nuovo, anche se dello stesso tipo (due `fase: ragionamento` = due righe «Ragionamento»). `fase: strumento` e valori sconosciuti sono ignorati. Gli strumenti NON chiudono la fase aperta.
+- `thinking_delta` senza una fase `ragionamento` aperta: l'app apre da sola un passaggio di ragionamento.
+- `text_delta` non apre passaggi: l'agente DEVE mandare `fase: scrittura` prima del primo `text_delta`, altrimenti la durata della scrittura finisce nel passaggio precedente.
+- `tool_end` è accoppiato a `tool_start` **per `invocazione_id`**, mai per ordine. `esito`: solo `"errore"` marca il passaggio in errore; usare esattamente `ok | errore | vuoto`.
+- `sources`: i valori di `direttiva`, `sezione` e `pagina` vanno inviati **nudi** (`"direttiva": "6"`, non `"Direttiva 6"`): l'interfaccia scrive da sola «direttiva 6 · sezione … · pagina 12». Più eventi `sources` si sommano.
+- `metrics`: se arrivano più eventi vale l'ultimo. L'interfaccia mostra `ttft_ms`, `token_al_secondo`, `durata_ms`; modello e livello li aggiunge l'app.
+- `error`: errore fatale; l'app chiude passaggi e strumenti aperti come errore e mostra `messaggio` **così com'è** all'utente (scriverlo in italiano, comprensibile). Dopo `error` non serve `done`; gli eventi successivi sono ignorati.
+- `done`: chiude il turno; strumenti ancora aperti vengono marcati in errore. Uno stream che finisce senza `done` né `error` diventa l'errore `stream_interrotto`.
+
+**Timeout dell'app** (configurabili nel `.env` dell'app; valori predefiniti)
+| Variabile | Default | Cosa misura |
+|---|---|---|
+| `TIMEOUT_CONNESSIONE_S` | 5 | sola connessione TCP a ogni richiesta |
+| `TIMEOUT_PRIMO_EVENTO_S` | 180 | dall'inizio del turno al **primo evento** ricevuto (qualunque: valido, sconosciuto o malformato) |
+| `TIMEOUT_INATTIVITA_S` | 120 | dopo ogni evento ricevuto, silenzio massimo prima del successivo |
+| `TIMEOUT_TOTALE_S` | 600 | durata massima dell'intero turno |
+Ogni timeout chiude il turno con l'errore `timeout_agente`. Attenzione: i 180 s valgono **solo fino al primo evento**; da lì in poi ogni attesa (caricamento del modello, elaborazione della domanda, primo token, strumenti lenti) ha al massimo **120 s**. Conseguenza per l'agente: mandare subito la prima `fase` e poi un `ping` ogni 15–30 s durante ogni attesa lunga.
+
+**Codici d'errore prodotti dall'app** (oltre a quelli che invia l'agente, mostrati così come sono): `agente_non_raggiungibile`, `timeout_agente`, `stream_interrotto`, `nessun_modello`, `errore_interno`, `interrotto`. Proposta per i codici dell'agente (DA-18): `lm_studio_non_raggiungibile`, `lm_studio_errore`, `lm_studio_interrotto` (già usati dall'agente ponte), `modello_non_trovato`, `richiesta_non_valida`, `limite_iterazioni`, `errore_interno_agente`.
+
+**Cronologia senza strumenti**: i risultati degli strumenti dei turni precedenti non vengono reinviati (solo i testi). Nei turni successivi l'agente DEVE richiamare gli strumenti per avere di nuovo codici a barre e valori.
+
+**Riferimenti eseguibili**: l'agente finto `app/backend/src/mock.rs` (scenari normale, `[errore]`, `[strumento-ko]`, `[tronca]`, `[silenzio]`) e l'agente ponte `app/backend/src/ponte.rs` (lettura reale dello stream di LM Studio, separazione del thinking, metriche).
+
 ## Da definire
-- Endpoint, metodo, schema della richiesta (ruoli dei messaggi, se includere i risultati degli strumenti dei turni precedenti).
-- Schema della risposta / degli eventi.
-- Timeout e comportamento in caso di modello assente.
-- Versionamento del contratto (campo `version`?).
+- Conferma della v0.1 da parte del ruolo Agente e strumenti (DA-10, DA-18) → stato `accettata`.
+- Troncamento della cronologia (DA-11): finché non è deciso l'app invia tutta la cronologia.
+- Codici d'errore definitivi dell'agente (DA-18).
