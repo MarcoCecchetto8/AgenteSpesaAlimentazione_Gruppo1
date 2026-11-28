@@ -24,8 +24,7 @@
     },
     "shadows": [
       { "name": "scheda-appoggiata", "value": "0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent)", "purpose": "Campo messaggio posato sopra la chat." },
-      { "name": "menu-sollevato", "value": "0 16px 40px var(--ombra)", "purpose": "Menu del modello." },
-      { "name": "menu-piccolo", "value": "0 4px 12px var(--ombra)", "purpose": "Menu della voce di conversazione." }
+      { "name": "menu-sollevato", "value": "0 16px 40px var(--ombra)", "purpose": "Menu del modello." }
     ],
     "motion": [
       { "name": "cassetto", "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Barra a scomparsa su telefono." },

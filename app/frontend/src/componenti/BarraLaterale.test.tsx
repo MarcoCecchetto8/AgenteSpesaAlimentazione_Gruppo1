@@ -121,6 +121,23 @@ describe("BarraLaterale", () => {
     expect(suChiudi).not.toHaveBeenCalled();
   });
 
+  it("Esc nella riga di azioni e nella conferma non arriva alla finestra né chiude il pannello", async () => {
+    const suChiudi = vi.fn();
+    const suFinestra = vi.fn();
+    window.addEventListener("keydown", suFinestra);
+    mostra(true, suChiudi);
+    await userEvent.click(screen.getAllByLabelText("Menu conversazione")[0]);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: "Rinomina" })).toBeNull();
+    await userEvent.click(screen.getAllByLabelText("Menu conversazione")[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Elimina" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByText("Eliminare?")).toBeNull();
+    window.removeEventListener("keydown", suFinestra);
+    expect(suFinestra).not.toHaveBeenCalled();
+    expect(suChiudi).not.toHaveBeenCalled();
+  });
+
   // La voce mostra il nome leggibile del modello (come la pillola), non l'id tecnico.
   const conGemma = [{ id: "g", titolo: "Frutta", aggiornata_il: "2026-11-24T10:00:00Z", modello_id: "google/gemma-4-e2b" }];
   const gemma: ModelloAgente = {

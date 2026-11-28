@@ -26,6 +26,7 @@
   --su-accento: #fbeff4;
   --su-utente: #fbeff4;                      /* testo del messaggio utente (>7:1 su prugna) */
   --errore: #c62d3b;                         /* solo errori (~5,3:1 su fondo) */
+  --su-errore: #ffffff;                      /* testo sul fondo --errore (5,5:1) */
   --macchia-1: rgba(242, 159, 61, 0.35);     /* mango */
   --macchia-2: rgba(232, 69, 90, 0.22);      /* corallo */
   --macchia-3: rgba(246, 199, 68, 0.3);      /* giallo */
@@ -63,6 +64,7 @@
   --su-accento: #1c1726;
   --su-utente: #fbeff4;                      /* resta chiaro: il fondo utente è prugna anche nel tema scuro */
   --errore: #f2737f;                         /* ~6:1 su fondo scuro */
+  --su-errore: #1c1726;                      /* testo sul fondo --errore (6,3:1) */
   --macchia-1: rgba(242, 159, 61, 0.22);
   --macchia-2: rgba(232, 69, 90, 0.2);
   --macchia-3: rgba(107, 44, 90, 0.45);      /* prugna */
@@ -222,9 +224,13 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
    ~9:1 su quella scura). */
 .gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
 .elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.voce { position: relative; display: flex; align-items: center; border-radius: 12px; }
+.voce { display: flex; align-items: center; border-radius: 12px; }
 /* Hover più tenue dello stato aperto: la voce corrente resta riconoscibile anche passandoci sopra. */
 .voce:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
+/* Con la rinomina aperta niente velo di hover: sotto il testo d'errore farebbe scendere il contrasto
+   sotto 4,5:1. Esclusa la voce aperta, che deve tenere il fondo di selezione. */
+.voce:not(.voce-aperta):has(.voce-rinomina):hover { background: none; }
+/* Anche con il mouse sopra, la voce aperta tiene il suo fondo (più forte dell'hover). */
 .voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }
 /* Densità della bozza: titolo 15px e interlinea stretta, così in barra stanno più voci.
    font-size va DOPO "font: inherit", che altrimenti lo riporterebbe a 17px. */
@@ -256,20 +262,20 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 .pulsante-icona.pericolo { color: var(--errore); }
 .voce-aperta .pulsante-icona.pericolo { color: currentColor; }
 /* Riga di conferma: la barra con una punta di rosso (14%), testo della barra. */
-.voce-conferma { flex: 1; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; min-height: 52px; border-radius: 12px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); font-weight: 400; }
-.voce-conferma > span { flex: 1; font-size: 14.5px; font-weight: 600; }
-.pulsante-testo { font: inherit; font-size: 13.5px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
+.voce-conferma { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; min-height: 52px; border-radius: 12px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); font-weight: 400; }
+.voce-conferma > span { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
+.pulsante-testo { font: inherit; font-size: 13.5px; font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
 /* «Elimina» pieno: bianco su rosso nel tema chiaro (5,5:1), scuro su rosa nel tema scuro (6,3:1). */
-.pulsante-testo.rosso { background: var(--errore); border-color: transparent; color: #fff; }
-[data-tema="scuro"] .pulsante-testo.rosso { color: var(--su-selezione); }
+.pulsante-testo.rosso { background: var(--errore); border-color: transparent; color: var(--su-errore); }
+.pulsante-testo:disabled { opacity: 0.6; cursor: default; }
 /* Campo di rinomina: pillola con fondo pieno e anello dell'accento; dentro, input e due pulsanti. */
 .voce-rinomina { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 52px; border-radius: 12px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
 .voce-rinomina input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; padding: 6px; outline: none; }
 .conferma-ok { color: var(--accento); }
 /* Riga sotto il campo: suggerimento dei tasti, oppure l'errore. Colore della barra al 75% (AA). */
 .suggerimento-voce { flex-basis: 100%; margin: 4px 8px 0; font-size: 12.5px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
-/* Errore: --errore su --barra fa 4,53:1 nel tema chiaro (#c62d3b su #f4e6ed) e 6,10:1 in
-   quello scuro (#f2737f su #2e1229): in entrambi >= 4,5:1, quindi si può usare il rosso. */
+/* Errore: --errore su --barra (senza il velo di hover, tolto sopra) fa 4,53:1 nel tema chiaro
+   (#c62d3b su #f4e6ed) e 6,10:1 in quello scuro (#f2737f su #2e1229): >= 4,5:1 in entrambi. */
 .suggerimento-voce.errore-voce { color: var(--errore); }
 /* Sulla voce aperta la riga sta sul fondo di selezione: lì serve il suo testo, pieno (anche per
    l'errore, che si distingue dal grassetto: il rosso su mango non avrebbe contrasto). */

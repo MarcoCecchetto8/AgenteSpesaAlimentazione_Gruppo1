@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ConversazioneSintesi } from "../api/tipi";
 import { oraBreve } from "../stato/formato";
 import { Icona } from "./Icona";
@@ -38,15 +38,20 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
   const rinominaRef = useRef<HTMLButtonElement>(null);
   const annullaRef = useRef<HTMLButtonElement>(null);
   const campoRef = useRef<HTMLInputElement>(null);
-  // Modo precedente e dove rimettere il focus tornando a riposo (dopo un salvataggio: sul titolo).
-  const modoPrecedente = useRef<Modo>("riposo");
+  const idSuggerimento = useId();
+  // Dopo il primo click su «Elimina» il pulsante si spegne: un doppio click manderebbe due DELETE.
+  const [eliminando, setEliminando] = useState(false);
+  // Modo attualmente mostrato (si aggiorna dopo ogni cambio, nell'effetto sotto): serve a capire
+  // se un cambio è reale e, in salva(), se la rinomina è ancora aperta.
+  // focusAlRiposo: dove rimettere il focus tornando a riposo (dopo un salvataggio: sul titolo).
+  const modoMostrato = useRef<Modo>("riposo");
   const focusAlRiposo = useRef<"puntini" | "titolo" | "nessuno">("puntini");
 
   // Il focus segue il modo, così chi usa la tastiera non si ritrova perso.
   // Al primo disegno (riposo -> riposo) non tocchiamo il focus.
   useEffect(() => {
-    if (modo === modoPrecedente.current) return;
-    modoPrecedente.current = modo;
+    if (modo === modoMostrato.current) return;
+    modoMostrato.current = modo;
     if (modo === "azioni") rinominaRef.current?.focus();
     if (modo === "conferma") annullaRef.current?.focus();
     if (modo === "rinomina") {
@@ -63,17 +68,23 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
     }
   }, [modo]);
 
-  // Click fuori dalla voce = annulla. Ascoltiamo solo quando la voce è trasformata, e con
-  // pointerdown (non click) così aprire «•••» su un'altra voce chiude questa subito.
+  // Click o fuoco fuori dalla voce = annulla (una sola voce trasformata alla volta). Ascoltiamo
+  // solo quando la voce è trasformata. pointerdown (non click) così aprire «•••» su un'altra voce
+  // chiude questa subito; focusin copre la tastiera (Tab verso un'altra voce). Non usiamo onBlur:
+  // Safari non dà il focus ai pulsanti col click, e «✓» chiuderebbe la riga prima di salvare.
   useEffect(() => {
     if (modo === "riposo") return;
-    function suPuntatore(e: PointerEvent) {
+    function suFuori(e: Event) {
       if (voceRef.current?.contains(e.target as Node)) return;
       focusAlRiposo.current = "nessuno";
       setModo("riposo");
     }
-    document.addEventListener("pointerdown", suPuntatore);
-    return () => document.removeEventListener("pointerdown", suPuntatore);
+    document.addEventListener("pointerdown", suFuori);
+    document.addEventListener("focusin", suFuori);
+    return () => {
+      document.removeEventListener("pointerdown", suFuori);
+      document.removeEventListener("focusin", suFuori);
+    };
   }, [modo]);
 
   function iniziaRinomina() {
@@ -92,7 +103,7 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
       await suRinomina(bozza.trim());
       // Se nel frattempo un click fuori ha chiuso la rinomina, non c'è nulla da rifocalizzare
       // (e il ref non deve restare "titolo" per la prossima chiusura).
-      if (modoPrecedente.current !== "rinomina") return;
+      if (modoMostrato.current !== "rinomina") return;
       focusAlRiposo.current = "titolo";
       setModo("riposo");
     } catch (e) {
@@ -146,7 +157,14 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
           <button ref={rinominaRef} className="pulsante-icona" aria-label="Rinomina" onClick={iniziaRinomina}>
             <Icona nome="matita" />
           </button>
-          <button className="pulsante-icona pericolo" aria-label="Elimina" onClick={() => setModo("conferma")}>
+          <button
+            className="pulsante-icona pericolo"
+            aria-label="Elimina"
+            onClick={() => {
+              setEliminando(false);
+              setModo("conferma");
+            }}
+          >
             <Icona nome="cestino" />
           </button>
           <button className="pulsante-icona" aria-label="Chiudi" onClick={() => setModo("riposo")}>
@@ -157,9 +175,18 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
 
       {modo === "conferma" && (
         <div className="voce-conferma" role="group" aria-label={`Eliminare la conversazione «${conversazione.titolo}»?`}>
-          <span>Eliminare?</span>
+          <span className="troncato">Eliminare?</span>
           <button ref={annullaRef} className="pulsante-testo" onClick={() => setModo("riposo")}>Annulla</button>
-          <button className="pulsante-testo rosso" onClick={suElimina}>Elimina</button>
+          <button
+            className="pulsante-testo rosso"
+            disabled={eliminando}
+            onClick={() => {
+              setEliminando(true);
+              suElimina();
+            }}
+          >
+            Elimina
+          </button>
         </div>
       )}
 
@@ -170,6 +197,7 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
               ref={campoRef}
               value={bozza}
               aria-label="Nuovo titolo"
+              aria-describedby={idSuggerimento}
               onChange={(e) => setBozza(e.target.value)}
               onKeyDown={suTastoCampo}
             />
@@ -181,9 +209,9 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
             </button>
           </div>
           {errore !== null ? (
-            <p className="suggerimento-voce errore-voce" role="alert">{errore}</p>
+            <p id={idSuggerimento} className="suggerimento-voce errore-voce" role="alert">{errore}</p>
           ) : (
-            <p className="suggerimento-voce">Invio per salvare · Esc per annullare</p>
+            <p id={idSuggerimento} className="suggerimento-voce">Invio per salvare · Esc per annullare</p>
           )}
         </>
       )}

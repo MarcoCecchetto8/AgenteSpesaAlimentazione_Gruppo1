@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConversazioneSintesi } from "../api/tipi";
@@ -18,6 +18,7 @@ function mostra(suRinomina: (t: string) => Promise<void> = async () => {}, suEli
         />
       </ul>
       <button>Fuori</button>
+      <p>Testo fuori</p>
     </>,
   );
   return suElimina;
@@ -84,6 +85,32 @@ describe("VoceConversazione", () => {
     expect(screen.getByRole("button", { name: "Fuori" })).toHaveFocus();
 
     expect(suElimina).not.toHaveBeenCalled();
+  });
+
+  it("click su un elemento non focalizzabile fuori: la riga si chiude e •••  non prende il focus", async () => {
+    mostra();
+    await userEvent.click(menu());
+    await userEvent.click(screen.getByText("Testo fuori"));
+    expect(screen.queryByRole("button", { name: "Rinomina" })).toBeNull();
+    expect(menu()).not.toHaveFocus();
+  });
+
+  it("il fuoco che esce dalla riga (tastiera) la chiude: una sola voce trasformata", async () => {
+    mostra();
+    await userEvent.click(menu());
+    act(() => screen.getByRole("button", { name: "Fuori" }).focus());
+    expect(screen.queryByRole("button", { name: "Rinomina" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Fuori" })).toHaveFocus();
+  });
+
+  it("dopo il primo click «Elimina» si spegne: niente doppia richiesta", async () => {
+    const suElimina = mostra();
+    await userEvent.click(menu());
+    await userEvent.click(screen.getByRole("button", { name: "Elimina" }));
+    const elimina = screen.getByRole("button", { name: "Elimina" });
+    await userEvent.click(elimina);
+    await userEvent.click(elimina);
+    expect(suElimina).toHaveBeenCalledTimes(1);
   });
 
   async function apriRinomina() {
