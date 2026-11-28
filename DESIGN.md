@@ -262,7 +262,7 @@ Forme morbide e di scala crescente: 6px (controlli e riquadri errore), 10px (opz
 La frase "Benvenuto, accomodati a tavola." in IM Fell English, centrata a circa 18vh dall'alto, con la B in IM Fell French Canon a 2.6em, attaccata alla parola, in prugna (giallo di notte). Compare solo a conversazione vuota.
 
 ### Presentazione (signature)
-Strato a tutto schermo (fondo `--fondo`, sopra a tutto) che all'avvio scrive «Assistente culinario»: la «A» in IM Fell French Canon, prima tracciata a contorno poi riempita di `--accento`, attaccata a «ssistente culinario» in EB Garamond che compare lettera per lettera, con uno svolazzo in `--selezione` sotto. 4,5 s alla prima visita, 1,3 s dopo; click o Esc la chiudono. Con movimento ridotto il nome è subito completo. Il nome nella barra la rilancia.
+Strato a tutto schermo (fondo `--fondo`, sopra a tutto) che all'avvio scrive «Assistente culinario»: la «A» in IM Fell French Canon, prima tracciata a contorno poi riempita di `--accento`, attaccata a «ssistente culinario» in EB Garamond che compare lettera per lettera, con uno svolazzo in `--selezione` sotto. 4,5 s alla prima visita, 1,3 s dopo; click o Esc la chiudono con una dissolvenza di 0,2 s (due livelli: strato esterno che svanisce, scena interna con l'uscita finale). Con movimento ridotto il nome è subito completo. Il nome nella barra la rilancia.
 
 ### Dettagli e passaggi
 Sotto la risposta, una riga tenue con filetto sopra (fonti, modello, tempi). Durante l'attesa, un elenco di passaggi con spunta tonda a colore di selezione; il passaggio appena concluso lampeggia con un velo di selezione che svanisce in 1.2s. Il dettaglio tecnico si apre sotto il nome del passaggio, rientrato di 26px.

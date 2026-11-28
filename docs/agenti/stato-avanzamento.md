@@ -8,7 +8,7 @@ aggiornato: 2026-11-28
 
 Documento da leggere **per primo** in una nuova sessione o chat che riprende il lavoro. Aggiornarlo a ogni cambio di fase.
 
-## Dove siamo (2026-11-25)
+## Dove siamo (2026-11-28)
 
 | Area | Stato |
 |---|---|
@@ -25,8 +25,8 @@ Documento da leggere **per primo** in una nuova sessione o chat che riprende il 
 | Ambiente | Rust in **WSL Ubuntu-24.04** (cargo 1.100.0 + build-essential; in Windows la build è bloccata da Smart App Control); Node 24 e npm funzionano in Windows; Docker 29, Git 2.56; **`gh` (GitHub CLI) non installato** |
 | Push su GitHub | **non fatto**: nessun remote; l'utente deve creare un repository vuoto e fornire l'URL |
 | Agente ponte (TEMPORANEO) | `app/backend/src/ponte.rs` + `src/bin/agente_ponte.rs` + `docker-compose.lmstudio.yml`: inoltra il contratto v0.1 a LM Studio sull'host, **senza strumenti né fonti**, per provare l'interfaccia con un modello vero. Avvio: `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`. **Usa e getta**: si toglie con `git revert` del suo commit dedicato quando arriva l'agente vero. Scoperto il 2026-11-25: LM Studio elenca i livelli di ragionamento come `off`/`on`, ma `/v1/chat/completions` accetta solo `none…xhigh` (il ponte traduce `off`→`none`, `on`→campo omesso): l'agente vero dovrà fare lo stesso |
-| Grafica v2 «Assistente culinario» | sul branch `feat/grafica` (**non ancora unita**: `main` contiene la v1 «L'etichetta», [[2026-11-25-grafica-design]]). Design v2 [[2026-11-27-grafica-v2-design]] approvato sulla bozza `.impeccable/reference/bozza-v2.html`; piano [[2026-11-27-grafica-v2-piano]] **Task 1-6 completati** via subagenti, con revisione per ogni task e revisioni finali di codice e di design. Test frontend: 144. `DESIGN.md` riscritto per la v2. Nome scelto: «Assistente culinario». Livelli di pensiero: [[adr-010-quattro-livelli-pensiero]] |
-| Presentazione «Il capolettera» (UI-01, UI-02) | sul branch `feat/presentazione-e-personalizzazione` (**non ancora unito**). Design [[2026-11-28-presentazione-design]] approvato il 2026-11-28 sulla bozza `.impeccable/reference/bozza-presentazione.html`. Implementata in `app/frontend` (componente `Presentazione.tsx`, nome nella barra come pulsante che la rilancia, versione lunga 4,5 s alla prima visita e breve 1,3 s poi); verificata nel browser a 1440×900 e 390×844, temi chiaro e scuro. **Resta**: revisione finale del branch e, dopo l'approvazione dell'utente, unione. |
+| Grafica v2 «Assistente culinario» | **unita in `main`** (branch `feat/grafica` eliminato; la v1 «L'etichetta» è [[2026-11-25-grafica-design]]). Design v2 [[2026-11-27-grafica-v2-design]] approvato sulla bozza `.impeccable/reference/bozza-v2.html`; piano [[2026-11-27-grafica-v2-piano]] **Task 1-6 completati** via subagenti, con revisione per ogni task e revisioni finali di codice e di design. Test frontend: 144. `DESIGN.md` riscritto per la v2. Nome scelto: «Assistente culinario». Livelli di pensiero: [[adr-010-quattro-livelli-pensiero]] |
+| Presentazione «Il capolettera» (UI-01, UI-02) | sul branch `feat/presentazione-e-personalizzazione` (**non ancora unito**). Design [[2026-11-28-presentazione-design]] approvato il 2026-11-28 sulla bozza `.impeccable/reference/bozza-presentazione.html`. Implementata in `app/frontend` (componente `Presentazione.tsx`, nome nella barra come pulsante che la rilancia, versione lunga 4,5 s alla prima visita e breve 1,3 s poi); verificata nel browser a 1440×900 e 390×844, temi chiaro e scuro. Revisione finale del branch eseguita e correzioni applicate (dissolvenza della chiusura anticipata, Esc, ritocchi); test frontend: 163. **Resta**: dopo l'approvazione dell'utente, unione. |
 | Parte RAG | sospesa per decisione dell'utente (non la sviluppa il ruolo Applicazione); il brief resta valido |
 
 Branch: tutto è in `main` (unione del 2026-11-27, fast-forward). Il branch `feat/applicazione` è stato eliminato dopo l'unione; il prossimo lavoro del ruolo Applicazione parte da un nuovo branch creato da `main`.
@@ -42,7 +42,7 @@ Branch: tutto è in `main` (unione del 2026-11-27, fast-forward). Il branch `fea
 - **Presentazione**: revisione finale del branch `feat/presentazione-e-personalizzazione`, poi unione quando l'utente approva.
 - **Decisioni dell'utente**: confermare [[adr-009-scelte-implementazione-applicazione]]; DA-17 (lista dei passaggi a righe alternate) in [[domande-aperte]]; quando arriva l'agente vero, togliere l'agente ponte con `git revert 46edb2e`.
 - **Rilievi minori lasciati aperti** (nessuno blocca la consegna): accessibilità dei menu (frecce, `aria-expanded`, focus che torna al pulsante), richieste con metodo sbagliato (405) senza la forma `{"errore": …}`, l'evento con `ts_ms` non numerico accettato con l'ora di ricezione, due commit (`642c219`, `0c0d8bc`) senza ID dei requisiti.
-- **Grafica v2**: unire `feat/grafica` in `main` quando l'utente approva; confermare con il ruolo Agente i quattro livelli di [[adr-010-quattro-livelli-pensiero]].
+- **Grafica v2**: confermare con il ruolo Agente i quattro livelli di [[adr-010-quattro-livelli-pensiero]].
 - **Integrazione con i compagni**: quando l'agente vero esiste, aggiungere il servizio `agente` nel `docker-compose.yml` (blocco commentato già presente) e provare con LM Studio.
 
 ## In sospeso, fuori dal codice

@@ -421,13 +421,15 @@ Lo strato si smonta con un `setTimeout` (4500 ms la lunga, 1300 ms la breve), no
 Il click sul nome nella barra incrementa un contatore passato come `key` al componente. React, vedendo una `key` diversa, **smonta e rimonta** il componente: stato, timer e animazioni CSS ripartono da zero, senza codice di «reset». Il timer è pulito nella funzione di ritorno dell'`useEffect`, quindi non ne resta mai acceso più di uno.
 
 ### `stroke-dashoffset` per «disegnare» una lettera
-La «A» è un `<text>` SVG con un contorno (`stroke`) e il riempimento inizialmente trasparente (`fill-opacity: 0`). Con `stroke-dasharray: 1400` (più lungo del contorno) e `stroke-dashoffset` che scende da 1400 a 0, il tratto compare poco alla volta, come se una penna lo tracciasse. Verso la fine `fill-opacity` sale a 1 e la lettera si riempie.
+La «A» è un `<text>` SVG con un contorno (`stroke`) e il riempimento trasparente all'inizio (`fill-opacity: 0` è nel fotogramma `from` di `traccia`, che con `fill-mode: both` vale anche prima che l'animazione parta, non nello stile di base). Con `stroke-dasharray: 1400` (più lungo del contorno) e `stroke-dashoffset` che scende da 1400 a 0, il tratto compare poco alla volta, come se una penna lo tracciasse. Verso la fine `fill-opacity` sale a 1 e la lettera si riempie.
 
 ### La prima volta si ricorda in `localStorage`
 Chiave `presentazione-vista`, valore `"1"`, letta e scritta con `leggiPreferenza` / `salvaPreferenza` (che non lanciano mai eccezioni). Si salva **all'avvio** della versione lunga, non alla fine: chi ricarica a metà non la rivede intera. Se `localStorage` non c'è, si vede sempre la lunga.
 
 ### Chiusura anticipata senza «scatti»
-Con click o Esc lo strato svanisce in 200 ms. Le animazioni dei figli (lettere, svolazzo) vengono messe in pausa nello stesso istante: altrimenti una lettera in ritardo potrebbe comparire proprio mentre lo strato sparisce.
+Con click o Esc lo strato svanisce in 200 ms. Gli elementi sono due: lo strato esterno (`.presentazione`) copre lo schermo e fa la dissolvenza con una `transition` sull'opacità; la scena interna (`.presentazione-scena`, con lo sfondo e l'SVG) porta l'uscita finale `esci`. Servono due livelli perché un elemento la cui opacità è guidata da un'animazione non riesce ad avviare una `transition` sulla stessa proprietà quando l'animazione viene tolta (in Chrome salta direttamente a 0); con due elementi le opacità si moltiplicano e anche chiudere durante `esci` è morbido. Le animazioni di scena, lettere e svolazzo vengono messe in pausa nello stesso istante: altrimenti una lettera in ritardo potrebbe comparire proprio mentre lo strato sparisce.
+
+Esc è ascoltato sulla finestra in **fase di cattura** e ferma la propagazione: sul telefono il pannello laterale ascolta Esc a sua volta (fase di bolla) e, senza questo accorgimento, si chiuderebbe anche lui dietro la presentazione.
 
 ### Domande che potrebbero farti alla lavagna (presentazione)
 1. **Perché un timer e non `animationend`?** Perché le animazioni sono molte, non si sa quale finisce per ultima, e con movimento ridotto non partono: il timer è prevedibile e testabile.
