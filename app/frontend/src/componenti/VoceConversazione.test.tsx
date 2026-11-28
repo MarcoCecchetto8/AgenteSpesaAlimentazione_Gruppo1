@@ -80,6 +80,8 @@ describe("VoceConversazione", () => {
     await apriConferma();
     await userEvent.click(screen.getByRole("button", { name: "Fuori" }));
     expect(screen.queryByRole("group")).toBeNull();
+    // Il click fuori non sposta il focus: resta su ciò che è stato cliccato.
+    expect(screen.getByRole("button", { name: "Fuori" })).toHaveFocus();
 
     expect(suElimina).not.toHaveBeenCalled();
   });
@@ -136,6 +138,18 @@ describe("VoceConversazione", () => {
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByText("Titolo già usato")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Nuovo titolo" })).toBeInTheDocument();
+  });
+
+  it("click fuori durante un salvataggio in corso: poi la chiusura di Chiudi rifocalizza •••", async () => {
+    let finisci: () => void = () => {};
+    mostra(() => new Promise<void>((r) => { finisci = r; }));
+    await apriRinomina();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Fuori" }));
+    finisci();
+    await userEvent.click(menu());
+    await userEvent.click(screen.getByRole("button", { name: "Chiudi" }));
+    expect(menu()).toHaveFocus();
   });
 
   it("window.confirm non viene mai chiamato", async () => {

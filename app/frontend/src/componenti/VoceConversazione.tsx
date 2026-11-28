@@ -40,7 +40,7 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
   const campoRef = useRef<HTMLInputElement>(null);
   // Modo precedente e dove rimettere il focus tornando a riposo (dopo un salvataggio: sul titolo).
   const modoPrecedente = useRef<Modo>("riposo");
-  const focusAlRiposo = useRef<"puntini" | "titolo">("puntini");
+  const focusAlRiposo = useRef<"puntini" | "titolo" | "nessuno">("puntini");
 
   // Il focus segue il modo, così chi usa la tastiera non si ritrova perso.
   // Al primo disegno (riposo -> riposo) non tocchiamo il focus.
@@ -54,7 +54,9 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
       campoRef.current?.select();
     }
     if (modo === "riposo") {
-      (focusAlRiposo.current === "titolo" ? titoloRef : puntiniRef).current?.focus();
+      // "nessuno" = click fuori: il focus resta dove l'utente ha cliccato.
+      if (focusAlRiposo.current === "titolo") titoloRef.current?.focus();
+      if (focusAlRiposo.current === "puntini") puntiniRef.current?.focus();
       focusAlRiposo.current = "puntini";
     }
   }, [modo]);
@@ -64,7 +66,9 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
   useEffect(() => {
     if (modo === "riposo") return;
     function suPuntatore(e: PointerEvent) {
-      if (!voceRef.current?.contains(e.target as Node)) setModo("riposo");
+      if (voceRef.current?.contains(e.target as Node)) return;
+      focusAlRiposo.current = "nessuno";
+      setModo("riposo");
     }
     document.addEventListener("pointerdown", suPuntatore);
     return () => document.removeEventListener("pointerdown", suPuntatore);
@@ -84,6 +88,9 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
     }
     try {
       await suRinomina(bozza.trim());
+      // Se nel frattempo un click fuori ha chiuso la rinomina, non c'è nulla da rifocalizzare
+      // (e il ref non deve restare "titolo" per la prossima chiusura).
+      if (modoPrecedente.current !== "rinomina") return;
       focusAlRiposo.current = "titolo";
       setModo("riposo");
     } catch (e) {
