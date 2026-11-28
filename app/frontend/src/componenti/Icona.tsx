@@ -8,6 +8,8 @@ export type NomeIcona =
   | "freccia-destra" // elenco chiuso
   | "puntini" // menu della voce
   | "piu"
+  | "matita" // rinomina
+  | "cestino" // elimina
   | "invio" // freccia in su
   | "menu" // tre linee
   | "sole" // tema chiaro
@@ -33,6 +35,8 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
     </>
   ),
   piu: <path d="M10 4.5v11M4.5 10h11" />,
+  matita: <path d="M13 4l3 3-8.5 8.5-4 1 1-4zM11.5 5.5l3 3" />,
+  cestino: <path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10h7.4l.8-10M8.5 9v4.5M11.5 9v4.5" />,
   invio: <path d="M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5" />,
   menu: <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />,
   // Sole: cerchio e otto raggi. Luna: mezzaluna (stessi disegni della bozza, scalati a 20x20).

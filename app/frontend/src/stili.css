@@ -96,9 +96,10 @@ input, textarea { caret-color: var(--testo); }
 :focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
 /* Sulla barra il contorno prende il colore del testo della barra (cambia con il tema). */
 .barra-laterale :focus-visible { outline-color: var(--su-barra); }
-/* Il menu della voce e il campo di rinomina hanno fondo pieno diverso da quello della barra:
-   lì si torna al colore del testo normale. */
-.voce-menu :focus-visible, .voce-rinomina input:focus-visible { outline-color: var(--testo); }
+/* Dove sulla barra c'è un fondo pieno diverso (campo di rinomina, pulsanti della conferma,
+   riga di azioni sulla voce aperta) il contorno torna al colore del testo normale. */
+.voce-rinomina :focus-visible, .voce-conferma :focus-visible { outline-color: var(--testo); }
+.voce-aperta .voce-azioni :focus-visible { outline-color: var(--su-selezione); }
 
 /* Icone SVG (Icona.tsx): non si restringono dentro i contenitori flex e, fuori da essi,
    stanno centrate sulla riga di testo invece che appoggiate sulla linea di base. */
@@ -231,22 +232,45 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 /* Colore pieno ereditato (niente opacità): sul fondo di selezione l'80% scenderebbe sotto AA. */
 .voce-titolo small { color: inherit; font-weight: 400; font-size: 12.5px; margin-top: 2px; }
 /* «•••»: nascosto finché la voce non ha il mouse sopra, il fuoco dentro (:focus-within, per chi
-   arriva con Tab), il suo menu aperto (:has) o è la conversazione aperta. Si nasconde solo con
+   arriva con Tab) o è la conversazione aperta. Si nasconde solo con
    l'opacità: un elemento a opacità 0 resta nell'ordine di tabulazione e si può cliccare, mentre
    display: none o visibility: hidden lo toglierebbero alla tastiera. */
 .voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; opacity: 0; transition: opacity 0.15s; }
-.voce:hover .voce-menu-pulsante, .voce:focus-within .voce-menu-pulsante, .voce:has(.voce-menu) .voce-menu-pulsante, .voce-aperta .voce-menu-pulsante { opacity: 1; }
+.voce:hover .voce-menu-pulsante, .voce:focus-within .voce-menu-pulsante, .voce-aperta .voce-menu-pulsante { opacity: 1; }
 /* Senza mouse (telefono, tablet) non esiste l'hover: il pulsante resta sempre visibile. */
 @media (hover: none) {
   .voce-menu-pulsante { opacity: 1; }
 }
-.voce-menu { position: absolute; right: 4px; top: 100%; z-index: 1; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto); border-radius: 6px; box-shadow: 0 4px 12px var(--ombra); display: flex; flex-direction: column; }
-.voce-menu button { background: none; color: inherit; border: 0; padding: 12px 16px; min-height: 44px; text-align: left; cursor: pointer; }
-.voce-menu button:hover { background: var(--fondo); }
-.voce-rinomina { flex-direction: column; align-items: stretch; padding: 4px; }
-.voce-rinomina input { padding: 6px; font: inherit; }
-/* Si trova sulla barra: testo della barra (il colore di errore lì non ha contrasto sicuro). */
-.errore-voce { color: var(--su-barra); margin: 4px 0 0; font-size: 0.85rem; }
+/* Le tre trasformazioni della voce (riga di azioni, conferma, campo di rinomina) stanno nel
+   flusso normale, al posto di titolo e «•••»: nessun elemento fluttuante, nessuno scroll in più.
+   flex-wrap serve alla rinomina, dove sotto il campo va la riga di suggerimento. */
+.voce { flex-wrap: wrap; }
+/* Pulsanti a icona tondi da 40px (matita, cestino, ✕, ✓). L'hover usa il colore del testo
+   al 12%, così funziona su qualsiasi fondo (barra, voce aperta, conferma). */
+.pulsante-icona { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.pulsante-icona:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+/* Riga di azioni: titolo a sinistra (tenue), pulsanti a destra. */
+.voce-azioni { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 4px; min-height: 52px; }
+.voce-azioni > span { flex: 1; padding-left: 10px; font-size: 13px; opacity: 0.8; }
+/* Cestino rosso; sulla voce aperta (fondo mango) il rosso non basta: prende il colore del testo. */
+.pulsante-icona.pericolo { color: var(--errore); }
+.voce-aperta .pulsante-icona.pericolo { color: currentColor; }
+/* Riga di conferma: la barra con una punta di rosso (14%), testo della barra. */
+.voce-conferma { flex: 1; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; min-height: 52px; border-radius: 12px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); font-weight: 400; }
+.voce-conferma > span { flex: 1; font-size: 14.5px; font-weight: 600; }
+.pulsante-testo { font: inherit; font-size: 13.5px; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
+/* «Elimina» pieno: bianco su rosso nel tema chiaro (5,5:1), scuro su rosa nel tema scuro (6,3:1). */
+.pulsante-testo.rosso { background: var(--errore); border-color: transparent; color: #fff; }
+[data-tema="scuro"] .pulsante-testo.rosso { color: var(--su-selezione); }
+/* Campo di rinomina: pillola con fondo pieno e anello dell'accento; dentro, input e due pulsanti. */
+.voce-rinomina { flex: 1; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 52px; border-radius: 12px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
+.voce-rinomina input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; padding: 6px; outline: none; }
+.conferma-ok { color: var(--accento); }
+/* Riga sotto il campo: suggerimento dei tasti, oppure l'errore. Colore della barra al 75% (AA). */
+.suggerimento-voce { flex-basis: 100%; margin: 4px 8px 0; font-size: 12.5px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+/* Errore: --errore su --barra fa 4,53:1 nel tema chiaro (#c62d3b su #f4e6ed) e 6,10:1 in
+   quello scuro (#f2737f su #2e1229): in entrambi >= 4,5:1, quindi si può usare il rosso. */
+.suggerimento-voce.errore-voce { color: var(--errore); }
 
 /* ---------- Chat ---------- */
 

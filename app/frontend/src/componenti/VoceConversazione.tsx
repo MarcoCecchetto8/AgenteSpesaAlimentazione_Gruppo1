@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConversazioneSintesi } from "../api/tipi";
 import { oraBreve } from "../stato/formato";
 import { Icona } from "./Icona";
@@ -23,17 +23,57 @@ export function validaTitolo(titolo: string): string | null {
   return null;
 }
 
+type Modo = "riposo" | "azioni" | "conferma" | "rinomina";
+
 export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, suRinomina, suElimina }: Props) {
-  const [menuAperto, setMenuAperto] = useState(false);
-  const [inRinomina, setInRinomina] = useState(false);
+  // La voce è sempre la stessa <li>: cambia solo il contenuto, secondo il modo.
+  // Tutto resta nel flusso normale della pagina (niente menu fluttuanti che escono dalla vista).
+  const [modo, setModo] = useState<Modo>("riposo");
   const [bozza, setBozza] = useState(conversazione.titolo);
   const [errore, setErrore] = useState<string | null>(null);
+
+  const voceRef = useRef<HTMLLIElement>(null);
+  const puntiniRef = useRef<HTMLButtonElement>(null);
+  const titoloRef = useRef<HTMLButtonElement>(null);
+  const rinominaRef = useRef<HTMLButtonElement>(null);
+  const annullaRef = useRef<HTMLButtonElement>(null);
+  const campoRef = useRef<HTMLInputElement>(null);
+  // Modo precedente e dove rimettere il focus tornando a riposo (dopo un salvataggio: sul titolo).
+  const modoPrecedente = useRef<Modo>("riposo");
+  const focusAlRiposo = useRef<"puntini" | "titolo">("puntini");
+
+  // Il focus segue il modo, così chi usa la tastiera non si ritrova perso.
+  // Al primo disegno (riposo -> riposo) non tocchiamo il focus.
+  useEffect(() => {
+    if (modo === modoPrecedente.current) return;
+    modoPrecedente.current = modo;
+    if (modo === "azioni") rinominaRef.current?.focus();
+    if (modo === "conferma") annullaRef.current?.focus();
+    if (modo === "rinomina") {
+      campoRef.current?.focus();
+      campoRef.current?.select();
+    }
+    if (modo === "riposo") {
+      (focusAlRiposo.current === "titolo" ? titoloRef : puntiniRef).current?.focus();
+      focusAlRiposo.current = "puntini";
+    }
+  }, [modo]);
+
+  // Click fuori dalla voce = annulla. Ascoltiamo solo quando la voce è trasformata, e con
+  // pointerdown (non click) così aprire «•••» su un'altra voce chiude questa subito.
+  useEffect(() => {
+    if (modo === "riposo") return;
+    function suPuntatore(e: PointerEvent) {
+      if (!voceRef.current?.contains(e.target as Node)) setModo("riposo");
+    }
+    document.addEventListener("pointerdown", suPuntatore);
+    return () => document.removeEventListener("pointerdown", suPuntatore);
+  }, [modo]);
 
   function iniziaRinomina() {
     setBozza(conversazione.titolo);
     setErrore(null);
-    setMenuAperto(false);
-    setInRinomina(true);
+    setModo("rinomina");
   }
 
   async function salva() {
@@ -44,63 +84,99 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
     }
     try {
       await suRinomina(bozza.trim());
-      setInRinomina(false);
+      focusAlRiposo.current = "titolo";
+      setModo("riposo");
     } catch (e) {
       setErrore(e instanceof Error ? e.message : "Rinomina non riuscita");
     }
   }
 
-  function suTasto(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") void salva();
-    if (e.key === "Escape") {
-      // Annulla senza salvare. stopPropagation: su telefono il pannello ascolta Esc sulla
-      // finestra; senza questo stop lo stesso Esc chiuderebbe anche il pannello.
+  // Esc annulla in ogni modo. stopPropagation: su telefono il pannello ascolta Esc sulla
+  // finestra; senza questo stop lo stesso Esc chiuderebbe anche il pannello.
+  function suTasto(e: React.KeyboardEvent<HTMLLIElement>) {
+    if (e.key === "Escape" && modo !== "riposo") {
       e.stopPropagation();
-      setInRinomina(false);
+      setModo("riposo");
     }
   }
 
-  function conferma() {
-    setMenuAperto(false);
-    if (window.confirm(`Eliminare la conversazione "${conversazione.titolo}"?`)) suElimina();
-  }
-
-  if (inRinomina) {
-    return (
-      <li className="voce voce-rinomina">
-        <input
-          autoFocus
-          value={bozza}
-          aria-label="Nuovo titolo"
-          onChange={(e) => setBozza(e.target.value)}
-          onKeyDown={suTasto}
-        />
-        {errore !== null && <p className="errore-voce">{errore}</p>}
-      </li>
-    );
+  function suTastoCampo(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") void salva();
   }
 
   return (
-    <li className={aperta ? "voce voce-aperta" : "voce"} aria-current={aperta ? "true" : undefined}>
-      <button className="voce-titolo" onClick={suApri}>
-        <span className="troncato">{conversazione.titolo}</span>
-        <small className="troncato">
-          {oraBreve(conversazione.aggiornata_il)}
-          {nomeModello ? ` · ${nomeModello}` : ""}
-        </small>
-      </button>
-      <button
-        className="voce-menu-pulsante"
-        aria-label="Menu conversazione"
-        onClick={() => setMenuAperto(!menuAperto)}
-      >
-        <Icona nome="puntini" />
-      </button>
-      {menuAperto && (
-        <div className="voce-menu">
-          <button onClick={iniziaRinomina}>Rinomina</button>
-          <button onClick={conferma}>Elimina</button>
+    <li
+      ref={voceRef}
+      className={aperta ? "voce voce-aperta" : "voce"}
+      aria-current={aperta ? "true" : undefined}
+      onKeyDown={suTasto}
+    >
+      {modo === "riposo" && (
+        <>
+          <button ref={titoloRef} className="voce-titolo" onClick={suApri}>
+            <span className="troncato">{conversazione.titolo}</span>
+            <small className="troncato">
+              {oraBreve(conversazione.aggiornata_il)}
+              {nomeModello ? ` · ${nomeModello}` : ""}
+            </small>
+          </button>
+          <button
+            ref={puntiniRef}
+            className="voce-menu-pulsante"
+            aria-label="Menu conversazione"
+            onClick={() => setModo("azioni")}
+          >
+            <Icona nome="puntini" />
+          </button>
+        </>
+      )}
+
+      {modo === "azioni" && (
+        <div className="voce-azioni">
+          <span className="troncato">{conversazione.titolo}</span>
+          <button ref={rinominaRef} className="pulsante-icona" aria-label="Rinomina" onClick={iniziaRinomina}>
+            <Icona nome="matita" />
+          </button>
+          <button className="pulsante-icona pericolo" aria-label="Elimina" onClick={() => setModo("conferma")}>
+            <Icona nome="cestino" />
+          </button>
+          <button className="pulsante-icona" aria-label="Chiudi" onClick={() => setModo("riposo")}>
+            <Icona nome="croce" />
+          </button>
         </div>
+      )}
+
+      {modo === "conferma" && (
+        <div className="voce-conferma" role="group" aria-label={`Eliminare la conversazione «${conversazione.titolo}»?`}>
+          <span>Eliminare?</span>
+          <button ref={annullaRef} className="pulsante-testo" onClick={() => setModo("riposo")}>Annulla</button>
+          <button className="pulsante-testo rosso" onClick={suElimina}>Elimina</button>
+        </div>
+      )}
+
+      {modo === "rinomina" && (
+        <>
+          <div className="voce-rinomina">
+            <input
+              ref={campoRef}
+              value={bozza}
+              aria-label="Nuovo titolo"
+              onChange={(e) => setBozza(e.target.value)}
+              onKeyDown={suTastoCampo}
+            />
+            <button className="pulsante-icona conferma-ok" aria-label="Salva" onClick={() => void salva()}>
+              <Icona nome="spunta" />
+            </button>
+            <button className="pulsante-icona" aria-label="Annulla" onClick={() => setModo("riposo")}>
+              <Icona nome="croce" />
+            </button>
+          </div>
+          {errore !== null ? (
+            <p className="suggerimento-voce errore-voce" role="alert">{errore}</p>
+          ) : (
+            <p className="suggerimento-voce">Invio per salvare · Esc per annullare</p>
+          )}
+        </>
       )}
     </li>
   );

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Icona, type NomeIcona } from "./Icona";
 
 const NOMI: NomeIcona[] = [
-  "spunta", "croce", "cerchio", "freccia-giu", "freccia-destra", "puntini", "piu", "invio", "menu", "sole", "luna",
+  "spunta", "croce", "cerchio", "freccia-giu", "freccia-destra", "puntini", "piu", "matita", "cestino", "invio", "menu", "sole", "luna",
 ];
 
 describe("Icona", () => {

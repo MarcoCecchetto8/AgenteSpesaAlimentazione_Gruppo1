@@ -57,7 +57,7 @@ describe("BarraLaterale", () => {
     const chiamate = mostra();
 
     await utente.click(screen.getAllByLabelText("Menu conversazione")[0]);
-    await utente.click(screen.getByText("Rinomina"));
+    await utente.click(screen.getByRole("button", { name: "Rinomina" }));
     const campo = screen.getByLabelText("Nuovo titolo");
 
     await utente.clear(campo);
@@ -67,6 +67,18 @@ describe("BarraLaterale", () => {
 
     await utente.type(campo, "Spesa{Enter}");
     expect(chiamate).toEqual([["a", "Spesa"]]);
+  });
+
+  it("aprire ••• su una seconda voce chiude la prima", async () => {
+    mostra();
+    const puntini = screen.getAllByLabelText("Menu conversazione");
+    await userEvent.click(puntini[0]);
+    expect(screen.getAllByRole("button", { name: "Rinomina" })).toHaveLength(1);
+    // La voce aperta ha perso il suo «•••»: quello rimasto è della seconda.
+    await userEvent.click(screen.getByLabelText("Menu conversazione"));
+    expect(screen.getAllByRole("button", { name: "Rinomina" })).toHaveLength(1);
+    // La prima è tornata a riposo: ha di nuovo il suo «•••» (la seconda, trasformata, no).
+    expect(screen.getAllByLabelText("Menu conversazione")).toHaveLength(1);
   });
 
   it("raggruppa le conversazioni sotto Oggi", () => {
@@ -102,7 +114,7 @@ describe("BarraLaterale", () => {
     const suChiudi = vi.fn();
     mostra(true, suChiudi);
     await userEvent.click(screen.getAllByLabelText("Menu conversazione")[0]);
-    await userEvent.click(screen.getByText("Rinomina"));
+    await userEvent.click(screen.getByRole("button", { name: "Rinomina" }));
     expect(screen.getByLabelText("Nuovo titolo")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByLabelText("Nuovo titolo")).toBeNull();
