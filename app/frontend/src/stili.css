@@ -263,7 +263,7 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 .pulsante-testo.rosso { background: var(--errore); border-color: transparent; color: #fff; }
 [data-tema="scuro"] .pulsante-testo.rosso { color: var(--su-selezione); }
 /* Campo di rinomina: pillola con fondo pieno e anello dell'accento; dentro, input e due pulsanti. */
-.voce-rinomina { flex: 1; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 52px; border-radius: 12px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
+.voce-rinomina { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 52px; border-radius: 12px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
 .voce-rinomina input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; padding: 6px; outline: none; }
 .conferma-ok { color: var(--accento); }
 /* Riga sotto il campo: suggerimento dei tasti, oppure l'errore. Colore della barra al 75% (AA). */
@@ -271,6 +271,10 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 /* Errore: --errore su --barra fa 4,53:1 nel tema chiaro (#c62d3b su #f4e6ed) e 6,10:1 in
    quello scuro (#f2737f su #2e1229): in entrambi >= 4,5:1, quindi si può usare il rosso. */
 .suggerimento-voce.errore-voce { color: var(--errore); }
+/* Sulla voce aperta la riga sta sul fondo di selezione: lì serve il suo testo, pieno (anche per
+   l'errore, che si distingue dal grassetto: il rosso su mango non avrebbe contrasto). */
+.voce-aperta .suggerimento-voce { color: var(--su-selezione); font-weight: 400; }
+.voce-aperta .suggerimento-voce.errore-voce { font-weight: 700; }
 
 /* ---------- Chat ---------- */
 

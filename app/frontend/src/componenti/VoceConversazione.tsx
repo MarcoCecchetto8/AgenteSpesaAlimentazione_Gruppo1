@@ -52,6 +52,8 @@ export function VoceConversazione({ conversazione, aperta, nomeModello, suApri, 
     if (modo === "rinomina") {
       campoRef.current?.focus();
       campoRef.current?.select();
+      // Sotto il campo c'è la riga dei tasti: sull'ultima voce non deve restare fuori vista.
+      voceRef.current?.scrollIntoView?.({ block: "nearest" });
     }
     if (modo === "riposo") {
       // "nessuno" = click fuori: il focus resta dove l'utente ha cliccato.
