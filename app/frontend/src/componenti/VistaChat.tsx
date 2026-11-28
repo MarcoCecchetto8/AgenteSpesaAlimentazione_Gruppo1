@@ -34,7 +34,14 @@ export function VistaChat({
   const fondo = useRef<HTMLDivElement>(null);
   // Il testo del campo sta qui e non dentro CampoMessaggio: così le domande di esempio,
   // che sono fuori dal campo, possono riempirlo.
-  const [testo, setTesto] = useState("");
+  // Una bozza per conversazione (id → testo non inviato): cambiando chat ognuna ritrova la sua.
+  // Vive solo in memoria: chiudendo o ricaricando la pagina le bozze si perdono (scelta dell'utente).
+  const [bozze, setBozze] = useState<Record<string, string>>({});
+  const testo = bozze[conversazioneId] ?? "";
+  function setTesto(nuovo: string) {
+    // Forma a funzione: parte sempre dalle bozze più recenti, anche con due aggiornamenti di fila.
+    setBozze((prima) => ({ ...prima, [conversazioneId]: nuovo }));
+  }
   const campo = useRef<HTMLTextAreaElement>(null);
   // Ricordiamo (senza ridisegnare) se l'utente è vicino al fondo: se ha scorso in
   // alto per rileggere, token e ricaricamenti non devono riportarlo giù.
@@ -50,9 +57,9 @@ export function VistaChat({
   }, [messaggi]);
 
   // Quando l'utente invia, vuole vedere la propria domanda e la risposta: si torna in fondo.
-  function invia(testo: string) {
+  function invia(messaggio: string) {
     vicinoFondo.current = true;
-    suInvia(testo);
+    suInvia(messaggio);
   }
 
   // Click su una domanda di esempio: sostituisce il testo, non invia (si può ancora correggere).

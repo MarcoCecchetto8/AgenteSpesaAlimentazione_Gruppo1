@@ -460,6 +460,8 @@ Il design è in [[2026-11-28-esempi-cerca-copia-design]], il piano in [[2026-11-
 ### Lo stato «sollevato» e il componente controllato
 Prima il testo del campo stava dentro `CampoMessaggio` (`useState` lì dentro). Le domande di esempio però stanno **fuori** dal campo, in `VistaChat`: un componente non può cambiare lo stato interno di un altro. La soluzione classica di React è **sollevare lo stato** al genitore comune: ora `VistaChat` ha `const [testo, setTesto] = useState("")` e lo passa giù a `CampoMessaggio` come props `testo` e `suCambiaTesto`.
 
+**Una bozza per conversazione.** `VistaChat` non viene ricreata quando si cambia chat: un solo `testo` farebbe «viaggiare» la bozza da una conversazione all'altra. Per questo lo stato è un oggetto `bozze` che associa a ogni id di conversazione il suo testo non inviato: `const testo = bozze[conversazioneId] ?? ""`, e `setTesto` aggiorna solo la voce della chat aperta (`{ ...prima, [conversazioneId]: nuovo }`). Cambiando chat ognuna ritrova la sua bozza; dopo l'invio si svuota solo quella. Le bozze vivono in memoria: ricaricando o chiudendo la pagina si perdono, come ha chiesto l'utente.
+
 Un campo il cui valore arriva dalle props si chiama **componente controllato**: il `<textarea>` mostra sempre `value={testo}` e a ogni tasto chiama `suCambiaTesto`. Così chi sta sopra può anche *scrivere* nel campo: il click su una pillola fa `setTesto(domanda)`. Dopo serve mettere il cursore alla fine, ma il `<textarea>` contiene il nuovo testo solo dopo il disegno: per questo `scegliDomanda` usa `flushSync`, che applica subito l'aggiornamento, e poi `setSelectionRange(lunghezza, lunghezza)`. Il click **non invia**: chi presenta può ancora correggere la domanda.
 
 ### Cercare senza accenti: la normalizzazione NFD
