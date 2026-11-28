@@ -243,8 +243,12 @@ input, textarea { caret-color: var(--testo); }
 
 .vista-chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 /* Colonna di lettura centrata: il riempimento laterale cresce con lo schermo, così lo
-   scorrimento resta sul bordo della finestra ma il testo non supera i 760px. */
-.messaggi { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 max(16px, calc((100% - var(--colonna-lettura)) / 2)) 12px; }
+   scorrimento resta sul bordo della finestra ma il testo non supera i 760px.
+   position: relative fa della zona messaggi il riferimento degli elementi in posizione assoluta
+   (es. il titolo nascosto .solo-lettore-schermo dei dettagli). Senza, quegli elementi si
+   posizionano rispetto alla pagina intera: in una conversazione lunga finiscono molto in basso,
+   allungano il documento e fanno scorrere tutta l'impaginazione oltre la finestra. */
+.messaggi { position: relative; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 max(16px, calc((100% - var(--colonna-lettura)) / 2)) 12px; }
 /* Barre di scorrimento sottili nei colori della palette (messaggi, tabelle, riquadri dei passaggi). */
 .messaggi, .tabella-scorrevole, .dettaglio pre { scrollbar-width: thin; scrollbar-color: var(--testo-tenue) transparent; }
 .messaggio { max-width: 100%; }
