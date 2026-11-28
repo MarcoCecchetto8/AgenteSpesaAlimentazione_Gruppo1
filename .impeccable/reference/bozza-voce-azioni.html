@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rinomina ed elimina — proposte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=EB+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #FBF7F2; --superficie-piena: #FFFFFF; --testo: #2A1B26; --tenue: #6A5662; --filetto: rgba(74,29,63,.12); --filetto-forte: rgba(74,29,63,.22);
+  --barra: #F4E6ED; --su-barra: #4A1D3F; --selezione: #F29F3D; --su-selezione: #2A1B26; --accento: #4A1D3F; --su-accento: #FBF7F2; --errore: #C62D3B; --ombra: rgba(42,27,38,.18); --velo: rgba(42,27,38,.35);
+}
+[data-tema="scuro"] {
+  --fondo: #1C1726; --superficie-piena: #2B2238; --testo: #F6EFF3; --tenue: #C2B2BE; --filetto: rgba(255,255,255,.12); --filetto-forte: rgba(255,255,255,.22);
+  --barra: #2E1229; --su-barra: #FBEFF4; --selezione: #F6C744; --su-selezione: #1C1726; --accento: #F29F3D; --su-accento: #1C1726; --errore: #F2737F; --ombra: rgba(0,0,0,.45); --velo: rgba(0,0,0,.55);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 20px 60px; font-family: "Archivo", system-ui, sans-serif; background: var(--fondo); color: var(--testo); transition: background .3s, color .3s; }
+.testa { max-width: 1180px; margin: 0 auto 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.testa h2 { margin: 0 0 4px; font-family: "EB Garamond", serif; font-weight: 500; font-size: 32px; }
+.testa p { margin: 0; color: var(--tenue); max-width: 64ch; line-height: 1.5; }
+.comandi { display: flex; gap: 8px; }
+.comandi button, .scegli { font: inherit; font-size: 14px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); border-radius: 999px; padding: 9px 14px; min-height: 40px; cursor: pointer; }
+.comandi button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); border-color: transparent; }
+.cards { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 22px; }
+.card { border: 1px solid var(--filetto); border-radius: 18px; padding: 14px; background: color-mix(in srgb, var(--superficie-piena) 55%, transparent); }
+.card.selected { border-color: var(--selezione); box-shadow: 0 0 0 3px color-mix(in srgb, var(--selezione) 45%, transparent); }
+.card h3 { margin: 14px 4px 4px; font-family: "EB Garamond", serif; font-weight: 600; font-size: 22px; }
+.card p { margin: 0 4px 12px; color: var(--tenue); font-size: 14.5px; line-height: 1.5; }
+.scegli { background: var(--accento); color: var(--su-accento); border-color: transparent; font-weight: 600; margin: 0 4px 4px; }
+
+/* ---------- La barra finta (stesse misure dell'app) ---------- */
+.barra { position: relative; width: 288px; max-width: 100%; height: 440px; margin: 0 auto; background: var(--barra); color: var(--su-barra); border-radius: 14px; padding: 12px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+.barra h4 { margin: 4px 8px 6px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+.elenco { display: flex; flex-direction: column; gap: 2px; }
+.voce { position: relative; display: flex; align-items: center; border-radius: 12px; min-height: 52px; transition: background .2s; }
+.voce:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
+.voce.aperta { background: var(--selezione); color: var(--su-selezione); }
+.voce .titolo { flex: 1; min-width: 0; padding: 8px; display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; }
+.voce.aperta .titolo { font-weight: 600; }
+.voce .titolo span, .voce .titolo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voce .titolo small { font-size: 12.5px; margin-top: 2px; font-weight: 400; }
+.icona-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: inherit; border-radius: 50%; cursor: pointer; }
+.icona-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.icona-btn svg { width: 18px; height: 18px; }
+.puntini { opacity: 0; }
+.voce:hover .puntini, .voce.aperta .puntini, .voce.con-menu .puntini { opacity: 1; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- A. Menu a scheda ---------- */
+.menu { position: absolute; right: 6px; top: calc(100% - 4px); z-index: 5; width: 200px; padding: 6px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 14px; box-shadow: 0 14px 34px var(--ombra); animation: entra .16s cubic-bezier(.22,1,.36,1); }
+.menu.su { top: auto; bottom: calc(100% - 4px); }
+@keyframes entra { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.menu button.voce-menu { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; border-radius: 10px; cursor: pointer; text-align: left; }
+.menu button.voce-menu:hover { background: color-mix(in srgb, var(--testo) 7%, transparent); }
+.menu button.voce-menu svg { width: 18px; height: 18px; color: var(--tenue); }
+.menu button.pericolo, .menu button.pericolo svg { color: var(--errore); }
+.menu hr { border: 0; border-top: 1px solid var(--filetto); margin: 4px 6px; }
+.menu .domanda { margin: 6px 8px 10px; font-size: 14.5px; line-height: 1.4; }
+.menu .domanda b { font-weight: 600; }
+.riga-bottoni { display: flex; gap: 6px; justify-content: flex-end; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
+.btn.rosso { background: var(--errore); border-color: transparent; color: #fff; }
+[data-tema="scuro"] .btn.rosso { color: #1C1726; }
+.btn.pieno { background: var(--accento); border-color: transparent; color: var(--su-accento); }
+
+/* Campo di rinomina comune ad A e B */
+.campo-rinomina { flex: 1; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; background: var(--superficie-piena); color: var(--testo); border-radius: 12px; box-shadow: 0 0 0 2px var(--accento); min-height: 52px; }
+.campo-rinomina input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: inherit; padding: 6px; outline: none; }
+.campo-rinomina .ok { color: var(--accento); }
+.nota-campo { margin: 4px 8px 0; font-size: 12.5px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+
+/* ---------- B. La voce si trasforma ---------- */
+.azioni-riga { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding-right: 4px; animation: entra .16s ease; }
+.azioni-riga .etichetta { flex: 1; padding-left: 10px; font-size: 13px; opacity: .8; }
+.azioni-riga .pericolo { color: var(--errore); }
+.voce.aperta .azioni-riga .pericolo { color: #8E1A26; }
+.conferma-riga { flex: 1; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); animation: entra .16s ease; min-height: 52px; }
+.conferma-riga span { flex: 1; font-size: 14.5px; font-weight: 600; }
+.conferma-riga .btn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+
+/* ---------- C. Scheda al centro ---------- */
+.velo { position: absolute; inset: 0; z-index: 8; background: var(--velo); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 14px; animation: entra-velo .18s ease; border-radius: 14px; }
+@keyframes entra-velo { from { opacity: 0; } to { opacity: 1; } }
+.dialogo { width: 100%; background: var(--superficie-piena); color: var(--testo); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px var(--ombra); animation: entra .2s cubic-bezier(.22,1,.36,1); }
+.dialogo h5 { margin: 0 0 6px; font-family: "EB Garamond", serif; font-weight: 600; font-size: 22px; }
+.dialogo p { margin: 0 0 14px; color: var(--tenue); font-size: 14.5px; line-height: 1.45; }
+.dialogo input { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--filetto-forte); background: var(--fondo); color: var(--testo); margin-bottom: 14px; outline: none; }
+.dialogo input:focus { box-shadow: 0 0 0 2px var(--accento); border-color: transparent; }
+
+.nota { max-width: 1180px; margin: 26px auto 0; color: var(--tenue); font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header class="testa">
+  <div>
+    <h2>Rinomina ed elimina: tre proposte</h2>
+    <p>Tutte e tre risolvono lo scroll e la finestra grigia del browser. Prova: passa sopra una voce, premi <b>•••</b>, poi «Rinomina» o «Elimina» (qui non si cancella niente). L'ultima voce è in fondo apposta: è quella che oggi si rompe.</p>
+  </div>
+  <div class="comandi">
+    <button type="button" data-tema-btn="chiaro" aria-pressed="true">☀ Chiaro</button>
+    <button type="button" data-tema-btn="scuro" aria-pressed="false">☾ Scuro</button>
+  </div>
+</header>
+
+<div class="cards">
+  <article class="card"><div class="barra" data-stile="A"></div>
+    <h3>A · Menu a scheda</h3>
+    <p>Un menu come quello del modello: angoli morbidi, icona matita e cestino, «Elimina» in rosso. Sull'ultima voce si apre <b>verso l'alto</b>. «Elimina» chiede conferma dentro lo stesso menu. «Rinomina» trasforma la voce in un campo con ✓ e ✕.</p>
+    <button class="scegli" data-choice="A">Scelgo questa</button></article>
+
+  <article class="card"><div class="barra" data-stile="B"></div>
+    <h3>B · La voce si trasforma</h3>
+    <p>Niente menu che galleggia: premendo <b>•••</b> la riga stessa mostra matita, cestino e ✕. «Elimina» colora la riga di rosso tenue con «Annulla / Elimina». È la più semplice da spiegare e non può mai uscire dallo schermo.</p>
+    <button class="scegli" data-choice="B">Scelgo questa</button></article>
+
+  <article class="card"><div class="barra" data-stile="C"></div>
+    <h3>C · Scheda al centro</h3>
+    <p>Lo stesso menu di A, ma «Rinomina» ed «Elimina» aprono una scheda al centro con lo sfondo sfocato e il titolo in Garamond. Più solenne; un passaggio in più per ogni azione.</p>
+    <button class="scegli" data-choice="C">Scelgo questa</button></article>
+</div>
+
+<p class="nota">Per tutte: Esc o un click fuori chiudono; da tastiera tutto raggiungibile; su telefono i pulsanti sono già visibili senza passare sopra. Nell'app vera il cestino chiederà sempre conferma prima di cancellare.</p>
+
+<script>
+const ICONE = {
+  puntini: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg>',
+  matita: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',
+  cestino: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const DATI = [
+  { g: "Oggi", t: "Merenda per i bambini", o: "16:10" },
+  { g: "Oggi", t: "Biscotti senza frutta a guscio", o: "11:42", aperta: true },
+  { g: "Ieri", t: "Spesa della settimana", o: "19:05" },
+  { g: "Ieri", t: "Cena leggera per la nonna", o: "12:30" },
+  { g: "Ieri", t: "Confronto tra due yogurt", o: "08:15" },
+];
+
+function barra(el) {
+  const stile = el.dataset.stile;
+  const st = { menu: null, rinomina: null, elimina: null, titoli: DATI.map(d => d.t) };
+  function render() {
+    let html = "", gruppo = "";
+    DATI.forEach((d, i) => {
+      if (d.g !== gruppo) { gruppo = d.g; html += `<h4>${gruppo}</h4>`; }
+      const ultima = i === DATI.length - 1;
+      const cls = ["voce", d.aperta ? "aperta" : "", st.menu === i ? "con-menu" : ""].join(" ");
+      const titolo = `<div class="titolo"><span>${st.titoli[i]}</span><small>${d.o} · Gemma 4</small></div>`;
+      if (st.rinomina === i && stile !== "C") {
+        html += `<div class="voce"><div class="campo-rinomina"><input value="${st.titoli[i]}" aria-label="Nuovo titolo"><button class="icona-btn ok" data-a="salva" data-i="${i}" aria-label="Salva">${ICONE.ok}</button><button class="icona-btn" data-a="chiudi" aria-label="Annulla">${ICONE.x}</button></div></div><p class="nota-campo">Invio per salvare · Esc per annullare</p>`;
+        return;
+      }
+      if (stile === "B" && st.elimina === i) {
+        html += `<div class="voce"><div class="conferma-riga"><span>Eliminare?</span><button class="btn" data-a="chiudi">Annulla</button><button class="btn rosso" data-a="via" data-i="${i}">Elimina</button></div></div>`;
+        return;
+      }
+      if (stile === "B" && st.menu === i) {
+        html += `<div class="${cls}"><div class="azioni-riga"><span class="etichetta">${st.titoli[i]}</span><button class="icona-btn" data-a="rinomina" data-i="${i}" aria-label="Rinomina">${ICONE.matita}</button><button class="icona-btn pericolo" data-a="elimina" data-i="${i}" aria-label="Elimina">${ICONE.cestino}</button><button class="icona-btn" data-a="chiudi" aria-label="Chiudi">${ICONE.x}</button></div></div>`;
+        return;
+      }
+      let menu = "";
+      if (stile !== "B" && st.menu === i) {
+        const dir = ultima || i >= DATI.length - 2 ? " su" : "";
+        if (stile === "A" && st.elimina === i) {
+          menu = `<div class="menu${dir}"><p class="domanda">Eliminare <b>«${st.titoli[i]}»</b>? Non si potrà recuperare.</p><div class="riga-bottoni"><button class="btn" data-a="chiudi">Annulla</button><button class="btn rosso" data-a="via" data-i="${i}">Elimina</button></div></div>`;
+        } else {
+          menu = `<div class="menu${dir}"><button class="voce-menu" data-a="rinomina" data-i="${i}">${ICONE.matita}Rinomina</button><hr><button class="voce-menu pericolo" data-a="elimina" data-i="${i}">${ICONE.cestino}Elimina</button></div>`;
+        }
+      }
+      html += `<div class="${cls}">${titolo}<button class="icona-btn puntini" data-a="menu" data-i="${i}" aria-label="Menu conversazione">${ICONE.puntini}</button>${menu}</div>`;
+    });
+    if (stile === "C" && st.rinomina !== null) {
+      html += `<div class="velo" data-a="chiudi"><div class="dialogo"><h5>Rinomina la conversazione</h5><input value="${st.titoli[st.rinomina]}" aria-label="Nuovo titolo"><div class="riga-bottoni"><button class="btn" data-a="chiudi">Annulla</button><button class="btn pieno" data-a="salva" data-i="${st.rinomina}">Salva</button></div></div></div>`;
+    }
+    if (stile === "C" && st.elimina !== null) {
+      html += `<div class="velo" data-a="chiudi"><div class="dialogo"><h5>Eliminare la conversazione?</h5><p>«${st.titoli[st.elimina]}» e tutti i suoi messaggi verranno cancellati. Non si potrà recuperare.</p><div class="riga-bottoni"><button class="btn" data-a="chiudi">Annulla</button><button class="btn rosso" data-a="via" data-i="${st.elimina}">Elimina</button></div></div></div>`;
+    }
+    el.innerHTML = `<div class="elenco">${html}</div>`;
+    const inp = el.querySelector("input"); if (inp) { inp.focus(); inp.select(); }
+  }
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.classList.contains("velo") && e.target !== b) return; // click dentro la scheda
+    const i = Number(b.dataset.i), a = b.dataset.a;
+    if (a === "menu") { st.menu = st.menu === i ? null : i; st.elimina = null; }
+    if (a === "chiudi") { st.menu = st.rinomina = st.elimina = null; }
+    if (a === "rinomina") { st.menu = null; st.rinomina = i; }
+    if (a === "elimina") { if (stile === "A") st.elimina = i; else { st.menu = null; st.elimina = i; } }
+    if (a === "salva") { const v = el.querySelector("input").value.trim(); if (v) st.titoli[i] = v; st.rinomina = null; }
+    if (a === "via") { st.menu = st.elimina = null; el.animate([{ opacity: 1 }, { opacity: .6 }, { opacity: 1 }], 300); }
+    render();
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { st.menu = st.rinomina = st.elimina = null; render(); }
+    if (e.key === "Enter" && e.target.tagName === "INPUT") { const i = st.rinomina; const v = e.target.value.trim(); if (v) st.titoli[i] = v; st.rinomina = null; render(); }
+  });
+  document.addEventListener("click", (e) => { if (!e.composedPath().includes(el) && (st.menu !== null || st.elimina !== null)) { st.menu = st.elimina = null; render(); } });
+  render();
+}
+document.querySelectorAll(".barra").forEach(barra);
+document.querySelectorAll(".scegli").forEach(b => b.addEventListener("click", () => toggleSelect(b.closest(".card"))));
+document.querySelectorAll("[data-tema-btn]").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.dataset.tema = b.dataset.temaBtn;
+  document.querySelectorAll("[data-tema-btn]").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+</script>
+</body>
+</html>
