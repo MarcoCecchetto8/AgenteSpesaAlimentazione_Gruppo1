@@ -19,6 +19,7 @@ interface Props {
   suElimina: (id: string) => void;
   ridotta: boolean; // preferenza desktop: solo icone, 72px. Su telefono non conta (vedi `compatta`)
   suRiduci: () => void; // alterna espansa/ridotta
+  suPresentazione: () => void; // il nome in alto è un pulsante: fa rivedere la presentazione
   tema: Tema;
   suCambiaTema: (t: Tema) => void;
 }
@@ -26,7 +27,7 @@ interface Props {
 // Colonna di sinistra (UI-01, UI-02): non ha stato proprio sulla lista,
 // mostra solo ciò che gli passa App. Su telefono diventa un pannello a scomparsa (UI-E02).
 export function BarraLaterale({
-  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, ridotta, suRiduci, tema, suCambiaTema,
+  conversazioni, apertaId, modelli, aperta, suChiudi, suNuova, suApri, suRinomina, suElimina, ridotta, suRiduci, suPresentazione, tema, suCambiaTema,
 }: Props) {
   // Esc chiude il pannello, ma l'ascolto esiste solo mentre è aperto:
   // il cleanup toglie il listener alla chiusura, così non resta attaccato alla finestra.
@@ -75,9 +76,14 @@ export function BarraLaterale({
           </button>
           {/* Con il nome scelto, in testa alla barra compare solo il nome (spec §2). */}
           {!compatta && (
-            <div className="marchio">
-              <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
-            </div>
+            <>
+              {/* Il nome accessibile è il testo visibile; la descrizione nascosta sta accanto al
+                  pulsante (non dentro, o entrerebbe nel nome) e spiega cosa succede al clic. */}
+              <button type="button" className="marchio" aria-describedby="descr-presentazione" onClick={suPresentazione}>
+                <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
+              </button>
+              <span id="descr-presentazione" className="solo-lettore-schermo">Rivedi la presentazione</span>
+            </>
           )}
         </div>
         {/* Il nome accessibile sta in aria-label: la scritta è solo un'anteprima che compare

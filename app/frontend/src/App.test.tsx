@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { DURATA_MS } from "./componenti/Presentazione";
 
 // Il backend in questi test non c'è: le chiamate rispondono con elenchi vuoti.
 // Interessa solo quando l'app SALVA le preferenze, non cosa mostra la chat.
@@ -19,6 +20,9 @@ vi.mock("./api/client", () => ({
 
 afterEach(() => {
   localStorage.clear();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("App: preferenze salvate solo per scelta dell'utente", () => {
@@ -45,5 +49,63 @@ describe("App: preferenze salvate solo per scelta dell'utente", () => {
     // E il clic opposto salva "0".
     await userEvent.click(screen.getByRole("button", { name: "Espandi la barra" }));
     expect(localStorage.getItem("barra-ridotta")).toBe("0");
+  });
+});
+
+describe("App: presentazione", () => {
+  const strato = () => document.querySelector(".presentazione");
+
+  it("prima apertura: strato con data-versione lunga e chiave salvata", () => {
+    render(<App />);
+    expect(strato()).toHaveAttribute("data-versione", "lunga");
+    expect(localStorage.getItem("presentazione-vista")).toBe("1");
+  });
+
+  it("apertura successiva (chiave \"1\"): versione corta", () => {
+    localStorage.setItem("presentazione-vista", "1");
+    render(<App />);
+    expect(strato()).toHaveAttribute("data-versione", "corta");
+  });
+
+  it("il clic sul nome fa ripartire la lunga", () => {
+    localStorage.setItem("presentazione-vista", "1");
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Assistente culinario" }));
+    expect(document.querySelectorAll(".presentazione")).toHaveLength(1);
+    expect(strato()).toHaveAttribute("data-versione", "lunga");
+  });
+
+  it("localStorage che lancia: lunga e nessun errore", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error();
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error();
+    });
+    render(<App />);
+    expect(strato()).toHaveAttribute("data-versione", "lunga");
+  });
+
+  it("movimento ridotto alla prima apertura: classe ridotto e chiave salvata", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(<App />);
+    expect(strato()).toHaveClass("ridotto");
+    expect(localStorage.getItem("presentazione-vista")).toBe("1");
+  });
+
+  it("dopo DURATA_MS.corta lo strato sparisce", () => {
+    vi.useFakeTimers();
+    localStorage.setItem("presentazione-vista", "1");
+    render(<App />);
+    expect(strato()).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(DURATA_MS.corta);
+    });
+    expect(strato()).toBeNull();
   });
 });

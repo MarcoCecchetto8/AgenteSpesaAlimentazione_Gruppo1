@@ -17,6 +17,7 @@ function mostra(
   modelli: ModelloAgente[] | null = null,
   ridotta = false,
   suRiduci: () => void = () => {},
+  suPresentazione: () => void = () => {},
 ) {
   const chiamate: [string, string][] = [];
   const suRinomina = async (id: string, titolo: string) => {
@@ -35,6 +36,7 @@ function mostra(
       suElimina={() => {}}
       ridotta={ridotta}
       suRiduci={suRiduci}
+      suPresentazione={suPresentazione}
       tema="chiaro"
       suCambiaTema={() => {}}
     />,
@@ -195,5 +197,20 @@ describe("BarraLaterale", () => {
       expect(scritta).toHaveTextContent("Nuova conversazione");
       expect(scritta).toHaveAttribute("aria-hidden", "true");
     });
+  });
+
+  it("il nome è un pulsante con descrizione «Rivedi la presentazione» e chiama suPresentazione", async () => {
+    const utente = userEvent.setup();
+    const suPresentazione = vi.fn();
+    mostra(false, () => {}, conversazioni, null, false, () => {}, suPresentazione);
+    const nome = screen.getByRole("button", { name: "Assistente culinario" });
+    expect(nome).toHaveAccessibleDescription("Rivedi la presentazione");
+    await utente.click(nome);
+    expect(suPresentazione).toHaveBeenCalledTimes(1);
+  });
+
+  it("a barra ridotta il nome non c'è", () => {
+    mostra(false, () => {}, conversazioni, null, true);
+    expect(screen.queryByRole("button", { name: "Assistente culinario" })).toBeNull();
   });
 });

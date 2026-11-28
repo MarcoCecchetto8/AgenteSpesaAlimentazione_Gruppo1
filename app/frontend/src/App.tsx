@@ -12,6 +12,7 @@ import {
 } from "./api/client";
 import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
+import { Presentazione, versioneIniziale, type VersionePresentazione } from "./componenti/Presentazione";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
 import { livelloDaNormalizzare } from "./stato/formato";
@@ -49,6 +50,23 @@ export default function App() {
     const ridotta = !barraRidotta;
     setBarraRidotta(ridotta);
     salvaPreferenza("barra-ridotta", ridotta ? "1" : "0");
+  }
+  // Presentazione d'apertura: lunga la prima volta, breve dopo (UI-01). Null = non si mostra.
+  // La `chiave` cambia a ogni «Rivedi»: con la stessa key React non rimonterebbe il componente
+  // e l'animazione, già in corso o finita, non ripartirebbe da zero.
+  const [presentazione, setPresentazione] = useState<{ versione: VersionePresentazione; chiave: number } | null>(() => ({
+    versione: versioneIniziale(leggiPreferenza("presentazione-vista")),
+    chiave: 0,
+  }));
+  // Letto una volta sola: chi ha il movimento ridotto lo ha anche durante la sessione.
+  const [movimentoRidotto] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  // Si salva all'AVVIO della lunga, non alla fine: chi ricarica la pagina a metà (o ha il
+  // movimento ridotto, dove dura poco) non deve rivederla lunga la volta dopo.
+  useEffect(() => {
+    if (presentazione?.versione === "lunga") salvaPreferenza("presentazione-vista", "1");
+  }, [presentazione]);
+  function rivediPresentazione() {
+    setPresentazione((precedente) => ({ versione: "lunga", chiave: (precedente?.chiave ?? 0) + 1 }));
   }
   // Pannello delle conversazioni aperto (conta solo su telefono, dove la barra è a scomparsa).
   const [barraAperta, setBarraAperta] = useState(false);
@@ -272,6 +290,7 @@ export default function App() {
         suElimina={(id) => void elimina(id)}
         ridotta={barraRidotta}
         suRiduci={alternaBarra}
+        suPresentazione={rivediPresentazione}
         tema={tema}
         suCambiaTema={scegliTema}
       />
@@ -313,6 +332,14 @@ export default function App() {
           />
         )}
       </main>
+      {presentazione !== null && (
+        <Presentazione
+          key={presentazione.chiave}
+          versione={presentazione.versione}
+          movimentoRidotto={movimentoRidotto}
+          suFine={() => setPresentazione(null)}
+        />
+      )}
     </div>
   );
 }

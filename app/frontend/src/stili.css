@@ -182,6 +182,12 @@ input, textarea { caret-color: var(--testo); }
 .pulsante-pannello { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-barra); cursor: pointer; }
 .pulsante-pannello:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
 .cima .marchio { padding: 0 8px 0 0; }
+/* Il nome è un pulsante (clic = rivedi la presentazione): si toglie l'aspetto da pulsante,
+   così a riposo resta identico al vecchio titolo. Cambiano solo hover e focus. */
+/* line-height rimessa: `font: inherit` la azzererebbe. */
+button.marchio { background: none; border: 0; color: inherit; font: inherit; line-height: 1.15; text-align: left; cursor: pointer; min-height: 44px; border-radius: 10px; }
+button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transparent); }
+/* Il contorno del focus c'è già: `.barra-laterale :focus-visible` (colore della barra). */
 /* Sul telefono il pannello si chiude con il velo o Esc: il pulsante pannello non serve.
    Questa @media sta DOPO la regola base qui sopra (display: grid): messa prima, verrebbe
    annullata e il pulsante comparirebbe nel pannello senza fare nulla. */
