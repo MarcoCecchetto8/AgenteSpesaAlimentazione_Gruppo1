@@ -205,8 +205,10 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
    di mouse sopra (transition-delay), subito con il focus da tastiera. Il pulsante non ha
    larghezza fissa, quindi si allarga da solo quando la scritta cresce.
    Nessun margine sotto: a barra espansa subito sotto c'è il campo di ricerca (basta il gap di
-   12px della barra); lo spazio prima dell'elenco lo dà il campo stesso. */
-.pulsante-nuova { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+   12px della barra); lo spazio prima dell'elenco lo dà il campo stesso.
+   flex: none (come il campo di ricerca): con un elenco lungo la colonna della barra lo
+   schiacciava a 31px, e filtrando l'elenco tornava a 44px facendo saltare il campo sotto. */
+.pulsante-nuova { flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; white-space: nowrap; }
 .pulsante-nuova:hover { background: color-mix(in srgb, var(--su-barra) 16%, transparent); }
 .pulsante-nuova .scritta { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; transition-delay: 0s; }
 .pulsante-nuova:hover .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 1.5s; }
