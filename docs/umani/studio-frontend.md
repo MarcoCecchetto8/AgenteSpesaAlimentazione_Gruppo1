@@ -13,7 +13,7 @@ Cosa fanno queste tappe: la parte che vedi nel browser, con la barra laterale de
 Un **componente** è una funzione che riceve dei dati (le *props*) e restituisce ciò che va disegnato. La struttura attuale:
 
 - `App` — contiene lo **stato** (con `useReducer`, vedi sezione 6) e gli *effetti* che chiamano il backend;
-- `BarraLaterale` e `VoceConversazione` — il pulsante, l'elenco e la riga con menu e rinomina;
+- `BarraLaterale` e `VoceConversazione` — il pulsante, l'elenco e la voce di conversazione, che si trasforma in riga di azioni, conferma o campo di rinomina (vedi [[#Le azioni dentro la voce (rinomina ed elimina)]]);
 - `VistaChat` — la conversazione aperta: `Intestazione` (titolo e selettori), i messaggi (`MessaggioUtente`, `MessaggioAssistente` con `ListaPassaggi`, `Fonti`, `Metriche`) e `CampoMessaggio`.
 
 Lo **stato** è ciò che React ricorda tra un disegno e l'altro: quando cambia, React ridisegna. Il nostro vive in `App`, dentro un `useReducer` (la logica è nella sezione 6): ogni cambiamento è un'azione con nome mandata con `dispatch`.
@@ -61,7 +61,7 @@ Ignora le righe di commento (`:` keep-alive) e unisce più righe `data:`. Essend
 
 ## 4. Rinomina ed elimina
 
-La rinomina valida come il backend: titolo non vuoto dopo il `trim` e al massimo 100 caratteri (`validaTitolo`). Invio salva, Esc annulla. L'eliminazione chiede conferma con `window.confirm`; se la conversazione era aperta, l'area di destra torna vuota.
+La rinomina valida come il backend: titolo non vuoto dopo il `trim` e al massimo 100 caratteri (`validaTitolo`). Invio salva, Esc annulla. L'eliminazione chiede conferma dentro la voce stessa («Eliminare? Annulla / Elimina»), senza `window.confirm` né finestre del browser (vedi [[#Le azioni dentro la voce (rinomina ed elimina)]]); se la conversazione era aperta, l'area di destra torna vuota.
 
 > **Alla lavagna:** "La validazione sta sia nel frontend (risposta immediata) sia nel backend (la regola vera)."
 
@@ -444,10 +444,10 @@ Il design è in [[2026-11-28-voce-azioni-design]]. Prima, «•••» apriva u
 Un elemento con `position: absolute` dentro un contenitore con `overflow: auto` (qui `.gruppi`) conta nell'area scorrevole: se esce dal bordo in basso, il contenitore diventa più lungo e compare lo scroll, oppure il menu resta tagliato. Succedeva soprattutto sull'ultima voce. La soluzione è non uscire dal flusso: la riga cambia contenuto, resta nello stesso posto e cresce al massimo di una riga (il suggerimento «Invio per salvare…»). Per quell'unico caso, aprendo la rinomina chiamiamo `scrollIntoView({ block: "nearest" })`, così la riga dei tasti non resta fuori vista.
 
 ### Un solo stato `modo`, non più booleani
-Con più booleani (`staModificando`, `staEliminando`...) la combinazione «modifico ed elimino insieme» sarebbe possibile per errore. Con `type Modo = "riposo" | "azioni" | "conferma" | "rinomina"` e `useState<Modo>` la voce è in **un solo** modo alla volta: gli stati impossibili non si possono nemmeno scrivere, e il JSX è un semplice elenco di `modo === "..."`.
+Con più booleani (ad esempio `staModificando`, `staEliminando`...) la combinazione «modifico ed elimino insieme» sarebbe possibile per errore. Con `type Modo = "riposo" | "azioni" | "conferma" | "rinomina"` e `useState<Modo>` la voce è in **un solo** modo alla volta: gli stati impossibili non si possono nemmeno scrivere, e il JSX è un semplice elenco di `modo === "..."`.
 
 ### Click fuori: perché non sposta il focus
-Un click fuori chiude la voce (ascoltiamo `pointerdown` sul documento, solo quando `modo !== "riposo"`). Ma l'utente ha appena scelto un'altra cosa su cui cliccare: se rimettessimo il focus su «•••» gli ruberemmo quello che ha scelto. Esc, ✕ e Annulla invece riportano il focus su «•••», perché chi usa la tastiera deve ritrovare il punto da cui era partito.
+Un click fuori chiude la voce (ascoltiamo `pointerdown` sul documento, solo quando `modo !== "riposo"`); lo stesso fa il fuoco che esce dalla voce con Tab (`focusin`), così non restano mai due voci trasformate. Ma l'utente ha appena scelto un'altra cosa su cui cliccare: se rimettessimo il focus su «•••» gli ruberemmo quello che ha scelto. Esc, ✕ e Annulla invece riportano il focus su «•••», perché chi usa la tastiera deve ritrovare il punto da cui era partito.
 
 ### Domande che potrebbero farti alla lavagna (azioni nella voce)
 1. **Perché un solo `useState<Modo>` e non tre booleani?** Con tre booleani ci sono 8 combinazioni e solo 4 hanno senso; con un'unione di stringhe le combinazioni impossibili non esistono.
