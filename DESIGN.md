@@ -231,7 +231,7 @@ Una tavolozza di frutta e vino su neutri caldi: prugna come inchiostro e accento
 
 ## Layout
 
-Due aree in griglia a tutta altezza (100dvh): barra a sinistra (288px, oppure 72px ridotta sopra i 900px) e area chat a destra. Nell'area chat: testata da 64px, colonna di lettura centrata da 760px dove il riempimento laterale cresce con lo schermo (lo scorrimento resta sul bordo finestra), campo messaggio in fondo con la stessa larghezza. Sotto i 900px la barra diventa un pannello a scomparsa dietro un pulsante menu (larghezza min(320px, 85vw), 200ms). Il ritmo è su 6, 8, 12, 16, 20px; tra i messaggi 20px. Ogni controllo ha un bersaglio di almeno 44px, anche quando il disegno è più piccolo (invio: cerchio 38px dentro 44px). Uniche eccezioni, a 40px perché non sono azioni primarie: il campo «Cerca…» e il pulsante «Copia».
+Due aree in griglia a tutta altezza (100dvh): barra a sinistra (288px, oppure 72px ridotta sopra i 900px) e area chat a destra. Nell'area chat: testata da 64px, colonna di lettura centrata da 760px dove il riempimento laterale cresce con lo schermo (lo scorrimento resta sul bordo finestra), campo messaggio in fondo con la stessa larghezza. Sotto i 900px la barra diventa un pannello a scomparsa dietro un pulsante menu (larghezza min(320px, 85vw), 200ms). Il ritmo è su 6, 8, 12, 16, 20px; tra i messaggi 20px. Ogni controllo ha un bersaglio di almeno 44px, anche quando il disegno è più piccolo (invio: cerchio 38px dentro 44px). Eccezioni, a 40px perché non sono azioni primarie: il campo «Cerca…» e il pulsante «Copia»; la ✕ «Svuota la ricerca», dentro il campo, è da 32px come nella bozza approvata.
 
 ## Elevation & Depth
 

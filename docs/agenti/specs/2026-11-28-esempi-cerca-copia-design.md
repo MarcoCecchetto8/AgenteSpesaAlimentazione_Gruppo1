@@ -47,4 +47,4 @@ aggiornato: 2026-11-28
 - `navigator.clipboard.writeText` quando disponibile; altrimenti ripiego con un `<textarea>` temporaneo e `document.execCommand("copy")`, commentato come soluzione per i contesti non sicuri (app aperta via rete da un altro dispositivo).
 
 ## 4. Vincoli
-Quelli di [[2026-11-27-grafica-v2-design]] §11: un solo `stili.css` con token, nessuna libreria, ogni `@media` dopo la regola base che modifica, bersagli ≥ 44 px (40 px per il campo di ricerca e il pulsante Copia, che non sono azioni primarie), temi chiaro e scuro, codice spiegabile alla lavagna (ORG-01), test per ogni comportamento sopra. Nessuna modifica al backend né ai contratti.
+Quelli di [[2026-11-27-grafica-v2-design]] §11: un solo `stili.css` con token, nessuna libreria, ogni `@media` dopo la regola base che modifica, bersagli ≥ 44 px (40 px per il campo di ricerca e il pulsante Copia, che non sono azioni primarie; 32 px per la ✕ «Svuota la ricerca» dentro il campo, come nella bozza approvata), temi chiaro e scuro, codice spiegabile alla lavagna (ORG-01), test per ogni comportamento sopra. Nessuna modifica al backend né ai contratti.
