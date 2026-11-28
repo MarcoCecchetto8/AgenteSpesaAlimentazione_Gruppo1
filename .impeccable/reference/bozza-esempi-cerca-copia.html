@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domande, ricerca, copia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=EB+Garamond:wght@500;600&family=IM+Fell+English&family=IM+Fell+French+Canon&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #FBF7F2; --superficie: rgba(255,255,255,.72); --superficie-piena: #FFFFFF; --testo: #2A1B26; --tenue: #6A5662; --filetto: rgba(74,29,63,.12); --filetto-forte: rgba(74,29,63,.22);
+  --barra: #F4E6ED; --su-barra: #4A1D3F; --selezione: #F29F3D; --su-selezione: #2A1B26; --accento: #4A1D3F; --su-accento: #FBF7F2; --ombra: rgba(42,27,38,.14);
+  --m1: rgba(242,159,61,.40); --m3: rgba(246,199,68,.38);
+}
+[data-tema="scuro"] {
+  --fondo: #1C1726; --superficie: rgba(43,34,56,.62); --superficie-piena: #2B2238; --testo: #F6EFF3; --tenue: #C2B2BE; --filetto: rgba(255,255,255,.12); --filetto-forte: rgba(255,255,255,.22);
+  --barra: #2E1229; --su-barra: #FBEFF4; --selezione: #F6C744; --su-selezione: #1C1726; --accento: #F29F3D; --su-accento: #1C1726; --ombra: rgba(0,0,0,.4);
+  --m1: rgba(242,159,61,.25); --m3: rgba(107,44,90,.45);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 20px 50px; font-family: "Archivo", system-ui, sans-serif; background: #E9E3DC; color: var(--testo); }
+[data-tema="scuro"] body { background: #0F0C14; }
+.testa { max-width: 1180px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; color: #2A1B26; }
+[data-tema="scuro"] .testa { color: #F6EFF3; }
+.testa h2 { margin: 0 0 4px; font-family: "EB Garamond", serif; font-weight: 500; font-size: 32px; }
+.testa p { margin: 0; max-width: 68ch; line-height: 1.5; opacity: .8; }
+.comandi { display: flex; flex-wrap: wrap; gap: 8px; }
+.comandi button { font: inherit; font-size: 14px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: #2A1B26; border-radius: 999px; padding: 8px 14px; min-height: 38px; cursor: pointer; }
+.comandi button[aria-pressed="true"] { background: #F29F3D; border-color: transparent; }
+.etichetta-gruppo { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin: 0 0 6px; }
+
+/* ---------- Schermo finto ---------- */
+.schermo { max-width: 1180px; margin: 0 auto; height: 640px; display: grid; grid-template-columns: 288px 1fr; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.18); background: var(--fondo); }
+.lato { background: var(--barra); color: var(--su-barra); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.cima { display: flex; align-items: center; gap: 8px; }
+.cima b { font-family: "EB Garamond", serif; font-weight: 600; font-size: 1.4rem; }
+.tondo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: none; color: inherit; }
+.piu { background: color-mix(in srgb, var(--su-barra) 10%, transparent); }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Campo di ricerca */
+.cerca { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--su-barra) 8%, transparent); color: var(--su-barra); }
+.cerca:focus-within { background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
+.cerca svg { width: 17px; height: 17px; opacity: .7; flex: none; }
+.cerca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: inherit; outline: none; }
+.cerca input::placeholder { color: color-mix(in srgb, currentColor 65%, transparent); }
+.cerca .svuota { width: 30px; height: 30px; border-radius: 50%; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.cerca .svuota svg { width: 15px; height: 15px; opacity: 1; }
+.cerca .svuota[hidden] { display: none; }
+
+.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+.gruppi h4 { margin: 0 0 6px; padding: 0 8px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+.voce { padding: 8px; border-radius: 12px; font-size: 15px; line-height: 1.3; }
+.voce small { display: block; font-size: 12.5px; margin-top: 2px; }
+.voce.aperta { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }
+.voce.aperta small { font-weight: 400; }
+.voce mark { background: color-mix(in srgb, var(--selezione) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.voce.aperta mark { background: color-mix(in srgb, var(--su-selezione) 18%, transparent); }
+.nessuna { padding: 8px; font-size: 14px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+
+/* Area destra */
+.destra { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.destra::before, .destra::after { content: ""; position: absolute; border-radius: 50%; filter: blur(60px); z-index: 0; }
+.destra::before { width: 420px; height: 420px; background: var(--m1); top: -140px; right: -60px; }
+.destra::after { width: 340px; height: 340px; background: var(--m3); bottom: -160px; left: 20%; }
+.testata { position: relative; z-index: 1; height: 64px; display: flex; align-items: center; padding: 0 24px; background: var(--superficie); border-bottom: 1px solid var(--filetto); font-family: "EB Garamond", serif; font-size: 26px; font-weight: 500; }
+.centro { position: relative; z-index: 1; flex: 1; overflow-y: auto; padding: 0 max(16px, calc((100% - 700px) / 2)); }
+.benvenuto { margin: 9vh auto 0; text-align: center; font-family: "IM Fell English", serif; font-size: 40px; line-height: 1.1; }
+.benvenuto span { font-family: "IM Fell French Canon", serif; font-size: 2.6em; line-height: 0; vertical-align: -.12em; color: var(--accento); }
+[data-tema="scuro"] .benvenuto span { color: var(--selezione); }
+
+/* --- Domande: variante A, pillole --- */
+.domande { list-style: none; margin: 28px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 640px; }
+.domande button { font: inherit; font-size: 15px; text-align: left; line-height: 1.35; color: var(--testo); background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.domande button:hover { border-color: var(--accento); box-shadow: 0 6px 16px var(--ombra); transform: translateY(-1px); }
+/* --- variante B, schede 2x2 --- */
+.domande.schede { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.domande.schede button { border-radius: 16px; padding: 14px 16px; height: 100%; display: flex; flex-direction: column; gap: 6px; }
+.domande.schede small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.domande:not(.schede) small { display: none; }
+
+/* Campo messaggio */
+.campo { position: relative; z-index: 1; margin: 0 auto 18px; width: min(700px, calc(100% - 32px)); background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; padding: 10px 10px 8px 16px; box-shadow: 0 8px 30px var(--ombra); }
+.campo.acceso { outline: 2px solid var(--testo); outline-offset: 2px; }
+.campo textarea { width: 100%; font: inherit; font-size: 17px; border: 0; background: none; color: var(--testo); resize: none; outline: none; padding: 6px 0; }
+.campo-azioni { display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
+.pillola { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); font-size: .9rem; font-weight: 500; }
+.invia { width: 38px; height: 38px; border-radius: 50%; background: var(--accento); color: var(--su-accento); display: grid; place-items: center; }
+.invia svg { width: 18px; height: 18px; }
+
+/* Risposta + dettagli */
+.risposta { margin: 24px 0; font-size: 17px; line-height: 1.6; }
+.risposta p { margin: 0 0 10px; }
+.utente { margin: 24px 0 0 auto; width: fit-content; max-width: 75%; background: var(--accento); color: var(--su-accento); border-radius: 18px 18px 6px 18px; padding: 12px 16px; font-size: 16px; }
+[data-tema="scuro"] .utente { background: #6B2C5A; color: #FBEFF4; }
+.dettagli { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--filetto); color: var(--tenue); font-size: 13.5px; }
+.copia { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent; background: none; color: var(--tenue); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
+.copia:hover { background: color-mix(in srgb, var(--testo) 7%, transparent); color: var(--testo); }
+.copia svg { width: 16px; height: 16px; }
+.copia.fatto { color: var(--testo); background: color-mix(in srgb, var(--selezione) 30%, transparent); }
+
+.riga-schermi { display: grid; gap: 22px; }
+.nota { max-width: 1180px; margin: 20px auto 0; font-size: 14px; line-height: 1.6; opacity: .8; color: #2A1B26; }
+[data-tema="scuro"] .nota { color: #F6EFF3; }
+.scegli { font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 16px; background: #4A1D3F; color: #fff; cursor: pointer; }
+.card.selected .scegli { background: #F29F3D; color: #2A1B26; }
+</style>
+</head>
+<body>
+<header class="testa">
+  <div>
+    <h2>Domande di esempio, ricerca e «Copia»</h2>
+    <p>Bozza cliccabile. Scrivi nel campo «Cerca…» a sinistra; clicca una domanda: finisce nel campo di testo, pronta da inviare. Sotto, una risposta con il pulsante «Copia». Per le domande ci sono due aspetti da scegliere: <b>pillole</b> o <b>schede</b>.</p>
+  </div>
+  <div class="comandi">
+    <button type="button" data-tema-btn="chiaro" aria-pressed="true">☀ Chiaro</button>
+    <button type="button" data-tema-btn="scuro" aria-pressed="false">☾ Scuro</button>
+    <button type="button" data-var="pillole" aria-pressed="true">Domande: pillole</button>
+    <button type="button" data-var="schede" aria-pressed="false">Domande: schede</button>
+  </div>
+</header>
+
+<div class="riga-schermi">
+  <!-- Schermo 1: chat nuova -->
+  <div class="schermo">
+    <aside class="lato">
+      <div class="cima"><span class="tondo"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg></span><b>Assistente culinario</b></div>
+      <span class="tondo piu"><svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg></span>
+      <label class="cerca"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l3.5 3.5"/></svg><input id="cerca" placeholder="Cerca…" aria-label="Cerca tra le conversazioni" autocomplete="off"><button class="svuota" id="svuota" hidden aria-label="Svuota la ricerca"><svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></label>
+      <div class="gruppi" id="gruppi"></div>
+    </aside>
+    <main class="destra">
+      <div class="testata">Nuova conversazione</div>
+      <div class="centro">
+        <h3 class="benvenuto"><span>B</span>envenuto, accomodati a tavola.</h3>
+        <ul class="domande" id="domande" aria-label="Domande di esempio">
+          <li><button><small>Allergie</small>Sono allergico alla frutta a guscio: quali biscotti posso comprare?</button></li>
+          <li><button><small>Confronto</small>Confronta due yogurt: quale ha meno zuccheri?</button></li>
+          <li><button><small>Linee guida</small>Quante volte a settimana si possono mangiare i dolci?</button></li>
+          <li><button><small>Consiglio</small>Che cereali mi consigli per la colazione di un bambino?</button></li>
+        </ul>
+      </div>
+      <div class="campo" id="campo">
+        <textarea id="testo" rows="2" placeholder="Scrivi un messaggio…"></textarea>
+        <div class="campo-azioni"><span class="pillola">Gemma 4 · media <svg viewBox="0 0 20 20" style="width:14px;height:14px"><path d="M6 8l4 4 4-4"/></svg></span><span class="invia"><svg viewBox="0 0 20 20"><path d="M10 15.5v-11M5.5 9l4.5-4.5 4.5 4.5"/></svg></span></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Schermo 2: risposta con «Copia» -->
+  <div class="schermo" style="height: 470px">
+    <aside class="lato"><div class="cima"><span class="tondo"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg></span><b>Assistente culinario</b></div></aside>
+    <main class="destra">
+      <div class="testata">Quante volte i dolci?</div>
+      <div class="centro">
+        <div class="utente">Quante volte a settimana si possono mangiare i dolci?</div>
+        <div class="risposta">
+          <p>Le linee guida suggeriscono di consumare i dolci <b>con moderazione</b>: al massimo <b>2–3 porzioni a settimana</b>, preferendo quelli semplici e fatti in casa.</p>
+          <p>Meglio abbinarli a un pasto invece che come spuntino isolato.</p>
+          <div class="dettagli"><span>Fonte: Linee guida CREA 2018, cap. 7</span><span>Gemma 4 E2B · pensiero media</span><span>1,8 s · 12,4 token/s · 9,6 s</span>
+            <button class="copia" id="copia" aria-label="Copia la risposta"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg><span>Copia</span></button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<p class="nota">Ricerca: filtra per titolo mentre scrivi, senza badare a maiuscole e accenti; evidenzia le lettere trovate; Esc o la ✕ svuotano. Nessun risultato: «Nessuna conversazione trovata». Copia: copia il testo della risposta (in Markdown, senza fonti né tempi); per 2 secondi il pulsante dice «Copiata». Domande: compaiono solo nella chat nuova e vuota; il click mette la domanda nel campo e ci porta il cursore.</p>
+
+<script>
+const CONV = [
+  ["Oggi", "Biscotti senza frutta a guscio", "11:42", true],
+  ["Oggi", "Merenda per i bambini", "10:05"],
+  ["Ieri", "Confronto tra due yogurt", "19:20"],
+  ["Ieri", "Cena leggera per la nonna", "12:30"],
+  ["Ieri", "Cereali per la colazione", "08:15"],
+  ["Questa settimana", "Quante volte i dolci?", "lun"],
+  ["Questa settimana", "Spesa della settimana", "dom"],
+];
+const norma = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function evidenzia(t, q) {
+  if (!q) return t;
+  const i = norma(t).indexOf(norma(q));
+  return i < 0 ? t : t.slice(0, i) + "<mark>" + t.slice(i, i + q.length) + "</mark>" + t.slice(i + q.length);
+}
+function disegna() {
+  const q = document.getElementById("cerca").value.trim();
+  document.getElementById("svuota").hidden = q === "";
+  const trovate = CONV.filter(c => norma(c[1]).includes(norma(q)));
+  let html = "", g = "";
+  trovate.forEach(c => { if (c[0] !== g) { if (g) html += "</div>"; g = c[0]; html += `<div><h4>${g}</h4>`; } html += `<div class="voce${c[3] ? " aperta" : ""}">${evidenzia(c[1], q)}<small>${c[2]} · Gemma 4</small></div>`; });
+  if (g) html += "</div>";
+  if (!trovate.length) html = `<p class="nessuna">Nessuna conversazione trovata.</p>`;
+  document.getElementById("gruppi").innerHTML = html;
+}
+document.getElementById("cerca").addEventListener("input", disegna);
+document.getElementById("cerca").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; disegna(); } });
+document.getElementById("svuota").addEventListener("click", e => { e.preventDefault(); const c = document.getElementById("cerca"); c.value = ""; c.focus(); disegna(); });
+disegna();
+
+const testo = document.getElementById("testo"), campo = document.getElementById("campo");
+document.querySelectorAll("#domande button").forEach(b => b.addEventListener("click", () => {
+  testo.value = b.lastChild.textContent.trim(); testo.focus(); testo.setSelectionRange(testo.value.length, testo.value.length);
+}));
+testo.addEventListener("focus", () => campo.classList.add("acceso"));
+testo.addEventListener("blur", () => campo.classList.remove("acceso"));
+
+const copia = document.getElementById("copia");
+copia.addEventListener("click", () => {
+  copia.classList.add("fatto"); copia.querySelector("span").textContent = "Copiata";
+  copia.querySelector("svg").innerHTML = '<path d="M4.5 10.5l3.5 3.5 7.5-8"/>';
+  setTimeout(() => { copia.classList.remove("fatto"); copia.querySelector("span").textContent = "Copia"; copia.querySelector("svg").innerHTML = '<rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/>'; }, 2000);
+});
+
+document.querySelectorAll("[data-tema-btn]").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.dataset.tema = b.dataset.temaBtn;
+  document.querySelectorAll("[data-tema-btn]").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+document.querySelectorAll("[data-var]").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("domande").classList.toggle("schede", b.dataset.var === "schede");
+  document.querySelectorAll("[data-var]").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+</script>
+</body>
+</html>
