@@ -103,6 +103,7 @@ describe("Presentazione", () => {
     const lettere = document.querySelectorAll(".resto tspan");
     expect(lettere).toHaveLength(19);
     lettere.forEach((t, i) => expect((t as SVGElement).style.getPropertyValue("--i")).toBe(String(i)));
+    expect(lettere[9].textContent).toBe("\u00a0"); // lo spazio è indivisibile
     expect(screen.queryByRole("button")).toBeNull();
   });
 });

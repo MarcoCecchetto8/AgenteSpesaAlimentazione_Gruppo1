@@ -89,7 +89,7 @@ export function Presentazione({ versione, movimentoRidotto, suFine }: Props) {
         <text className="lettera" x="20" y="200">A</text>
         <text className="resto" x="154" y="200">
           {NOME.split("").map((c, i) => (
-            <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? " " : c}</tspan>
+            <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</tspan>
           ))}
         </text>
         <path className="svolazzo" d="M175 222 C 260 238, 380 214, 470 226 S 590 236, 615 212 c 8 -8 -4 -16 -10 -8" />
