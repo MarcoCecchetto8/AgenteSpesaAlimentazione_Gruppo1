@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capolettera v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=IM+Fell+French+Canon&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #FBF7F2; --carta: #FFFDF9; --testo: #2A1B26; --tenue: #6A5662; --filetto: rgba(74,29,63,.14);
+  --barra: #F4E6ED; --su-barra: #4A1D3F; --accento: #4A1D3F; --selezione: #F29F3D; --oro: #C8963E;
+  --m1: rgba(242,159,61,.55); --m2: rgba(239,108,90,.40); --m3: rgba(246,199,68,.50);
+  --sigillo-1: #7A3368; --sigillo-2: #4A1D3F; --foglia: #4A1D3F; --oliva: #F29F3D;
+}
+[data-tema="scuro"] {
+  --fondo: #1C1726; --carta: #2B2238; --testo: #F6EFF3; --tenue: #C2B2BE; --filetto: rgba(255,255,255,.14);
+  --barra: #2E1229; --su-barra: #FBEFF4; --accento: #F29F3D; --selezione: #F6C744; --oro: #E2B866;
+  --m1: rgba(242,159,61,.35); --m2: rgba(239,108,90,.28); --m3: rgba(107,44,90,.55);
+  --sigillo-1: #F29F3D; --sigillo-2: #B8641C; --foglia: #F6C744; --oliva: #F29F3D;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 20px 60px; font-family: "Archivo", system-ui, sans-serif; background: var(--fondo); color: var(--testo); transition: background .3s, color .3s; }
+.testa { max-width: 1180px; margin: 0 auto 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; }
+.testa h2 { margin: 0 0 4px; font-family: "EB Garamond", serif; font-weight: 500; font-size: 34px; }
+.testa p { margin: 0; color: var(--tenue); max-width: 62ch; line-height: 1.5; }
+.comandi { display: flex; gap: 8px; }
+.comandi button, .azioni button { font: inherit; font-size: 14px; border: 1px solid var(--filetto); background: var(--carta); color: var(--testo); border-radius: 999px; padding: 9px 14px; min-height: 40px; cursor: pointer; }
+.comandi button[aria-pressed="true"] { background: var(--selezione); color: #2A1B26; border-color: transparent; }
+.cards { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 760px); justify-content: center; gap: 22px; }
+.card { background: color-mix(in srgb, var(--carta) 70%, transparent); border: 1px solid var(--filetto); border-radius: 18px; padding: 12px; transition: border-color .2s, box-shadow .2s; }
+.card.selected { border-color: var(--selezione); box-shadow: 0 0 0 3px color-mix(in srgb, var(--selezione) 45%, transparent); }
+.card h3 { margin: 14px 6px 4px; font-family: "EB Garamond", serif; font-weight: 600; font-size: 22px; }
+.card h3 small { font-family: "Archivo"; font-weight: 500; font-size: 13px; color: var(--tenue); margin-left: 6px; }
+.card p { margin: 0 6px 10px; color: var(--tenue); font-size: 14.5px; line-height: 1.5; }
+.azioni { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 6px 6px; }
+.azioni .scegli { margin-left: auto; background: var(--accento); color: var(--fondo); border-color: transparent; font-weight: 600; }
+
+/* ---------- Palco: un finto schermo 16:10 ---------- */
+.palco { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--fondo); container-type: inline-size; border: 1px solid var(--filetto); isolation: isolate; }
+.tempo { height: 3px; background: var(--filetto); border-radius: 2px; margin: 8px 2px 0; overflow: hidden; }
+.tempo i { display: block; height: 100%; background: var(--selezione); transform-origin: left; transform: scaleX(0); }
+.palco[data-modo="lunga"] + .tempo i { animation: avanza 4.5s linear both; }
+.palco[data-modo="corta"] + .tempo i { animation: avanza 1.3s linear both; }
+@keyframes avanza { to { transform: scaleX(1); } }
+
+/* L'app finta che compare alla fine */
+.app { position: absolute; inset: 0; display: grid; grid-template-columns: 22% 1fr; }
+.app .lato { background: var(--barra); padding: 4cqw 2.4cqw; display: flex; flex-direction: column; gap: 1.6cqw; }
+.app .lato b { font-family: "EB Garamond", serif; font-weight: 600; color: var(--su-barra); font-size: 2.1cqw; }
+.app .lato i { display: block; height: 1.2cqw; border-radius: 1cqw; background: color-mix(in srgb, var(--su-barra) 14%, transparent); }
+.app .lato i.sel { background: var(--selezione); }
+.app .centro { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.app .centro::before, .app .centro::after { content: ""; position: absolute; border-radius: 50%; filter: blur(5cqw); z-index: -1; }
+.app .centro::before { width: 34cqw; height: 34cqw; background: var(--m1); top: -12cqw; right: -6cqw; }
+.app .centro::after { width: 28cqw; height: 28cqw; background: var(--m3); bottom: -14cqw; left: 10cqw; }
+.app .benv { font-family: "IM Fell English", serif; font-size: 3.4cqw; }
+.app .benv span { font-family: "IM Fell French Canon", serif; font-size: 2.6em; line-height: 0; vertical-align: -.12em; color: var(--accento); }
+.app .campo { position: absolute; bottom: 3cqw; left: 12%; right: 12%; height: 6cqw; border-radius: 2cqw; border: 1px solid var(--filetto); background: color-mix(in srgb, var(--carta) 80%, transparent); }
+
+/* Lo strato della presentazione copre l'app e alla fine svanisce */
+.intro { position: absolute; inset: 0; background: var(--fondo); display: grid; place-items: center; z-index: 2; opacity: 0; pointer-events: none; }
+.palco[data-modo] .intro { opacity: 1; }
+.palco[data-modo="lunga"] .intro { animation: esci .7s 3.8s ease both; }
+.palco[data-modo="corta"] .intro { animation: esci .4s .9s ease both; }
+@keyframes esci { to { opacity: 0; transform: scale(1.03); filter: blur(4px); } }
+
+/* Elementi che entrano: tutti partono nascosti durante la riproduzione */
+.palco[data-modo] .e { opacity: 0; }
+@keyframes compari { from { opacity: 0; transform: translateY(1.2cqw); } to { opacity: 1; transform: none; } }
+@keyframes appari { from { opacity: 0; } to { opacity: 1; } }
+.nome { font-family: "EB Garamond", serif; font-weight: 500; font-size: 6.4cqw; letter-spacing: .01em; line-height: 1; color: var(--testo); white-space: nowrap; }
+.motto { font-family: "IM Fell English", serif; font-style: italic; font-size: 2.6cqw; color: var(--tenue); }
+
+/* ===== 1. La tavola si apparecchia ===== */
+.c1 .macchia { position: absolute; border-radius: 50%; filter: blur(4cqw); }
+.c1 .macchia:nth-child(1) { width: 40cqw; height: 40cqw; background: var(--m1); top: -10cqw; right: 4cqw; --dx: 30cqw; --dy: -20cqw; }
+.c1 .macchia:nth-child(2) { width: 32cqw; height: 32cqw; background: var(--m2); bottom: -12cqw; left: 18cqw; --dx: -20cqw; --dy: 25cqw; }
+.c1 .macchia:nth-child(3) { width: 28cqw; height: 28cqw; background: var(--m3); top: 20cqw; right: -6cqw; --dx: 25cqw; --dy: 10cqw; }
+@keyframes arriva { from { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.6); } to { opacity: 1; transform: none; } }
+.c1 .centrale { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; }
+.c1 .tovaglia { width: 30cqw; height: 2px; background: var(--accento); transform-origin: center; }
+@keyframes stendi { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+.palco[data-modo="lunga"].c1 .macchia:nth-child(1) { animation: arriva 1.6s 0s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="lunga"].c1 .macchia:nth-child(2) { animation: arriva 1.6s .25s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="lunga"].c1 .macchia:nth-child(3) { animation: arriva 1.6s .5s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="lunga"].c1 .nome { animation: compari 1s 1.3s ease both; }
+.palco[data-modo="lunga"].c1 .tovaglia { animation: stendi 1s 1.9s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="lunga"].c1 .motto { animation: compari .9s 2.5s ease both; }
+.palco[data-modo="corta"].c1 .macchia { animation: arriva .9s 0s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="corta"].c1 .nome { animation: compari .6s .25s ease both; }
+.palco[data-modo="corta"].c1 .tovaglia { animation: stendi .6s .55s cubic-bezier(.22,1,.36,1) both; }
+.palco[data-modo="corta"].c1 .motto { display: none; }
+
+/* ===== 2. Il capolettera ===== */
+.c2 svg { width: 76cqw; overflow: visible; }
+.c2 .lettera { font-family: "IM Fell French Canon", serif; font-size: 190px; fill: var(--accento); stroke: var(--accento); stroke-width: 1.4; stroke-dasharray: 1400; stroke-dashoffset: 0; }
+.c2 .resto { font-family: "EB Garamond", serif; font-weight: 500; font-size: 46px; fill: var(--testo); }
+.c2 .resto tspan { opacity: 1; }
+.c2 .svolazzo { fill: none; stroke: var(--oro); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 600; }
+@keyframes traccia { from { stroke-dashoffset: 1400; fill-opacity: 0; } 75% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes traccia-svolazzo { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+@keyframes cresci { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.c2 .lettera, .c2 .svolazzo { transform-box: fill-box; transform-origin: center; }
+.palco[data-modo] .c2-int .resto tspan { opacity: 0; }
+.palco[data-modo="lunga"] .c2-int .lettera { animation: traccia 2.2s 0s ease-in-out both; }
+.palco[data-modo="lunga"] .c2-int .resto tspan { animation: appari .35s calc(2s + var(--i) * 55ms) ease both; }
+.palco[data-modo="lunga"] .c2-int .svolazzo { animation: traccia-svolazzo 1.1s 2.6s ease-out both; }
+.palco[data-modo="corta"] .c2-int .lettera { animation: cresci .45s 0s cubic-bezier(.22,1,.36,1) both; stroke-dashoffset: 0; }
+.palco[data-modo="corta"] .c2-int .resto tspan { animation: appari .2s calc(.2s + var(--i) * 15ms) ease both; }
+.palco[data-modo="corta"] .c2-int .svolazzo { animation: traccia-svolazzo .35s .5s ease-out both; }
+
+/* ===== 3. Il ricettario di famiglia ===== */
+.c3 .scena { perspective: 120cqw; }
+.c3 .libro { position: relative; width: 30cqw; height: 40cqw; transform-style: preserve-3d; }
+.c3 .pagina { position: absolute; inset: 0; background: var(--carta); border: 1px solid var(--filetto); border-radius: .4cqw 1cqw 1cqw .4cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 3cqw; text-align: center; box-shadow: 0 2cqw 4cqw rgba(42,27,38,.15); }
+.c3 .pagina .benv { font-family: "IM Fell English", serif; font-size: 3.2cqw; line-height: 1.15; }
+.c3 .pagina .benv span { font-family: "IM Fell French Canon", serif; font-size: 2.4em; line-height: 0; vertical-align: -.12em; color: var(--accento); }
+.c3 .pagina .fregio { color: var(--oro); font-size: 2.4cqw; }
+.c3 .copertina { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
+.c3 .faccia { position: absolute; inset: 0; backface-visibility: hidden; border-radius: .4cqw 1cqw 1cqw .4cqw; }
+.c3 .fronte { background: linear-gradient(135deg, #5A2450, #3A1532); color: #F6E7C8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; text-align: center; box-shadow: inset 0 0 0 1.2cqw #4A1D3F, inset 0 0 0 calc(1.2cqw + 1px) #C8963E, 0 2cqw 4cqw rgba(42,27,38,.25); }
+.c3 .fronte b { font-family: "EB Garamond", serif; font-weight: 500; font-size: 3.8cqw; line-height: 1.05; }
+.c3 .fronte em { font-family: "IM Fell English", serif; font-size: 2cqw; opacity: .85; }
+.c3 .retro { background: color-mix(in srgb, var(--carta) 85%, #C8963E); transform: rotateY(180deg); }
+@keyframes apri { from { transform: rotateY(0); } to { transform: rotateY(-168deg); } }
+@keyframes avvicina { from { transform: none; } to { transform: scale(1.12) translateX(6cqw); } }
+.palco[data-modo="lunga"] .c3-int .libro { animation: compari .6s 0s ease both, avvicina .8s 3s ease-in-out both; }
+.palco[data-modo="lunga"] .c3-int .copertina { animation: apri 1.3s 1.2s cubic-bezier(.65,0,.35,1) both; }
+.palco[data-modo="lunga"] .c3-int .pagina > * { animation: appari .7s 2.3s ease both; }
+.palco[data-modo="corta"] .c3-int .libro { animation: compari .3s 0s ease both; }
+.palco[data-modo="corta"] .c3-int .copertina { animation: apri .8s .3s cubic-bezier(.65,0,.35,1) both; }
+.palco[data-modo="corta"] .c3-int .pagina > * { animation: appari .4s .8s ease both; }
+
+/* ===== 4. Il sigillo di ceralacca ===== */
+.c4 .centrale { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2.2cqw; }
+.c4 .biglietto { position: relative; width: 44cqw; height: 22cqw; background: var(--carta); border: 1px solid var(--filetto); border-radius: .6cqw; box-shadow: 0 1.6cqw 3cqw rgba(42,27,38,.12); display: grid; place-items: center; }
+.c4 .biglietto::before { content: ""; position: absolute; inset: 1.2cqw; border: 1px solid color-mix(in srgb, var(--oro) 60%, transparent); border-radius: .3cqw; }
+.c4 .sigillo { position: relative; width: 14cqw; height: 14cqw; border-radius: 48% 52% 50% 46% / 50% 46% 54% 50%; background: radial-gradient(circle at 35% 30%, var(--sigillo-1), var(--sigillo-2) 70%); box-shadow: 0 .5cqw 1cqw rgba(0,0,0,.25), inset 0 -.4cqw .8cqw rgba(0,0,0,.25); display: grid; place-items: center; }
+.c4 .sigillo::before { content: ""; position: absolute; inset: 1.4cqw; border-radius: 50%; border: 1px solid rgba(255,240,230,.35); }
+.c4 .sigillo b { font-family: "IM Fell French Canon", serif; font-weight: 400; font-size: 6cqw; color: rgba(255,240,230,.9); text-shadow: 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.2); letter-spacing: -.04em; }
+.c4 .onda { position: absolute; width: 14cqw; height: 14cqw; border-radius: 50%; border: 2px solid var(--sigillo-1); opacity: 0; }
+@keyframes timbra { 0% { opacity: 0; transform: scale(2.4) rotate(-14deg); } 70% { opacity: 1; transform: scale(.94, .9) rotate(0); } 85% { transform: scale(1.04, 1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes onda { from { opacity: .6; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
+.palco[data-modo="lunga"] .c4-int .biglietto { animation: compari .6s 0s ease both; }
+.palco[data-modo="lunga"] .c4-int .sigillo { animation: timbra .9s .7s cubic-bezier(.5,0,.3,1) both; }
+.palco[data-modo="lunga"] .c4-int .onda { animation: onda .9s 1.35s ease-out both; }
+.palco[data-modo="lunga"] .c4-int .nome { animation: compari .9s 2s ease both; }
+.palco[data-modo="lunga"] .c4-int .motto { animation: compari .8s 2.6s ease both; }
+.palco[data-modo="corta"] .c4-int .biglietto { animation: appari .2s 0s ease both; }
+.palco[data-modo="corta"] .c4-int .sigillo { animation: timbra .6s .1s cubic-bezier(.5,0,.3,1) both; }
+.palco[data-modo="corta"] .c4-int .onda { animation: onda .6s .55s ease-out both; }
+.palco[data-modo="corta"] .c4-int .nome { animation: compari .5s .7s ease both; }
+.palco[data-modo="corta"] .c4-int .motto { display: none; }
+
+/* ===== 5. Il menù della trattoria ===== */
+.c5 .cartoncino { position: relative; width: 38cqw; height: 52cqw; max-height: 56cqw; background: var(--carta); box-shadow: 0 1.6cqw 3cqw rgba(42,27,38,.12); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.2cqw; padding: 4cqw 3cqw; transform: scale(.9); }
+.c5 .cornice { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c5 .cornice rect { fill: none; stroke: var(--oro); stroke-width: 1.2; stroke-dasharray: 1200; }
+.c5 .cornice rect + rect { stroke-width: .6; }
+.c5 .titolino { font-family: "IM Fell English SC", serif; font-size: 2.2cqw; letter-spacing: .12em; color: var(--tenue); }
+.c5 .fregio { color: var(--oro); font-size: 2.4cqw; line-height: 1; }
+.c5 .nome { font-size: 5cqw; white-space: normal; line-height: 1.02; }
+.c5 ol { list-style: none; margin: 1.4cqw 0 0; padding: 0; width: 100%; font-family: "IM Fell English", serif; font-size: 2.3cqw; display: grid; gap: .8cqw; }
+.c5 li { display: flex; align-items: baseline; gap: .8cqw; }
+.c5 li::after { content: attr(data-n); order: 3; font-family: "IM Fell English SC", serif; color: var(--accento); }
+.c5 li span { order: 1; }
+.c5 li i { order: 2; flex: 1; border-bottom: 1px dotted var(--tenue); transform: translateY(-.4cqw); }
+@keyframes cornice { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+.palco[data-modo="lunga"] .c5-int .cartoncino { animation: appari .4s 0s ease both; }
+.palco[data-modo="lunga"] .c5-int .cornice rect { animation: cornice 1.5s .2s ease-in-out both; }
+.palco[data-modo="lunga"] .c5-int .titolino { animation: compari .6s .9s ease both; }
+.palco[data-modo="lunga"] .c5-int .fregio { animation: appari .6s 1.3s ease both; }
+.palco[data-modo="lunga"] .c5-int .nome { animation: compari .8s 1.5s ease both; }
+.palco[data-modo="lunga"] .c5-int li:nth-child(1) { animation: compari .5s 2.3s ease both; }
+.palco[data-modo="lunga"] .c5-int li:nth-child(2) { animation: compari .5s 2.6s ease both; }
+.palco[data-modo="lunga"] .c5-int li:nth-child(3) { animation: compari .5s 2.9s ease both; }
+.palco[data-modo="corta"] .c5-int .cartoncino { animation: appari .2s 0s ease both; }
+.palco[data-modo="corta"] .c5-int .cornice rect { animation: cornice .8s 0s ease-in-out both; }
+.palco[data-modo="corta"] .c5-int .titolino, .palco[data-modo="corta"] .c5-int .fregio { animation: appari .4s .3s ease both; }
+.palco[data-modo="corta"] .c5-int .nome { animation: compari .5s .4s ease both; }
+.palco[data-modo="corta"] .c5-int ol { display: none; }
+
+/* ===== 6. Il ramo d'ulivo ===== */
+.c6 .centrale { display: flex; flex-direction: column; align-items: center; gap: 1cqw; }
+.c6 svg { width: 36cqw; overflow: visible; }
+.c6 .stelo { fill: none; stroke: var(--foglia); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 400; }
+.c6 .foglia { fill: var(--foglia); transform-box: fill-box; transform-origin: center; }
+.c6 .oliva { fill: var(--oliva); transform-box: fill-box; transform-origin: center; }
+.c6 .mono { font-family: "IM Fell French Canon", serif; font-size: 64px; fill: var(--accento); }
+.c6 .nome { font-size: 5cqw; }
+@keyframes cresce-stelo { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes spunta { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+.palco[data-modo] .c6-int .foglia, .palco[data-modo] .c6-int .oliva, .palco[data-modo] .c6-int .mono { opacity: 0; }
+.palco[data-modo="lunga"] .c6-int .stelo { animation: cresce-stelo 1.6s .1s ease-out both; }
+.palco[data-modo="lunga"] .c6-int .foglia { animation: spunta .45s calc(.3s + var(--i) * 110ms) cubic-bezier(.34,1.56,.64,1) both; }
+.palco[data-modo="lunga"] .c6-int .oliva { animation: spunta .4s calc(1.9s + var(--i) * 90ms) cubic-bezier(.34,1.56,.64,1) both; }
+.palco[data-modo="lunga"] .c6-int .mono { animation: appari .8s 1.6s ease both; }
+.palco[data-modo="lunga"] .c6-int .nome { animation: compari .8s 2.5s ease both; }
+.palco[data-modo="corta"] .c6-int .stelo { animation: cresce-stelo .7s 0s ease-out both; }
+.palco[data-modo="corta"] .c6-int .foglia { animation: spunta .3s calc(.05s + var(--i) * 45ms) ease-out both; }
+.palco[data-modo="corta"] .c6-int .oliva { animation: spunta .25s calc(.6s + var(--i) * 40ms) ease-out both; }
+.palco[data-modo="corta"] .c6-int .mono { animation: appari .4s .45s ease both; }
+.palco[data-modo="corta"] .c6-int .nome { animation: compari .5s .7s ease both; }
+
+.nota { max-width: 1180px; margin: 26px auto 0; color: var(--tenue); font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header class="testa">
+  <div>
+    <h2>Proposta 2 · Il capolettera</h2>
+    <p>Versione breve accorciata a <b>1,3 s</b>: la «A» cresce già piena, le lettere arrivano a cascata più fitte, lo svolazzo corre in un attimo e alla 0,9 s inizia la dissolvenza nell'app.</p>
+  </div>
+  <div class="comandi">
+    <button type="button" data-tema-btn="chiaro" aria-pressed="true">☀ Chiaro</button>
+    <button type="button" data-tema-btn="scuro" aria-pressed="false">☾ Scuro</button>
+    <button type="button" id="tutte">▶ Rivedi tutte</button>
+  </div>
+</header>
+
+<template id="app-finta">
+  <div class="app" aria-hidden="true">
+    <div class="lato"><b>Assistente culinario</b><i style="width:40%"></i><i class="sel"></i><i></i><i style="width:70%"></i></div>
+    <div class="centro"><div class="benv"><span>B</span>envenuto, accomodati a tavola.</div><div class="campo"></div></div>
+  </div>
+</template>
+
+<div class="cards">
+  <!-- 2 -->
+  <article class="card">
+    <div class="palco c2">
+      <div class="intro c2-int">
+        <svg viewBox="0 0 640 260" aria-hidden="true">
+          <text class="lettera" x="20" y="200">A</text>
+          <text class="resto" x="154" y="200" data-lettere="ssistente culinario"></text>
+          <path class="svolazzo" d="M175 222 C 260 238, 380 214, 470 226 S 590 236, 615 212 c 8 -8 -4 -16 -10 -8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="tempo"><i></i></div>
+    <h3>2 · Il capolettera <small>la più elegante, lega con la «B»</small></h3>
+    <p>Una grande «A» da tipografia del '600 si disegna tratto dopo tratto come inchiostro e poi si riempie; le altre lettere del nome compaiono una alla volta e sotto corre uno svolazzo dorato. Nella versione breve la «A» compare già piena.</p>
+    <div class="azioni"><button data-gioca="lunga">▶ Prima apertura · 4,5 s</button><button data-gioca="corta">▶ Ogni apertura · 1,3 s</button><button class="scegli" data-choice="2-capolettera">Scelgo questa</button></div>
+  </article>
+</div>
+
+<p class="nota">Valido per tutte: si salta con un click o con Esc; chi ha attivato «riduci movimento» nel sistema vede solo una dissolvenza breve; niente suoni. Le bozze usano i caratteri da Google Fonts solo per comodità: nell'app restano installati in locale come oggi.</p>
+
+<script>
+// App finta sotto ogni palco
+const tpl = document.getElementById("app-finta");
+document.querySelectorAll(".palco").forEach(p => p.prepend(tpl.content.cloneNode(true)));
+
+// Capolettera: una tspan per lettera, con indice per il ritardo
+document.querySelectorAll("[data-lettere]").forEach(t => {
+  [...t.dataset.lettere].forEach((c, i) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+    s.textContent = c === " " ? " " : c; s.style.setProperty("--i", i); t.appendChild(s);
+  });
+});
+
+// Ulivo: foglie alternate lungo i due steli, olive in mezzo
+(function () {
+  const svg = document.getElementById("ramo"); const ns = "http://www.w3.org/2000/svg";
+  let fi = 0, oi = 0;
+  ["stelo-s", "stelo-d"].forEach((id, lato) => {
+    const p = document.getElementById(id); const L = p.getTotalLength();
+    for (let k = 1; k <= 8; k++) {
+      const d = L * (k / 9.2), a = p.getPointAtLength(d), b = p.getPointAtLength(Math.min(L, d + 1));
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      [1, -1].forEach(verso => {
+        const e = document.createElementNS(ns, "ellipse");
+        const off = verso * 7, rad = (ang + 90) * Math.PI / 180;
+        e.setAttribute("cx", a.x + Math.cos(rad) * off); e.setAttribute("cy", a.y + Math.sin(rad) * off);
+        e.setAttribute("rx", 8.5 - k * 0.35); e.setAttribute("ry", 3.2);
+        e.setAttribute("transform", `rotate(${ang + verso * 35} ${a.x + Math.cos(rad) * off} ${a.y + Math.sin(rad) * off})`);
+        e.setAttribute("class", "foglia"); e.style.setProperty("--i", k * 2 + (verso > 0 ? 0 : 1) - 2 + lato * 0);
+        svg.insertBefore(e, svg.querySelector(".mono"));
+      });
+      if (k === 3 || k === 6) {
+        const o = document.createElementNS(ns, "circle");
+        const rad = (ang - 90) * Math.PI / 180;
+        o.setAttribute("cx", a.x + Math.cos(rad) * (lato ? -5 : 5)); o.setAttribute("cy", a.y + Math.sin(rad) * 5 + 4);
+        o.setAttribute("r", 3.6); o.setAttribute("class", "oliva"); o.style.setProperty("--i", oi++);
+        svg.insertBefore(o, svg.querySelector(".mono"));
+      }
+    }
+  });
+})();
+
+function gioca(palco, modo) { palco.removeAttribute("data-modo"); void palco.offsetWidth; palco.dataset.modo = modo; }
+document.querySelectorAll("[data-gioca]").forEach(b => b.addEventListener("click", () => gioca(b.closest(".card").querySelector(".palco"), b.dataset.gioca)));
+document.querySelectorAll(".scegli").forEach(b => b.addEventListener("click", () => toggleSelect(b.closest(".card"))));
+document.getElementById("tutte").addEventListener("click", () => document.querySelectorAll(".palco").forEach(p => gioca(p, "lunga")));
+document.querySelectorAll("[data-tema-btn]").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.dataset.tema = b.dataset.temaBtn;
+  document.querySelectorAll("[data-tema-btn]").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+// Partenza: dopo il caricamento dei caratteri, tutte in versione lunga
+document.fonts.ready.then(() => setTimeout(() => document.querySelectorAll(".palco").forEach(p => gioca(p, "lunga")), 400));
+</script>
+</body>
+</html>

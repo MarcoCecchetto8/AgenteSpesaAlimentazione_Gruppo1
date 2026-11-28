@@ -6,7 +6,7 @@ aggiornato: 2026-11-28
 
 # Design — animazione di presentazione «Il capolettera»
 
-**Approvato dall'utente il 2026-11-28.** Riguarda `app/frontend/` (ruolo Applicazione). Branch: `feat/presentazione-e-personalizzazione`. Riferimento visivo vincolante: bozza `capolettera-v2.html` (proposta 2) approvata dall'utente il 2026-11-28; si aggiunge allo stile di [[2026-11-27-grafica-v2-design]] senza cambiarlo.
+**Approvato dall'utente il 2026-11-28.** Riguarda `app/frontend/` (ruolo Applicazione). Branch: `feat/presentazione-e-personalizzazione`. Riferimento visivo vincolante: bozza `.impeccable/reference/bozza-presentazione.html` (proposta 2) approvata dall'utente il 2026-11-28; si aggiunge allo stile di [[2026-11-27-grafica-v2-design]] senza cambiarlo.
 
 ## 1. Perché
 L'utente vuole che l'app si presenti all'apertura con un'animazione elegante, classica e «di famiglia», coerente con il benvenuto in caratteri Fell. Serve anche ad aprire la dimostrazione in aula.
@@ -30,7 +30,7 @@ L'utente vuole che l'app si presenti all'apertura con un'animazione elegante, cl
 1. **Memoria della prima volta:** chiave `localStorage` `presentazione-vista` = `"1"`, letta e scritta con `leggiPreferenza` / `salvaPreferenza` di `src/stato/preferenze.ts` (mai eccezioni). Si salva **all'avvio** della versione lunga, così chi ricarica a metà non la rivede intera. Se `localStorage` non è disponibile la chiave risulta assente: si vede la lunga (caso raro, accettato).
 2. **Durata:** lo strato si smonta con un timer di 4,5 s / 1,3 s (non con `animationend`: è testabile con i timer finti di Vitest e non dipende da quale animazione finisce per ultima). Le durate CSS e quelle del timer stanno in costanti con lo stesso valore, commentate.
 3. **Saltare:** click sullo strato o tasto **Esc** → lo strato si chiude subito (dissolvenza 0,2 s).
-4. **Movimento ridotto** (`prefers-reduced-motion: reduce`): nessun tracciamento né cascata; il nome compare già completo e lo strato svanisce con una dissolvenza; durata totale massima 1,3 s anche alla prima apertura.
+4. **Movimento ridotto** (`prefers-reduced-motion: reduce`): sotto l'impostazione del sistema operativo si applica la regola globale del progetto (`animation: none !important`): il nome DEVE comparire già completo (nessun tracciamento, cascata o svolazzo animato) e lo strato DEVE sparire alla fine dei 1,3 s **senza dissolvenza**; la durata è 1,3 s anche alla prima apertura. *Decisione presa durante l'implementazione (2026-11-28) dal controllore: sostituisce la dissolvenza 0,9–1,3 s prevista in origine, incompatibile con la regola globale.*
 5. **Caratteri:** l'animazione parte dopo il caricamento di IM Fell French Canon ed EB Garamond (`document.fonts.load`), con un'attesa massima di 800 ms; nel frattempo lo strato mostra solo il fondo, così l'app non lampeggia prima di essere coperta.
 6. **Accessibilità:** lo strato è decorativo (`aria-hidden="true"`), non intrappola il focus; il nome nella barra diventa un `<button>` con testo visibile «Assistente culinario» e descrizione per gli screen reader «Rivedi la presentazione» (`aria-describedby`). Bersaglio ≥ 44 px.
 7. **Disposizione:** strato `position: fixed; inset: 0`, sopra tutto (anche il pannello del telefono, `z-index` 50), fondo `--fondo`; SVG largo `min(92vw, 640px)`, centrato. Funziona in tema chiaro e scuro.

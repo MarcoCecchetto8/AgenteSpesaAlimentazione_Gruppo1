@@ -410,3 +410,26 @@ A parità di specificità vince la regola scritta **dopo**. Ogni `@media` che mo
 4. **Perché `aria-expanded` e non `aria-haspopup`?** Il pannello non è un menu (role `menu`); `aria-haspopup="true"` promette frecce e comportamento da menu che non abbiamo.
 5. **Come fa l'invio a essere 38 px ma cliccabile su 44?** `padding: 3px` e `background-clip: content-box`: il colore copre solo l'interno.
 6. **Perché la scritta del «+» ha un ritardo di 1,5 s?** Per non farla lampeggiare al passaggio del mouse; con la tastiera (`:focus-visible`) invece compare subito.
+
+## La presentazione «Il capolettera»
+Specifica normativa: [[2026-11-28-presentazione-design]]. Riferimento visivo: `.impeccable/reference/bozza-presentazione.html`. Codice: `componenti/Presentazione.tsx` e la sezione dedicata di `stili.css`.
+
+### Un timer, non `animationend`
+Lo strato si smonta con un `setTimeout` (4500 ms la lunga, 1300 ms la breve), non quando finisce un'animazione. Motivo: ci sono decine di animazioni (la «A», ogni lettera, lo svolazzo) e bisognerebbe sapere quale finisce per ultima; inoltre con `prefers-reduced-motion` le animazioni sono disattivate e `animationend` non arriverebbe mai. Un timer si prova con i timer finti di Vitest. Le durate in TypeScript e in CSS hanno lo stesso valore e un commento che le collega.
+
+### `key` per rimontare e ripartire
+Il click sul nome nella barra incrementa un contatore passato come `key` al componente. React, vedendo una `key` diversa, **smonta e rimonta** il componente: stato, timer e animazioni CSS ripartono da zero, senza codice di «reset». Il timer è pulito nella funzione di ritorno dell'`useEffect`, quindi non ne resta mai acceso più di uno.
+
+### `stroke-dashoffset` per «disegnare» una lettera
+La «A» è un `<text>` SVG con un contorno (`stroke`) e il riempimento inizialmente trasparente (`fill-opacity: 0`). Con `stroke-dasharray: 1400` (più lungo del contorno) e `stroke-dashoffset` che scende da 1400 a 0, il tratto compare poco alla volta, come se una penna lo tracciasse. Verso la fine `fill-opacity` sale a 1 e la lettera si riempie.
+
+### La prima volta si ricorda in `localStorage`
+Chiave `presentazione-vista`, valore `"1"`, letta e scritta con `leggiPreferenza` / `salvaPreferenza` (che non lanciano mai eccezioni). Si salva **all'avvio** della versione lunga, non alla fine: chi ricarica a metà non la rivede intera. Se `localStorage` non c'è, si vede sempre la lunga.
+
+### Chiusura anticipata senza «scatti»
+Con click o Esc lo strato svanisce in 200 ms. Le animazioni dei figli (lettere, svolazzo) vengono messe in pausa nello stesso istante: altrimenti una lettera in ritardo potrebbe comparire proprio mentre lo strato sparisce.
+
+### Domande che potrebbero farti alla lavagna (presentazione)
+1. **Perché un timer e non `animationend`?** Perché le animazioni sono molte, non si sa quale finisce per ultima, e con movimento ridotto non partono: il timer è prevedibile e testabile.
+2. **Come riparte la presentazione quando clicco il nome?** Cambia la `key` del componente: React lo rimonta e tutto riparte da zero.
+3. **Come si «disegna» una lettera con il CSS?** `stroke-dasharray` pari alla lunghezza del tratto e `stroke-dashoffset` animato fino a 0.
