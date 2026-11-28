@@ -629,6 +629,20 @@ mod test {
         assert_eq!(t.traduci(fase("strumento", 100)), vec![]);
     }
 
+    // L'interfaccia mostra nell'etichetta del passaggio il primo argomento di tipo testo
+    // (es. «cerca_prodotto · Oro Saiwa»): l'ordine scelto dall'agente deve arrivare intatto,
+    // non riordinato in ordine alfabetico (altrimenti comparirebbe «biscotti»).
+    #[test]
+    fn argomenti_conservano_l_ordine_dell_agente() {
+        let dati = r#"{"invocazione_id":"i1","nome":"cerca_prodotto","argomenti":{"nome":"Oro Saiwa","categoria":"biscotti"}}"#;
+        match analizza_evento("tool_start", dati).unwrap() {
+            EventoAgente::ToolStart { argomenti, .. } => {
+                assert_eq!(argomenti.to_string(), r#"{"nome":"Oro Saiwa","categoria":"biscotti"}"#);
+            }
+            altro => panic!("atteso tool_start, arrivato {altro:?}"),
+        }
+    }
+
     #[test]
     fn strumenti_paralleli() {
         let mut t = nuovo();

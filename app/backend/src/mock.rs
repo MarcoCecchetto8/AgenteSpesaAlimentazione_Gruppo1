@@ -118,7 +118,7 @@ fn scegli_scenario(testo: &str, modello: &str) -> (Vec<Passo>, bool) {
             fase("lettura_prompt"),
             fase("ragionamento"),
             thinking_delta("Cerco il prodotto richiesto."),
-            tool_start("inv-1", "cerca_prodotto", json!({"query": "biscotti"})),
+            tool_start("inv-1", "cerca_prodotto", json!({"nome": "biscotti"})),
             tool_end("inv-1", "cerca_prodotto", "ok", "3 prodotti trovati", None),
             (
                 "error",
@@ -146,8 +146,8 @@ fn scenario_normale(modello: &str, strumento_ko: bool) -> Vec<Passo> {
 
     // Due ricerche in parallelo: start a, start b, end b, end a (ordine incrociato,
     // per provare che l'app accoppia gli eventi per id e non per ordine).
-    passi.push(tool_start("inv-1", "cerca_prodotto", json!({"query": "biscotti integrali"})));
-    passi.push(tool_start("inv-2", "cerca_prodotto", json!({"query": "crackers"})));
+    passi.push(tool_start("inv-1", "cerca_prodotto", json!({"nome": "biscotti integrali"})));
+    passi.push(tool_start("inv-2", "cerca_prodotto", json!({"nome": "crackers"})));
     if strumento_ko {
         // Fallimento recuperabile: `tool_end` con esito "errore", NON un evento `error`.
         passi.push(tool_end("inv-2", "cerca_prodotto", "errore", "", Some("catalogo non disponibile")));
@@ -158,12 +158,13 @@ fn scenario_normale(modello: &str, strumento_ko: bool) -> Vec<Passo> {
 
     passi.push(fase("ragionamento"));
     passi.push(thinking_delta("Ora verifico gli allergeni."));
-    passi.push(tool_start("inv-3", "verifica_allergeni", json!({"prodotto": "biscotti integrali"})));
+    passi.push(tool_start("inv-3", "verifica_allergeni", json!({"codice_a_barre": "8000000000017", "allergeni": ["frutta a guscio"]})));
     passi.push(tool_end("inv-3", "verifica_allergeni", "ok", "contiene glutine e latte", None));
 
+    // Valori nudi ("7", non "Direttiva 7"): l'interfaccia scrive da sola «direttiva 7 · sezione … · pagina 12».
     passi.push((
         "sources",
-        json!({"fonti": [{"documento": "Linee guida CREA 2018", "direttiva": "Direttiva 7",
+        json!({"fonti": [{"documento": "Linee guida CREA 2018", "direttiva": "7",
                           "sezione": "Cereali e derivati", "pagina": 12,
                           "url": null, "chunk_id": "crea-018"}]}),
     ));

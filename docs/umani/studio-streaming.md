@@ -275,7 +275,18 @@ data: {"passaggio_id":"2ecfcc0d-...-p1","testo":"Devo controllare "}
 - Errori di validazione = JSON con codice 4xx *prima* dello stream, perché dopo il `200` il codice non si cambia.
 - Keep-alive = "un battito ogni 15 s perché nessuno chiuda la linea mentre il modello pensa".
 
+## 10. L'ordine delle chiavi JSON (`preserve_order`)
+
+Nella lista dei passaggi, una riga di strumento mostra il nome e l'argomento principale, per esempio `cerca_prodotto · «Oro Saiwa»`. L'interfaccia prende **il primo argomento di tipo testo** dell'oggetto `argomenti` che l'agente ha mandato.
+
+Il problema: di default `serde_json` tiene gli oggetti in una `BTreeMap`, cioè **in ordine alfabetico**. Se l'agente manda `{"nome": "Oro Saiwa", "categoria": "biscotti"}`, il backend lo rileggeva e lo salvava come `{"categoria": "biscotti", "nome": "Oro Saiwa"}`, e la riga diventava `cerca_prodotto · «biscotti»`.
+
+La soluzione è una riga in `Cargo.toml`: `serde_json = { version = "1", features = ["preserve_order"] }`. Con questa *feature* gli oggetti usano una mappa che ricorda l'ordine di inserimento, quindi le chiavi restano nell'ordine scelto dall'agente. Il test `argomenti_conservano_l_ordine_dell_agente` in `agente.rs` lo controlla.
+
+> **Alla lavagna:** "Una *feature* di Cargo accende una parte opzionale di una libreria. Qui cambia la struttura dati dietro gli oggetti JSON: da ordinata per chiave a ordinata per arrivo."
+
 ## Domande da saper rispondere
+- Perché l'etichetta di uno strumento mostra il nome del prodotto e non la categoria? (sezione 10: `preserve_order`)
 - Perché un testo vuoto dà 422 JSON mentre un agente spento dà 200 con un evento `errore`? (sezione 9)
 - Cosa fa il keep-alive? (sezione 9)
 - Cosa succede alla risposta se l'utente chiude il browser a metà? (sezione 8: il task continua e salva)
