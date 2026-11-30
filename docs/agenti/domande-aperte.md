@@ -1,7 +1,7 @@
 ---
 tags: [domande-aperte, agenti]
 stato: bozza
-aggiornato: 2026-11-28
+aggiornato: 2026-11-30
 ---
 
 # Domande aperte
@@ -15,10 +15,10 @@ Le precedenti DA-01..DA-09 sono risolte in [[adr-004-scelta-modello-dal-client]]
 
 ## Integrazione con i compagni (proposta: risolvere entro il 2026-12-01; la data precedente del 2026-11-27 è slittata)
 Le guide [[brief-ruolo-agente]] e [[brief-ruolo-rag]] contengono, al § 2, una **proposta** per ciascuna di queste domande: restano aperte finché il ruolo interessato non le conferma con un ADR o nel contratto.
-- **DA-10** Schema definitivo di [[contratto-app-agente]] (esiste una **proposta v0.1** concreta, già implementata dall'app, con le regole verificate nel codice) e di [[contratto-risultati-ricerca]] (proposte per punteggio, soglia, errori, `chunk_id`).
+- **DA-10** Schema definitivo di [[contratto-app-agente]] (esiste una **proposta v0.1** concreta, già implementata dall'app, con le regole verificate nel codice) e di [[contratto-risultati-ricerca]] (proposte per punteggio, soglia, errori, `chunk_id`). **Stato (2026-11-30): contratto aggiornato, in attesa di approvazione** — il ruolo Documenti e retrieval ha aggiornato [[contratto-risultati-ricerca]] (stato `proposta`).
 - **DA-11** Troncamento della cronologia quando supera il contesto del modello. Finché non è deciso, l'app invia tutta la cronologia.
-- **DA-12** Trasporto MCP (stdio dentro il container agente o servizio HTTP separato) → numero di servizi nel compose. Collegata alla proposta di due server MCP in [[adr-007-monorepo]]. Proposta nelle guide: due server Streamable HTTP, `mcp-prodotti` (8001) e `mcp-linee-guida` (8002).
-- **DA-13** Quale database vettoriale (Chroma, Qdrant, pgvector, …) e dove si calcolano gli embedding (LM Studio o modello nel container). Proposta nella guida RAG: Qdrant come servizio; embedding da decidere con i compromessi scritti.
+- **DA-12** Trasporto MCP (stdio dentro il container agente o servizio HTTP separato) → numero di servizi nel compose. Collegata alla proposta di due server MCP in [[adr-007-monorepo]]. Proposta nelle guide: due server Streamable HTTP, `mcp-prodotti` (8001) e `mcp-linee-guida` (8002). **Stato (2026-11-30): proposta in [[adr-022-trasporto-mcp-linee-guida]] (parte `mcp-linee-guida`), in attesa di approvazione.**
+- **DA-13** Quale database vettoriale (Chroma, Qdrant, pgvector, …) e dove si calcolano gli embedding (LM Studio o modello nel container). Proposta nella guida RAG: Qdrant come servizio; embedding da decidere con i compromessi scritti. **Stato (2026-11-30): proposta in [[adr-020-database-vettoriale-chroma]] (Chroma) e [[adr-021-embedding-lm-studio-bge-m3]] (embedding da LM Studio con bge-m3, modifica ADR-004), in attesa di approvazione.**
 - **DA-14** Quale modello **consigliare** nel README e usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile). La scelta del modello in sé è dell'utente finale ([[adr-004-scelta-modello-dal-client]]).
 - **DA-15** Tabella di normalizzazione allergeni utente → tag OFF (C-T03c).
 - **DA-16** Misura delle metriche (TTFT, token/s). Proposta dell'app: le misura l'agente verso LM Studio e le invia nell'evento `metrics`; l'app non misura nulla per conto suo. Da confermare con il ruolo Agente.
