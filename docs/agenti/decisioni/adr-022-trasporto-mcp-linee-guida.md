@@ -8,6 +8,8 @@ aggiornato: 2026-11-30
 
 Risponde a **DA-12** in [[domande-aperte]] per la parte del ruolo Documenti e retrieval, coerente con la proposta di due server MCP di [[adr-007-monorepo]]. La parte del ruolo Agente (server `mcp-prodotti`, porta 8001) resta del ruolo Agente.
 
+> **Aggiornamento 2026-11-30:** la parte sull'ingestion («comando a parte») è modificata da [[adr-030-ingestion-automatica-compose]]: nel `docker-compose.yml` del gruppo l'indicizzazione parte da sola a ogni `docker compose up` (servizio `ingest-linee-guida`); il comando manuale resta valido.
+
 ## Contesto
 - COM-03: gli strumenti della traccia DEVONO essere esposti da almeno un server MCP, con nome, descrizione, parametri tipizzati, formato del risultato e condizioni di errore.
 - [[adr-007-monorepo]] propone due server: `mcp-prodotti` in `agente/` e `mcp-linee-guida` in `rag/`.

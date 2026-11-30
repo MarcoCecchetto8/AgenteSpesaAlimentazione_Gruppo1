@@ -1,12 +1,12 @@
 ---
 tags: [studio, docker, compose, umani]
 stato: bozza
-aggiornato: 2026-11-25
+aggiornato: 2026-11-30
 ---
 
 # Studio: Docker e Compose (tappa 11)
 
-Questa pagina spiega i file della tappa 11: `app/Dockerfile`, `docker-compose.yml`, `docker-compose.mock.yml`, `.env.example` e il servizio dei file statici in `app/backend/src/app.rs`. Le regole precise sono in [[requisiti-traccia-c]] (COM-08, CONS-06); le domande ancora aperte sugli altri servizi in [[domande-aperte]]. Per i termini vedi [[glossario]].
+Questa pagina spiega i file della tappa 11: `app/Dockerfile`, `docker-compose.yml`, `docker-compose.mock.yml`, `.env.example` e il servizio dei file statici in `app/backend/src/app.rs`; il § 9 aggiunge i servizi del RAG (2026-11-30). Le regole precise sono in [[requisiti-traccia-c]] (COM-08, CONS-06); le domande ancora aperte sugli altri servizi in [[domande-aperte]]. Per i termini vedi [[glossario]].
 
 ## 1. Cosa vogliamo ottenere
 
@@ -99,9 +99,52 @@ Nell'interfaccia: "Agente non raggiungibile" e, inviando un messaggio, errore de
 
 Pulizia: `docker compose -f docker-compose.yml -f docker-compose.mock.yml down` (con `-v` si cancella anche il volume).
 
-## 9. Domande da lavagna
+## 9. I servizi del RAG nel compose (2026-11-30)
+
+Dal 2026-11-30 il `docker-compose.yml` avvia anche la parte Documenti e retrieval. Decisioni: [[adr-020-database-vettoriale-chroma]], [[adr-021-embedding-lm-studio-bge-m3]], [[adr-022-trasporto-mcp-linee-guida]], [[adr-030-ingestion-automatica-compose]]. Formato dei risultati: [[contratto-risultati-ricerca]].
+
+**Chi parla con chi.** L'app **non** parla con il RAG. La catena è: app → agente → `mcp-linee-guida` → `vectordb`, e LM Studio calcola gli embedding. Le fonti arrivano all'app già pronte, nell'evento `sources` dell'agente. Per questo il backend Rust non è cambiato: `FonteDati` e la tabella `fonti` avevano già i campi giusti.
+
+| Servizio | Cosa fa | Resta acceso? |
+|---|---|---|
+| `vectordb` | database vettoriale Chroma; l'indice sta nel volume `chroma-data` | sì |
+| `ingest-linee-guida` | legge il PDF, lo divide in chunk, calcola gli embedding e li scrive in Chroma | **no**: fa il lavoro e termina |
+| `mcp-linee-guida` | server MCP con lo strumento `cerca_linee_guida` su `http://mcp-linee-guida:8002/mcp` | sì |
+
+**Tre idee nuove rispetto al servizio `app`:**
+
+1. **Healthcheck + `condition: service_healthy`.** `depends_on` da solo aspetta solo che il container *parta*, non che il programma dentro sia *pronto*. Con l'healthcheck Docker interroga Chroma ogni 5 s (`/api/v2/heartbeat`) e lo marca `healthy`; i servizi RAG partono solo dopo. L'immagine di Chroma non ha `curl`, quindi la richiesta HTTP si scrive a mano con `bash` e `/dev/tcp`.
+2. **Un servizio che termina.** `ingest-linee-guida` ha `restart: "no"` e finisce con `Exited (0)`: non è un guasto. Può girare a ogni `up` perché è **idempotente**: se l'indice è già aggiornato se ne accorge in pochi secondi e non fa nulla. Se fallisce (per esempio con LM Studio spento) esce con `Exited (1)` e il resto continua (CONS-06c). Nessuno dipende da lui: `mcp-linee-guida` parte subito e, finché l'indice non c'è, risponde `indice_non_pronto`.
+3. **Blocco comune `x-rag-comune` (ancora YAML).** Indicizzazione e ricerca DEVONO usare lo stesso modello di embedding e la stessa collezione, altrimenti i vettori non sono confrontabili. Le impostazioni si scrivono una volta sola:
+   ```yaml
+   x-rag-comune: &rag-comune     # le chiavi x-... Compose le ignora; &nome dà un nome al blocco
+     build: { context: ., dockerfile: rag/Dockerfile }
+     environment: { CHROMA_HOST: vectordb, ... }
+   services:
+     mcp-linee-guida:
+       <<: *rag-comune           # <<: *nome copia qui il blocco
+   ```
+   Il risultato si vede con `docker compose config`, che stampa il compose "espanso".
+
+**`environment` contro `env_file`.** Entrambi i servizi RAG leggono il `.env` della radice, ma `CHROMA_HOST: vectordb` è scritto in `environment`, che vince: anche se qualcuno copia nel `.env` il valore `chroma` di `rag/.env.example`, il nome giusto resta quello del servizio.
+
+**Contesto di build `.`.** L'immagine RAG si costruisce dalla radice del repository (non da `./rag`) perché deve copiare anche il PDF da `data/linee-guida/`.
+
+**Prove da rifare alla lavagna** (senza toccare LM Studio):
+```
+docker compose up -d --wait vectordb mcp-linee-guida
+docker compose ps                         # vectordb (healthy), mcp-linee-guida running
+docker compose logs ingest-linee-guida    # dopo un `docker compose up`: esito dell'indicizzazione
+docker compose run --rm ingest-linee-guida python -m rag.ingest --reset   # ricostruzione forzata
+```
+
+## 10. Domande da lavagna
 - Perché tre stadi invece di uno? (dimensione, sicurezza, tempi)
 - Cosa succede ai dati con `down`? E con `down -v`? Perché?
 - Perché l'app non ha `depends_on` sull'agente?
 - Perché un `/api/xyz` sbagliato non restituisce `index.html`?
 - Come raggiunge l'host un container? Cosa serve su Linux?
+- Perché l'app non parla con Chroma? Da dove arrivano le fonti?
+- Che differenza c'è tra `depends_on` semplice e `condition: service_healthy`?
+- Perché `ingest-linee-guida` risulta `Exited (0)` e va bene così? Cosa succede se LM Studio è spento?
+- A cosa serve il blocco `x-rag-comune`?

@@ -4,7 +4,7 @@ Progetto finale ITS: un assistente che chatta e aiuta a scegliere prodotti alime
 
 Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, strumenti esposti via MCP, ricerca documentale (RAG) su database vettoriale, interfaccia web con storico delle conversazioni. Tutto si avvia con `docker compose up`.
 
-> **Stato (2026-11-28):** il componente Applicazione (backend Rust, frontend React, Docker) è completo e in `main`; mancano l'agente e la parte RAG dei compagni, per i quali ci sono guide passo per passo (sotto). Stato dettagliato: [`docs/agenti/stato-avanzamento.md`](docs/agenti/stato-avanzamento.md). Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
+> **Stato (2026-11-30):** il componente Applicazione (backend Rust, frontend React, Docker) è completo e in `main`; la parte RAG (`rag/`: Chroma, indicizzazione, server MCP `mcp-linee-guida`) è nel `docker-compose.yml`; manca l'agente, che è l'anello tra l'app e lo strumento `cerca_linee_guida`. Per l'agente c'è una guida passo per passo (sotto). Stato dettagliato: [`docs/agenti/stato-avanzamento.md`](docs/agenti/stato-avanzamento.md). Le sezioni di consegna (prerequisiti, ingestion, avvio) sono **in costruzione** e verranno completate prima del 16 dicembre.
 
 ---
 
@@ -31,7 +31,7 @@ Componenti: modello linguistico locale (LM Studio), agente Python + LangGraph, s
 ```
 AGENTS.md            regole comuni per gli assistenti AI (CLAUDE.md lo importa)
 README.md            questo file; diventerà il documento di consegna
-docker-compose.yml   avvio del sistema (per ora solo l'app; gli altri servizi in arrivo)
+docker-compose.yml   avvio del sistema: app + RAG (vectordb, ingest-linee-guida, mcp-linee-guida); agente in arrivo
 docker-compose.mock.yml       aggiunta: agente finto con scenari scriptati (prove senza LM Studio)
 docker-compose.lmstudio.yml   aggiunta TEMPORANEA: agente ponte verso LM Studio, senza strumenti
 .env.example         variabili d'ambiente con i valori predefiniti
@@ -40,8 +40,8 @@ docs/                vault Obsidian: solo documentazione .md
   umani/             spiegazioni, glossario, guida per la squadra, materiale di studio
 app/                 componente Applicazione
 agente/              (da creare) componente Agente e strumenti
-rag/                 (da creare) componente Documenti e retrieval
-data/                (da creare) corpus (data/linee-guida/) e catalogo prodotti (data/off/) versionati
+rag/                 componente Documenti e retrieval (dettagli in rag/README.md)
+data/                corpus versionato (data/linee-guida/); catalogo prodotti (data/off/) in arrivo
 valutazione/         (da creare) casi di prova e rapporto di valutazione
 ```
 
@@ -76,6 +76,8 @@ Interfaccia web (React) e backend (Rust + Axum) con lo storico delle conversazio
 docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
 ```
 
+Il file base avvia anche i servizi RAG, che l'agente finto non usa: per avviare solo app e agente finto (più veloce, senza errori di LM Studio nei log) aggiungi `app mock-agente` in fondo al comando.
+
 Poi apri `http://localhost:8080`. Per provare scenari diversi scrivi nel messaggio una di queste parole chiave (definite in `app/backend/src/mock.rs`); senza parole chiave si ottiene la risposta normale con strumenti, fonti e tabella:
 
 - `[errore]`: l'agente fallisce dopo il primo strumento (errore fatale del turno).
@@ -89,7 +91,7 @@ Poi apri `http://localhost:8080`. Per provare scenari diversi scrivi nel messagg
 docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build
 ```
 
-**Avvio normale** (richiede l'agente vero, definito dagli altri ruoli, e LM Studio in esecuzione sull'host):
+**Avvio normale** (avvia app e RAG; per le risposte serve l'agente vero, in arrivo dal ruolo Agente, e LM Studio in esecuzione sull'host):
 
 ```
 docker compose up --build
@@ -118,9 +120,10 @@ Su alcune macchine Windows (Smart App Control attivo) `cargo` deve girare dentro
 
 Sezioni richieste dalla traccia (CONS-03), da completare insieme:
 
-- **Prerequisiti**: Docker con Docker Compose; **LM Studio ≥ 0.4.8** in esecuzione sull'host con il server locale attivo; almeno un modello addestrato per l'uso di strumenti.
-- **Configurazione**: copiare `.env.example` in `.env` (in arrivo).
-- **Ingestion dei documenti**: comando da definire (ruolo Documenti e retrieval).
+- **Prerequisiti**: Docker con Docker Compose; **LM Studio ≥ 0.4.8** in esecuzione sull'host con il server locale attivo; almeno un modello addestrato per l'uso di strumenti; il modello di embedding **`text-embedding-bge-m3`** scaricato e caricato in LM Studio (serve all'indicizzazione e a ogni ricerca nelle linee guida). Consiglio: caricare **a mano** sia il modello di chat sia quello di embedding, perché con il caricamento automatico LM Studio potrebbe scaricare l'uno per caricare l'altro. Se i container non raggiungono `host.docker.internal:1234`, attivare **"Serve on Local Network"** nelle Server Settings di LM Studio.
+- **Configurazione**: facoltativa. Tutte le variabili hanno un default; per cambiarle copiare [`.env.example`](.env.example) in `.env` (sezione «Variabili del compose (RAG)» per embedding, soglia e collezione).
+- **Ingestion dei documenti**: **automatica**. A ogni `docker compose up` il servizio `ingest-linee-guida` porta l'indice delle linee guida allo stato atteso e termina ([ADR-030](docs/agenti/decisioni/adr-030-ingestion-automatica-compose.md)). La prima volta servono da 4 a 11 minuti con LM Studio acceso e `text-embedding-bge-m3` caricato; nel frattempo lo strumento di ricerca risponde «indice non pronto». Negli avvii successivi, con le stesse sorgenti, ci mette pochi secondi. `docker compose ps` lo mostra come `Exited (0)`: è normale. Con `Exited (1)` il motivo è in `docker compose logs ingest-linee-guida` (di solito LM Studio spento o modello non caricato): basta rilanciare `docker compose up`. Ricostruzione forzata, obbligatoria dopo un cambio di modello di embedding: `docker compose run --rm ingest-linee-guida python -m rag.ingest --reset`. L'indice sta nel volume `chroma-data` (sopravvive a `docker compose down`; `down -v` lo cancella). Dettagli della pipeline in [`rag/README.md`](rag/README.md).
+- **Numeri di pagina delle fonti**: la «pagina» mostrata sotto le risposte è la pagina **del file PDF** (da 1), e il collegamento «link» apre il PDF proprio lì. Il numero **stampato** sulla pagina è più basso di uno: pagina 92 = pagina stampata 91. Chi consulta la copia cartacea deve cercare quel numero.
 - **Dati strutturati**: catalogo Open Food Facts scaricato una volta e versionato; script di generazione (ruolo Agente e strumenti).
 - **Avvio**: `docker compose up`, poi `http://localhost:8080`.
 - **Formato concordato tra i componenti**: [`contratto-app-agente.md`](docs/agenti/contratti/contratto-app-agente.md) e [`contratto-risultati-ricerca.md`](docs/agenti/contratti/contratto-risultati-ricerca.md).
