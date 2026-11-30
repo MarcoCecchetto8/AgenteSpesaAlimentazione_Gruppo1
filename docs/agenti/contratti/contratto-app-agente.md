@@ -1,7 +1,7 @@
 ---
 tags: [contratto, integrazione, applicazione, agente]
 stato: bozza
-aggiornato: 2026-11-28
+aggiornato: 2026-11-30
 ---
 
 # Contratto backend app ↔ agente
@@ -118,7 +118,25 @@ Ogni timeout chiude il turno con l'errore `timeout_agente`. Attenzione: i 180 s 
 
 **Riferimenti eseguibili**: l'agente finto `app/backend/src/mock.rs` (scenari normale, `[errore]`, `[strumento-ko]`, `[tronca]`, `[silenzio]`) e l'agente ponte `app/backend/src/ponte.rs` (lettura reale dello stream di LM Studio, separazione del thinking, metriche).
 
+## Proposta del ruolo Agente e strumenti (2026-11-30) — da approvare dal gruppo
+Risposta del ruolo Agente a DA-10 e DA-18. Dettagli in [[2026-11-30-agente-design]]; decisioni in [[adr-014-strumenti-nella-cronologia]] e [[adr-015-troncamento-cronologia]]. Finché il gruppo non approva, il contratto resta `bozza`.
+
+1. **Formato v0.1 confermato senza modifiche** dal ruolo Agente: endpoint, eventi, campi, tipi, `ts_ms` intero, regole di «Come l'app legge davvero lo stream», traduzione di `livello_ragionamento` ([[adr-010-quattro-livelli-pensiero]]: `off` → `reasoning_effort: "none"`, `low|medium|high` invariati, `null`/`"on"` → campo omesso). L'agente usa `event: ping` durante le attese lunghe.
+2. **Codici d'errore definitivi dell'agente** (evento `error`): `richiesta_non_valida`, `lm_studio_non_raggiungibile`, `modello_non_trovato`, `caricamento_modello_fallito`, `contesto_superato`, `lm_studio_errore`, `lm_studio_interrotto`, `risposta_vuota`, `risposta_modello_non_valida`, `limite_iterazioni`, `tempo_esaurito`, `errore_interno_agente`. Quando si usa ciascuno e il messaggio per l'utente: design § 15. L'app non deve cambiare nulla (tratta il codice come stringa libera). L'agente finto può continuare a usare `lm_studio_non_raggiungibile`, che è nell'elenco.
+3. **Nuovo campo facoltativo `strumenti` nei messaggi `assistente` della richiesta `/chat`** (modifica del backend dell'app, frontend invariato):
+   ```json
+   {"ruolo": "assistente", "contenuto": "…",
+    "strumenti": [{"nome": "cerca_prodotto", "argomenti": {"nome": "Oro Saiwa"},
+                   "esito": "ok", "risultato_sintesi": "1 prodotto: Oro Saiwa · Saiwa · 8001234567890"}]}
+   ```
+   - Fonte: tabella `passaggi` (tipo `strumento`) del messaggio, nell'ordine di `posizione`: `strumento_nome` → `nome`; `argomenti_json` → `argomenti` (oggetto); da `esito_json`: `esito` e `risultato_sintesi` (stringa o `null`).
+   - Solo per i messaggi già inclusi nella cronologia (stato `completato`); chiave assente o lista vuota se il messaggio non ha strumenti.
+   - Facoltativo in entrambe le direzioni: un agente che non lo conosce lo ignora; senza il campo l'agente vero funziona lo stesso.
+   - Lavoro stimato per il ruolo Applicazione: una query in `db.rs`, un campo facoltativo in `cronologia.rs` (`MessaggioAgente`), test, questa riga del contratto.
+4. **Garanzia dell'agente su `risultato_sintesi`**: stringa breve (≤ 300 caratteri) leggibile da una persona; per gli strumenti dei prodotti contiene nome, marca e codice a barre dei prodotti; per `cerca_linee_guida` le etichette «dir. N p. P» dei passaggi trovati. Esempi: design § 10.1.
+5. **Configurazione**: se le misure con il modello consigliato lo richiedono, il ruolo Agente proporrà di alzare `TIMEOUT_TOTALE_S` nel `.env.example`; il limite interno dell'agente (`TEMPO_MASSIMO_TURNO_S`) resta sempre inferiore.
+
 ## Da definire
-- Conferma della v0.1 da parte del ruolo Agente e strumenti (DA-10, DA-18) → stato `accettata`.
-- Troncamento della cronologia (DA-11): finché non è deciso l'app invia tutta la cronologia.
-- Codici d'errore definitivi dell'agente (DA-18).
+- Conferma della v0.1 da parte del ruolo Agente e strumenti (DA-10, DA-18) → stato `accettata`. **Data dal ruolo Agente il 2026-11-30** con la proposta della sezione precedente; manca l'approvazione del gruppo.
+- Troncamento della cronologia (DA-11): l'app continua a inviare tutta la cronologia; il troncamento lo fa l'agente per la sola richiesta corrente (proposta in [[adr-015-troncamento-cronologia]]).
+- Codici d'errore definitivi dell'agente (DA-18): proposti nella sezione precedente.

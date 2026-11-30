@@ -9,6 +9,7 @@ aggiornato: 2026-11-30
 **Stato `proposta`.** Proprietario: ruolo Documenti e retrieval. Lo usa il ruolo Agente e strumenti, che chiama lo strumento e inoltra le fonti all'app nell'evento `sources` di [[contratto-app-agente]]. Va documentato nel README (COM-10).
 
 Questa versione (2026-11-30) è la proposta del ruolo Documenti e retrieval: conferma le parti che la versione precedente marcava **[proposta]** (scritte dal ruolo Applicazione) e le completa con i valori misurati. Diventa `accettata` quando il gruppo la approva; fino ad allora il ruolo Agente PUÒ già costruire su questa forma, sapendo che può ancora cambiare. Decisioni collegate: [[adr-020-database-vettoriale-chroma]], [[adr-021-embedding-lm-studio-bge-m3]], [[adr-022-trasporto-mcp-linee-guida]], [[adr-023-chunking-e-valutazione-rag]].
+**Conferma del ruolo Agente e strumenti (2026-11-30):** URL, nome dello strumento, parametri, forma dei risultati e codici d'errore sono confermati così come sono (richiesta di [[adr-022-trasporto-mcp-linee-guida]] § Conseguenze). L'agente costruisce le etichette delle citazioni `[direttiva N, pag. P]` dai campi `direttiva` e `pagina` ([[adr-018-fonti-dalle-citazioni]]): nessuna modifica richiesta al contratto. Manca l'approvazione del gruppo.
 
 ## Strumento MCP
 - Nome: `cerca_linee_guida` (esatto, come da traccia, C-T01).
