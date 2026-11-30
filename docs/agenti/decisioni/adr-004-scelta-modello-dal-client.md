@@ -13,6 +13,7 @@ aggiornato: 2026-11-27
 4. Durante l'elaborazione l'interfaccia mostra la **fase corrente** (caricamento modello, lettura del prompt, ragionamento, uso strumenti, scrittura). Il dettaglio visivo è da progettare (vedi [[domande-aperte]] DA-07).
 
 > **Aggiornamento 2026-11-27:** il punto 2 (livelli di ragionamento) è modificato da [[adr-010-quattro-livelli-pensiero]]: l'interfaccia offre sempre off/bassa/media/alta ai modelli che ragionano.
+> **Aggiornamento 2026-11-30 (proposta):** [[adr-021-embedding-lm-studio-bge-m3]] propone che anche il server `mcp-linee-guida` chiami LM Studio, solo per gli embedding (`/v1/embeddings`).
 
 ## Base tecnica (verificata sulla documentazione LM Studio il 2026-11-24)
 - `GET /api/v1/models` (REST API nativa di LM Studio, rilasciata con la 0.4.0) restituisce per ogni modello:
