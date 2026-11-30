@@ -22,6 +22,7 @@ Gli altri ruoli: Agente e strumenti (`agente/`), Applicazione (`app/` + `docker-
 Test e ingestion si eseguono **nel container** (su Windows chromadb non si carica in locale).
 Immagine di sviluppo `rag-dev` (build: `docker build -f rag/Dockerfile -t rag-dev .`; pytest è in `requirements.txt`)
 con il repository montato in `/app`; da Git Bash anteporre `MSYS_NO_PATHCONV=1` e usare `$(pwd -W)`.
+Da Git Bash usare `MSYS_NO_PATHCONV=1` nei `docker run`/`docker compose run` con `-v`.
 ```
 # test (senza LM Studio)
 docker run --rm -v "$(pwd -W):/app" -w /app rag-dev python -m pytest rag/tests -q -p no:cacheprovider
