@@ -1,0 +1,21 @@
+"""Test del prompt di sistema (§ 14)."""
+
+from agente.prompt import prompt_sistema
+
+
+def test_prompt_contiene_regole():
+    p = prompt_sistema(["biscotti", "yogurt"], [])
+    for parte in ("verificare l'etichetta", "medico", "confronta_prodotti",
+                  "verifica_allergeni", "[direttiva", "risposta omessa",
+                  "cerca_linee_guida", "biscotti", "yogurt"):
+        assert parte in p
+
+
+def test_prompt_strumento_mancante():
+    p = prompt_sistema(["biscotti"], ["cerca_linee_guida"])
+    assert "Lo strumento cerca_linee_guida non è disponibile in questo momento" in p
+    assert "non è disponibile" not in prompt_sistema(["biscotti"], [])
+
+
+def test_prompt_breve():
+    assert len(prompt_sistema(["a", "b", "c", "d"], [])) < 2500
