@@ -21,7 +21,10 @@ Questo file riguarda solo il lavoro del ruolo Agente e strumenti.
 - Comandi in PowerShell, dalla cartella `agente/`:
   - ambiente: `py -3.12 -m venv .venv`, `.\.venv\Scripts\Activate.ps1`,
     `pip install -r requirements-dev.txt`
-  - test: `python -m pytest`
+  - test: `python -m pytest` (esclude i test marcati `integrazione`;
+    configurazione in `pytest.ini`)
+  - verifiche delle API delle librerie e di LM Studio:
+    `docs/agenti/piani/2026-11-30-agente-verifiche.md`
   - altri comandi (avvio dei servizi, catalogo, prova con l'app): da aggiungere
     quando verificati
 
