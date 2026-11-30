@@ -1,6 +1,10 @@
 # Override per provare l'app SENZA agente vero né LM Studio: aggiunge l'agente
 # finto (scenari scriptati) e punta l'app verso di lui. Si usa insieme al file base:
 #   docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build
+# Il file base avvia anche i servizi RAG (Chroma, indicizzazione, server MCP), che
+# l'agente finto non usa: per avviare solo app e agente finto (più veloce, niente
+# errori di LM Studio nei log) aggiungi i nomi dei servizi in fondo al comando:
+#   docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build app mock-agente
 
 services:
   mock-agente:

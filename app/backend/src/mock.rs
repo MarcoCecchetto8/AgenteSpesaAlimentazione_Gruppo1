@@ -131,8 +131,9 @@ fn scegli_scenario(testo: &str, modello: &str) -> (Vec<Passo>, bool) {
     (scenario_normale(modello, testo.contains("[strumento-ko]")), false)
 }
 
-/// Il turno completo: ragionamento, tre strumenti (due in parallelo), fonti,
-/// risposta Markdown con tabella, metriche, `done`.
+/// Il turno completo: ragionamento, quattro strumenti (due in parallelo, poi
+/// `verifica_allergeni` e `cerca_linee_guida`), fonti, risposta Markdown con
+/// tabella, metriche, `done`.
 fn scenario_normale(modello: &str, strumento_ko: bool) -> Vec<Passo> {
     let mut passi: Vec<Passo> = Vec::new();
     if modello == "m-lento" {
@@ -161,12 +162,29 @@ fn scenario_normale(modello: &str, strumento_ko: bool) -> Vec<Passo> {
     passi.push(tool_start("inv-3", "verifica_allergeni", json!({"codice_a_barre": "8000000000017", "allergeni": ["frutta a guscio"]})));
     passi.push(tool_end("inv-3", "verifica_allergeni", "ok", "contiene glutine e latte", None));
 
-    // Valori nudi ("7", non "Direttiva 7"): l'interfaccia scrive da sola «direttiva 7 · sezione … · pagina 12».
+    // Ricerca nelle linee guida (strumento del server mcp-linee-guida, contratto-risultati-ricerca).
+    // Argomenti nell'ordine del contratto: query, direttiva, k. L'interfaccia mostra
+    // nell'etichetta del passaggio il primo valore di testo, cioè la domanda.
+    passi.push(fase("ragionamento"));
+    passi.push(thinking_delta("Controllo cosa dicono le linee guida sui cereali integrali."));
+    passi.push(tool_start(
+        "inv-4",
+        "cerca_linee_guida",
+        json!({"query": "Perché preferire i cereali integrali?", "direttiva": "3", "k": 4}),
+    ));
+    passi.push(tool_end("inv-4", "cerca_linee_guida", "ok", "3 passaggi pertinenti (direttiva 3)", None));
+
+    // Fonte come la manderà l'agente vero copiando un risultato di `cerca_linee_guida`.
+    // Valori presi dall'indice reale (domanda P06 della valutazione RAG); la posizione
+    // del chunk nella pagina ("-00") è indicativa. Valori nudi ("3", non "Direttiva 3"):
+    // l'interfaccia scrive da sola «direttiva 3 · sezione … · pagina 52». `pagina` è la
+    // pagina del file PDF e `url` è assoluto, così nell'interfaccia compare anche il «link».
     passi.push((
         "sources",
-        json!({"fonti": [{"documento": "Linee guida CREA 2018", "direttiva": "7",
-                          "sezione": "Cereali e derivati", "pagina": 12,
-                          "url": null, "chunk_id": "crea-018"}]}),
+        json!({"fonti": [{"documento": "Linee guida per una sana alimentazione (CREA 2018)",
+                          "direttiva": "3", "sezione": "I cereali integrali", "pagina": 52,
+                          "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=52",
+                          "chunk_id": "crea2018-d03-p052-00"}]}),
     ));
 
     passi.push(fase("scrittura"));
@@ -261,7 +279,7 @@ mod test {
             .filter(|(n, _)| n == "tool_start")
             .map(|(_, d)| d["invocazione_id"].as_str().unwrap())
             .collect();
-        assert_eq!(id_start.len(), 3);
+        assert_eq!(id_start.len(), 4);
         for id in id_start {
             let chiusi = eventi
                 .iter()
@@ -278,6 +296,29 @@ mod test {
             .map(|(_, d)| d["testo"].as_str().unwrap())
             .collect();
         assert!(testo.contains('|'));
+    }
+
+    #[tokio::test]
+    async fn ricerca_e_fonti_nel_formato_del_rag() {
+        let eventi = chiedi("ciao").await;
+
+        // cerca_linee_guida: la domanda è il primo argomento (l'etichetta mostra il primo testo).
+        let (_, avvio) = eventi
+            .iter()
+            .find(|(n, d)| n == "tool_start" && d["nome"] == "cerca_linee_guida")
+            .expect("manca il passaggio cerca_linee_guida");
+        let prima_chiave = avvio["argomenti"].as_object().unwrap().keys().next().unwrap().clone();
+        assert_eq!(prima_chiave, "query");
+
+        // Fonte come in contratto-risultati-ricerca: direttiva stringa nuda, pagina intera,
+        // url assoluto (mai "" né un percorso del container), chunk_id crea2018-dNN-pNNN-NN.
+        let (_, dati) = eventi.iter().find(|(n, _)| n == "sources").expect("manca l'evento sources");
+        let fonte = &dati["fonti"][0];
+        assert_eq!(fonte["documento"], "Linee guida per una sana alimentazione (CREA 2018)");
+        assert_eq!(fonte["direttiva"], "3");
+        assert!(fonte["pagina"].is_i64());
+        assert!(fonte["url"].as_str().unwrap().starts_with("https://"));
+        assert!(fonte["chunk_id"].as_str().unwrap().starts_with("crea2018-d03-p052-"));
     }
 
     #[tokio::test]

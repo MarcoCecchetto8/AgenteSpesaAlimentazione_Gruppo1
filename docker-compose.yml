@@ -1,6 +1,38 @@
 # Avvio dell'intero sistema: `docker compose up` (COM-08, CONS-06a).
-# Per ora contiene solo l'applicazione; gli altri servizi sono commentati
-# in fondo e vanno completati con i compagni (DA-12, DA-13).
+# Contiene l'applicazione e la parte Documenti e retrieval (rag/). Il servizio
+# `agente` è commentato in fondo: arriva con il ruolo Agente e strumenti.
+
+# Impostazioni comuni ai due servizi che usano l'immagine di rag/ (indicizzazione e
+# server MCP). Le chiavi che iniziano con `x-` Docker Compose le ignora: servono
+# solo a definire un blocco riusabile. `&rag-comune` gli dà un nome; più sotto
+# `<<: *rag-comune` lo copia dentro il servizio. Così indicizzazione e ricerca
+# usano per forza la STESSA configurazione (stesso modello di embedding, stessa
+# collezione): con valori diversi i vettori non sarebbero confrontabili.
+x-rag-comune: &rag-comune
+  # Il contesto è la radice del repository perché l'immagine copia anche il PDF
+  # da data/linee-guida/ (vedi rag/Dockerfile).
+  build:
+    context: .
+    dockerfile: rag/Dockerfile
+  env_file:
+    - path: .env
+      required: false
+  # `environment` vince su `env_file`: l'host di Chroma è il nome del servizio qui
+  # sotto, qualunque cosa ci sia nel file .env.
+  environment:
+    CHROMA_HOST: vectordb
+    CHROMA_PORT: "8000"
+    # Gli embedding li calcola LM Studio sull'host (ADR-021). `${NOME:-default}`:
+    # Docker Compose legge da solo il file .env della radice per sostituire NOME.
+    LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
+  volumes:
+    - ./data/linee-guida:/app/data/linee-guida:ro   # PDF CREA 2018, in sola lettura
+  # Su Docker Desktop (Windows/macOS) host.docker.internal esiste già; su Linux serve questa riga.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    vectordb:
+      condition: service_healthy   # parte solo quando Chroma risponde all'heartbeat
 
 services:
   app:
@@ -26,17 +58,62 @@ services:
     # Nessun `depends_on` sull'agente: l'app deve avviarsi anche se l'agente
     # non c'è e mostrare l'errore nell'interfaccia (CONS-06c).
 
-  # --- Servizi di altri ruoli: da definire insieme (non sono nostri) ---------
+  # --- Documenti e retrieval (rag/): ADR-020, ADR-021, ADR-022, ADR-030 ----------
+  # L'app NON parla con questi servizi: le fonti le riceve dall'agente nell'evento
+  # `sources`. Nessuno di loro pubblica porte sull'host (rete interna del compose).
+
+  vectordb:
+    # Database vettoriale Chroma; versione fissata, uguale al client in rag/requirements.txt.
+    image: chromadb/chroma:1.5.9
+    volumes:
+      - chroma-data:/data   # indice persistente: sopravvive a `docker compose down`
+    # L'immagine non ha curl, wget né python, ma ha bash: la richiesta HTTP a
+    # /api/v2/heartbeat si fa a mano aprendo una connessione con /dev/tcp.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q 'HTTP/1.[01] 200' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  ingest-linee-guida:
+    # Indicizzazione delle linee guida (ADR-030): parte da sola a ogni `docker compose up`,
+    # porta l'indice allo stato atteso e TERMINA (non è un servizio che resta acceso).
+    # È idempotente: con l'indice già aggiornato ci mette pochi secondi e non usa
+    # LM Studio; la prima volta servono da 4 a 11 minuti con LM Studio acceso e
+    # `text-embedding-bge-m3` caricato. Se LM Studio è spento esce con un errore nei
+    # log e il resto del sistema funziona lo stesso (CONS-06c).
+    # Ricostruzione forzata (dopo un cambio di modello di embedding):
+    #   docker compose run --rm ingest-linee-guida python -m rag.ingest --reset
+    <<: *rag-comune
+    command: ["python", "-m", "rag.ingest"]
+    restart: "no"   # finito il lavoro non deve ripartire
+
+  mcp-linee-guida:
+    # Server MCP con lo strumento `cerca_linee_guida` (contratto-risultati-ricerca).
+    # L'agente lo raggiunge su http://mcp-linee-guida:8002/mcp (Streamable HTTP).
+    # Non aspetta l'indicizzazione: finché l'indice non c'è risponde `indice_non_pronto`,
+    # con LM Studio spento `embedding_non_disponibile`, ma non si chiude.
+    # Il comando è il CMD dell'immagine (python -m rag.server_mcp).
+    <<: *rag-comune
+    restart: unless-stopped
+
+  # --- Agente e strumenti (agente/): da aggiungere con il ruolo Agente -------------
+  # Blocco proposto in docs/agenti/brief-ruolo-agente.md § 11.
   # agente:        # Python + LangGraph, porta 8000 (AGENTE_URL=http://agente:8000)
   #   build: ./agente
-  #   # Solo l'agente parla con LM Studio (l'app parla solo con l'agente). Dentro
-  #   # il container "localhost" è il container stesso: per raggiungere l'host si
-  #   # usa host.docker.internal. Su Linux va dichiarato così; su Docker Desktop
-  #   # (Windows/macOS) esiste già, ma non fa danni.
+  #   environment:
+  #     LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
+  #     MCP_PRODOTTI_URL: http://mcp-prodotti:8001/mcp
+  #     MCP_LINEE_GUIDA_URL: http://mcp-linee-guida:8002/mcp
+  #   # Solo l'agente parla con LM Studio per la chat (l'app parla solo con l'agente).
+  #   # Dentro il container "localhost" è il container stesso: per raggiungere l'host
+  #   # si usa host.docker.internal.
   #   extra_hosts:
   #     - "host.docker.internal:host-gateway"
-  # mcp-*:         # server MCP: un servizio per server o stdio dentro `agente`? -> DA-12
-  # vectordb:      # database vettoriale (Chroma, Qdrant, ...?)               -> DA-13
+  # mcp-prodotti:  # server MCP del catalogo Open Food Facts (porta 8001) -> DA-12
 
 volumes:
   app-data:
+  chroma-data:

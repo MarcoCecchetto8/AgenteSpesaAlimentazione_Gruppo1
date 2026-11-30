@@ -80,8 +80,15 @@ async fn scenario_normale_salva_tutto() {
     let tipi: Vec<&str> = m.passaggi.iter().map(|p| p.tipo.as_str()).collect();
     assert_eq!(
         tipi,
-        ["lettura_prompt", "ragionamento", "strumento", "strumento", "ragionamento", "strumento", "scrittura"]
+        [
+            "lettura_prompt", "ragionamento", "strumento", "strumento",
+            "ragionamento", "strumento", "ragionamento", "strumento", "scrittura",
+        ]
     );
+    // La fonte arriva fino al DB con i valori del formato RAG (link compreso).
+    assert_eq!(m.fonti[0].direttiva.as_deref(), Some("3"));
+    assert_eq!(m.fonti[0].pagina, Some(52));
+    assert!(m.fonti[0].url.is_some());
     assert!(!m.passaggi[1].testo.clone().unwrap_or_default().is_empty());
     // Ogni passaggio di strumento ha salvato l'id di invocazione; gli altri no.
     for p in &m.passaggi {
@@ -185,7 +192,7 @@ async fn disconnessione_browser_risposta_salvata() {
     }
     assert_eq!(m.stato, "completato");
     assert!(m.contenuto.contains('|'));
-    assert_eq!(m.passaggi.len(), 7);
+    assert_eq!(m.passaggi.len(), 9);
 }
 
 #[tokio::test]
