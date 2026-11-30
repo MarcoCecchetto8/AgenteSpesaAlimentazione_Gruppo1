@@ -1,16 +1,14 @@
 ---
 tags: [domande-aperte, rag, proposta]
 stato: proposta
-aggiornato: 2026-11-25
+aggiornato: 2026-11-30
 ---
 
 # Righe proposte per [[domande-aperte]]
 
-Righe da aggiungere a `docs/agenti/domande-aperte.md`, da adattare al formato del file quando
-il repository del gruppo sarà disponibile. Questo file NON sostituisce `domande-aperte.md`.
+Righe ancora da aggiungere a `docs/agenti/domande-aperte.md`. Le altre (invocazione di `cerca_linee_guida`,
+servizi del compose, prerequisiti di LM Studio) sono già coperte da DA-12, DA-13 e da
+[[adr-020-database-vettoriale-chroma]], [[adr-021-embedding-lm-studio-bge-m3]], [[adr-022-trasporto-mcp-linee-guida]].
 
-- **Invocazione di `cerca_linee_guida`**: import Python nel server MCP, server MCP dedicato o servizio HTTP? Da questa scelta dipendono l'immagine Docker dell'agente e le variabili d'ambiente. (RAG ↔ Agente e strumenti) — vedi [[brief-ruolo-rag]]
-- **Catalogo prodotti**: in quale cartella vanno `catalogo.db`, `fetch_off.py` e i relativi test? Chi li mantiene? Per ora restano in `retrieval/`. (RAG ↔ Agente e strumenti)
-- **Compose**: il ruolo Applicazione accetta i servizi `chroma` (immagine `chromadb/chroma:1.5.9`) e `ingest` proposti in `rag/README.md`?
-- **Prerequisiti LM Studio**: oltre al modello linguistico va caricato `text-embedding-bge-m3`. Il README della radice deve indicarlo.
-- **File nel repository**: si includono il PDF CREA (4 MB, documento pubblico) e i risultati della valutazione (`eval_results/`)?
+- **Catalogo prodotti**: in quale cartella vanno `catalogo.db`, `fetch_off.py` e i relativi test? Chi li mantiene? Per ora sono nel branch `catalogo-off`, fuori da `feat/rag`. (RAG ↔ Agente e strumenti)
+- **File nel repository**: si includono i risultati della valutazione (`rag/tests/eval_results/`)? Il PDF CREA è in `data/linee-guida/` (provenienza in `FONTE.md`).

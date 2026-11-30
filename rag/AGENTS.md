@@ -45,14 +45,17 @@ docker run --rm -v "$(pwd -W):/app" -w /app -e LM_STUDIO_URL=http://host.docker.
   non si modificano; verifica con `sha256sum -c rag/tests/liste-congelate.sha256`.
 - **Nessuna modifica fuori da `rag/` e `data/linee-guida/`**: per `app/`, `agente/`, `docker-compose.yml`,
   `docs/` e i file della radice le modifiche si propongono, non si fanno.
-- `retrieval/` contiene il catalogo prodotti: non spostarlo né cancellarlo.
+- Il catalogo prodotti (`retrieval/`) è nel branch `catalogo-off`, non in `feat/rag` (escluso con `.git/info/exclude`):
+  non aggiungerlo a questo branch né cancellarlo.
 - Non implementare come definitivi i contratti di altri in stato "bozza" o "proposta".
 - Interfaccia da non cambiare senza accordo del gruppo: `cerca_linee_guida(query, direttiva=None, k=4)`,
   formato in `docs/agenti/contratti/contratto-risultati-ricerca.md` e `rag/README.md`.
 - Nessun commit e nessun push senza richiesta esplicita. In caso di dubbi: chiedere, non supporre.
-- Documenti in `bozze-docs/` (da spostare in `docs/agenti/`): frontmatter YAML con `tags`, `stato`
+- Documenti del ruolo nel vault: contratto in `docs/agenti/contratti/contratto-risultati-ricerca.md`, brief in
+  `docs/agenti/brief-ruolo-rag.md`, ADR-020..023 (Chroma, embedding e soglia, MCP, chunking e valutazione).
+  In `bozze-docs/` restano rapporto e domande proposte: frontmatter YAML con `tags`, `stato`
   (bozza | proposta | accettata | superata) e `aggiornato` (data ISO); wikilink `[[nome-file]]`; nomi file in
-  kebab-case; italiano; stile normativo DEVE/DOVREBBE/PUÒ. ADR del modello di embedding: `adr-NNN-modello-embedding`.
+  kebab-case; italiano; stile normativo DEVE/DOVREBBE/PUÒ.
 
 ## File
 ```
@@ -64,7 +67,7 @@ rag/
   search.py        cerca_linee_guida
   server_mcp.py    server MCP mcp-linee-guida
   tests/           pytest senza LM Studio; eval_compare.py + liste di valutazione congelate
-  bozze-docs/      contratto, brief, rapporto, ADR proposti
+  bozze-docs/      rapporto di valutazione, domande aperte proposte
 ```
 
 ## Stile

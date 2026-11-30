@@ -8,7 +8,7 @@ aggiornato: 2026-11-26
 
 Sezione del rapporto di valutazione (specifica §6.1–6.2) relativa allo strumento `cerca_linee_guida`
 ([[contratto-risultati-ricerca]]). Il ruolo è descritto in [[brief-ruolo-rag]]; la scelta del modello e
-della soglia in [[adr-NNN-modello-embedding]].
+della soglia in [[adr-021-embedding-lm-studio-bge-m3]], il chunking in [[adr-023-chunking-e-valutazione-rag]].
 
 ## Ambito e metodo
 - Le prove riguardano **solo lo strumento di ricerca**, invocato direttamente. Le colonne "strumenti

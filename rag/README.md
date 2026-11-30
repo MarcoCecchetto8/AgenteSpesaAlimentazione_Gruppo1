@@ -5,11 +5,12 @@ Contiene:
 - la funzione `cerca_linee_guida`, che il server MCP espone come strumento;
 - la valutazione del retrieval (`tests/eval_compare.py`, lista di domande congelata).
 
-Il catalogo prodotti Open Food Facts **non** fa parte di questa cartella: resta in `retrieval/`
+Il catalogo prodotti Open Food Facts **non** fa parte di questo componente: è nel branch `catalogo-off`
 finché il gruppo non decide a quale ruolo assegnarlo (vedi `bozze-docs/domande-aperte-proposte.md`).
 
-Bozze dei documenti di ruolo, da spostare in `docs/agenti/` quando sarà disponibile il repository
-del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo-rag.md`.
+Documenti del ruolo nel vault: `docs/agenti/contratti/contratto-risultati-ricerca.md`,
+`docs/agenti/brief-ruolo-rag.md`, ADR-020..023 in `docs/agenti/decisioni/`. In `bozze-docs/` restano il
+rapporto di valutazione e le domande aperte proposte.
 
 ## Prerequisiti
 - **LM Studio** con il modello di embedding **`text-embedding-bge-m3` caricato** e il **server attivo**
