@@ -1,0 +1,516 @@
+"""Test del client LM Studio e della lettura dello stream (COM-01, ADR-004, ADR-010).
+
+Nessuna rete: i pezzi dello stream sono costruiti con
+`ChatCompletionChunk.model_validate` (così hanno anche i campi non standard),
+le chiamate HTTP passano da `httpx.MockTransport` e il client openai è finto.
+"""
+import json
+from types import SimpleNamespace
+
+import httpx
+import httpx2  # dipendenza del pacchetto openai: serve solo per costruirne le eccezioni
+import openai
+import pytest
+from openai.types.chat import ChatCompletionChunk
+
+from agente.errori import ErroreAgente
+from agente.lmstudio import (
+    ChiamataStrumento,
+    LMStudio,
+    SeparatoreThink,
+    StatoModello,
+    converti_modelli,
+    leggi_stream,
+    sembra_chiamata_testuale,
+    traduci_livello,
+)
+
+# ---------------------------------------------------------------------------
+# Aiuti
+# ---------------------------------------------------------------------------
+
+
+def pezzo(delta=None, usage=None):
+    """Un pezzo dello stream; senza delta ha `choices` vuoto (come l'ultimo con usage)."""
+    dati = {"id": "c1", "object": "chat.completion.chunk", "created": 0, "model": "m", "choices": []}
+    if delta is not None:
+        dati["choices"] = [{"index": 0, "delta": delta, "finish_reason": None}]
+    if usage is not None:
+        dati["usage"] = usage
+    return ChatCompletionChunk.model_validate(dati)
+
+
+def chiamata(indice, argomenti, id=None, nome=None):
+    funzione = {"arguments": argomenti}
+    if nome is not None:
+        funzione["name"] = nome
+    voce = {"index": indice, "function": funzione}
+    if id is not None:
+        voce["id"] = id
+        voce["type"] = "function"
+    return pezzo({"tool_calls": [voce]})
+
+
+async def flusso(pezzi):
+    for p in pezzi:
+        yield p
+
+
+class Raccoglitore:
+    """Fa da `emetti`: tiene gli eventi in ordine."""
+
+    def __init__(self):
+        self.eventi = []
+
+    async def __call__(self, tipo, dati):
+        self.eventi.append((tipo, dati))
+
+    def tipi(self):
+        return [t for t, _ in self.eventi]
+
+
+async def leggi(pezzi, ragionamento_aperto=False, orologio=None):
+    emetti = Raccoglitore()
+    if orologio is None:
+        risposta = await leggi_stream(flusso(pezzi), emetti, ragionamento_aperto)
+    else:
+        risposta = await leggi_stream(flusso(pezzi), emetti, ragionamento_aperto, orologio)
+    return risposta, emetti
+
+
+# ---------------------------------------------------------------------------
+# /models e livello di ragionamento
+# ---------------------------------------------------------------------------
+
+ELENCO = {"models": [
+    {"type": "llm", "key": "a", "display_name": "A", "loaded_instances": [{"id": "x"}],
+     "capabilities": {"trained_for_tool_use": True,
+                      "reasoning": {"allowed_options": ["off", "on"], "default": "on"}}},
+    {"type": "llm", "key": "b", "loaded_instances": [],
+     "capabilities": {"trained_for_tool_use": False}},
+    {"type": "llm", "key": "c", "display_name": "C", "loaded_instances": []},
+    {"type": "embedding", "key": "e", "display_name": "E", "loaded_instances": []},
+]}
+
+
+def test_converti_modelli():
+    modelli = converti_modelli(ELENCO)
+    assert [m["id"] for m in modelli] == ["a", "b", "c"]
+    assert modelli[0] == {
+        "id": "a", "nome": "A", "caricato": True, "supporta_strumenti": True,
+        "ragionamento": {"livelli": ["off", "on"], "predefinito": "on"},
+    }
+    assert modelli[1]["nome"] == "b"  # senza display_name si usa la chiave
+    assert modelli[1]["caricato"] is False
+    assert modelli[1]["supporta_strumenti"] is False
+    assert modelli[1]["ragionamento"] is None
+    assert modelli[2]["supporta_strumenti"] is False  # niente capabilities → falso
+
+
+def test_converti_modelli_ragionamento_incompleto():
+    risposta = {"models": [{"type": "llm", "key": "a", "loaded_instances": [],
+                            "capabilities": {"reasoning": {"allowed_options": "off"}}}]}
+    assert converti_modelli(risposta)[0]["ragionamento"] is None
+
+
+def test_modello_malformato_scartato():
+    risposta = {"models": [
+        {"type": "llm", "key": "buono", "display_name": "Buono", "loaded_instances": []},
+        {"type": "llm", "key": "rotto", "display_name": 42, "loaded_instances": []},
+        {"type": "llm", "display_name": "Senza chiave", "loaded_instances": []},
+        "non un oggetto",
+        {"type": "llm", "key": "altro", "display_name": "Altro", "loaded_instances": []},
+    ]}
+    assert [m["id"] for m in converti_modelli(risposta)] == ["buono", "altro"]
+
+
+def test_converti_modelli_risposta_senza_elenco():
+    assert converti_modelli({}) == []
+
+
+def test_traduci_livello():
+    assert traduci_livello("off") == "none"
+    assert traduci_livello("low") == "low"
+    assert traduci_livello("medium") == "medium"
+    assert traduci_livello("high") == "high"
+    assert traduci_livello("on") is None
+    assert traduci_livello(None) is None
+
+
+# ---------------------------------------------------------------------------
+# Separatore dei tag <think> (porting di ponte.rs)
+# ---------------------------------------------------------------------------
+
+
+def test_think_spezzato_tra_pezzi():
+    s = SeparatoreThink()
+    tutti = []
+    for p in ["<thi", "nk>penso", " ancora</th", "ink>Ciao", " <", "b"]:
+        tutti.extend(s.aggiungi(p))
+    tutti.extend(s.fine())
+    assert tutti == [
+        ("pensiero", "penso"),
+        ("pensiero", " ancora"),
+        ("testo", "Ciao"),
+        ("testo", " "),
+        ("testo", "<b"),
+    ]
+
+
+def test_testo_senza_tag_passa_intatto():
+    assert SeparatoreThink().aggiungi("2 < 3, ok") == [("testo", "2 < 3, ok")]
+
+
+# ---------------------------------------------------------------------------
+# Lettura dello stream
+# ---------------------------------------------------------------------------
+
+
+async def test_pensiero_da_reasoning_content():
+    risposta, emetti = await leggi([pezzo({"reasoning_content": "penso"}), pezzo({"content": "Ciao"})])
+    assert emetti.eventi[0] == ("fase", {"fase": "ragionamento"})
+    assert emetti.eventi[1] == ("thinking_delta", {"testo": "penso"})
+    assert risposta.testo == "Ciao"
+
+
+async def test_pensiero_da_reasoning():
+    _, emetti = await leggi([pezzo({"reasoning": "pen"}), pezzo({"reasoning": "so"})])
+    assert emetti.eventi[:3] == [
+        ("fase", {"fase": "ragionamento"}),
+        ("thinking_delta", {"testo": "pen"}),
+        ("thinking_delta", {"testo": "so"}),
+    ]
+
+
+async def test_pensiero_con_ragionamento_gia_aperto():
+    _, emetti = await leggi([pezzo({"reasoning_content": "penso"})], ragionamento_aperto=True)
+    assert emetti.eventi == [("thinking_delta", {"testo": "penso"})]
+
+
+async def test_pensiero_da_tag_think_nel_contenuto():
+    risposta, emetti = await leggi([pezzo({"content": "<think>penso</think>"}), pezzo({"content": "Ciao"})])
+    assert emetti.eventi == [
+        ("fase", {"fase": "ragionamento"}),
+        ("thinking_delta", {"testo": "penso"}),
+        ("fase", {"fase": "scrittura"}),
+        ("text_delta", {"testo": "Ciao"}),
+    ]
+    assert risposta.testo == "Ciao"
+    assert risposta.testo_inviato is True
+
+
+async def test_tool_calls_a_pezzi():
+    risposta, emetti = await leggi([
+        chiamata(0, "", id="call_1", nome="cerca_prodotto"),
+        chiamata(0, '{"testo": '),
+        chiamata(0, '"bisc'),
+        chiamata(0, 'otti"}'),
+    ])
+    assert risposta.chiamate == [
+        ChiamataStrumento(id="call_1", nome="cerca_prodotto", argomenti_json='{"testo": "biscotti"}')
+    ]
+    assert json.loads(risposta.chiamate[0].argomenti_json) == {"testo": "biscotti"}
+    assert emetti.eventi == []
+    assert risposta.testo_inviato is False
+
+
+async def test_due_chiamate_e_id_mancante():
+    risposta, _ = await leggi([
+        chiamata(0, '{"a": 1}', nome="primo"),
+        chiamata(1, '{"b": 2}', id="x", nome="secondo"),
+    ])
+    assert [(c.id, c.nome) for c in risposta.chiamate] == [("chiamata-0", "primo"), ("x", "secondo")]
+
+
+async def test_testo_prima_di_chiamata_e_pensiero():
+    risposta, emetti = await leggi([
+        pezzo({"content": "Cerco il prodotto."}),
+        chiamata(0, '{"testo": "latte"}', id="c", nome="cerca_prodotto"),
+    ])
+    assert "text_delta" not in emetti.tipi()
+    assert ("fase", {"fase": "scrittura"}) not in emetti.eventi
+    assert emetti.eventi == [
+        ("fase", {"fase": "ragionamento"}),
+        ("thinking_delta", {"testo": "Cerco il prodotto."}),
+    ]
+    assert len(risposta.chiamate) == 1
+    assert risposta.testo == "Cerco il prodotto."
+    assert risposta.testo_inviato is False
+
+
+async def test_testo_breve_finale_a_fine_stream():
+    risposta, emetti = await leggi([pezzo({"content": "Ciao"}), pezzo({"content": "!"})])
+    assert emetti.eventi == [
+        ("fase", {"fase": "scrittura"}),
+        ("text_delta", {"testo": "Ciao!"}),
+    ]
+    assert risposta.testo == "Ciao!"
+    assert risposta.testo_inviato is True
+
+
+async def test_testo_finale_dopo_buffer():
+    lungo = "x" * 150
+    risposta, emetti = await leggi([
+        pezzo({"content": lungo}),
+        pezzo({"content": lungo}),   # qui il buffer supera 200 caratteri
+        pezzo({"content": "fine"}),  # poi i pezzi passano direttamente
+    ])
+    tipi = emetti.tipi()
+    assert tipi == ["fase", "text_delta", "text_delta"]
+    assert emetti.eventi[0] == ("fase", {"fase": "scrittura"})
+    assert emetti.eventi[1] == ("text_delta", {"testo": lungo + lungo})
+    assert emetti.eventi[2] == ("text_delta", {"testo": "fine"})
+    assert risposta.testo == lungo + lungo + "fine"
+    assert risposta.testo_inviato is True
+
+
+async def test_nessuna_fase_ragionamento_dopo_scrittura():
+    _, emetti = await leggi([
+        pezzo({"content": "y" * 250}),
+        pezzo({"reasoning_content": "ripenso"}),
+    ])
+    assert emetti.eventi[0] == ("fase", {"fase": "scrittura"})
+    assert ("fase", {"fase": "ragionamento"}) not in emetti.eventi
+    assert emetti.eventi[-1] == ("thinking_delta", {"testo": "ripenso"})
+
+
+async def test_chiamata_dopo_testo_gia_inviato():
+    risposta, _ = await leggi([
+        pezzo({"content": "z" * 250}),
+        chiamata(0, "{}", id="c", nome="cerca_prodotto"),
+    ])
+    assert risposta.testo_inviato is True
+    assert [c.nome for c in risposta.chiamate] == ["cerca_prodotto"]
+
+
+async def test_chiamata_testuale_non_inviata():
+    testo = '<tool_call>{"name": "cerca_prodotto", "arguments": {"testo": "latte"}}</tool_call>'
+    risposta, emetti = await leggi([pezzo({"content": testo})])
+    assert emetti.eventi == []
+    assert risposta.testo == testo
+    assert risposta.testo_inviato is False
+
+
+async def test_chiamata_testuale_lunga_non_inviata():
+    testo = '{"name": "cerca_prodotto", "arguments": {"testo": "' + "a" * 300 + '"}}'
+    risposta, emetti = await leggi([pezzo({"content": testo[:150]}), pezzo({"content": testo[150:]})])
+    assert emetti.eventi == []
+    assert risposta.testo == testo
+    assert risposta.testo_inviato is False
+
+
+async def test_pezzo_usage_con_choices_vuoto():
+    risposta, _ = await leggi([
+        pezzo({"content": "Ciao"}),
+        pezzo(usage={"completion_tokens": 7, "prompt_tokens": 3, "total_tokens": 10}),
+    ])
+    assert risposta.token_generati == 7
+    assert risposta.testo == "Ciao"
+
+
+async def test_token_assenti():
+    risposta, _ = await leggi([pezzo({"content": "Ciao"})])
+    assert risposta.token_generati is None
+
+
+async def test_tempi_e_conteggio_pezzi():
+    tempi = iter([10.0, 11.0, 12.0])
+    risposta, _ = await leggi(
+        [
+            pezzo({"role": "assistant"}),            # niente contenuto: non conta
+            pezzo({"reasoning_content": "penso"}),
+            pezzo({"content": "Ciao"}),
+            chiamata(0, "{}", id="c", nome="n"),
+            pezzo(usage={"completion_tokens": 3, "prompt_tokens": 1, "total_tokens": 4}),
+        ],
+        orologio=lambda: next(tempi),
+    )
+    assert risposta.pezzi == 3
+    assert risposta.t_primo == 10.0
+    assert risposta.t_ultimo == 12.0
+
+
+async def test_stream_vuoto():
+    risposta, emetti = await leggi([])
+    assert emetti.eventi == []
+    assert risposta.testo == ""
+    assert risposta.chiamate == []
+    assert risposta.pezzi == 0
+    assert risposta.t_primo is None and risposta.t_ultimo is None
+    assert risposta.testo_inviato is False
+
+
+async def test_errore_a_meta_stream():
+    async def flusso_rotto():
+        yield pezzo({"content": "Ci"})
+        raise httpx2.ReadError("connessione chiusa")
+
+    with pytest.raises(ErroreAgente) as info:
+        await leggi_stream(flusso_rotto(), Raccoglitore(), False)
+    assert info.value.codice == "lm_studio_interrotto"
+
+
+def test_sembra_chiamata_testuale():
+    assert sembra_chiamata_testuale('<tool_call>{"name": "x"}</tool_call>')
+    assert sembra_chiamata_testuale('  \n{"name": "cerca_prodotto", "arguments": {}}')
+    assert sembra_chiamata_testuale('{ "name": "x"}')
+    assert not sembra_chiamata_testuale("Ecco i prodotti trovati.")
+    assert not sembra_chiamata_testuale('Il campo {"name"} è a metà')
+    assert not sembra_chiamata_testuale("")
+
+
+# ---------------------------------------------------------------------------
+# Chiamate HTTP a LM Studio (API nativa)
+# ---------------------------------------------------------------------------
+
+URL = "http://lmstudio:1234"
+
+ELENCO_STATO = {"models": [
+    {"type": "llm", "key": "caricato", "loaded_instances": [{"id": "i", "config": {"context_length": 8192}}]},
+    {"type": "llm", "key": "spento", "loaded_instances": []},
+]}
+
+
+def con_trasporto(gestore):
+    return LMStudio(URL, trasporto=httpx.MockTransport(gestore))
+
+
+def irraggiungibile(request):
+    raise httpx.ConnectError("rifiutata", request=request)
+
+
+async def test_elenco_grezzo():
+    richieste = []
+
+    def gestore(request):
+        richieste.append(request)
+        return httpx.Response(200, json=ELENCO_STATO)
+
+    assert await con_trasporto(gestore).elenco_grezzo() == ELENCO_STATO
+    assert richieste[0].method == "GET"
+    assert str(richieste[0].url) == f"{URL}/api/v1/models"
+
+
+async def test_elenco_non_raggiungibile():
+    with pytest.raises(ErroreAgente) as info:
+        await con_trasporto(irraggiungibile).elenco_grezzo()
+    assert info.value.codice == "lm_studio_non_raggiungibile"
+
+
+async def test_elenco_non_leggibile():
+    lm = con_trasporto(lambda request: httpx.Response(200, text="non json"))
+    with pytest.raises(ErroreAgente) as info:
+        await lm.elenco_grezzo()
+    assert info.value.codice == "lm_studio_errore"
+
+
+async def test_stato_modello():
+    lm = con_trasporto(lambda request: httpx.Response(200, json=ELENCO_STATO))
+    assert await lm.stato("caricato") == StatoModello(esiste=True, caricato=True, contesto=8192)
+    assert await lm.stato("spento") == StatoModello(esiste=True, caricato=False, contesto=None)
+    assert await lm.stato("assente") == StatoModello(esiste=False, caricato=False, contesto=None)
+
+
+async def test_stato_non_raggiungibile():
+    with pytest.raises(ErroreAgente) as info:
+        await con_trasporto(irraggiungibile).stato("caricato")
+    assert info.value.codice == "lm_studio_non_raggiungibile"
+
+
+async def test_carica_invia_contesto():
+    richieste = []
+
+    def gestore(request):
+        richieste.append(request)
+        return httpx.Response(200, json={"type": "llm", "instance_id": "a", "status": "loaded"})
+
+    await con_trasporto(gestore).carica("spento", 16384)
+    assert richieste[0].method == "POST"
+    assert str(richieste[0].url) == f"{URL}/api/v1/models/load"
+    assert json.loads(richieste[0].content) == {"model": "spento", "context_length": 16384}
+
+
+async def test_carica_fallita():
+    lm = con_trasporto(lambda request: httpx.Response(500, json={"error": "memoria insufficiente"}))
+    with pytest.raises(ErroreAgente) as info:
+        await lm.carica("grande", 16384)
+    assert info.value.codice == "caricamento_modello_fallito"
+
+
+async def test_carica_non_raggiungibile():
+    with pytest.raises(ErroreAgente) as info:
+        await con_trasporto(irraggiungibile).carica("x", 16384)
+    assert info.value.codice == "lm_studio_non_raggiungibile"
+
+
+# ---------------------------------------------------------------------------
+# Avvio della chat (client openai finto)
+# ---------------------------------------------------------------------------
+
+
+class FintoCompletions:
+    def __init__(self, esito):
+        self.esito = esito
+        self.argomenti = None
+
+    async def create(self, **argomenti):
+        self.argomenti = argomenti
+        if isinstance(self.esito, Exception):
+            raise self.esito
+        return self.esito
+
+
+def lm_con_openai(esito):
+    finto = FintoCompletions(esito)
+    lm = LMStudio(URL, client_openai=SimpleNamespace(chat=SimpleNamespace(completions=finto)))
+    return lm, finto
+
+
+def errore_http(stato, messaggio):
+    richiesta = httpx2.Request("POST", f"{URL}/v1/chat/completions")
+    corpo = {"error": {"message": messaggio}}
+    risposta = httpx2.Response(stato, json=corpo, request=richiesta)
+    return openai.APIStatusError(messaggio, response=risposta, body=corpo)
+
+
+async def test_avvia_chat_parametri():
+    lm, finto = lm_con_openai("STREAM")
+    messaggi = [{"role": "user", "content": "ciao"}]
+    strumenti = [{"type": "function", "function": {"name": "x", "parameters": {}}}]
+    assert await lm.avvia_chat("m", messaggi, strumenti, "low", "none") == "STREAM"
+    assert finto.argomenti == {
+        "model": "m", "messages": messaggi, "tools": strumenti, "stream": True,
+        "stream_options": {"include_usage": True}, "reasoning_effort": "low", "tool_choice": "none",
+    }
+
+
+async def test_avvia_chat_omette_campi_vuoti():
+    lm, finto = lm_con_openai("STREAM")
+    await lm.avvia_chat("m", [], [], None, None)
+    assert finto.argomenti == {
+        "model": "m", "messages": [], "stream": True, "stream_options": {"include_usage": True},
+    }
+
+
+async def test_avvia_chat_non_raggiungibile():
+    richiesta = httpx2.Request("POST", f"{URL}/v1/chat/completions")
+    lm, _ = lm_con_openai(openai.APIConnectionError(request=richiesta))
+    with pytest.raises(ErroreAgente) as info:
+        await lm.avvia_chat("m", [], [], None, None)
+    assert info.value.codice == "lm_studio_non_raggiungibile"
+
+
+async def test_avvia_chat_contesto_superato():
+    messaggio = "The number of tokens to keep from the initial prompt is greater than the context length"
+    lm, _ = lm_con_openai(errore_http(400, messaggio))
+    with pytest.raises(ErroreAgente) as info:
+        await lm.avvia_chat("m", [], [], None, None)
+    assert info.value.codice == "contesto_superato"
+
+
+async def test_avvia_chat_altro_errore():
+    lm, _ = lm_con_openai(errore_http(400, "Invalid reasoning_effort"))
+    with pytest.raises(ErroreAgente) as info:
+        await lm.avvia_chat("m", [], [], None, None)
+    assert info.value.codice == "lm_studio_errore"
+    assert info.value.messaggio == "LM Studio ha restituito un errore: Invalid reasoning_effort"
