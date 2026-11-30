@@ -6,6 +6,7 @@ Riferimento: `app/backend/src/ponte.rs`, che legge già lo stream di LM Studio.
   (API compatibile con OpenAI);
 - `leggi_stream`: dai pezzi del modello agli eventi per l'app.
 """
+import inspect
 import logging
 import re
 import time
@@ -32,7 +33,9 @@ def _converti_modello(m: dict) -> dict:
     chiave = m.get("key")
     if not isinstance(chiave, str) or not chiave:
         raise ValueError("chiave mancante")
-    nome = m.get("display_name", chiave)
+    nome = m.get("display_name")
+    if nome is None:
+        nome = chiave  # display_name mancante o null: si usa la chiave
     if not isinstance(nome, str):
         raise ValueError("display_name non è una stringa")
     istanze = m.get("loaded_instances") or []
@@ -41,7 +44,9 @@ def _converti_modello(m: dict) -> dict:
     capacita = m.get("capabilities") or {}
     if not isinstance(capacita, dict):
         raise ValueError("capabilities non è un oggetto")
-    strumenti = capacita.get("trained_for_tool_use", False)
+    strumenti = capacita.get("trained_for_tool_use")
+    if strumenti is None:
+        strumenti = False  # mancante o null: falso
     if not isinstance(strumenti, bool):
         raise ValueError("trained_for_tool_use non è un booleano")
 
@@ -187,7 +192,23 @@ class LMStudio:
         self.url = url.rstrip("/")
         self.trasporto = trasporto
         # La chiave è richiesta dal client, LM Studio la ignora.
-        self.openai = client_openai or openai.AsyncOpenAI(base_url=f"{self.url}/v1", api_key="lm-studio")
+        # - max_retries=0: nessun nuovo tentativo automatico; con LM Studio spento
+        #   l'errore deve arrivare in pochi secondi (CONS-06c);
+        # - timeout: 5 s per collegarsi, nessun limite di lettura (la durata del
+        #   turno la governa il timer del turno dell'agente). `openai.Timeout` è
+        #   il Timeout della libreria HTTP usata da openai.
+        self.openai = client_openai or openai.AsyncOpenAI(
+            base_url=f"{self.url}/v1",
+            api_key="lm-studio",
+            max_retries=0,
+            timeout=openai.Timeout(None, connect=5.0),
+        )
+
+    async def aclose(self) -> None:
+        """Chiude il client openai. I client httpx sono aperti e chiusi a ogni chiamata."""
+        chiudi = getattr(self.openai, "close", None)
+        if chiudi is not None:
+            await chiudi()
 
     def _client_http(self, timeout_s: float) -> httpx.AsyncClient:
         return httpx.AsyncClient(base_url=self.url, timeout=timeout_s, transport=self.trasporto)
@@ -363,12 +384,9 @@ class _Lettore:
                 c["argomenti"] += tc.function.arguments
 
     async def fine(self) -> None:
-        if not self.buffer:
-            return
-        if self.chiamate:
-            await self.pensiero(self.buffer)
-            self.buffer = ""
-        elif self.buffer.strip() and not sembra_chiamata_testuale(self.buffer):
+        # Se ci sono chiamate il buffer è già vuoto: `chiamata()` lo svuota e il
+        # testo successivo va diretto come pensiero (`testo_normale`).
+        if self.buffer.strip() and not sembra_chiamata_testuale(self.buffer):
             await self.invia_risposta()
         # Chiamata scritta come testo o solo spazi: non si invia; decide il chiamante.
 
@@ -393,7 +411,33 @@ async def leggi_stream(
       fine dello stream o più di 200 caratteri → `fase: scrittura` e `text_delta`;
     - `tool_calls` a pezzi → ricomposte in `ChiamataStrumento`;
     - eccezione a metà stream → `ErroreAgente("lm_studio_interrotto")`.
+
+    Lo stream si chiude sempre alla fine, anche se `emetti` fallisce o il turno
+    viene cancellato (l'app ha chiuso la connessione): chiudere la richiesta
+    verso LM Studio ferma la generazione.
     """
+    try:
+        return await _leggi(pezzi, emetti, ragionamento_aperto, orologio)
+    finally:
+        await _chiudi_stream(pezzi)
+
+
+async def _chiudi_stream(pezzi) -> None:
+    """Chiude lo stream se lo permette (`AsyncStream` di openai ha `aclose()` e `close()`)."""
+    chiudi = getattr(pezzi, "aclose", None) or getattr(pezzi, "close", None)
+    if chiudi is None:
+        return
+    try:
+        esito = chiudi()
+        if inspect.isawaitable(esito):
+            await esito
+    except Exception:
+        # Un errore in chiusura non deve coprire quello vero del turno.
+        log.debug("Errore nella chiusura dello stream di LM Studio", exc_info=True)
+
+
+async def _leggi(pezzi, emetti, ragionamento_aperto, orologio) -> RispostaModello:
+    """Il lavoro di `leggi_stream`; la chiusura dello stream la fa `leggi_stream`."""
     lettore = _Lettore(emetti, ragionamento_aperto)
     separatore = SeparatoreThink()
     token_generati = None

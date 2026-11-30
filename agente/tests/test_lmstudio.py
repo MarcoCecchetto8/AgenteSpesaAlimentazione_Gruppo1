@@ -4,6 +4,7 @@ Nessuna rete: i pezzi dello stream sono costruiti con
 `ChatCompletionChunk.model_validate` (così hanno anche i campi non standard),
 le chiamate HTTP passano da `httpx.MockTransport` e il client openai è finto.
 """
+import asyncio
 import json
 from types import SimpleNamespace
 
@@ -514,3 +515,85 @@ async def test_avvia_chat_altro_errore():
         await lm.avvia_chat("m", [], [], None, None)
     assert info.value.codice == "lm_studio_errore"
     assert info.value.messaggio == "LM Studio ha restituito un errore: Invalid reasoning_effort"
+
+
+# ---------------------------------------------------------------------------
+# Correzioni del round 1: client senza nuovi tentativi, chiusura, campi nulli
+# ---------------------------------------------------------------------------
+
+
+def test_client_openai_senza_nuovi_tentativi():
+    # Costruzione vera del client (nessuna rete): con LM Studio spento l'errore
+    # deve arrivare in pochi secondi (CONS-06c).
+    lm = LMStudio(URL)
+    assert lm.openai.max_retries == 0
+    assert lm.openai.timeout.connect == 5.0
+    assert lm.openai.timeout.read is None
+    assert str(lm.openai.base_url).rstrip("/") == f"{URL}/v1"
+
+
+async def test_aclose_chiude_il_client_openai():
+    lm = LMStudio(URL)
+    await lm.aclose()
+    assert lm.openai.is_closed()
+
+
+class FlussoFinto:
+    """Stream finto con `aclose()`, come `AsyncStream` di openai."""
+
+    def __init__(self, pezzi, attesa_s=0.0):
+        self.pezzi = list(pezzi)
+        self.attesa_s = attesa_s
+        self.chiuso = False
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        if self.attesa_s:
+            await asyncio.sleep(self.attesa_s)
+        if not self.pezzi:
+            raise StopAsyncIteration
+        return self.pezzi.pop(0)
+
+    async def aclose(self):
+        self.chiuso = True
+
+
+async def test_stream_chiuso_a_fine_lettura():
+    finto = FlussoFinto([pezzo({"content": "Ciao"})])
+    await leggi_stream(finto, Raccoglitore(), False)
+    assert finto.chiuso
+
+
+async def test_stream_chiuso_se_emetti_fallisce():
+    async def emetti_rotto(tipo, dati):
+        raise RuntimeError("l'app ha chiuso")
+
+    finto = FlussoFinto([pezzo({"reasoning_content": "penso"})])
+    with pytest.raises(RuntimeError):
+        await leggi_stream(finto, emetti_rotto, False)
+    assert finto.chiuso
+
+
+async def test_stream_chiuso_se_il_turno_viene_cancellato():
+    finto = FlussoFinto([pezzo({"content": "Ciao"})], attesa_s=10)
+    compito = asyncio.create_task(leggi_stream(finto, Raccoglitore(), False))
+    await asyncio.sleep(0.05)
+    compito.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(compito, 2)  # guardia: il test non resta mai appeso
+    assert finto.chiuso
+
+
+def test_modello_con_campi_nulli():
+    risposta = {"models": [{"type": "llm", "key": "a", "display_name": None, "loaded_instances": None,
+                            "capabilities": {"trained_for_tool_use": None}}]}
+    assert converti_modelli(risposta) == [{
+        "id": "a", "nome": "a", "caricato": False, "supporta_strumenti": False, "ragionamento": None,
+    }]
+
+
+def test_modello_con_strumenti_non_booleano_scartato():
+    risposta = {"models": [{"type": "llm", "key": "a", "capabilities": {"trained_for_tool_use": "si"}}]}
+    assert converti_modelli(risposta) == []
