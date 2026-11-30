@@ -19,3 +19,12 @@ def test_prompt_strumento_mancante():
 
 def test_prompt_breve():
     assert len(prompt_sistema(["a", "b", "c", "d"], [])) < 2500
+
+
+def test_prompt_marcatore_omesso_e_regole():
+    from agente.cronologia import OMESSA
+    p = prompt_sistema(["biscotti"], [])
+    assert OMESSA in p
+    assert "Fuori ambito" in p
+    assert "verifica_allergeni" in p
+    assert "porzioni" not in p  # l'esempio non deve contenere fatti inventati

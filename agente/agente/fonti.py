@@ -32,10 +32,19 @@ def trova_citazioni(testo: str) -> list[tuple[str, int]]:
     """Coppie (direttiva, pagina) citate, in ordine di prima comparsa, senza doppioni."""
     trovate: list[tuple[str, int]] = []
     for direttiva, pagina in CITAZIONE.findall(testo):
-        coppia = (direttiva.lstrip("0") or "0", int(pagina))
+        coppia = (_normalizza_numero(direttiva), int(pagina))
         if coppia not in trovate:
             trovate.append(coppia)
     return trovate
+
+
+def _normalizza_numero(valore) -> str:
+    """Numero senza zeri iniziali ("06" -> "6", "0" -> "0", 92.0 -> "92");
+    se non è numerico resta la stringa originale."""
+    try:
+        return str(int(float(str(valore).strip())))
+    except ValueError:
+        return str(valore)
 
 
 def _testo_o_none(valore) -> str | None:
@@ -51,7 +60,7 @@ def _fonte(r: dict) -> dict:
         "documento": str(r["documento"]),
         "direttiva": _testo_o_none(r.get("direttiva")),
         "sezione": _testo_o_none(r.get("sezione")),
-        "pagina": int(r["pagina"]),
+        "pagina": int(_normalizza_numero(r["pagina"])),
         "url": _testo_o_none(r.get("url")),
         "chunk_id": _testo_o_none(r.get("chunk_id")),
     }
@@ -66,8 +75,8 @@ def scegli_fonti(testo: str, risultati: list[dict]) -> tuple[list[dict], int]:
         corrispondenti = [
             r for r in risultati
             if r.get("documento")
-            and str(r.get("direttiva", "")).lstrip("0") == direttiva
-            and str(r.get("pagina")) == str(pagina)
+            and _normalizza_numero(r.get("direttiva", "")) == direttiva
+            and _normalizza_numero(r.get("pagina")) == str(pagina)
         ]
         if not corrispondenti:
             non_valide += 1

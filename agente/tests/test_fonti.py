@@ -70,3 +70,24 @@ def test_pagina_intera_e_direttiva_stringa():
 def test_risultato_senza_documento_saltato():
     fonti, _ = scegli_fonti("[direttiva 6, pag. 92]", [risultato(documento=None)])
     assert fonti == []
+
+
+def test_direttiva_zero_introduzione():
+    fonti, non_valide = scegli_fonti("[direttiva 0, pag. 5]", [risultato(direttiva="0", pagina=5)])
+    assert len(fonti) == 1 and fonti[0]["direttiva"] == "0" and non_valide == 0
+
+
+def test_pagina_con_zeri_e_decimale_nei_risultati():
+    for pagina in ("092", 92.0):
+        fonti, _ = scegli_fonti("[direttiva 6, pag. 92]", [risultato(pagina=pagina)])
+        assert len(fonti) == 1 and fonti[0]["pagina"] == 92
+
+
+def test_citazione_tonda_con_zeri():
+    assert trova_citazioni("(dir. 06, p. 92)") == [("6", 92)]
+    fonti, _ = scegli_fonti("(dir. 06, p. 92)", [risultato()])
+    assert len(fonti) == 1
+
+
+def test_numeri_isolati_non_sono_citazioni():
+    assert trova_citazioni("Nel 2018 a pagina 92 e 92 volte") == []

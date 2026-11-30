@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from agente.cronologia import OMESSA
 from agente.fonti import etichetta
 
 
@@ -28,10 +29,10 @@ def prompt_sistema(categorie: Sequence[str], strumenti_mancanti: Sequence[str]) 
         "- Raccomanda sempre di verificare l'etichetta del prodotto.",
         "- Indica i prodotti con nome, marca ed eventuale variante; il codice a barre solo se "
         "i nomi sono simili o se richiesto.",
-        "- Se una tua risposta precedente è «[risposta omessa…]», non indovinarne il contenuto: "
+        f"- Se una tua risposta precedente è «{OMESSA}», non indovinarne il contenuto: "
         "ricostruiscilo con gli strumenti.",
-        f"Esempio: «Le linee guida consigliano 2-3 porzioni di frutta al giorno {esempio}. "
-        "Verifica sempre l'etichetta.»",
+        f"Esempio di formato (il contenuto va preso dai risultati): «Secondo le linee guida, "
+        f"<frase tratta dal passaggio> {esempio}.»",
     ]
     for nome in strumenti_mancanti:
         righe.append(
