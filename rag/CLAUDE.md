@@ -23,7 +23,7 @@ Specifiche: `PF_ARTI_Assistente_agentico_con_recupero_doc.pdf` (cartella sopra i
   è ancora da assegnare: usare `adr-NNN-modello-embedding`.
 
 ## Interfacce (non cambiare senza accordo del gruppo)
-Firma e formato di `cerca_linee_guida(query, direttiva=None, k=5)`: `bozze-docs/contratto-risultati-ricerca.md`
+Firma e formato di `cerca_linee_guida(query, direttiva=None, k=4)`: `docs/agenti/contratti/contratto-risultati-ricerca.md`
 (stato: proposta) e `rag/README.md`.
 
 ## Stack

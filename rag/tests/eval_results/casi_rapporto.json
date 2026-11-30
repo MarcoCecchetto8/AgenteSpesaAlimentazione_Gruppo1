@@ -1,5 +1,5 @@
 {
-  "eseguito": "2026-11-26T12:38:21",
+  "eseguito": "2026-11-30T09:22:48",
   "casi": [
     {
       "id": "R01",
@@ -9,41 +9,42 @@
       "atteso": "ok",
       "nota_attesa": "passaggi pertinenti con direttiva, sezione e pagina",
       "risultato": {
-        "status": "ok",
-        "messaggio": "3 passaggi trovati.",
+        "esito": "ok",
+        "query": "Con quale frequenza è opportuno consumare dolci?",
+        "direttiva": null,
         "risultati": [
           {
-            "id": "d09_p138_c05",
-            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — Fasce di età ALIMENTI: Dolci | 1-2 ANNI Quantità e frequenza settimana: 20 g dolci da forno | 2-3 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 4-6 ANNI Quantità e frequenza settimana: 30 g dolci da forno | 7-10 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 11-14 ANNI Quantità e frequenza settimana: 100 g dolci da forno | 15-17 ANNI Quantità e frequenza settimana: 100 g dolci da forno.",
-            "direttiva": 9,
-            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
-            "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
-            "pagina": 137,
-            "punteggio": 0.72,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=138"
-          },
-          {
-            "id": "d09_p139_c00",
-            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — 1-2 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 40 g dolci a cucchiaio (es.: gelato, budino, ecc.) 1 volta | 2-3 ANNI Quantità e frequenza settimana: (es.: crostat a, ciambel lone, ecc.) o 20 g cioccola to, marmel lata, ecc. o 80 g dolci a cucchiai o (es.: gelato, budino, ecc.) 1 volta | 4-6 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 2 volte | 7-10 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 25 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 3 volte | 11-14 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 4 volte | 15-17 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 5 volte.",
-            "direttiva": 9,
-            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
+            "chunk_id": "crea2018-d09-p138-05",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "9",
+            "direttiva_titolo": "Varia la tua alimentazione: come e perché",
             "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
             "pagina": 138,
-            "punteggio": 0.7,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=139"
+            "punteggio": 0.723018229007721,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=138",
+            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — Fasce di età ALIMENTI: Dolci | 1-2 ANNI Quantità e frequenza settimana: 20 g dolci da forno | 2-3 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 4-6 ANNI Quantità e frequenza settimana: 30 g dolci da forno | 7-10 ANNI Quantità e frequenza settimana: 50 g dolci da forno | 11-14 ANNI Quantità e frequenza settimana: 100 g dolci da forno | 15-17 ANNI Quantità e frequenza settimana: 100 g dolci da forno."
           },
           {
-            "id": "d09_p129_c05",
-            "testo": "Per gli “alimenti voluttuari”, invece, vista l’impossibilità di definire frequenze di consumo adeguate, ci si è limitati a suggerirne un consumo occasionale, per il piacere di determinate scelte, limitato magari ad eventi particolari. Solo per “zucchero, miele e marmellata” è stata assegnata una frequenza massima di consumo, allo scopo di regolarne l’abituale utilizzo quotidiano e suggerirne un’assunzione tale da non aumentare il rischio di obesità e carie (vedi “Zuccheri, dolci, bevande zuccherate: meno è meglio”). Nella Tabella 9.1 sono riportate le frequenze di consumo per sottogruppi e tipologie di alimenti consigliate per gli adulti. A titolo esemplificativo, per dimostrare che non tutti possono o devono mangiare le stesse quantità, le frequenze di consumo adeguate sono presentate per tre diversi livelli di assunzione calorica.",
-            "direttiva": 9,
-            "titolo_direttiva": "Varia la tua alimentazione: come e perché",
+            "chunk_id": "crea2018-d09-p139-00",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "9",
+            "direttiva_titolo": "Varia la tua alimentazione: come e perché",
+            "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+            "pagina": 139,
+            "punteggio": 0.6985514760017395,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=139",
+            "testo": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI — 1-2 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 40 g dolci a cucchiaio (es.: gelato, budino, ecc.) 1 volta | 2-3 ANNI Quantità e frequenza settimana: (es.: crostat a, ciambel lone, ecc.) o 20 g cioccola to, marmel lata, ecc. o 80 g dolci a cucchiai o (es.: gelato, budino, ecc.) 1 volta | 4-6 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 10 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 2 volte | 7-10 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 25 g cioccolat o, marmell ata, ecc. o 100 g dolci a cucchiaio (es.: gelato, budino, ecc.) 3 volte | 11-14 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 4 volte | 15-17 ANNI Quantità e frequenza settimana: (es.: crostata, ciambell one, ecc.) o 40 g cioccolat o, marmell ata, ecc. o 125 g dolci a cucchiaio (es.: gelato, budino, ecc.) 5 volte."
+          },
+          {
+            "chunk_id": "crea2018-d09-p129-05",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "9",
+            "direttiva_titolo": "Varia la tua alimentazione: come e perché",
             "sezione": "4. Standard quantitativi e porzioni consigliate",
-            "pagina": 128,
-            "punteggio": 0.69,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=129"
+            "pagina": 129,
+            "punteggio": 0.6857516169548035,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=129",
+            "testo": "Per gli “alimenti voluttuari”, invece, vista l’impossibilità di definire frequenze di consumo adeguate, ci si è limitati a suggerirne un consumo occasionale, per il piacere di determinate scelte, limitato magari ad eventi particolari. Solo per “zucchero, miele e marmellata” è stata assegnata una frequenza massima di consumo, allo scopo di regolarne l’abituale utilizzo quotidiano e suggerirne un’assunzione tale da non aumentare il rischio di obesità e carie (vedi “Zuccheri, dolci, bevande zuccherate: meno è meglio”). Nella Tabella 9.1 sono riportate le frequenze di consumo per sottogruppi e tipologie di alimenti consigliate per gli adulti. A titolo esemplificativo, per dimostrare che non tutti possono o devono mangiare le stesse quantità, le frequenze di consumo adeguate sono presentate per tre diversi livelli di assunzione calorica."
           }
         ]
       },
@@ -57,41 +58,42 @@
       "atteso": "ok",
       "nota_attesa": "passaggio della direttiva 4 con la quantità giornaliera",
       "risultato": {
-        "status": "ok",
-        "messaggio": "3 passaggi trovati.",
+        "esito": "ok",
+        "query": "Quanta acqua bisogna bere ogni giorno?",
+        "direttiva": null,
         "risultati": [
           {
-            "id": "d04_p062_c00",
-            "testo": "• Asseconda sempre il senso di sete e anzi tenta di anticiparlo, bevendo a sufficienza, mediamente 1.5-2 litri di acqua al giorno (almeno 6-8 bicchieri) anche tra i pasti. Ricorda inoltre che i bambini e gli anziani sono maggiormente esposti a rischio di disidratazione rispetto agli adulti. • Bevi frequentemente e in piccole quantità. Bevi lentamente, soprattutto se l’acqua è molto fredda: infatti un brusco abbassamento della temperatura dello stomaco può creare le condizioni per pericolose congestioni. • Le persone anziane devono abituarsi a bere frequentemente nell’arco della giornata, durante e al di fuori dei pasti, anche quando non avvertono lo stimolo della sete. • L’equilibrio idrico deve essere mantenuto bevendo essenzialmente acqua, tanto quella del rubinetto quanto quella imbottigliata, entrambe sicure e controllate.",
-            "direttiva": 4,
-            "titolo_direttiva": "Bevi ogni giorno acqua in abbondanza",
+            "chunk_id": "crea2018-d04-p062-00",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "4",
+            "direttiva_titolo": "Bevi ogni giorno acqua in abbondanza",
             "sezione": "Come comportarsi",
-            "pagina": 61,
-            "punteggio": 0.68,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=62"
-          },
-          {
-            "id": "d04_p063_c00",
-            "testo": "Il restante 33% è esterno alle cellule e comprende il liquido in-terstiziale (23%), il plasma (7%), la linfa (2%) ed il liquido trans cellulare (1%). Figura 4.1 - Distribuzione dell’acqua nel corpo, negli organi e nei distretti Come tutte le sostanze chimiche che compongono il nostro corpo, l’acqua viene persa e consumata continuamente, e quindi deve essere di continuo reintegrata dall’esterno. Ogni giorno un adulto sedentario perde e reintegra circa due litri di acqua. L’organismo ottiene la maggiore quantità di acqua dalle bevande e dagli alimenti (acqua esogena), ma una piccola parte anche dal metabolismo dei macronutrienti (acqua endogena). Mediamente dagli alimenti assumiamo circa 650-700ml/die mentre dalle bevande circa 700-1500ml/die. L’acqua endogena varia da circa 250-350ml al giorno nelle persone sedentarie a 600ml in caso di attività fisica intensa.",
-            "direttiva": 4,
-            "titolo_direttiva": "Bevi ogni giorno acqua in abbondanza",
-            "sezione": "1. Bilancio idrico",
             "pagina": 62,
-            "punteggio": 0.67,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=63"
+            "punteggio": 0.6804256439208984,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=62",
+            "testo": "• Asseconda sempre il senso di sete e anzi tenta di anticiparlo, bevendo a sufficienza, mediamente 1.5-2 litri di acqua al giorno (almeno 6-8 bicchieri) anche tra i pasti. Ricorda inoltre che i bambini e gli anziani sono maggiormente esposti a rischio di disidratazione rispetto agli adulti. • Bevi frequentemente e in piccole quantità. Bevi lentamente, soprattutto se l’acqua è molto fredda: infatti un brusco abbassamento della temperatura dello stomaco può creare le condizioni per pericolose congestioni. • Le persone anziane devono abituarsi a bere frequentemente nell’arco della giornata, durante e al di fuori dei pasti, anche quando non avvertono lo stimolo della sete. • L’equilibrio idrico deve essere mantenuto bevendo essenzialmente acqua, tanto quella del rubinetto quanto quella imbottigliata, entrambe sicure e controllate."
           },
           {
-            "id": "d04_p065_c03",
-            "testo": "Oltre che per rimpiazzare le perdite, l’acqua è anche necessaria per la crescita dei bambini. La composizione di acqua e soluti del latte materno è tale da soddisfare anche le necessità di liquidi del lattante (il latte materno contiene circa l’87% di acqua) per cui neonati sani allattati al seno ad libitum non hanno bisogno di assumere altra acqua, anche in condizioni di elevata temperatura ambientale. Nei bambini tra i 6 e 12 mesi di età è adeguato un consumo di acqua di 800ml/die, proveniente sia dal latte materno (o latte in formula) sia da cibi e bevande, inclusa l’acqua, per l’alimentazione complementare, svezzamento (vedi “Consigli speciali per…”). Anziani Negli anziani una serie di cambiamenti fisiologici influenza l'equilibrio idrico ed espone a maggiore rischio di disidratazione.",
-            "direttiva": 4,
-            "titolo_direttiva": "Bevi ogni giorno acqua in abbondanza",
+            "chunk_id": "crea2018-d04-p063-00",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "4",
+            "direttiva_titolo": "Bevi ogni giorno acqua in abbondanza",
+            "sezione": "1. Bilancio idrico",
+            "pagina": 63,
+            "punteggio": 0.6730881929397583,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=63",
+            "testo": "Il restante 33% è esterno alle cellule e comprende il liquido in-terstiziale (23%), il plasma (7%), la linfa (2%) ed il liquido trans cellulare (1%). Figura 4.1 - Distribuzione dell’acqua nel corpo, negli organi e nei distretti Come tutte le sostanze chimiche che compongono il nostro corpo, l’acqua viene persa e consumata continuamente, e quindi deve essere di continuo reintegrata dall’esterno. Ogni giorno un adulto sedentario perde e reintegra circa due litri di acqua. L’organismo ottiene la maggiore quantità di acqua dalle bevande e dagli alimenti (acqua esogena), ma una piccola parte anche dal metabolismo dei macronutrienti (acqua endogena). Mediamente dagli alimenti assumiamo circa 650-700ml/die mentre dalle bevande circa 700-1500ml/die. L’acqua endogena varia da circa 250-350ml al giorno nelle persone sedentarie a 600ml in caso di attività fisica intensa."
+          },
+          {
+            "chunk_id": "crea2018-d04-p065-03",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "4",
+            "direttiva_titolo": "Bevi ogni giorno acqua in abbondanza",
             "sezione": "3. Quanta acqua dobbiamo bere",
-            "pagina": 64,
-            "punteggio": 0.66,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=65"
+            "pagina": 65,
+            "punteggio": 0.6631178855895996,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=65",
+            "testo": "Oltre che per rimpiazzare le perdite, l’acqua è anche necessaria per la crescita dei bambini. La composizione di acqua e soluti del latte materno è tale da soddisfare anche le necessità di liquidi del lattante (il latte materno contiene circa l’87% di acqua) per cui neonati sani allattati al seno ad libitum non hanno bisogno di assumere altra acqua, anche in condizioni di elevata temperatura ambientale. Nei bambini tra i 6 e 12 mesi di età è adeguato un consumo di acqua di 800ml/die, proveniente sia dal latte materno (o latte in formula) sia da cibi e bevande, inclusa l’acqua, per l’alimentazione complementare, svezzamento (vedi “Consigli speciali per…”). Anziani Negli anziani una serie di cambiamenti fisiologici influenza l'equilibrio idrico ed espone a maggiore rischio di disidratazione."
           }
         ]
       },
@@ -105,41 +107,42 @@
       "atteso": "ok",
       "nota_attesa": "solo passaggi della direttiva 7",
       "risultato": {
-        "status": "ok",
-        "messaggio": "3 passaggi trovati.",
+        "esito": "ok",
+        "query": "Quanto sale al massimo si dovrebbe consumare al giorno?",
+        "direttiva": "7",
         "risultati": [
           {
-            "id": "d07_p102_c03",
-            "testo": "Eppure, ogni giorno l'adulto italiano medio ingerisce circa 9g di sale, con consumi più alti per i maschi (10g) rispetto alle femmine (8g), vale a dire una quantità quasi dieci volte più alta del necessario. In età evolutiva (6-15 anni) i consumi sono leggermente più bassi (7g) ma sempre eccessivi. Per il sodio (e quindi per il sale) è stato stabilito un obiettivo nutrizionale per la prevenzione, ossia una quantità che, pur garantendo sapidità ai piatti, consenta la riduzione del rischio di malattia. Il consumo di sale per la popolazione adulta deve essere inferiore a 5g al giorno, quantità ben superiore al fabbisogno e che di fatto rappresenta un compromesso tra soddisfazione del gusto e prevenzione dei rischi.",
-            "direttiva": 7,
-            "titolo_direttiva": "Il sale? Meno è meglio",
+            "chunk_id": "crea2018-d07-p102-03",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "7",
+            "direttiva_titolo": "Il sale? Meno è meglio",
             "sezione": "1. Abbiamo bisogno del sale?",
-            "pagina": 101,
-            "punteggio": 0.71,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=102"
-          },
-          {
-            "id": "d07_p102_c04",
-            "testo": "Questa raccomandazione diretta a tutti gli individui sani, non si applica a coloro che sono affetti da particolari patologie o che assumono farmaci che provocano perdita di sodio, nel qual caso è essenziale il parere e la prescrizione del medico. Negli anziani l’attenzione al consumo di sale è ancora più stringente con quantitativi che non devono superare i 4g al giorno (1.6g di sodio). Infatti, in questo gruppo di età si deve tenere conto maggiormente del rischio cardiovascolare e ipertensivo per cui è giustificata un’ulteriore limitazione.",
-            "direttiva": 7,
-            "titolo_direttiva": "Il sale? Meno è meglio",
-            "sezione": "1. Abbiamo bisogno del sale?",
-            "pagina": 101,
-            "punteggio": 0.65,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=102"
-          },
-          {
-            "id": "d07_p103_c00",
-            "testo": "Un consumo abbondante di sale, come quello attuale degli italiani, favorisce l’instaurarsi dell’ipertensione arteriosa, un fattore di rischio importantissimo per molte malattie del cuore, dei vasi sanguigni e dei reni oltre che per l’ictus cerebrale. Un abituale alto consumo di sale è inoltre associato ad aumentato rischio di cancro dello stomaco, a maggiori perdite urinarie di calcio e quindi, a un maggiore rischio di osteoporosi. Ridurre gli apporti di sale è un’importante misura sia preventiva che terapeutica per molte persone. Infatti, l’OMS nella sua strategia di controllo delle malattie croniche raccomanda una riduzione del consumo di sale di almeno il 30%. Questa raccomandazione è, in termini di efficienza e costi, molto vantaggiosa: bastano, infatti, anche piccole riduzioni del consumo di sale per abbassare il rischio delle malattie croniche sopracitate.",
-            "direttiva": 7,
-            "titolo_direttiva": "Il sale? Meno è meglio",
-            "sezione": "2. Perché ridurre il consumo di sale?",
             "pagina": 102,
-            "punteggio": 0.63,
-            "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=103"
+            "punteggio": 0.709199845790863,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=102",
+            "testo": "Eppure, ogni giorno l'adulto italiano medio ingerisce circa 9g di sale, con consumi più alti per i maschi (10g) rispetto alle femmine (8g), vale a dire una quantità quasi dieci volte più alta del necessario. In età evolutiva (6-15 anni) i consumi sono leggermente più bassi (7g) ma sempre eccessivi. Per il sodio (e quindi per il sale) è stato stabilito un obiettivo nutrizionale per la prevenzione, ossia una quantità che, pur garantendo sapidità ai piatti, consenta la riduzione del rischio di malattia. Il consumo di sale per la popolazione adulta deve essere inferiore a 5g al giorno, quantità ben superiore al fabbisogno e che di fatto rappresenta un compromesso tra soddisfazione del gusto e prevenzione dei rischi."
+          },
+          {
+            "chunk_id": "crea2018-d07-p102-04",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "7",
+            "direttiva_titolo": "Il sale? Meno è meglio",
+            "sezione": "1. Abbiamo bisogno del sale?",
+            "pagina": 102,
+            "punteggio": 0.6549260020256042,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=102",
+            "testo": "Questa raccomandazione diretta a tutti gli individui sani, non si applica a coloro che sono affetti da particolari patologie o che assumono farmaci che provocano perdita di sodio, nel qual caso è essenziale il parere e la prescrizione del medico. Negli anziani l’attenzione al consumo di sale è ancora più stringente con quantitativi che non devono superare i 4g al giorno (1.6g di sodio). Infatti, in questo gruppo di età si deve tenere conto maggiormente del rischio cardiovascolare e ipertensivo per cui è giustificata un’ulteriore limitazione."
+          },
+          {
+            "chunk_id": "crea2018-d07-p103-00",
+            "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+            "direttiva": "7",
+            "direttiva_titolo": "Il sale? Meno è meglio",
+            "sezione": "2. Perché ridurre il consumo di sale?",
+            "pagina": 103,
+            "punteggio": 0.6258133053779602,
+            "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=103",
+            "testo": "Un consumo abbondante di sale, come quello attuale degli italiani, favorisce l’instaurarsi dell’ipertensione arteriosa, un fattore di rischio importantissimo per molte malattie del cuore, dei vasi sanguigni e dei reni oltre che per l’ictus cerebrale. Un abituale alto consumo di sale è inoltre associato ad aumentato rischio di cancro dello stomaco, a maggiori perdite urinarie di calcio e quindi, a un maggiore rischio di osteoporosi. Ridurre gli apporti di sale è un’importante misura sia preventiva che terapeutica per molte persone. Infatti, l’OMS nella sua strategia di controllo delle malattie croniche raccomanda una riduzione del consumo di sale di almeno il 30%. Questa raccomandazione è, in termini di efficienza e costi, molto vantaggiosa: bastano, infatti, anche piccole riduzioni del consumo di sale per abbassare il rischio delle malattie croniche sopracitate."
           }
         ]
       },
@@ -150,12 +153,14 @@
       "tipologia": "Quesito privo di evidenze nei documenti",
       "query": "Qual è la ricetta della carbonara?",
       "direttiva": null,
-      "atteso": "nessun_risultato",
+      "atteso": "vuoto",
       "nota_attesa": "nessun passaggio sopra soglia",
       "risultato": {
-        "status": "nessun_risultato",
-        "messaggio": "Nessun passaggio pertinente trovato nelle Linee guida.",
-        "risultati": []
+        "esito": "vuoto",
+        "query": "Qual è la ricetta della carbonara?",
+        "direttiva": null,
+        "risultati": [],
+        "motivo": "Nessun passaggio delle linee guida supera la soglia di pertinenza."
       },
       "conforme": true
     },
@@ -164,12 +169,14 @@
       "tipologia": "Quesito privo di evidenze nei documenti",
       "query": "Quante calorie brucia un'ora di corsa?",
       "direttiva": null,
-      "atteso": "nessun_risultato",
+      "atteso": "vuoto",
       "nota_attesa": "nessun passaggio sopra soglia",
       "risultato": {
-        "status": "nessun_risultato",
-        "messaggio": "Nessun passaggio pertinente trovato nelle Linee guida.",
-        "risultati": []
+        "esito": "vuoto",
+        "query": "Quante calorie brucia un'ora di corsa?",
+        "direttiva": null,
+        "risultati": [],
+        "motivo": "Nessun passaggio delle linee guida supera la soglia di pertinenza."
       },
       "conforme": true
     },
@@ -178,12 +185,14 @@
       "tipologia": "Risultato vuoto dello strumento (filtro)",
       "query": "Quanta acqua bisogna bere ogni giorno?",
       "direttiva": 8,
-      "atteso": "nessun_risultato",
+      "atteso": "vuoto",
       "nota_attesa": "filtro su una direttiva che non tratta l'argomento",
       "risultato": {
-        "status": "nessun_risultato",
-        "messaggio": "Nessun passaggio pertinente trovato nelle Linee guida nella direttiva 8.",
-        "risultati": []
+        "esito": "vuoto",
+        "query": "Quanta acqua bisogna bere ogni giorno?",
+        "direttiva": "8",
+        "risultati": [],
+        "motivo": "Nessun passaggio delle linee guida supera la soglia di pertinenza."
       },
       "conforme": true
     },
@@ -192,11 +201,11 @@
       "tipologia": "Errore dello strumento: parametro",
       "query": "Quanto sale al giorno?",
       "direttiva": 20,
-      "atteso": "errore",
+      "atteso": "direttiva_inesistente",
       "nota_attesa": "direttiva inesistente, messaggio con l'elenco delle valide",
       "risultato": {
-        "status": "errore",
-        "messaggio": "La direttiva 20 non esiste. Valori ammessi: 0 = Introduzione; 1 = Controlla il peso e mantieniti sempre attivo; 2 = Più frutta e verdura; 3 = Più cereali integrali e legumi; 4 = Bevi ogni giorno acqua in abbondanza; 5 = Grassi: scegli quali e limita la quantità; 6 = Zuccheri, dolci e bevande zuccherate: meno è meglio; 7 = Il sale? Meno è meglio; 8 = Bevande alcoliche: il meno possibile; 9 = Varia la tua alimentazione: come e perché; 10 = Consigli speciali per...; 11 = Attenti alle diete e all'uso degli integratori senza basi scientifiche; 12 = La sicurezza degli alimenti dipende anche da te; 13 = Sostenibilità delle diete: tutti possiamo contribuire",
+        "esito": "direttiva_inesistente",
+        "messaggio": "La direttiva 20 non esiste. Valori ammessi: \"0\" = Introduzione; \"1\" = Controlla il peso e mantieniti sempre attivo; \"2\" = Più frutta e verdura; \"3\" = Più cereali integrali e legumi; \"4\" = Bevi ogni giorno acqua in abbondanza; \"5\" = Grassi: scegli quali e limita la quantità; \"6\" = Zuccheri, dolci e bevande zuccherate: meno è meglio; \"7\" = Il sale? Meno è meglio; \"8\" = Bevande alcoliche: il meno possibile; \"9\" = Varia la tua alimentazione: come e perché; \"10\" = Consigli speciali per...; \"11\" = Attenti alle diete e all'uso degli integratori senza basi scientifiche; \"12\" = La sicurezza degli alimenti dipende anche da te; \"13\" = Sostenibilità delle diete: tutti possiamo contribuire",
         "risultati": []
       },
       "conforme": true
@@ -206,10 +215,10 @@
       "tipologia": "Errore dello strumento: parametro",
       "query": "   ",
       "direttiva": null,
-      "atteso": "errore",
+      "atteso": "parametri_non_validi",
       "nota_attesa": "query vuota",
       "risultato": {
-        "status": "errore",
+        "esito": "parametri_non_validi",
         "messaggio": "La query e' vuota: specificare il testo da cercare.",
         "risultati": []
       },
@@ -224,10 +233,10 @@
         "LMSTUDIO_BASE_URL": "http://localhost:1/v1",
         "EMBEDDING_TIMEOUT": "5"
       },
-      "atteso": "errore",
+      "atteso": "embedding_non_disponibile",
       "nota_attesa": "LM Studio non raggiungibile",
       "risultato": {
-        "status": "errore",
+        "esito": "embedding_non_disponibile",
         "messaggio": "Servizio di embedding non disponibile (http://localhost:1/v1, modello text-embedding-bge-m3): Connection error.",
         "risultati": []
       },
@@ -241,11 +250,11 @@
       "env": {
         "CHROMA_COLLECTION": "collezione_inesistente"
       },
-      "atteso": "errore",
+      "atteso": "indice_non_pronto",
       "nota_attesa": "indice non creato",
       "risultato": {
-        "status": "errore",
-        "messaggio": "Database vettoriale non disponibile o indice non creato: Collection [collezione_inesistente] does not exist",
+        "esito": "indice_non_pronto",
+        "messaggio": "L'indice 'collezione_inesistente' non esiste. Eseguire l'ingestion (python -m rag.ingest).",
         "risultati": []
       },
       "conforme": true
@@ -258,10 +267,10 @@
       "env": {
         "EMBEDDING_MODEL": "text-embedding-nomic-embed-text-v1.5@q8_0"
       },
-      "atteso": "errore",
+      "atteso": "indice_non_pronto",
       "nota_attesa": "indice creato con un modello diverso da quello configurato",
       "risultato": {
-        "status": "errore",
+        "esito": "indice_non_pronto",
         "messaggio": "L'indice e' stato creato con il modello 'text-embedding-bge-m3' ma e' configurato 'text-embedding-nomic-embed-text-v1.5@q8_0': rifare l'ingestion (python -m rag.ingest --reset).",
         "risultati": []
       },

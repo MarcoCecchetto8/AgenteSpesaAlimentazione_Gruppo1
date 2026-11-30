@@ -55,7 +55,7 @@ def test_pdf_reale(chunk_reali):
     assert len(chunk) > 500
     assert {c.direttiva for c in chunk} == set(DIRETTIVE)
     assert len({c.id for c in chunk}) == len(chunk)
-    campi = {"direttiva", "titolo_direttiva", "sezione", "pagina", "pagina_pdf", "fonte"}
+    campi = {"direttiva", "titolo_direttiva", "sezione", "pagina", "pagina_stampata", "documento"}
     assert all(set(c.metadati) == campi for c in chunk)
     assert not any("͘" in c.testo for c in chunk)
 

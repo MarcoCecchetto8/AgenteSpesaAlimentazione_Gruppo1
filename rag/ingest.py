@@ -20,7 +20,7 @@ from pathlib import Path
 import pymupdf
 
 from . import config, vettori
-from .direttive import DIRETTIVE, FONTE, direttiva_della_pagina, titolo_direttiva
+from .direttive import DIRETTIVE, DOCUMENTO, direttiva_della_pagina, titolo_direttiva
 from .tabelle import tabelle_pagina
 
 DIMENSIONE_CHUNK = 900   # caratteri (obiettivo)
@@ -56,7 +56,7 @@ class Chunk:
 
     @property
     def id(self) -> str:
-        return f"d{self.direttiva:02d}_p{self.pagina_pdf:03d}_c{self.indice:02d}"
+        return f"crea2018-d{self.direttiva:02d}-p{self.pagina_pdf:03d}-{self.indice:02d}"  # contratto: chunk_id stabile
 
 
 # ---------------------------------------------------------------- pulizia
@@ -331,9 +331,9 @@ def crea_chunk(paragrafi: list[Paragrafo]) -> list[Chunk]:
             "direttiva": c.direttiva,
             "titolo_direttiva": titolo_direttiva(c.direttiva),
             "sezione": c.sezione,
-            "pagina": c.pagina_pdf - 1,   # numero stampato sul documento
-            "pagina_pdf": c.pagina_pdf,
-            "fonte": FONTE,
+            "pagina": c.pagina_pdf,                 # pagina del file PDF (contratto)
+            "pagina_stampata": c.pagina_pdf - 1,    # numero stampato sul documento
+            "documento": DOCUMENTO,
         }
     return chunk
 

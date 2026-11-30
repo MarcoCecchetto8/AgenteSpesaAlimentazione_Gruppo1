@@ -105,7 +105,8 @@ def calibra_soglia(pertinenti: list[float], fuori_tema: list[float]) -> dict:
 def cerca(coll, modello: str, prefisso_query: str, domanda: str) -> list[dict]:
     vettore = vettori.calcola_embedding([domanda], prefisso_query, modello)[0]
     r = coll.query(query_embeddings=[vettore], n_results=K, include=["metadatas", "distances"])
-    return [{"direttiva": m["direttiva"], "pagina": m["pagina"], "sezione": m["sezione"],
+    # "pagina" qui e' la pagina STAMPATA: le liste congelate indicano i numeri stampati sul documento
+    return [{"direttiva": m["direttiva"], "pagina": m["pagina_stampata"], "sezione": m["sezione"],
              "punteggio": round(1 - d, 3)} for m, d in zip(r["metadatas"][0], r["distances"][0])]
 
 

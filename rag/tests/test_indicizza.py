@@ -14,7 +14,7 @@ def _chunk(n: int) -> list[Chunk]:
     for i in range(n):
         c = Chunk(f"testo {i}", 6, "Sezione", 92, indice=i)
         c.metadati = {"direttiva": 6, "titolo_direttiva": "Z", "sezione": "Sezione",
-                      "pagina": 91, "pagina_pdf": 92, "fonte": "CREA 2018"}
+                      "pagina": 92, "pagina_stampata": 91, "documento": "CREA 2018"}
         risultato.append(c)
     return risultato
 

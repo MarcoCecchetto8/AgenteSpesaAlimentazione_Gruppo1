@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import chromadb
+from chromadb.errors import NotFoundError
 from openai import OpenAI
 
 from . import config
@@ -10,6 +11,10 @@ from . import config
 
 class ErroreEmbedding(RuntimeError):
     """LM Studio non raggiungibile o modello di embedding non caricato."""
+
+
+class IndiceNonTrovato(RuntimeError):
+    """Chroma risponde, ma la collezione non esiste (ingestion non eseguita)."""
 
 
 def _client_lmstudio(timeout: float, tentativi_ripetuti: int = 1) -> OpenAI:
@@ -59,7 +64,10 @@ def collezione(client: chromadb.ClientAPI | None = None, crea: bool = False):
         return client.get_or_create_collection(
             config.CHROMA_COLLECTION,
             metadata={"hnsw:space": "cosine", "modello": config.EMBEDDING_MODEL})
-    return client.get_collection(config.CHROMA_COLLECTION)
+    try:
+        return client.get_collection(config.CHROMA_COLLECTION)
+    except NotFoundError as errore:
+        raise IndiceNonTrovato(f"L'indice '{config.CHROMA_COLLECTION}' non esiste.") from errore
 
 
 def modello_incoerente(coll) -> str | None:

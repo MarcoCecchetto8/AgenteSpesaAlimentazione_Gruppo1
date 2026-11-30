@@ -68,52 +68,47 @@ del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo
    completata: se l'ingestion fallisce, l'indice precedente resta intatto.
 
 ## Interfaccia: strumento `cerca_linee_guida`
-Il contratto completo (stato: proposta) è in `bozze-docs/contratto-risultati-ricerca.md`.
+Contratto completo: `docs/agenti/contratti/contratto-risultati-ricerca.md` (stato: proposta).
 
 ```python
-from rag.search import cerca_linee_guida
-cerca_linee_guida(query: str, direttiva: int | None = None, k: int = 5) -> dict
+from rag.search import cerca_linee_guida, ErroreRicerca
+cerca_linee_guida(query: str, direttiva: str | int | None = None, k: int = 4) -> dict
 ```
 
 | Parametro | Tipo | Descrizione |
 |---|---|---|
 | `query` | str, obbligatorio | domanda in linguaggio naturale |
-| `direttiva` | int 0–13, facoltativo | filtro sulla direttiva (0 = Introduzione) |
-| `k` | int 1–10, default 5 | numero massimo di passaggi |
+| `direttiva` | str `"0"`–`"13"`, facoltativo | filtro sulla direttiva (`"0"` = Introduzione); un intero è convertito in stringa |
+| `k` | int 1–10, default 4 | numero massimo di passaggi; fuori intervallo = errore `parametri_non_validi` |
 
-Risultato:
+Risultato (`esito` `"ok"`, oppure `"vuoto"` con `risultati: []` e `motivo`):
 ```json
-{
-  "status": "ok",
-  "messaggio": "1 passaggio trovato.",
-  "risultati": [
-    {
-      "id": "d06_p092_c00",
-      "testo": "• Modera il consumo di alimenti e bevande dolci nella giornata ...",
-      "direttiva": 6,
-      "titolo_direttiva": "Zuccheri, dolci e bevande zuccherate: meno è meglio",
-      "sezione": "Come comportarsi",
-      "pagina": 91,
-      "punteggio": 0.74,
-      "fonte": "Linee guida per una sana alimentazione - CREA, revisione 2018",
-      "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=92"
-    }
-  ]
-}
+{"esito": "ok", "query": "Con quale frequenza è opportuno consumare dolci?", "direttiva": null,
+ "risultati": [{"chunk_id": "crea2018-d06-p092-00", "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+                "direttiva": "6", "direttiva_titolo": "Zuccheri, dolci e bevande zuccherate: meno è meglio",
+                "sezione": "Come comportarsi", "pagina": 92, "punteggio": 0.6612,
+                "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=92",
+                "testo": "• Modera il consumo di alimenti e bevande dolci nella giornata, …"}]}
 ```
-- `pagina` è il numero **stampato** sul documento (da usare nelle citazioni); `url` apre il PDF a quella pagina.
-- `punteggio` = similarità coseno, arrotondata a 2 decimali. I passaggi con similarità inferiore a
-  `SOGLIA_PERTINENZA` (**0.607**, scelta per bge-m3) vengono scartati; il confronto avviene sul valore esatto.
+- `pagina` è la pagina **del file PDF** (da 1). Il numero **stampato** sulla pagina è `pagina - 1`
+  (pagina 92 = pagina stampata 91): chi consulta la copia cartacea deve cercare quel numero.
+  La pagina stampata resta nei metadati dell'indice (`pagina_stampata`).
+- `punteggio` = similarità coseno, **senza arrotondamento**. I passaggi sotto `SOGLIA_PERTINENZA`
+  (**0.607**, scelta per bge-m3) vengono scartati; risultati ordinati per punteggio decrescente.
 
-Condizioni di errore (la funzione non solleva mai eccezioni):
+Errori: eccezione `ErroreRicerca` con `codice` e `messaggio` (il server MCP la restituisce come
+risultato con `isError: true` e testo JSON `{"codice", "messaggio"}`).
 
-| `status` | Quando |
+| `codice` | Quando |
 |---|---|
-| `nessun_risultato` | nessun passaggio sopra la soglia di pertinenza (anche con filtro troppo restrittivo) |
-| `errore` | query vuota; direttiva inesistente (il messaggio elenca quelle valide); LM Studio non raggiungibile; ChromaDB spento o indice non creato; indice creato con un modello diverso da quello configurato |
+| `direttiva_inesistente` | filtro non tra `"0"`–`"13"` (il messaggio elenca quelli validi) |
+| `parametri_non_validi` | query vuota; `k` fuori da 1–10 o non intero |
+| `indice_non_pronto` | indice non creato o vuoto; indice creato con un modello diverso da quello configurato |
+| `embedding_non_disponibile` | LM Studio non risponde o modello non caricato (entro ~15 s) |
+| `database_non_raggiungibile` | ChromaDB non risponde |
 
 Indicazioni per il prompt dell'agente: citare **direttiva, sezione e pagina** solo dai `risultati`;
-con `nessun_risultato` dichiarare che le Linee guida non trattano l'argomento; con `errore` segnalarlo
+con `vuoto` dichiarare che le Linee guida non trattano l'argomento; con un errore segnalarlo
 senza inventare; rifiutare comunque le domande estranee alla traccia (la soglia da sola non basta).
 
 ## Configurazione

@@ -7,7 +7,7 @@ il numero stampato sul documento e' pagina_pdf - 1.
 
 from __future__ import annotations
 
-FONTE = "Linee guida per una sana alimentazione - CREA, revisione 2018"
+DOCUMENTO = "Linee guida per una sana alimentazione (CREA 2018)"
 URL_FONTE = "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf"
 
 # numero -> (titolo, prima pagina PDF, ultima pagina PDF)
