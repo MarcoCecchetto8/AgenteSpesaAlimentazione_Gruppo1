@@ -1,0 +1,126 @@
+"""verifica_allergeni, passo 1: regole deterministiche, nessun modello (C-T03, C-T03a, C-T03b).
+
+Il passo 2 (ricerca del tipo specifico negli ingredienti) arriva più avanti:
+la terza colonna della TABELLA è già pronta per quello, qui non si usa.
+"""
+import json
+
+from mcp_prodotti.catalogo import prodotto
+from mcp_prodotti.errori import ErroreStrumento
+from mcp_prodotti.testo import normalizza
+
+# tag OFF -> (categoria in italiano, nomi che sono la categoria stessa)
+_CATEGORIE = {
+    "en:nuts": ("frutta a guscio", ["frutta a guscio", "frutta secca a guscio", "noci"]),
+    "en:peanuts": ("arachidi", ["arachidi", "arachide", "noccioline americane"]),
+    "en:milk": ("latte", ["latte", "lattosio", "latticini", "latticino"]),
+    "en:gluten": ("cereali contenenti glutine", ["glutine", "cereali contenenti glutine"]),
+    "en:eggs": ("uova", ["uova", "uovo"]),
+    "en:soybeans": ("soia", ["soia"]),
+    "en:sesame-seeds": ("sesamo", ["sesamo", "semi di sesamo"]),
+    "en:fish": ("pesce", ["pesce", "pesci"]),
+    "en:crustaceans": ("crostacei", ["crostacei", "crostaceo"]),
+    "en:molluscs": ("molluschi", ["molluschi", "mollusco"]),
+    "en:celery": ("sedano", ["sedano"]),
+    "en:mustard": ("senape", ["senape"]),
+    "en:lupin": ("lupini", ["lupini", "lupino"]),
+    "en:sulphur-dioxide-and-sulphites": (
+        "anidride solforosa e solfiti",
+        ["anidride solforosa", "solfiti", "anidride solforosa e solfiti"]),
+}
+
+# tipi specifici: nome -> (tag, parole da cercare negli ingredienti al passo 2)
+_SPECIFICI = {
+    "nocciola": ("en:nuts", ["nocciola", "nocciole", "hazelnut", "hazelnuts"]),
+    "nocciole": ("en:nuts", ["nocciola", "nocciole", "hazelnut", "hazelnuts"]),
+    "mandorla": ("en:nuts", ["mandorla", "mandorle", "almond", "almonds"]),
+    "mandorle": ("en:nuts", ["mandorla", "mandorle", "almond", "almonds"]),
+    "pistacchio": ("en:nuts", ["pistacchio", "pistacchi", "pistachio", "pistachios"]),
+    "pistacchi": ("en:nuts", ["pistacchio", "pistacchi", "pistachio", "pistachios"]),
+    "anacardo": ("en:nuts", ["anacardo", "anacardi", "cashew", "cashews"]),
+    "anacardi": ("en:nuts", ["anacardo", "anacardi", "cashew", "cashews"]),
+    "noce": ("en:nuts", ["noce", "noci", "walnut", "walnuts"]),
+    "grano": ("en:gluten", ["grano", "wheat"]),
+    "frumento": ("en:gluten", ["frumento", "wheat"]),
+    "orzo": ("en:gluten", ["orzo", "barley"]),
+    "segale": ("en:gluten", ["segale", "rye"]),
+    "farro": ("en:gluten", ["farro", "spelt"]),
+    "avena": ("en:gluten", ["avena", "oat", "oats"]),
+    "kamut": ("en:gluten", ["kamut"]),
+}
+
+
+def _costruisci_tabella() -> dict:
+    """Chiave = nome già normalizzato; valore = (tag, categoria, parole passo 2 o None)."""
+    tabella = {}
+    for tag, (categoria, nomi) in _CATEGORIE.items():
+        for nome in nomi:
+            tabella[normalizza(nome)] = (tag, categoria, None)
+    for nome, (tag, parole) in _SPECIFICI.items():
+        tabella[normalizza(nome)] = (tag, _CATEGORIE[tag][0], parole)
+    return tabella
+
+
+TABELLA = _costruisci_tabella()
+
+
+def _ha_dati_sugli_allergeni(record: dict) -> bool:
+    """Regola 4: ingredienti presenti E campo allergens_tags presente (anche vuoto)."""
+    ha_ingredienti = bool((record.get("ingredients_text_it") or "").strip()
+                          or (record.get("ingredients_text") or "").strip())
+    return ha_ingredienti and record.get("allergens_tags") is not None
+
+
+def _tags(record: dict, campo: str) -> list:
+    valore = record.get(campo)
+    return json.loads(valore) if valore else []
+
+
+def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
+    voce = {"richiesto": richiesto, "tag": None, "verificato_come": None,
+            "esito": None, "campo": None}
+    if voce_tabella is None:  # regola 1
+        voce["esito"] = "non verificabile"
+        voce["motivo"] = "allergene non riconosciuto: non è tra i 14 allergeni che Open Food Facts registra"
+        return voce
+    tag, categoria, parole = voce_tabella
+    voce["tag"] = tag
+    # parole è None solo per i nomi che coincidono con la categoria
+    voce["verificato_come"] = categoria if parole is None else f"{categoria} (categoria)"
+    if tag in _tags(record, "allergens_tags"):  # regola 2
+        voce["esito"], voce["campo"] = "presente", "allergens_tags"
+    elif tag in _tags(record, "traces_tags"):  # regola 3
+        voce["esito"], voce["campo"] = "tracce", "traces_tags"
+    elif _ha_dati_sugli_allergeni(record):  # regola 4
+        voce["esito"], voce["campo"] = "assente", "allergens_tags"
+    else:  # regola 5: mai «assente» senza dati (C-T03b)
+        voce["esito"] = "non verificabile"
+        voce["motivo"] = "dati sugli allergeni non disponibili"
+    return voce
+
+
+def verifica_su_prodotto(record: dict, allergeni: list[str]) -> list[dict]:
+    """Una voce per allergene, nell'ordine di prima comparsa, senza doppioni."""
+    voci, visti = [], set()
+    for richiesto in allergeni:
+        chiave = normalizza(richiesto)
+        if chiave in visti:
+            continue
+        visti.add(chiave)
+        voci.append(_verifica_uno(record, richiesto, TABELLA.get(chiave)))
+    return voci
+
+
+def verifica_allergeni(conn, codice_a_barre: str, allergeni: list[str]) -> dict:
+    if not allergeni:
+        raise ErroreStrumento("parametri_non_validi", "Indica almeno un allergene da verificare.")
+    for a in allergeni:
+        if not isinstance(a, str) or not a.strip():
+            raise ErroreStrumento("parametri_non_validi",
+                                  "Ogni allergene deve essere un testo non vuoto.")
+    record = prodotto(conn, codice_a_barre)
+    if record is None:
+        raise ErroreStrumento("prodotto_non_trovato",
+                              f"Nessun prodotto con codice a barre {codice_a_barre}.")
+    return {"esito": "ok", "codice_a_barre": record["codice_a_barre"], "nome": record["nome"],
+            "marca": record["marca"], "allergeni": verifica_su_prodotto(record, allergeni)}
