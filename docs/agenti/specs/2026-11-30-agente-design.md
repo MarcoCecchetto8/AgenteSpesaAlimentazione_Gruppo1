@@ -1,6 +1,7 @@
 ---
 tags: [spec, design, agente, mcp, open-food-facts, langgraph]
-stato: bozza
+stato: accettata
+approvato: 2026-11-30
 aggiornato: 2026-11-30
 ---
 
@@ -8,7 +9,7 @@ aggiornato: 2026-11-30
 
 Documento per chi pianifica e implementa il componente **Agente e strumenti**. Fonte dei requisiti: [[requisiti-traccia-c]]. Contratti: [[contratto-app-agente]], [[contratto-risultati-ricerca]]. Guida di partenza (proposte, non decisioni): [[brief-ruolo-agente]]. Decisioni di questo ruolo: [[adr-011-trasporto-mcp-prodotti]] … [[adr-018-fonti-dalle-citazioni]].
 
-Stato `bozza` finché l'utente non lo approva; le parti che toccano altri ruoli (§ 19) sono **proposte** da far approvare al gruppo prima di implementarle.
+Approvato dall'utente (ruolo Agente) il 2026-11-30. Le parti che toccano altri ruoli (§ 19) sono **proposte** da far approvare al gruppo prima di implementarle.
 
 Legenda: **[utente]** = deciso dall'utente nel brainstorming del 2026-11-30; **[Claude]** = scelta di Claude non discussa, correggibile; **[da verificare]** = dipende da un'API o da un comportamento da controllare sulla versione installata prima di scrivere il codice.
 
