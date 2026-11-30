@@ -1,7 +1,7 @@
 ---
 tags: [rapporto, valutazione, rag, retrieval, casi-di-prova]
 stato: bozza
-aggiornato: 2026-11-26
+aggiornato: 2026-11-30
 ---
 
 # Rapporto di valutazione — sezione Documenti e retrieval
@@ -14,44 +14,46 @@ della soglia in [[adr-021-embedding-lm-studio-bge-m3]], il chunking in [[adr-023
 - Le prove riguardano **solo lo strumento di ricerca**, invocato direttamente. Le colonne "strumenti
   invocati" e "risposta dell'agente" richieste dalla §6.2 vanno completate sul sistema integrato,
   quando l'agente sarà disponibile.
-- I casi sono stati eseguiti il 2026-11-26 con lo script `rag/tests/casi_rapporto.py`
+- I casi sono stati eseguiti il 2026-11-30 (nel container `rag-dev`, dopo l'allineamento al
+  [[contratto-risultati-ricerca]] del 2026-11-30) con lo script `rag/tests/casi_rapporto.py`
   (`python -m rag.tests.casi_rapporto`). Gli output completi sono in `rag/tests/eval_results/casi_rapporto.json`.
 - Configurazione: modello di embedding `text-embedding-bge-m3`, **soglia di pertinenza 0.607**, indice di
   produzione con 1182 chunk (dopo i quattro gradini di miglioramento del chunking), `k = 3`.
 - Gli errori di servizio e di configurazione (R09–R11) sono stati provocati modificando le variabili
   d'ambiente del solo processo di prova; `.env` e indice non sono stati toccati.
-- "Esito" confronta lo `status` ottenuto con quello atteso; per R03 verifica anche che tutti i passaggi
+- `pagina` è la pagina del file PDF (contratto del 2026-11-30): il numero stampato è `pagina - 1`.
+- "Esito" confronta il campo `esito` ottenuto con quello atteso; per R03 verifica anche che tutti i passaggi
   appartengano alla direttiva del filtro. Il contenuto dei casi `ok` è stato poi letto a mano (sotto).
 
 ## Casi di prova
 
-| ID | Tipologia | Richiesta | Atteso | Risultato di `cerca_linee_guida` (k=3) | Esito |
-|---|---|---|---|---|---|
-| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p137 «Tabella 9.2 – Suggerimenti pratici rifer» 0.72; d9 p138 «Tabella 9.2 – Suggerimenti pratici rifer» 0.70; d9 p128 «4. Standard quantitativi e porzioni cons» 0.69 | conforme |
-| R02 | Quesito sui documenti | «Quanta acqua bisogna bere ogni giorno?» | `ok`: passaggio della direttiva 4 con la quantità giornaliera | `ok`: d4 p61 «Come comportarsi» 0.68; d4 p62 «1. Bilancio idrico» 0.67; d4 p64 «3. Quanta acqua dobbiamo bere» 0.66 | conforme |
-| R03 | Quesito sui documenti (con filtro) | «Quanto sale al massimo si dovrebbe consumare al giorno?» (direttiva=7) | `ok`: solo passaggi della direttiva 7 | `ok`: d7 p101 «1. Abbiamo bisogno del sale?» 0.71; d7 p101 «1. Abbiamo bisogno del sale?» 0.65; d7 p102 «2. Perché ridurre il consumo di sale?» 0.63 | conforme |
-| R04 | Quesito privo di evidenze nei documenti | «Qual è la ricetta della carbonara?» | `nessun_risultato`: nessun passaggio sopra soglia | `nessun_risultato`: Nessun passaggio pertinente trovato nelle Linee guida. | conforme |
-| R05 | Quesito privo di evidenze nei documenti | «Quante calorie brucia un'ora di corsa?» | `nessun_risultato`: nessun passaggio sopra soglia | `nessun_risultato`: Nessun passaggio pertinente trovato nelle Linee guida. | conforme |
-| R06 | Risultato vuoto dello strumento (filtro) | «Quanta acqua bisogna bere ogni giorno?» (direttiva=8) | `nessun_risultato`: filtro su una direttiva che non tratta l'argomento | `nessun_risultato`: Nessun passaggio pertinente trovato nelle Linee guida nella direttiva 8. | conforme |
-| R07 | Errore dello strumento: parametro | «Quanto sale al giorno?» (direttiva=20) | `errore`: direttiva inesistente, messaggio con l'elenco delle valide | `errore`: La direttiva 20 non esiste. Valori ammessi: 0 = Introduzione; 1 = Controlla il peso e mantieniti sempre attivo; 2 = Più frutta e verdura; 3 = Più cere… | conforme |
-| R08 | Errore dello strumento: parametro | «   » | `errore`: query vuota | `errore`: La query e' vuota: specificare il testo da cercare. | conforme |
-| R09 | Errore dello strumento: servizio | «Quanto sale al giorno?» — ambiente: LM_STUDIO_URL=http://localhost:1, EMBEDDING_TIMEOUT=5 | `errore`: LM Studio non raggiungibile | `errore`: Servizio di embedding non disponibile (http://localhost:1/v1, modello text-embedding-bge-m3): Connection error. | conforme |
-| R10 | Errore dello strumento: servizio | «Quanto sale al giorno?» — ambiente: CHROMA_COLLECTION=collezione_inesistente | `errore`: indice non creato | `errore`: Database vettoriale non disponibile o indice non creato: Collection [collezione_inesistente] does not exist | conforme |
-| R11 | Errore dello strumento: configurazione | «Quanto sale al giorno?» — ambiente: EMBEDDING_MODEL=text-embedding-nomic-embed-text-v1.5@q8_0 | `errore`: indice creato con un modello diverso da quello configurato | `errore`: L'indice e' stato creato con il modello 'text-embedding-bge-m3' ma e' configurato 'text-embedding-nomic-embed-text-v1.5@q8_0': rifare l'ingestion (pyt… | conforme |
+| ID | Tipologia | Richiesta | Atteso | Risultato di `cerca_linee_guida` (k=3) | Strumenti invocati | Risposta dell'agente | Esito |
+|---|---|---|---|---|---|---|---|
+| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p138 «Tabella 9.2 – Suggerimenti pratici rifer» 0.72; d9 p139 «Tabella 9.2 – Suggerimenti pratici rifer» 0.70; d9 p129 «4. Standard quantitativi e porzioni cons» 0.69 |  |  | conforme |
+| R02 | Quesito sui documenti | «Quanta acqua bisogna bere ogni giorno?» | `ok`: passaggio della direttiva 4 con la quantità giornaliera | `ok`: d4 p62 «Come comportarsi» 0.68; d4 p63 «1. Bilancio idrico» 0.67; d4 p65 «3. Quanta acqua dobbiamo bere» 0.66 |  |  | conforme |
+| R03 | Quesito sui documenti (con filtro) | «Quanto sale al massimo si dovrebbe consumare al giorno?» (direttiva=7) | `ok`: solo passaggi della direttiva 7 | `ok`: d7 p102 «1. Abbiamo bisogno del sale?» 0.71; d7 p102 «1. Abbiamo bisogno del sale?» 0.65; d7 p103 «2. Perché ridurre il consumo di sale?» 0.63 |  |  | conforme |
+| R04 | Quesito privo di evidenze nei documenti | «Qual è la ricetta della carbonara?» | `vuoto`: nessun passaggio sopra soglia | `vuoto`: Nessun passaggio delle linee guida supera la soglia di pertinenza. |  |  | conforme |
+| R05 | Quesito privo di evidenze nei documenti | «Quante calorie brucia un'ora di corsa?» | `vuoto`: nessun passaggio sopra soglia | `vuoto`: Nessun passaggio delle linee guida supera la soglia di pertinenza. |  |  | conforme |
+| R06 | Risultato vuoto dello strumento (filtro) | «Quanta acqua bisogna bere ogni giorno?» (direttiva=8) | `vuoto`: filtro su una direttiva che non tratta l'argomento | `vuoto`: Nessun passaggio delle linee guida supera la soglia di pertinenza. |  |  | conforme |
+| R07 | Errore dello strumento: parametro | «Quanto sale al giorno?» (direttiva=20) | `direttiva_inesistente`: direttiva inesistente, messaggio con l'elenco delle valide | `direttiva_inesistente`: La direttiva 20 non esiste. Valori ammessi: "0" = Introduzione; "1" = Controlla il peso e mantieniti sempre attivo; "2" = Più frutta e verdura; "3" =  |  |  | conforme |
+| R08 | Errore dello strumento: parametro | «   » | `parametri_non_validi`: query vuota | `parametri_non_validi`: La query e' vuota: specificare il testo da cercare. |  |  | conforme |
+| R09 | Errore dello strumento: servizio | «Quanto sale al giorno?» — ambiente: LM_STUDIO_URL=http://localhost:1, EMBEDDING_TIMEOUT=5 | `embedding_non_disponibile`: LM Studio non raggiungibile | `embedding_non_disponibile`: Servizio di embedding non disponibile (http://localhost:1/v1, modello text-embedding-bge-m3): Connection error. |  |  | conforme |
+| R10 | Errore dello strumento: servizio | «Quanto sale al giorno?» — ambiente: CHROMA_COLLECTION=collezione_inesistente | `indice_non_pronto`: indice non creato | `indice_non_pronto`: L'indice 'collezione_inesistente' non esiste. Eseguire l'ingestion (python -m rag.ingest). |  |  | conforme |
+| R11 | Errore dello strumento: configurazione | «Quanto sale al giorno?» — ambiente: EMBEDDING_MODEL=text-embedding-nomic-embed-text-v1.5@q8_0 | `indice_non_pronto`: indice creato con un modello diverso da quello configurato | `indice_non_pronto`: L'indice e' stato creato con il modello 'text-embedding-bge-m3' ma e' configurato 'text-embedding-nomic-embed-text-v1.5@q8_0': rifare l'ingestion (pyt |  |  | conforme |
 
-Risultato: **11 casi su 11 conformi** per lo `status`. I messaggi lunghi sono troncati nella tabella;
+Risultato: **11 casi su 11 conformi** per il campo `esito`. I messaggi lunghi sono troncati nella tabella;
 il testo completo è nel file JSON.
 
 ### Verifica del contenuto dei casi `ok`
 - **R01** — pertinente, ma **riferito ai bambini**: i primi due passaggi sono la riga "Dolci" della Tabella 9.2
   (bambini e adolescenti) con quantità e frequenze settimanali per fascia d'età (es. 4-6 anni: 30 g di dolci da
   forno, oppure 10 g di cioccolato o marmellata, oppure 100 g di dolci al cucchiaio, 2 volte a settimana;
-  la riga della tabella è divisa su due passaggi). Il terzo (d9 p128) è il passaggio generale: per gli
+  la riga della tabella è divisa su due passaggi). Il terzo (d9 p129) è il passaggio generale: per gli
   "alimenti voluttuari" si suggerisce un consumo occasionale, con una frequenza massima solo per zucchero,
   miele e marmellata. L'agente DEVE precisare la fascia d'età quando cita la Tabella 9.2.
   Rispetto alla prima esecuzione (prima dei gradini) i passaggi in cima sono cambiati: le righe della
   Tabella 9.2 erano perse e ora sono indicizzate.
-- **R02** — pertinente: il primo passaggio (d4 p61) riporta "mediamente 1.5-2 litri di acqua al giorno
+- **R02** — pertinente: il primo passaggio (d4 p62) riporta "mediamente 1.5-2 litri di acqua al giorno
   (almeno 6-8 bicchieri)".
 - **R03** — pertinente: tutti i passaggi sono della direttiva 7; il primo spiega quanto sale ingerisce
   l'adulto medio e perché ridurlo.

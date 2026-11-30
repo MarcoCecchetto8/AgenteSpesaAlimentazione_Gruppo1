@@ -1,5 +1,5 @@
 {
-  "eseguito": "2026-11-30T09:22:48",
+  "eseguito": "2026-11-30T10:24:54",
   "casi": [
     {
       "id": "R01",
@@ -230,7 +230,7 @@
       "query": "Quanto sale al giorno?",
       "direttiva": null,
       "env": {
-        "LMSTUDIO_BASE_URL": "http://localhost:1/v1",
+        "LM_STUDIO_URL": "http://localhost:1",
         "EMBEDDING_TIMEOUT": "5"
       },
       "atteso": "embedding_non_disponibile",
