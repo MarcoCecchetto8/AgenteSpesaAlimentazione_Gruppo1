@@ -117,7 +117,10 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
         parametri.append(codice)
         cercato = codice
     else:
-        for parola in normalizza(nome).split():
+        parole = normalizza(nome).split()
+        if not parole:
+            raise ErroreStrumento("parametri_non_validi", "Il nome indicato non contiene parole utili.")
+        for parola in parole:
             condizioni.append("testo_ricerca LIKE ?")
             parametri.append(f"%{parola}%")
         cercato = nome
@@ -133,6 +136,7 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
                 "motivo": f"Nessun prodotto del catalogo locale corrisponde a «{cercato}»"}
     if len(righe) > MAX_RISULTATI:
         return {"esito": "troppe_corrispondenze", "numero": len(righe),
-                "esempi": [f"{r['nome']} · {r['marca']}" for r in righe[:MAX_RISULTATI]],
+                "esempi": [r["nome"] + (f" · {r['marca']}" if r["marca"] else "")
+                           for r in righe[:MAX_RISULTATI]],
                 "motivo": "Precisa marca o nome"}
     return {"esito": "ok", "prodotti": [come_risultato(r) for r in righe]}

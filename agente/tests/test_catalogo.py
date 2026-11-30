@@ -1,4 +1,5 @@
 """Test del catalogo in SQLite e di cerca_prodotto (C-O04, C-O05, C-T02)."""
+import json
 from pathlib import Path
 
 import pytest
@@ -114,3 +115,42 @@ def test_troppe_corrispondenze(conn):
 def test_piu_risultati_ok(conn):
     r = cerca_prodotto(conn, "dolcezze", None, None)
     assert r["esito"] == "ok" and len(r["prodotti"]) == 2
+
+
+def _catalogo_modificato(tmp_path, modifica):
+    """Copia del catalogo di prova, con `modifica(prodotti)` applicata alla lista."""
+    dati = json.loads(CATALOGO.read_text(encoding="utf-8"))
+    modifica(dati["prodotti"])
+    f = tmp_path / "catalogo.json"
+    f.write_text(json.dumps(dati), encoding="utf-8")
+    return carica_catalogo(f)
+
+
+def test_confine_cinque_ok_sei_troppe(tmp_path):
+    sei = carica_catalogo(CATALOGO)  # 6 biscotti
+    assert cerca_prodotto(sei, "biscotti", None, None)["esito"] == "troppe_corrispondenze"
+    cinque = _catalogo_modificato(tmp_path, lambda p: p.pop(5))  # toglie un biscotto
+    r = cerca_prodotto(cinque, "biscotti", None, None)
+    assert r["esito"] == "ok" and len(r["prodotti"]) == 5
+
+
+def test_esempi_senza_marca_non_scrivono_none(tmp_path):
+    def senza_marca(prodotti):
+        del prodotti[0]["brands"]
+    conn = _catalogo_modificato(tmp_path, senza_marca)
+    r = cerca_prodotto(conn, "biscotti", None, None)
+    assert r["esito"] == "troppe_corrispondenze"
+    assert "Oro Saiwa" in r["esempi"]
+    assert not any("None" in e for e in r["esempi"])
+
+
+def test_categoria_normalizzata_e_vuota(conn):
+    assert cerca_prodotto(conn, "oro saiwa", None, "Biscotti")["esito"] == "ok"
+    assert cerca_prodotto(conn, "oro saiwa", None, "  ")["esito"] == "ok"  # "non data"
+    assert cerca_prodotto(conn, "oro saiwa", None, "BISCOTTI ")["esito"] == "ok"
+
+
+def test_nome_senza_parole_utili(conn):
+    with pytest.raises(ErroreStrumento) as e:
+        cerca_prodotto(conn, "\u0301", None, None)  # solo un accento combinato
+    assert e.value.codice == "parametri_non_validi"

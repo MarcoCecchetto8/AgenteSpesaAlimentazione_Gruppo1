@@ -1,7 +1,7 @@
 {
   "fonte": "Open Food Facts — https://world.openfoodfacts.org",
   "licenza": "Open Database License (ODbL) 1.0; dati dei contributori di Open Food Facts",
-  "acquisito_il": "2026-12-01",
+  "acquisito_il": "2026-11-30",
   "user_agent": "AssistenteCulinario/0.1 (+https://github.com/MarcoCecchetto8/AgenteSpesaAlimentazione_Gruppo1)",
   "script": "agente/script/scarica_catalogo.py",
   "prodotti": [
