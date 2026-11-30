@@ -20,8 +20,9 @@ del gruppo: `bozze-docs/contratto-risultati-ricerca.md`, `bozze-docs/brief-ruolo
 - **Docker Desktop** per l'avvio in container; **Python 3.12+** solo per l'esecuzione e i test in locale.
 
 ## Corpus documentale
-- File: `data/raw/linee_guida_2018.pdf` (231 pagine), scaricato da
-  https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf
+- File: `data/linee-guida/linee_guida_2018.pdf` nella radice del repository (231 pagine), scaricato da
+  https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf; provenienza e SHA-256 in
+  `data/linee-guida/FONTE.md`
 - Pagine indicizzate: Introduzione e direttive 1–13 (esclusi crediti, presentazione, prefazione in inglese
   e pagine di copertina dei capitoli). Gli intervalli di pagine sono in `direttive.py`.
 

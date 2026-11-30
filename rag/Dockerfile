@@ -9,7 +9,7 @@ COPY rag/requirements.txt rag/requirements.txt
 RUN pip install --no-cache-dir -r rag/requirements.txt
 # solo codice e PDF: gli indici locali (rag/data/chroma*) non entrano nell'immagine
 COPY rag/*.py rag/
-COPY rag/data/raw/ rag/data/raw/
+COPY data/linee-guida/ data/linee-guida/
 
 # ingestion idempotente: gli id dei chunk sono stabili, upsert non crea duplicati
 CMD ["python", "-m", "rag.ingest"]

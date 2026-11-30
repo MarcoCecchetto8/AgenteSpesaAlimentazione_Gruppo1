@@ -34,4 +34,5 @@ CHROMA_COLLECTION = os.getenv("CHROMA_COLLECTION", "linee_guida_crea_2018")
 SOGLIA_PERTINENZA = float(os.getenv("SOGLIA_PERTINENZA", "0.607"))
 K_MASSIMO = 10
 
-PERCORSO_PDF = Path(os.getenv("PERCORSO_PDF", CARTELLA_RAG / "data" / "raw" / "linee_guida_2018.pdf"))
+# PDF nella cartella dati della radice del repository (provenienza in data/linee-guida/FONTE.md)
+PERCORSO_PDF = Path(os.getenv("PERCORSO_PDF", CARTELLA_RAG.parent / "data" / "linee-guida" / "linee_guida_2018.pdf"))
