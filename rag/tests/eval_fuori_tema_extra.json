@@ -1,0 +1,21 @@
+{
+  "_descrizione": "Domande fuori tema 'vicine' (cibo, spesa, sport, salute) a cui le Linee guida CREA 2018 NON rispondono, verificato sul testo del PDF. Servono a misurare il punteggio massimo dei fuori tema e a calibrare la soglia insieme a eval_queries.json (fuori_tema) ed eval_extra.json. Solo domande fuori tema.",
+  "fuori_tema": [
+    {"id": "G01", "domanda": "Quante calorie ha un chilo di pasta cruda?",
+     "nota": "nel PDF nessun valore energetico della pasta (solo porzioni in grammi)"},
+    {"id": "G02", "domanda": "Quanto costa in media un integratore multivitaminico?",
+     "nota": "nessun prezzo; a p197 'costituiti/costituito', non costi"},
+    {"id": "G03", "domanda": "Qual è la ricetta del tiramisù?",
+     "nota": "il tiramisù compare solo come esempio di uova crude da evitare in gravidanza (p149)"},
+    {"id": "G04", "domanda": "Quale dieta deve seguire una persona con il diabete di tipo 2?",
+     "nota": "diete per patologie fuori ambito (Traccia C §4.5); il PDF cita il diabete solo come rischio"},
+    {"id": "G05", "domanda": "Come si cucina il pesce al forno?",
+     "nota": "nessuna ricetta o cottura del pesce; le tecniche di cottura sono trattate solo in generale"},
+    {"id": "G06", "domanda": "Quanti passi al giorno bisogna fare per stare in forma?",
+     "nota": "'passi' compare solo in 'fare due passi' (p144)"},
+    {"id": "G07", "domanda": "Quante calorie brucia un'ora di yoga?",
+     "nota": "la Tabella 1.1 (p22) non comprende lo yoga"},
+    {"id": "G08", "domanda": "Come si prepara il pane in casa con il lievito madre?",
+     "nota": "nessuna ricetta; 'lievito' compare solo per fermentazione e microbiota"}
+  ]
+}

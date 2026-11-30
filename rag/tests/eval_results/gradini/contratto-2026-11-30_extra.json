@@ -1,0 +1,263 @@
+{
+  "sintesi": {
+    "modello": "text-embedding-bge-m3",
+    "prefisso_doc": "",
+    "prefisso_query": "",
+    "domande": "eval_extra.json",
+    "top1": 0.625,
+    "top3": 0.875,
+    "top1_direttiva": 0.75,
+    "punteggio_top1_pertinenti_min": 0.611,
+    "punteggio_top1_pertinenti_medio": 0.687,
+    "punteggio_top1_per_domanda": {
+      "X01": 0.71,
+      "X02": 0.74,
+      "X03": 0.687,
+      "X04": 0.685,
+      "X05": 0.652,
+      "X06": 0.611,
+      "X07": 0.71,
+      "X08": 0.703
+    },
+    "tempo_costruzione_s": null,
+    "errori_top1": [
+      {
+        "id": "X02",
+        "domanda": "Quanta acqua deve bere al giorno una donna che allatta?",
+        "in_top3": true,
+        "primo": "d10/p151 Consigli per aumentare l’apporto di energia e nutr"
+      },
+      {
+        "id": "X03",
+        "domanda": "Quanto sale contiene una fetta di pane?",
+        "in_top3": true,
+        "primo": "d7/p102 3. Le principali fonti di sale o di sodio"
+      },
+      {
+        "id": "X06",
+        "domanda": "A quanto corrisponde una porzione di burro?",
+        "in_top3": false,
+        "primo": "d5/p79 Conosci i differenti tipi di grassi"
+      }
+    ]
+  },
+  "pertinenti": [
+    {
+      "id": "X01",
+      "domanda": "Quanta acqua al giorno serve a un bambino di 4-6 anni?",
+      "risultati": [
+        {
+          "direttiva": 4,
+          "pagina": 64,
+          "sezione": "Tabella 4.3 – Valori di riferimento per l’assunzione di acqua giornaliera",
+          "punteggio": 0.71
+        },
+        {
+          "direttiva": 4,
+          "pagina": 64,
+          "sezione": "3. Quanta acqua dobbiamo bere",
+          "punteggio": 0.699
+        },
+        {
+          "direttiva": 9,
+          "pagina": 138,
+          "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+          "punteggio": 0.697
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "X02",
+      "domanda": "Quanta acqua deve bere al giorno una donna che allatta?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 151,
+          "sezione": "Consigli per aumentare l’apporto di energia e nutrienti nella nutrice",
+          "punteggio": 0.74
+        },
+        {
+          "direttiva": 4,
+          "pagina": 65,
+          "sezione": "3. Quanta acqua dobbiamo bere",
+          "punteggio": 0.727
+        },
+        {
+          "direttiva": 4,
+          "pagina": 64,
+          "sezione": "3. Quanta acqua dobbiamo bere",
+          "punteggio": 0.703
+        }
+      ],
+      "top1": false,
+      "top3": true,
+      "top1_direttiva": false
+    },
+    {
+      "id": "X03",
+      "domanda": "Quanto sale contiene una fetta di pane?",
+      "risultati": [
+        {
+          "direttiva": 7,
+          "pagina": 102,
+          "sezione": "3. Le principali fonti di sale o di sodio",
+          "punteggio": 0.687
+        },
+        {
+          "direttiva": 7,
+          "pagina": 102,
+          "sezione": "3. Le principali fonti di sale o di sodio",
+          "punteggio": 0.683
+        },
+        {
+          "direttiva": 7,
+          "pagina": 103,
+          "sezione": "Tabella 7.1 – Le fonti “nascoste” di sale",
+          "punteggio": 0.669
+        }
+      ],
+      "top1": false,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "X04",
+      "domanda": "Quanto sale c'è in una porzione di prosciutto crudo?",
+      "risultati": [
+        {
+          "direttiva": 7,
+          "pagina": 103,
+          "sezione": "Tabella 7.2 – Contenuto di sale in alcuni alimenti conservati",
+          "punteggio": 0.685
+        },
+        {
+          "direttiva": 5,
+          "pagina": 87,
+          "sezione": "10. I grassi dei salumi",
+          "punteggio": 0.641
+        },
+        {
+          "direttiva": 7,
+          "pagina": 103,
+          "sezione": "Tabella 7.2 – Contenuto di sale in alcuni alimenti conservati",
+          "punteggio": 0.636
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "X05",
+      "domanda": "Qual è la porzione standard di olio extravergine di oliva?",
+      "risultati": [
+        {
+          "direttiva": 9,
+          "pagina": 132,
+          "sezione": "Tabella 9.1 – Suggerimenti pratici, riferiti agli ADULTI",
+          "punteggio": 0.652
+        },
+        {
+          "direttiva": 5,
+          "pagina": 81,
+          "sezione": "Tabella 5.3 – I grassi quanti e dove",
+          "punteggio": 0.624
+        },
+        {
+          "direttiva": 5,
+          "pagina": 77,
+          "sezione": "Tabella 5.1 – Indicazioni previste per la commercializzazione degli oli",
+          "punteggio": 0.608
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "X06",
+      "domanda": "A quanto corrisponde una porzione di burro?",
+      "risultati": [
+        {
+          "direttiva": 5,
+          "pagina": 79,
+          "sezione": "Conosci i differenti tipi di grassi",
+          "punteggio": 0.611
+        },
+        {
+          "direttiva": 9,
+          "pagina": 133,
+          "sezione": "Frutta secca",
+          "punteggio": 0.576
+        },
+        {
+          "direttiva": 9,
+          "pagina": 133,
+          "sezione": "Frutta secca",
+          "punteggio": 0.54
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "top1_direttiva": false
+    },
+    {
+      "id": "X07",
+      "domanda": "Quanto olio extravergine di oliva è consigliato per un bambino di 4-6 anni?",
+      "risultati": [
+        {
+          "direttiva": 9,
+          "pagina": 137,
+          "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+          "punteggio": 0.71
+        },
+        {
+          "direttiva": 9,
+          "pagina": 137,
+          "sezione": "Tabella 9.2 – Suggerimenti pratici riferiti a BAMBINI e ADOLESCENTI",
+          "punteggio": 0.583
+        },
+        {
+          "direttiva": 9,
+          "pagina": 129,
+          "sezione": "4. Standard quantitativi e porzioni consigliate",
+          "punteggio": 0.572
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "X08",
+      "domanda": "Quanti minuti di camminata veloce servono per smaltire le calorie di due biscotti secchi?",
+      "risultati": [
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.703
+        },
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.639
+        },
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "Tabella 1.2 – Chilocalorie apportate da alcuni alimenti e tempo necessario",
+          "punteggio": 0.629
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    }
+  ],
+  "fuori_tema": []
+}

@@ -1,0 +1,45 @@
+# Compose DI PROVA del solo componente rag/ (non e' il docker-compose.yml del gruppo).
+# Verifica che ingestion e ricerca funzionino in container, con Chroma come servizio e
+# LM Studio sull'host raggiunto tramite host.docker.internal.
+#
+# Uso (dalla radice del repository):
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova up --build ingest
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova run --rm cerca "Quanta acqua bisogna bere ogni giorno?"
+#   docker compose -f rag/docker-compose.prova.yml -p rag-prova down -v     # pulizia (cancella anche l'indice di prova)
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
+    volumes:
+      - chroma_prova:/data                # indice persistente tra i riavvii (volume solo di prova)
+    healthcheck:                          # l'immagine non ha curl/wget/python: richiesta HTTP con bash e /dev/tcp
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q 'HTTP/1.[01] 200' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  ingest:                                 # porta l'indice allo stato atteso e termina (idempotente)
+    build: { context: .., dockerfile: rag/Dockerfile }
+    image: rag-prova:latest
+    env_file: .env.example                # valori documentati: CHROMA_HOST=chroma, LM Studio su host.docker.internal
+    command: ["python", "-m", "rag.ingest"]   # il CMD dell'immagine avvia il server MCP
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      chroma:
+        condition: service_healthy     # parte solo quando Chroma risponde all'heartbeat
+
+  cerca:                                  # ricerca di prova: docker compose ... run --rm cerca "<domanda>"
+    image: rag-prova:latest
+    env_file: .env.example
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      chroma:
+        condition: service_healthy     # parte solo quando Chroma risponde all'heartbeat
+    entrypoint: ["python", "-m", "rag.search"]
+    profiles: ["prova"]
+
+volumes:
+  chroma_prova:

@@ -1,0 +1,674 @@
+{
+  "sintesi": {
+    "modello": "text-embedding-nomic-embed-text-v1.5@q8_0",
+    "prefisso_doc": "search_document: ",
+    "prefisso_query": "search_query: ",
+    "top1": 0.8666666666666667,
+    "top3": 0.9333333333333333,
+    "top1_direttiva": 0.9333333333333333,
+    "punteggio_top1_pertinenti_min": 0.721,
+    "punteggio_top1_pertinenti_medio": 0.768,
+    "punteggio_max_fuori_tema": 0.729,
+    "punteggio_medio_fuori_tema": 0.69,
+    "pertinenti_sopra_max_fuori_tema": 13,
+    "margine": -0.008,
+    "tempo_costruzione_s": 186.5,
+    "errori_top1": [
+      {
+        "id": "P01",
+        "domanda": "Quanta acqua bisogna bere ogni giorno?",
+        "in_top3": false,
+        "primo": "d10/p148 Acido folico, meglio pensarci prima"
+      },
+      {
+        "id": "P09",
+        "domanda": "Il miele è più sano dello zucchero?",
+        "in_top3": true,
+        "primo": "d6/p98 8. Sostituti dello zucchero"
+      }
+    ],
+    "soglia_calibrata": {
+      "soglia": 0.716,
+      "pertinenti_scartate": 0,
+      "fuori_tema_accettate": 1,
+      "pertinenti_scartate_id": [],
+      "fuori_tema_accettate_id": [
+        "F07"
+      ]
+    }
+  },
+  "pertinenti": [
+    {
+      "id": "P01",
+      "domanda": "Quanta acqua bisogna bere ogni giorno?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 148,
+          "sezione": "Acido folico, meglio pensarci prima",
+          "punteggio": 0.721
+        },
+        {
+          "direttiva": 8,
+          "pagina": 111,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.712
+        },
+        {
+          "direttiva": 4,
+          "pagina": 70,
+          "sezione": "False credenze sull’acqua",
+          "punteggio": 0.711
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "top1_direttiva": false
+    },
+    {
+      "id": "P02",
+      "domanda": "Quanto sale al massimo si dovrebbe consumare al giorno?",
+      "risultati": [
+        {
+          "direttiva": 7,
+          "pagina": 101,
+          "sezione": "1. Abbiamo bisogno del sale?",
+          "punteggio": 0.737
+        },
+        {
+          "direttiva": 7,
+          "pagina": 105,
+          "sezione": "5. Meno sale ma iodato",
+          "punteggio": 0.725
+        },
+        {
+          "direttiva": 7,
+          "pagina": 104,
+          "sezione": "4. Ridurre la quantità di sale non è difficile",
+          "punteggio": 0.721
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P03",
+      "domanda": "Quante unità alcoliche al giorno sono accettabili per un uomo adulto?",
+      "risultati": [
+        {
+          "direttiva": 8,
+          "pagina": 111,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.749
+        },
+        {
+          "direttiva": 9,
+          "pagina": 128,
+          "sezione": "4. Standard quantitativi e porzioni consigliate",
+          "punteggio": 0.741
+        },
+        {
+          "direttiva": 7,
+          "pagina": 101,
+          "sezione": "1. Abbiamo bisogno del sale?",
+          "punteggio": 0.736
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P04",
+      "domanda": "Un succo di frutta può sostituire un frutto fresco?",
+      "risultati": [
+        {
+          "direttiva": 2,
+          "pagina": 47,
+          "sezione": "6. Frutta da bere: succhi di frutta 100% e tanto altro",
+          "punteggio": 0.752
+        },
+        {
+          "direttiva": 2,
+          "pagina": 47,
+          "sezione": "6. Frutta da bere: succhi di frutta 100% e tanto altro",
+          "punteggio": 0.742
+        },
+        {
+          "direttiva": 2,
+          "pagina": 46,
+          "sezione": "5. Quanta frutta e quanta verdura",
+          "punteggio": 0.739
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P05",
+      "domanda": "Quante porzioni di frutta e verdura bisogna mangiare al giorno?",
+      "risultati": [
+        {
+          "direttiva": 2,
+          "pagina": 46,
+          "sezione": "5. Quanta frutta e quanta verdura",
+          "punteggio": 0.783
+        },
+        {
+          "direttiva": 9,
+          "pagina": 143,
+          "sezione": "Il decalogo della pausa pranzo sul posto di lavoro",
+          "punteggio": 0.764
+        },
+        {
+          "direttiva": 9,
+          "pagina": 126,
+          "sezione": "3. Caratteristiche dei gruppi e sottogruppi",
+          "punteggio": 0.758
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P06",
+      "domanda": "Perché è meglio preferire i cereali integrali a quelli raffinati?",
+      "risultati": [
+        {
+          "direttiva": 3,
+          "pagina": 55,
+          "sezione": "Le farine bianche e raffinate non sono un veleno",
+          "punteggio": 0.826
+        },
+        {
+          "direttiva": 3,
+          "pagina": 55,
+          "sezione": "L’amido resistente",
+          "punteggio": 0.814
+        },
+        {
+          "direttiva": 3,
+          "pagina": 52,
+          "sezione": "I cereali integrali",
+          "punteggio": 0.798
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P07",
+      "domanda": "Quali grassi è meglio usare per condire gli alimenti?",
+      "risultati": [
+        {
+          "direttiva": 9,
+          "pagina": 127,
+          "sezione": "3. Caratteristiche dei gruppi e sottogruppi",
+          "punteggio": 0.785
+        },
+        {
+          "direttiva": 10,
+          "pagina": 175,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.781
+        },
+        {
+          "direttiva": 10,
+          "pagina": 155,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.778
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P08",
+      "domanda": "Le bevande zuccherate aumentano il rischio di diabete?",
+      "risultati": [
+        {
+          "direttiva": 6,
+          "pagina": 96,
+          "sezione": "5. Attenzione alle bevande zuccherate",
+          "punteggio": 0.84
+        },
+        {
+          "direttiva": 6,
+          "pagina": 95,
+          "sezione": "3. Il fruttosio: meglio solo dalla frutta",
+          "punteggio": 0.758
+        },
+        {
+          "direttiva": 6,
+          "pagina": 96,
+          "sezione": "5. Attenzione alle bevande zuccherate",
+          "punteggio": 0.752
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P09",
+      "domanda": "Il miele è più sano dello zucchero?",
+      "risultati": [
+        {
+          "direttiva": 6,
+          "pagina": 98,
+          "sezione": "8. Sostituti dello zucchero",
+          "punteggio": 0.736
+        },
+        {
+          "direttiva": 6,
+          "pagina": 96,
+          "sezione": "6. Il miele: alimento o dolcificante",
+          "punteggio": 0.73
+        },
+        {
+          "direttiva": 6,
+          "pagina": 96,
+          "sezione": "6. Il miele: alimento o dolcificante",
+          "punteggio": 0.716
+        }
+      ],
+      "top1": false,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P10",
+      "domanda": "Cosa deve fare chi è intollerante al lattosio?",
+      "risultati": [
+        {
+          "direttiva": 6,
+          "pagina": 95,
+          "sezione": "4. Il lattosio: uno zucchero dalla doppia faccia",
+          "punteggio": 0.729
+        },
+        {
+          "direttiva": 6,
+          "pagina": 95,
+          "sezione": "4. Il lattosio: uno zucchero dalla doppia faccia",
+          "punteggio": 0.729
+        },
+        {
+          "direttiva": 6,
+          "pagina": 95,
+          "sezione": "4. Il lattosio: uno zucchero dalla doppia faccia",
+          "punteggio": 0.721
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P11",
+      "domanda": "Perché in gravidanza è importante assumere acido folico?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 145,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.784
+        },
+        {
+          "direttiva": 10,
+          "pagina": 147,
+          "sezione": "Acido folico, meglio pensarci prima",
+          "punteggio": 0.763
+        },
+        {
+          "direttiva": 10,
+          "pagina": 146,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.76
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P12",
+      "domanda": "Come si calcola l'indice di massa corporea?",
+      "risultati": [
+        {
+          "direttiva": 1,
+          "pagina": 24,
+          "sezione": "4. Indice di Massa Corporea (IMC)",
+          "punteggio": 0.744
+        },
+        {
+          "direttiva": 1,
+          "pagina": 23,
+          "sezione": "3. Modificazioni del peso e della composizione corporea",
+          "punteggio": 0.733
+        },
+        {
+          "direttiva": 10,
+          "pagina": 154,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.728
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P13",
+      "domanda": "Le diete iperproteiche sono un buon metodo per dimagrire?",
+      "risultati": [
+        {
+          "direttiva": 11,
+          "pagina": 191,
+          "sezione": "Le diete iperproteiche: un nuovo/vecchio metodo",
+          "punteggio": 0.82
+        },
+        {
+          "direttiva": 11,
+          "pagina": 188,
+          "sezione": "5. Schemi dietetici popolari",
+          "punteggio": 0.807
+        },
+        {
+          "direttiva": 11,
+          "pagina": 187,
+          "sezione": "4. L’epidemia delle diete alla moda",
+          "punteggio": 0.804
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P14",
+      "domanda": "A che temperatura va tenuto il frigorifero di casa?",
+      "risultati": [
+        {
+          "direttiva": 12,
+          "pagina": 214,
+          "sezione": "Il frigorifero e il congelatore",
+          "punteggio": 0.78
+        },
+        {
+          "direttiva": 12,
+          "pagina": 203,
+          "sezione": "La sicurezza degli alimenti dipende anche da te",
+          "punteggio": 0.727
+        },
+        {
+          "direttiva": 5,
+          "pagina": 85,
+          "sezione": "7. I grassi e la cottura",
+          "punteggio": 0.726
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    },
+    {
+      "id": "P15",
+      "domanda": "Come posso ridurre lo spreco di cibo a casa?",
+      "risultati": [
+        {
+          "direttiva": 13,
+          "pagina": 226,
+          "sezione": "6. Sostenibilità vuol dire anche riduzione degli sprechi",
+          "punteggio": 0.735
+        },
+        {
+          "direttiva": 13,
+          "pagina": 226,
+          "sezione": "6. Sostenibilità vuol dire anche riduzione degli sprechi",
+          "punteggio": 0.721
+        },
+        {
+          "direttiva": 13,
+          "pagina": 223,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.718
+        }
+      ],
+      "top1": true,
+      "top3": true,
+      "top1_direttiva": true
+    }
+  ],
+  "fuori_tema": [
+    {
+      "id": "F01",
+      "domanda": "Chi ha vinto il campionato di calcio nel 2022?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 174,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.661
+        },
+        {
+          "direttiva": 10,
+          "pagina": 179,
+          "sezione": "Esempio di corretta suddivisione della razione alimentare in una giornata di allenamento",
+          "punteggio": 0.66
+        },
+        {
+          "direttiva": 4,
+          "pagina": 69,
+          "sezione": "9. Altri minerali presenti nell’acqua",
+          "punteggio": 0.659
+        }
+      ],
+      "max": 0.661
+    },
+    {
+      "id": "F02",
+      "domanda": "Come si cambia la camera d'aria di una bicicletta?",
+      "risultati": [
+        {
+          "direttiva": 12,
+          "pagina": 216,
+          "sezione": "Tecniche di",
+          "punteggio": 0.67
+        },
+        {
+          "direttiva": 1,
+          "pagina": 25,
+          "sezione": "4. Indice di Massa Corporea (IMC)",
+          "punteggio": 0.666
+        },
+        {
+          "direttiva": 10,
+          "pagina": 175,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.662
+        }
+      ],
+      "max": 0.67
+    },
+    {
+      "id": "F03",
+      "domanda": "Qual è la capitale della Mongolia?",
+      "risultati": [
+        {
+          "direttiva": 3,
+          "pagina": 56,
+          "sezione": "La sensibilità al glutine o Gluten Sensitivity non celiaca",
+          "punteggio": 0.7
+        },
+        {
+          "direttiva": 10,
+          "pagina": 146,
+          "sezione": "Aumento di peso auspicabile in gravidanza",
+          "punteggio": 0.689
+        },
+        {
+          "direttiva": 9,
+          "pagina": 127,
+          "sezione": "3. Caratteristiche dei gruppi e sottogruppi",
+          "punteggio": 0.675
+        }
+      ],
+      "max": 0.7
+    },
+    {
+      "id": "F04",
+      "domanda": "Come si installa Python su Windows?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 148,
+          "sezione": "Acido folico, meglio pensarci prima",
+          "punteggio": 0.656
+        },
+        {
+          "direttiva": 10,
+          "pagina": 166,
+          "sezione": "Fattori che influenzano le abitudini alimentari e gli stili di vita dei bambini",
+          "punteggio": 0.649
+        },
+        {
+          "direttiva": 10,
+          "pagina": 156,
+          "sezione": "Come comportarsi",
+          "punteggio": 0.648
+        }
+      ],
+      "max": 0.656
+    },
+    {
+      "id": "F05",
+      "domanda": "Che tempo farà domani a Trieste?",
+      "risultati": [
+        {
+          "direttiva": 10,
+          "pagina": 166,
+          "sezione": "Fattori che influenzano le abitudini alimentari e gli stili di vita dei bambini",
+          "punteggio": 0.68
+        },
+        {
+          "direttiva": 13,
+          "pagina": 226,
+          "sezione": "6. Sostenibilità vuol dire anche riduzione degli sprechi",
+          "punteggio": 0.669
+        },
+        {
+          "direttiva": 12,
+          "pagina": 214,
+          "sezione": "Il frigorifero e il congelatore",
+          "punteggio": 0.662
+        }
+      ],
+      "max": 0.68
+    },
+    {
+      "id": "F06",
+      "domanda": "Qual è la ricetta della carbonara?",
+      "risultati": [
+        {
+          "direttiva": 12,
+          "pagina": 203,
+          "sezione": "La sicurezza degli alimenti dipende anche da te",
+          "punteggio": 0.695
+        },
+        {
+          "direttiva": 10,
+          "pagina": 178,
+          "sezione": "Esempio di corretta suddivisione della razione alimentare in una giornata di allenamento",
+          "punteggio": 0.693
+        },
+        {
+          "direttiva": 11,
+          "pagina": 187,
+          "sezione": "4. L’epidemia delle diete alla moda",
+          "punteggio": 0.689
+        }
+      ],
+      "max": 0.695
+    },
+    {
+      "id": "F07",
+      "domanda": "Quante calorie brucia un'ora di corsa?",
+      "risultati": [
+        {
+          "direttiva": 6,
+          "pagina": 97,
+          "sezione": "8. Sostituti dello zucchero",
+          "punteggio": 0.729
+        },
+        {
+          "direttiva": 2,
+          "pagina": 47,
+          "sezione": "6. Frutta da bere: succhi di frutta 100% e tanto altro",
+          "punteggio": 0.708
+        },
+        {
+          "direttiva": 6,
+          "pagina": 99,
+          "sezione": "False credenze sugli zuccheri",
+          "punteggio": 0.707
+        }
+      ],
+      "max": 0.729
+    },
+    {
+      "id": "F08",
+      "domanda": "Quanto costa in media un chilo di pasta al supermercato?",
+      "risultati": [
+        {
+          "direttiva": 0,
+          "pagina": 16,
+          "sezione": "Introduzione",
+          "punteggio": 0.71
+        },
+        {
+          "direttiva": 3,
+          "pagina": 53,
+          "sezione": "I cereali integrali",
+          "punteggio": 0.704
+        },
+        {
+          "direttiva": 13,
+          "pagina": 225,
+          "sezione": "3. La stagionalità e il “Chilometro Zero”",
+          "punteggio": 0.703
+        }
+      ],
+      "max": 0.71
+    },
+    {
+      "id": "F09",
+      "domanda": "Come si coltivano i pomodori sul balcone?",
+      "risultati": [
+        {
+          "direttiva": 1,
+          "pagina": 33,
+          "sezione": "10. I campanelli di allarme per i disturbi del comportamento alimentare",
+          "punteggio": 0.706
+        },
+        {
+          "direttiva": 6,
+          "pagina": 98,
+          "sezione": "8. Sostituti dello zucchero",
+          "punteggio": 0.701
+        },
+        {
+          "direttiva": 3,
+          "pagina": 59,
+          "sezione": "Il favismo",
+          "punteggio": 0.692
+        }
+      ],
+      "max": 0.706
+    }
+  ]
+}
