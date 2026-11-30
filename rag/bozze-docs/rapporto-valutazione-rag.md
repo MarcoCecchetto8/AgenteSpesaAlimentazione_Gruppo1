@@ -127,6 +127,10 @@ strutturate comunque) portava il margine a +0.009 e non è stato adottato (branc
   come sezione: il titolo ora è completo, ma non è un vero titolo di sezione.
 - Le sezioni sono riconosciute dal grassetto: nuove intestazioni anomale nel PDF possono ancora diventare sezioni.
 
+**Server MCP**
+- Alla chiusura di una sessione MCP può comparire nei log un `ClosedResourceError`: viene dalla libreria `mcp`
+  ed è **innocuo** (la risposta è già stata inviata e il server continua a funzionare).
+
 **Prestazioni**
 - Prima indicizzazione: da 4 a 11 minuti (estrazione delle tabelle con `find_tables` ~3 minuti, poi embedding).
   Gli avvii successivi con le stesse sorgenti la saltano in pochi secondi grazie all'impronta registrata

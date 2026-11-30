@@ -51,7 +51,7 @@ rapporto di valutazione e le domande aperte proposte.
 3. **Metadati**: la direttiva si ricava dalla pagina; la **sezione** è l'ultimo titolo in grassetto incontrato
    (con filtri per escludere le intestazioni di tabelle e figure).
 4. **Chunking**: il testo di ogni sezione viene diviso in frasi e raggruppato in chunk di circa 900 caratteri,
-   con 150 caratteri di sovrapposizione. Un chunk non supera mai il confine di una sezione. Risultato: 1094 chunk.
+   con 150 caratteri di sovrapposizione. Un chunk non supera mai il confine di una sezione. Risultato: 1182 chunk.
 5. **Embedding** con LM Studio, modello `text-embedding-bge-m3` (multilingue, senza prefissi), a lotti di 32
    con 3 tentativi per lotto e timeout di 120 s.
 6. **Indicizzazione** in ChromaDB (distanza coseno), con id stabili (`d06_p092_c00` = direttiva 6,
@@ -123,7 +123,7 @@ Le variabili sono documentate in `.env.example`; i valori predefiniti di `config
 | `SOGLIA_PERTINENZA` | `0.607` | va ricalibrata se si cambia modello (metodo in `tests/eval_compare.py`) |
 | `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 15 / 120 s | domanda singola, senza tentativi ripetuti / lotto di ingestion, 3 tentativi |
 | `LM_STUDIO_URL` | `http://localhost:1234` | senza `/v1` (lo aggiunge il codice); dai container: `http://host.docker.internal:1234` |
-| `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; in Docker: `chroma` |
+| `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; nel compose: `vectordb` |
 
 Cambiando modello bisogna rifare l'ingestion con `--reset` e ricalibrare la soglia con `eval_compare`.
 
@@ -133,7 +133,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r rag/requirements.txt
 python -m rag.ingest --dry-run           # controlla estrazione e chunk (senza LM Studio)
-python -m rag.ingest                     # indicizza solo se serve (LM Studio acceso con text-embedding-bge-m3)
+python -m rag.ingest                     # indicizza solo se serve (in Docker lo fa docker compose up, ADR-030)
 python -m rag.ingest --reset             # ricostruisce comunque (obbligatorio dopo un cambio di modello)
 python -m rag.search "quante volte mangiare dolci" --direttiva 6
 python -m pytest rag/tests               # test automatici, senza LM Studio
@@ -151,62 +151,30 @@ python -m rag.tests.casi_rapporto        # esegue i casi di prova del rapporto (
 - Le collezioni di valutazione stanno in `rag/data/chroma_eval/` (una per modello) e non toccano la produzione.
   I risultati vengono salvati in `tests/eval_results/`.
 
-## Docker Compose — proposta per il ruolo Applicazione
-Il file `docker-compose.yml` è del ruolo Applicazione: questo blocco è solo una **proposta** (DA-12, DA-13).
-Il server MCP raggiunge LM Studio, che gira sull'host, tramite `host.docker.internal`, non tramite `localhost`;
-l'agente lo raggiunge su `http://mcp-linee-guida:8002/mcp`.
-```yaml
-services:
-  vectordb:                               # Chroma
-    image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
-    volumes:
-      - chroma-data:/data                 # indice persistente tra i riavvii
-    healthcheck:                          # l'immagine non ha curl/wget/python: richiesta HTTP con bash e /dev/tcp
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q 'HTTP/1.[01] 200' <&3"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
-      start_period: 5s
-    restart: unless-stopped
+## Docker Compose (ADR-030)
+I servizi del componente sono in `docker-compose.yml` (file del ruolo Applicazione; decisione in
+`docs/agenti/decisioni/adr-030-ingestion-automatica-compose.md`). Nessuno pubblica porte sull'host.
 
-  mcp-linee-guida:                        # server MCP con lo strumento cerca_linee_guida (porta 8002, /mcp)
-    build: { context: ., dockerfile: rag/Dockerfile }
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      CHROMA_HOST: vectordb
-      CHROMA_PORT: "8000"
-      LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
-    volumes:
-      - ./data/linee-guida:/app/data/linee-guida:ro   # PDF CREA 2018, in sola lettura
-    extra_hosts:
-      - "host.docker.internal:host-gateway"   # necessario su Linux, innocuo su Windows/macOS
-    depends_on:
-      vectordb:
-        condition: service_healthy        # parte solo quando Chroma risponde all'heartbeat
-    restart: unless-stopped
+| Servizio | Cosa fa |
+|---|---|
+| `vectordb` | Chroma 1.5.9, indice nel volume `chroma-data` (sopravvive a `docker compose down`) |
+| `ingest-linee-guida` | `python -m rag.ingest`: parte da solo a ogni `docker compose up`, porta l'indice allo stato atteso e **termina** |
+| `mcp-linee-guida` | server MCP, `http://mcp-linee-guida:8002/mcp`; non aspetta l'indicizzazione |
 
-volumes:
-  chroma-data:
-```
-Ingestion, comando a parte (una volta, con LM Studio acceso e `text-embedding-bge-m3` caricato; idempotente):
-`docker compose run --rm mcp-linee-guida python -m rag.ingest` (dopo un cambio di modello: `... --reset`).
-Finché non è stata eseguita, lo strumento risponde con l'errore `indice_non_pronto`.
+L'**ingestion è automatica**: basta `docker compose up` con LM Studio acceso e `text-embedding-bge-m3` caricato.
+- Prima volta: da 4 a 11 minuti; nel frattempo lo strumento risponde `indice_non_pronto`.
+- Avvii successivi con le stesse sorgenti: nessuna operazione, pochi secondi, LM Studio non serve.
+- `docker compose ps` mostra `ingest-linee-guida` come `Exited (0)`: è normale. Con `Exited (1)` (per esempio
+  LM Studio spento) il motivo è in `docker compose logs ingest-linee-guida`; gli altri servizi restano attivi
+  e la ricerca risponde con un errore (`indice_non_pronto` o `embedding_non_disponibile`).
 
-Variabili proposte per il `.env.example` della radice (i valori sono i predefiniti di `rag/config.py`):
-```
-# LM Studio visto dai container, senza /v1 (il codice lo aggiunge)
-LM_STUDIO_URL=http://host.docker.internal:1234
-# Modello di embedding caricato in LM Studio; cambiandolo: ingestion con --reset e nuova soglia
-EMBEDDING_MODEL=text-embedding-bge-m3
-# Similarita' coseno minima di un passaggio (calibrata per bge-m3)
-SOGLIA_PERTINENZA=0.607
-# Timeout (s) dell'embedding di una domanda, senza tentativi ripetuti
-EMBEDDING_TIMEOUT=15
-# Nome della collezione Chroma
-CHROMA_COLLECTION=linee_guida_crea_2018
-```
+Ricostruzione forzata (obbligatoria dopo un cambio di modello di embedding):
+`docker compose run --rm ingest-linee-guida python -m rag.ingest --reset`
+
+Prova del server MCP con un vero client (quattro chiamate a `cerca_linee_guida`, servizi avviati):
+`docker compose run --rm -v ./rag:/app/rag mcp-linee-guida python -m rag.script.prova_mcp`
+
+Le variabili d'ambiente sono nel `.env.example` della radice; `CHROMA_HOST` e `CHROMA_PORT` le fissa il compose.
 
 ## Limiti noti
 Dettagli e numeri in `bozze-docs/rapporto-valutazione-rag.md`.
