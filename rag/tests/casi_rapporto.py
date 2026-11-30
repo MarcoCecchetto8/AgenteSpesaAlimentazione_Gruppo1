@@ -49,7 +49,7 @@ CASI = [
      "atteso": "parametri_non_validi", "nota_attesa": "query vuota"},
     {"id": "R09", "tipologia": "Errore dello strumento: servizio",
      "query": "Quanto sale al giorno?", "direttiva": None,
-     "env": {"LMSTUDIO_BASE_URL": "http://localhost:1/v1", "EMBEDDING_TIMEOUT": "5"},
+     "env": {"LM_STUDIO_URL": "http://localhost:1", "EMBEDDING_TIMEOUT": "5"},
      "atteso": "embedding_non_disponibile", "nota_attesa": "LM Studio non raggiungibile"},
     {"id": "R10", "tipologia": "Errore dello strumento: servizio",
      "query": "Quanto sale al giorno?", "direttiva": None,

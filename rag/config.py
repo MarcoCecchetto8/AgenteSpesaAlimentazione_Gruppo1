@@ -10,7 +10,17 @@ from dotenv import load_dotenv
 CARTELLA_RAG = Path(__file__).resolve().parent
 load_dotenv(CARTELLA_RAG.parent / ".env")
 
-LMSTUDIO_BASE_URL = os.getenv("LMSTUDIO_BASE_URL", "http://localhost:1234/v1")
+# URL di LM Studio senza /v1, come nel resto del repository (es. http://host.docker.internal:1234);
+# /v1 (API compatibile OpenAI) viene aggiunto da url_api_openai()
+LM_STUDIO_URL = os.getenv("LM_STUDIO_URL", "http://localhost:1234")
+
+
+def url_api_openai(url: str | None = None) -> str:
+    """URL dell'API compatibile OpenAI: aggiunge /v1 se manca (tollera un /v1 gia' presente)."""
+    base = (url if url is not None else LM_STUDIO_URL).rstrip("/")
+    return base if base.endswith("/v1") else base + "/v1"
+
+
 # Modello adottato: bge-m3 (multilingue), senza prefissi. Scelta motivata dalla valutazione in
 # tests/eval_compare.py (ADR del modello di embedding, in bozza).
 # Cambiando modello bisogna rifare l'ingestion e ricalibrare SOGLIA_PERTINENZA.

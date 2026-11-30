@@ -19,7 +19,7 @@ class IndiceNonTrovato(RuntimeError):
 
 def _client_lmstudio(timeout: float, tentativi_ripetuti: int = 1) -> OpenAI:
     # LM Studio non richiede una chiave, ma il client openai ne vuole una qualsiasi
-    return OpenAI(base_url=config.LMSTUDIO_BASE_URL, api_key="lm-studio",
+    return OpenAI(base_url=config.url_api_openai(), api_key="lm-studio",
                   timeout=timeout, max_retries=tentativi_ripetuti)
 
 
@@ -36,7 +36,7 @@ def calcola_embedding(testi: list[str], prefisso: str, modello: str | None = Non
             model=modello, input=[prefisso + t for t in testi])
     except Exception as errore:  # rete, timeout, modello non caricato...
         raise ErroreEmbedding(
-            f"Servizio di embedding non disponibile ({config.LMSTUDIO_BASE_URL}, "
+            f"Servizio di embedding non disponibile ({config.url_api_openai()}, "
             f"modello {modello}): {errore}") from errore
     return [d.embedding for d in sorted(risposta.data, key=lambda d: d.index)]
 

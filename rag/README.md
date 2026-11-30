@@ -121,7 +121,7 @@ Le variabili sono documentate in `.env.example`; i valori predefiniti di `config
 | `EMBEDDING_PREFISSO_DOC` / `EMBEDDING_PREFISSO_QUERY` | vuoti | solo nomic richiede `search_document: ` / `search_query: ` |
 | `SOGLIA_PERTINENZA` | `0.607` | va ricalibrata se si cambia modello (metodo in `tests/eval_compare.py`) |
 | `EMBEDDING_TIMEOUT` / `EMBEDDING_TIMEOUT_INGESTION` | 15 / 120 s | domanda singola, senza tentativi ripetuti / lotto di ingestion, 3 tentativi |
-| `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | dai container: `http://host.docker.internal:1234/v1` |
+| `LM_STUDIO_URL` | `http://localhost:1234` | senza `/v1` (lo aggiunge il codice); dai container: `http://host.docker.internal:1234` |
 | `CHROMA_HOST` | vuoto | vuoto = indice locale in `rag/data/chroma/`; in Docker: `chroma` |
 
 Cambiando modello bisogna rifare l'ingestion con `--reset` e ricalibrare la soglia con `eval_compare`.
@@ -176,7 +176,7 @@ services:
     environment:
       CHROMA_HOST: vectordb
       CHROMA_PORT: "8000"
-      LMSTUDIO_BASE_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234/v1}
+      LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
     volumes:
       - ./data/linee-guida:/app/data/linee-guida:ro   # PDF CREA 2018, in sola lettura
     extra_hosts:
@@ -195,8 +195,8 @@ Finché non è stata eseguita, lo strumento risponde con l'errore `indice_non_pr
 
 Variabili proposte per il `.env.example` della radice (i valori sono i predefiniti di `rag/config.py`):
 ```
-# LM Studio (URL compatibile OpenAI, con /v1) visto dai container
-LM_STUDIO_URL=http://host.docker.internal:1234/v1
+# LM Studio visto dai container, senza /v1 (il codice lo aggiunge)
+LM_STUDIO_URL=http://host.docker.internal:1234
 # Modello di embedding caricato in LM Studio; cambiandolo: ingestion con --reset e nuova soglia
 EMBEDDING_MODEL=text-embedding-bge-m3
 # Similarita' coseno minima di un passaggio (calibrata per bge-m3)

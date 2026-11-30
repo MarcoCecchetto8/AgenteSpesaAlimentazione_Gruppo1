@@ -27,7 +27,7 @@ def client_finto(monkeypatch):
 def test_domanda_timeout_breve_senza_tentativi_ripetuti(client_finto):
     with pytest.raises(vettori.ErroreEmbedding):
         vettori.embedding_query("Quanta acqua bisogna bere?")
-    assert client_finto == [{"base_url": config.LMSTUDIO_BASE_URL, "api_key": "lm-studio",
+    assert client_finto == [{"base_url": "http://localhost:1234/v1", "api_key": "lm-studio",
                              "timeout": config.EMBEDDING_TIMEOUT, "max_retries": 0}]
     assert config.EMBEDDING_TIMEOUT == 15  # valore predefinito (nessun .env nei test)
 
@@ -44,3 +44,10 @@ def test_timeout_domanda_configurabile(client_finto, monkeypatch):
     with pytest.raises(vettori.ErroreEmbedding):
         vettori.embedding_query("prova")
     assert client_finto[0]["timeout"] == 7.5
+
+
+@pytest.mark.parametrize("url", ["http://host.docker.internal:1234", "http://host.docker.internal:1234/",
+                                 "http://host.docker.internal:1234/v1"])
+def test_url_lm_studio_senza_v1(url):
+    # LM_STUDIO_URL e' senza /v1 come nel resto del repository; il codice lo aggiunge (una sola volta)
+    assert config.url_api_openai(url) == "http://host.docker.internal:1234/v1"
