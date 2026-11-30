@@ -128,3 +128,42 @@ def test_stima_token_prudente():
 def test_spazio_cronologia():
     assert spazio_cronologia(1000, "a" * 300, 100) == 800
     assert spazio_cronologia(100, "a" * 300, 100) == -100
+
+
+def test_tronca_non_omette_mai_l_ultima_risposta():
+    # lo spazio basterebbe solo omettendo anche l'ultima risposta: errore, non omissione
+    msg = _lunga()
+    tutte = copy.deepcopy(msg)
+    for i in (2, 6, 8):
+        tutte[i]["content"] = OMESSA
+    with pytest.raises(ErroreAgente) as e:
+        tronca(msg, stima_token(tutte[1:]))
+    assert e.value.codice == "contesto_superato"
+
+
+def test_tronca_una_sola_risposta_troppo_lunga():
+    msg = [
+        {"role": "system", "content": "S"},
+        {"role": "user", "content": "u"},
+        {"role": "assistant", "content": "A" * 300},
+        {"role": "user", "content": "u2"},
+    ]
+    omessa = copy.deepcopy(msg)
+    omessa[2]["content"] = OMESSA
+    with pytest.raises(ErroreAgente) as e:
+        tronca(msg, stima_token(omessa[1:]))  # entrerebbe solo omettendo la risposta
+    assert e.value.codice == "contesto_superato"
+    assert msg[2]["content"] == "A" * 300
+
+
+def test_id_chiamate_contano_ogni_risposta_assistente():
+    msg = costruisci_messaggi("P", [
+        {"ruolo": "utente", "contenuto": "a"},
+        {"ruolo": "assistente", "contenuto": "senza strumenti"},
+        {"ruolo": "utente", "contenuto": "b"},
+        {"ruolo": "assistente", "contenuto": "con strumenti", "strumenti": [
+            {"nome": "x", "argomenti": {}, "esito": "ok", "risultato_sintesi": "r"},
+            {"nome": "y", "argomenti": {}, "esito": "ok", "risultato_sintesi": "r"}]},
+    ])
+    ids = [c["id"] for m in msg if m.get("tool_calls") for c in m["tool_calls"]]
+    assert ids == ["storico-2-1", "storico-2-2"]
