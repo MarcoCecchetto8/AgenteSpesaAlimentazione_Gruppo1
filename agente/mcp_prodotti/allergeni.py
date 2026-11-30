@@ -9,9 +9,12 @@ from mcp_prodotti.catalogo import prodotto
 from mcp_prodotti.errori import ErroreStrumento
 from mcp_prodotti.testo import normalizza
 
-# tag OFF -> (categoria in italiano, nomi che sono la categoria stessa)
+# tag OFF -> (categoria in italiano, nomi che sono la categoria stessa).
+# Come si decide «categoria» o «tipo specifico»: un nome in _CATEGORIE è la categoria
+# (parole = None, verificato_come = nome della categoria); un nome in _SPECIFICI è un tipo
+# più preciso (parole = lista, verificato_come = «<categoria> (categoria)»).
 _CATEGORIE = {
-    "en:nuts": ("frutta a guscio", ["frutta a guscio", "frutta secca a guscio", "noci"]),
+    "en:nuts": ("frutta a guscio", ["frutta a guscio", "frutta secca a guscio"]),
     "en:peanuts": ("arachidi", ["arachidi", "arachide", "noccioline americane"]),
     "en:milk": ("latte", ["latte", "lattosio", "latticini", "latticino"]),
     "en:gluten": ("cereali contenenti glutine", ["glutine", "cereali contenenti glutine"]),
@@ -40,6 +43,7 @@ _SPECIFICI = {
     "anacardo": ("en:nuts", ["anacardo", "anacardi", "cashew", "cashews"]),
     "anacardi": ("en:nuts", ["anacardo", "anacardi", "cashew", "cashews"]),
     "noce": ("en:nuts", ["noce", "noci", "walnut", "walnuts"]),
+    "noci": ("en:nuts", ["noce", "noci", "walnut", "walnuts"]),
     "grano": ("en:gluten", ["grano", "wheat"]),
     "frumento": ("en:gluten", ["frumento", "wheat"]),
     "orzo": ("en:gluten", ["orzo", "barley"]),
@@ -65,15 +69,20 @@ TABELLA = _costruisci_tabella()
 
 
 def _ha_dati_sugli_allergeni(record: dict) -> bool:
-    """Regola 4: ingredienti presenti E campo allergens_tags presente (anche vuoto)."""
+    """Regola 4: ingredienti presenti E campo allergens_tags presente (anche vuoto, ma leggibile)."""
     ha_ingredienti = bool((record.get("ingredients_text_it") or "").strip()
                           or (record.get("ingredients_text") or "").strip())
-    return ha_ingredienti and record.get("allergens_tags") is not None
+    return ha_ingredienti and _tags(record, "allergens_tags") is not None
 
 
-def _tags(record: dict, campo: str) -> list:
-    valore = record.get(campo)
-    return json.loads(valore) if valore else []
+def _tags(record: dict, campo: str) -> list | None:
+    """Lista dei tag, oppure None se il campo manca o non è leggibile come lista JSON.
+    Mai eccezioni: un valore illeggibile vale «nessun dato» (C-T03b)."""
+    try:
+        valore = json.loads(record.get(campo))
+    except (TypeError, ValueError):
+        return None
+    return valore if isinstance(valore, list) else None
 
 
 def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
@@ -87,9 +96,9 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
     voce["tag"] = tag
     # parole è None solo per i nomi che coincidono con la categoria
     voce["verificato_come"] = categoria if parole is None else f"{categoria} (categoria)"
-    if tag in _tags(record, "allergens_tags"):  # regola 2
+    if tag in (_tags(record, "allergens_tags") or []):  # regola 2
         voce["esito"], voce["campo"] = "presente", "allergens_tags"
-    elif tag in _tags(record, "traces_tags"):  # regola 3
+    elif tag in (_tags(record, "traces_tags") or []):  # regola 3
         voce["esito"], voce["campo"] = "tracce", "traces_tags"
     elif _ha_dati_sugli_allergeni(record):  # regola 4
         voce["esito"], voce["campo"] = "assente", "allergens_tags"
@@ -112,6 +121,8 @@ def verifica_su_prodotto(record: dict, allergeni: list[str]) -> list[dict]:
 
 
 def verifica_allergeni(conn, codice_a_barre: str, allergeni: list[str]) -> dict:
+    if not isinstance(allergeni, list):
+        raise ErroreStrumento("parametri_non_validi", "Gli allergeni devono essere un elenco di testi.")
     if not allergeni:
         raise ErroreStrumento("parametri_non_validi", "Indica almeno un allergene da verificare.")
     for a in allergeni:

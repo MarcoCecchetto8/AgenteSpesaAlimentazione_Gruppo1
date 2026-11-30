@@ -104,3 +104,25 @@ def test_risultato_completo_sul_catalogo():
     assert res["esito"] == "ok" and res["codice_a_barre"] == "8000000000001"
     assert set(res) == {"esito", "codice_a_barre", "nome", "marca", "allergeni"}
     assert res["allergeni"][0]["richiesto"] == "latte"
+
+
+def test_noci_e_noce_sono_tipi_specifici():
+    for nome in ("noci", "noce"):
+        assert una(record('[]', ing_it="x"), nome)["verificato_come"] == "frutta a guscio (categoria)"
+
+
+@pytest.mark.parametrize("illeggibile", ['', 'null', '{rotto', '{"a": 1}'])
+def test_tag_illeggibili_valgono_nessun_dato(illeggibile):
+    r = una(record(illeggibile, ing_it="farina"), "latte")
+    assert r["esito"] == "non verificabile" and r["campo"] is None
+
+
+def test_tracce_illeggibili_non_rompono():
+    r = una(record('[]', '{rotto', ing_it="farina"), "latte")
+    assert r["esito"] == "assente"
+
+
+def test_allergeni_non_lista():
+    with pytest.raises(ErroreStrumento) as e:
+        verifica_allergeni(carica_catalogo(CATALOGO), "8000000000001", "latte")
+    assert e.value.codice == "parametri_non_validi"
