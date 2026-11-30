@@ -26,9 +26,15 @@ con il repository montato in `/app`; da Git Bash anteporre `MSYS_NO_PATHCONV=1` 
 # test (senza LM Studio)
 docker run --rm -v "$(pwd -W):/app" -w /app rag-dev python -m pytest rag/tests -q -p no:cacheprovider
 
-# ingestion (LM Studio acceso con text-embedding-bge-m3; idempotente; --reset dopo un cambio di modello)
+# ingestion: automatica con docker compose up (servizio ingest-linee-guida, ADR-030; idempotente, poi termina)
+docker compose up --build vectordb ingest-linee-guida mcp-linee-guida
+#   ricostruzione forzata (obbligatoria dopo un cambio di modello):
+docker compose run --rm ingest-linee-guida python -m rag.ingest --reset
+#   indice locale in rag/data/chroma/ (sviluppo, senza Chroma):
 docker run --rm -v "$(pwd -W):/app" -w /app -e LM_STUDIO_URL=http://host.docker.internal:1234 rag-dev python -m rag.ingest
-#   con Chroma come servizio: docker compose -f rag/docker-compose.prova.yml -p rag-prova up --build ingest
+
+# prova del server MCP del compose con un vero client (4 chiamate a cerca_linee_guida)
+docker compose run --rm -v ./rag:/app/rag mcp-linee-guida python -m rag.script.prova_mcp
 
 # server MCP (porta 8002, /mcp); è anche il CMD dell'immagine
 docker run --rm -p 8002:8002 -v "$(pwd -W):/app" -w /app -e LM_STUDIO_URL=http://host.docker.internal:1234 rag-dev python -m rag.server_mcp
@@ -66,6 +72,7 @@ rag/
   vettori.py       client LM Studio (embedding) e Chroma, controllo del modello dell'indice
   search.py        cerca_linee_guida
   server_mcp.py    server MCP mcp-linee-guida
+  script/          prova_mcp.py: client MCP di prova contro il servizio del compose
   tests/           pytest senza LM Studio; eval_compare.py + liste di valutazione congelate
   bozze-docs/      rapporto di valutazione, domande aperte proposte
 ```

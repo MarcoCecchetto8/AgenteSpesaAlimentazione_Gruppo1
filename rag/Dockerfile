@@ -1,5 +1,5 @@
 # Immagine del componente rag (Documenti e retrieval): server MCP mcp-linee-guida (porta 8002, /mcp).
-# L'ingestion e' un comando a parte con la stessa immagine:  python -m rag.ingest
+# Stessa immagine per l'ingestion (python -m rag.ingest), servizio ingest-linee-guida del compose (ADR-030)
 # Build dalla radice del repository:  docker build -f rag/Dockerfile .
 FROM python:3.12-slim
 
