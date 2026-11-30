@@ -1,4 +1,5 @@
-# Immagine del componente rag (Documenti e retrieval): esegue l'ingestion delle Linee guida in ChromaDB.
+# Immagine del componente rag (Documenti e retrieval): server MCP mcp-linee-guida (porta 8002, /mcp).
+# L'ingestion e' un comando a parte con la stessa immagine:  python -m rag.ingest
 # Build dalla radice del repository:  docker build -f rag/Dockerfile .
 FROM python:3.12-slim
 
@@ -11,5 +12,6 @@ RUN pip install --no-cache-dir -r rag/requirements.txt
 COPY rag/*.py rag/
 COPY data/linee-guida/ data/linee-guida/
 
-# ingestion idempotente: gli id dei chunk sono stabili, upsert non crea duplicati
-CMD ["python", "-m", "rag.ingest"]
+EXPOSE 8002
+# server MCP (Streamable HTTP su 0.0.0.0:8002/mcp); se l'indice manca risponde indice_non_pronto
+CMD ["python", "-m", "rag.server_mcp"]

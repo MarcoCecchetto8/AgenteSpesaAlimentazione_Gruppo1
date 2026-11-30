@@ -151,51 +151,61 @@ python -m rag.tests.casi_rapporto        # esegue i casi di prova del rapporto (
   I risultati vengono salvati in `tests/eval_results/`.
 
 ## Docker Compose — proposta per il ruolo Applicazione
-Il file `docker-compose.yml` è del ruolo Applicazione: questo blocco è solo una **proposta**.
-Il servizio `ingest` raggiunge LM Studio, che gira sull'host, tramite `host.docker.internal`, non tramite `localhost`.
+Il file `docker-compose.yml` è del ruolo Applicazione: questo blocco è solo una **proposta** (DA-12, DA-13).
+Il server MCP raggiunge LM Studio, che gira sull'host, tramite `host.docker.internal`, non tramite `localhost`;
+l'agente lo raggiunge su `http://mcp-linee-guida:8002/mcp`.
 ```yaml
 services:
-  chroma:
+  vectordb:                               # Chroma
     image: chromadb/chroma:1.5.9          # stessa versione del client in rag/requirements.txt
     volumes:
-      - chroma_data:/data                 # indice persistente tra i riavvii
+      - chroma-data:/data                 # indice persistente tra i riavvii
     healthcheck:                          # l'immagine non ha curl/wget/python: richiesta HTTP con bash e /dev/tcp
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q 'HTTP/1.[01] 200' <&3"]
       interval: 5s
       timeout: 3s
       retries: 12
       start_period: 5s
+    restart: unless-stopped
 
-  ingest:                                 # porta l'indice allo stato atteso e termina (idempotente)
+  mcp-linee-guida:                        # server MCP con lo strumento cerca_linee_guida (porta 8002, /mcp)
     build: { context: ., dockerfile: rag/Dockerfile }
-    # comando predefinito: python -m rag.ingest (senza --reset)
-    #  - primo avvio: costruisce l'indice (circa 4-11 minuti, serve LM Studio con bge-m3)
-    #  - avvii successivi: indice gia' aggiornato -> termina in pochi secondi, senza chiamare LM Studio
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      CHROMA_HOST: chroma
+      CHROMA_HOST: vectordb
       CHROMA_PORT: "8000"
-      LMSTUDIO_BASE_URL: http://host.docker.internal:1234/v1
+      LMSTUDIO_BASE_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234/v1}
+    volumes:
+      - ./data/linee-guida:/app/data/linee-guida:ro   # PDF CREA 2018, in sola lettura
     extra_hosts:
       - "host.docker.internal:host-gateway"   # necessario su Linux, innocuo su Windows/macOS
     depends_on:
-      chroma:
+      vectordb:
         condition: service_healthy        # parte solo quando Chroma risponde all'heartbeat
-    restart: on-failure                   # riprova se LM Studio non e' ancora pronto al primo avvio
+    restart: unless-stopped
 
 volumes:
-  chroma_data:
+  chroma-data:
 ```
-Per cambiare modello di embedding: aggiornare `.env` ed eseguire una volta
-`docker compose run --rm ingest python -m rag.ingest --reset`. Senza `--reset` il servizio `ingest` si ferma
-con un errore esplicito invece di mescolare vettori di modelli diversi.
+Ingestion, comando a parte (una volta, con LM Studio acceso e `text-embedding-bge-m3` caricato; idempotente):
+`docker compose run --rm mcp-linee-guida python -m rag.ingest` (dopo un cambio di modello: `... --reset`).
+Finché non è stata eseguita, lo strumento risponde con l'errore `indice_non_pronto`.
 
-Il blocco è stato provato con `rag/docker-compose.prova.yml` (stessi servizi, volume di prova): l'indice in
-`/data` resta dopo `down`/`up`, al secondo avvio l'ingestion termina in pochi secondi, e l'ingestion parte solo
-quando l'healthcheck di Chroma è `healthy`.
-
-Il container dell'agente o del server MCP, se importa `rag.search`, deve installare `rag/requirements.txt`
-e avere le stesse variabili `LMSTUDIO_BASE_URL`, `EMBEDDING_*`, `SOGLIA_PERTINENZA` e `CHROMA_*`.
+Variabili proposte per il `.env.example` della radice (i valori sono i predefiniti di `rag/config.py`):
+```
+# LM Studio (URL compatibile OpenAI, con /v1) visto dai container
+LM_STUDIO_URL=http://host.docker.internal:1234/v1
+# Modello di embedding caricato in LM Studio; cambiandolo: ingestion con --reset e nuova soglia
+EMBEDDING_MODEL=text-embedding-bge-m3
+# Similarita' coseno minima di un passaggio (calibrata per bge-m3)
+SOGLIA_PERTINENZA=0.607
+# Timeout (s) dell'embedding di una domanda, senza tentativi ripetuti
+EMBEDDING_TIMEOUT=15
+# Nome della collezione Chroma
+CHROMA_COLLECTION=linee_guida_crea_2018
+```
 
 ## Limiti noti
 Dettagli e numeri in `bozze-docs/rapporto-valutazione-rag.md`.

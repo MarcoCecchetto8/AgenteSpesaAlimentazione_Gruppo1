@@ -23,6 +23,7 @@ services:
     build: { context: .., dockerfile: rag/Dockerfile }
     image: rag-prova:latest
     env_file: .env.example                # valori documentati: CHROMA_HOST=chroma, LM Studio su host.docker.internal
+    command: ["python", "-m", "rag.ingest"]   # il CMD dell'immagine avvia il server MCP
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
