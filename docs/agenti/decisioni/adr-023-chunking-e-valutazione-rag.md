@@ -1,10 +1,11 @@
 ---
 tags: [adr, decisione, rag, chunking, valutazione, tabelle]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-01
 ---
 
 # ADR-023 — Chunking delle linee guida in quattro gradini e valutazione con tre liste congelate
+**Accettata il 2026-12-01**: approvata dal ruolo Applicazione (Mattia).
 
 Descrive come il PDF delle linee guida diventa chunk (C-D03) e come è stata misurata la qualità del retrieval (C-T01, COM-04, CONS-04). Il modello e la soglia sono in [[adr-021-embedding-lm-studio-bge-m3]], il database in [[adr-020-database-vettoriale-chroma]]. I file citati con percorso sono nel branch `feat/rag` (componente `rag/`).
 
@@ -12,7 +13,7 @@ Descrive come il PDF delle linee guida diventa chunk (C-D03) e come è stata mis
 - Il PDF (231 pagine, nessun segnalibro) contiene molte **tabelle**, anche ruotate e su più pagine, e titoli in grassetto non sempre affidabili (intestazioni di tabella in grassetto come i titoli veri).
 - C-D03: ogni chunk DEVE avere direttiva, sezione e pagina; le citazioni (COM-05, UI-05) mostrano la sezione all'utente, quindi una sezione sbagliata è una citazione sbagliata.
 
-## Decisione (proposta dal ruolo Documenti e retrieval, da approvare dal gruppo)
+## Decisione (proposta dal ruolo Documenti e retrieval)
 ### Pipeline di base
 - Estrazione riga per riga con PyMuPDF; pulizia di numeri di pagina, caratteri errati del PDF, punti elenco, parole spezzate.
 - Direttiva ricavata dalla pagina (intervalli di pagine per direttiva; 0 = introduzione e premesse); sezione = ultimo titolo in grassetto riconosciuto.

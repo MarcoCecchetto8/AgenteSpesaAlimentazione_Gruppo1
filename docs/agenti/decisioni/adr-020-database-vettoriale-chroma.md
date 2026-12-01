@@ -1,17 +1,18 @@
 ---
 tags: [adr, decisione, rag, database-vettoriale, chroma]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-01
 ---
 
 # ADR-020 — Database vettoriale: Chroma in modalità server
+**Accettata il 2026-12-01**: approvata dal ruolo Applicazione (Mattia).
 
 Risponde alla prima metà di **DA-13** in [[domande-aperte]] (quale database vettoriale). La seconda metà (dove si calcolano gli embedding) è in [[adr-021-embedding-lm-studio-bge-m3]].
 
 ## Contesto
 COM-04 richiede che i chunk delle linee guida, con i loro metadati, siano indicizzati in un **database vettoriale** interrogabile con **filtri sui metadati**; C-D04 richiede il filtro per direttiva; COM-08 richiede che il database sia un servizio avviato da `docker compose up`. [[brief-ruolo-rag]] § 2 proponeva Qdrant e citava Chroma in modalità server come alternativa.
 
-## Decisione (proposta dal ruolo Documenti e retrieval, da approvare dal gruppo)
+## Decisione (proposta dal ruolo Documenti e retrieval)
 - Il database vettoriale è **Chroma**, immagine `chromadb/chroma:1.5.9` (versione fissata), come servizio del compose con un **volume persistente** montato in `/data`.
 - Il client Python DEVE avere la stessa versione del server (`chromadb==1.5.9`).
 - Collezione `linee_guida_crea_2018` con distanza **coseno**; i metadati di ogni chunk (`direttiva`, `sezione`, `pagina`, …) sono quelli di [[contratto-risultati-ricerca]] e il filtro per direttiva usa il filtro `where` di Chroma.

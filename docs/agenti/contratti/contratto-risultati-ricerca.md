@@ -1,15 +1,16 @@
 ---
 tags: [contratto, rag, retrieval, agente, mcp]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-01
 ---
 
 # Contratto risultati di `cerca_linee_guida`
 
-**Stato `proposta`.** Proprietario: ruolo Documenti e retrieval. Lo usa il ruolo Agente e strumenti, che chiama lo strumento e inoltra le fonti all'app nell'evento `sources` di [[contratto-app-agente]]. Va documentato nel README (COM-10).
+**Stato `accettata`.** Proprietario: ruolo Documenti e retrieval. Lo usa il ruolo Agente e strumenti, che chiama lo strumento e inoltra le fonti all'app nell'evento `sources` di [[contratto-app-agente]]. Va documentato nel README (COM-10).
 
-Questa versione (2026-11-30) è la proposta del ruolo Documenti e retrieval: conferma le parti che la versione precedente marcava **[proposta]** (scritte dal ruolo Applicazione) e le completa con i valori misurati. Diventa `accettata` quando il gruppo la approva; fino ad allora il ruolo Agente PUÒ già costruire su questa forma, sapendo che può ancora cambiare. Decisioni collegate: [[adr-020-database-vettoriale-chroma]], [[adr-021-embedding-lm-studio-bge-m3]], [[adr-022-trasporto-mcp-linee-guida]], [[adr-023-chunking-e-valutazione-rag]].
-**Conferma del ruolo Agente e strumenti (2026-11-30):** URL, nome dello strumento, parametri, forma dei risultati e codici d'errore sono confermati così come sono (richiesta di [[adr-022-trasporto-mcp-linee-guida]] § Conseguenze). L'agente costruisce le etichette delle citazioni `[direttiva N, pag. P]` dai campi `direttiva` e `pagina` ([[adr-018-fonti-dalle-citazioni]]): nessuna modifica richiesta al contratto. Manca l'approvazione del gruppo.
+**Accettata il 2026-12-01**: approvata dal ruolo Applicazione (Mattia); il ruolo Agente (Marco) ha confermato il contratto il 2026-11-30.
+
+Questa versione (2026-11-30) è del ruolo Documenti e retrieval: conferma le parti che la versione precedente marcava **[proposta]** (scritte dal ruolo Applicazione) e le completa con i valori misurati. Decisioni collegate: [[adr-020-database-vettoriale-chroma]], [[adr-021-embedding-lm-studio-bge-m3]], [[adr-022-trasporto-mcp-linee-guida]], [[adr-023-chunking-e-valutazione-rag]].
 
 ## Strumento MCP
 - Nome: `cerca_linee_guida` (esatto, come da traccia, C-T01).
@@ -64,7 +65,7 @@ Nessun risultato pertinente (`esito: "vuoto"`, C-T01) — **non** è un errore t
 
 ## Soglia di pertinenza
 - I passaggi con `punteggio` inferiore a `SOGLIA_PERTINENZA` NON DEVONO essere restituiti; il confronto avviene sul valore esatto.
-- `SOGLIA_PERTINENZA` è una variabile d'ambiente del servizio `mcp-linee-guida`; valore proposto **0.607**, sulla scala del `punteggio`, con il modello `text-embedding-bge-m3` ([[adr-021-embedding-lm-studio-bge-m3]]).
+- `SOGLIA_PERTINENZA` è una variabile d'ambiente del servizio `mcp-linee-guida`; valore **0.607**, sulla scala del `punteggio`, con il modello `text-embedding-bge-m3` ([[adr-021-embedding-lm-studio-bge-m3]]).
 - È calibrata sulle tre liste di valutazione congelate ([[adr-023-chunking-e-valutazione-rag]]): 23 domande pertinenti e 17 fuori tema. Con 0.607 nessuna domanda pertinente viene scartata e 2 fuori tema "vicine" su 17 vengono accettate.
 - **Limite**: nessuna soglia separa del tutto pertinenti e fuori tema. La domanda fuori tema più alta (G06, «Quanti passi al giorno bisogna fare per stare in forma?», punteggio 0.661) supera 20 domande pertinenti su 23. La soglia da sola NON basta a rifiutare le domande fuori tema "vicine".
 - Cambiando modello di embedding la soglia DEVE essere ricalibrata.
