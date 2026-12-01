@@ -165,3 +165,59 @@ def test_pausa_anche_dopo_una_richiesta_fallita(attese, monkeypatch, tmp_path):
     # dalla cache: nessuna richiesta e nessuna pausa
     scarica_catalogo._con_cache(client, "prodotto_2", "http://x", {}, "product")
     assert len(chiamate) == 2 and len(attese) == 2
+
+
+# --- Codici di riserva quando la ricerca non risponde ---
+
+def test_codici_di_riserva_16_per_categoria():
+    assert set(scarica_catalogo.CODICI_DI_RISERVA) == {"biscotti", "cereali", "yogurt", "bevande"}
+    for codici in scarica_catalogo.CODICI_DI_RISERVA.values():
+        assert len(codici) == 16 and len(set(codici)) == 16
+
+
+def client_per_url(ricerca, prodotti: dict) -> tuple[httpx.Client, list]:
+    """Client finto: `ricerca` e' la risposta alla ricerca; `prodotti` mappa codice -> risposta."""
+    richieste = []
+
+    def gestore(richiesta):
+        richieste.append(str(richiesta.url))
+        if richiesta.url.path.endswith("/search"):
+            return ricerca
+        codice = richiesta.url.path.rsplit("/", 1)[1]
+        return prodotti.get(codice, httpx.Response(404))
+
+    return httpx.Client(transport=httpx.MockTransport(gestore)), richieste
+
+
+def prodotto_ok(codice: str) -> httpx.Response:
+    return httpx.Response(200, json={"product": {"code": codice, "product_name": "P" + codice}})
+
+
+def test_ricerca_fallita_usa_i_codici_di_riserva(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    codici = scarica_catalogo.CODICI_DI_RISERVA["yogurt"]
+    prodotti = {c: prodotto_ok(c) for c in codici if c != codici[1]}  # il secondo fallisce (404)
+    client, richieste = client_per_url(httpx.Response(503), prodotti)
+    gia_presi = {codici[0]}  # gia' preso: va saltato
+    scelti = scarica_catalogo.prodotti_della_categoria(client, "yogurt", "en:yogurts", 5, gia_presi)
+    assert [p["code"] for p in scelti] == codici[2:7]
+    assert all(p["categoria"] == "yogurt" for p in scelti)
+    assert not any(codici[0] in r for r in richieste)
+    assert sum(1 for r in richieste if "/search" in r) == MAX_TENTATIVI
+    assert any(codici[1] in r for r in richieste)  # provato, saltato
+
+
+def test_ricerca_riuscita_non_usa_i_codici_di_riserva(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    ricerca = httpx.Response(200, json={"products": grezzi()})
+    client, richieste = client_per_url(ricerca, {})
+    scelti = scarica_catalogo.prodotti_della_categoria(client, "biscotti", "en:biscuits", 10, set())
+    assert [p["code"] for p in scelti] == ["1", "2", "3"]
+    assert len(richieste) == 1 and "/search" in richieste[0]
+
+
+def test_ricerca_fallita_senza_codici_di_riserva_solleva(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    client, _ = client_per_url(httpx.Response(503), {})
+    with pytest.raises(RuntimeError):
+        scarica_catalogo.prodotti_della_categoria(client, "pasta", "en:pasta", 5, set())

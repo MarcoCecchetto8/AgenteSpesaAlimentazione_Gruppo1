@@ -47,6 +47,37 @@ CATEGORIE: list[tuple[str, str, int]] = [
     ("bevande", "en:sodas", 12),
 ]
 
+# Codici a barre di riserva, per categoria: si usano SOLO se la ricerca di OFF non risponde
+# (503 ripetuti); ogni prodotto si scarica allora uno a uno con l'endpoint del prodotto.
+# I codici vengono dal catalogo del ruolo Documenti e retrieval (branch `catalogo-off`,
+# `retrieval/data/catalogo.db`): riusiamo SOLO l'elenco dei codici, i dati si riscaricano grezzi.
+CODICI_DI_RISERVA: dict[str, list[str]] = {
+    "biscotti": [
+        "3023470001015", "3270190127871", "3560070439881", "3560071455279",
+        "7622210100917", "7622300336738", "8000500267103", "8000500269169",
+        "8000500310427", "8000500391228", "8013355999143", "80418085",
+        "8076809517706", "8076809573252", "8410376040425", "8410376047578",
+    ],
+    "cereali": [
+        "20003166", "3159470000120", "3159470001424", "3159470005071",
+        "3168930010265", "3168930010869", "3168930010906", "3229820129488",
+        "3560070614202", "3560071407773", "4056489296805", "4056489300786",
+        "5010477348357", "5010477348630", "5010477348678", "5900617002983",
+    ],
+    "yogurt": [
+        "3033490004743", "3273227581028", "4056489216216", "4056489216223",
+        "4056489216230", "4056489258346", "4056489258353", "4056489467953",
+        "4061462615481", "5200106871183", "5201054017111", "5201054017128",
+        "5201054017135", "5201054017616", "8007735005203", "8034066309120",
+    ],
+    "bevande": [
+        "20019907", "3502110003201", "3560070478637", "3560070820542",
+        "3560070820597", "3560070823246", "4056489028109", "4056489791799",
+        "5449000000439", "5449000000996", "5449000054227", "5449000131805",
+        "5449000131836", "5449000133328", "5449000214799", "5449000214911",
+    ],
+}
+
 # (codice a barre, categoria): prodotti scelti a mano per i casi di prova.
 # Vuoto per ora: si riempie dopo una prima ispezione del catalogo.
 PRODOTTI_PER_I_TEST: list[tuple[str, str]] = []
@@ -165,36 +196,60 @@ def _con_cache(client: httpx.Client, nome_cache: str, url: str, parametri: dict,
         time.sleep(PAUSA_SECONDI)  # pausa dopo OGNI richiesta reale (anche fallita), non dopo la cache
 
 
+def _prodotto_singolo(client: httpx.Client, codice: str, categoria: str, gia_presi: set[str]) -> list[dict]:
+    """Scarica un prodotto con l'endpoint del prodotto. Se fallisce lo salta (lista vuota)."""
+    print(f"Scarico il prodotto {codice} ({categoria}) ...")
+    try:
+        risposta = _con_cache(
+            client, "prodotto_" + codice, URL_PRODOTTO.format(codice=codice),
+            {"fields": ",".join(CAMPI_OFF)}, "product",
+        )
+    except RuntimeError as errore:  # anche ErroreNonRiprovabile; per un prodotto non e' fatale
+        print(f"  prodotto saltato: {errore}")
+        return []
+    return scegli_prodotti([risposta["product"]], categoria, 1, gia_presi)
+
+
+def prodotti_della_categoria(
+    client: httpx.Client, categoria: str, tag: str, quanti: int, gia_presi: set[str]
+) -> list[dict]:
+    """Prodotti di una categoria: dalla ricerca di OFF; se la ricerca fallisce,
+    uno a uno dai CODICI_DI_RISERVA (se la categoria ne ha, altrimenti l'errore sale)."""
+    parametri = {
+        "categories_tags": tag,
+        "countries_tags": "en:italy",
+        "fields": ",".join(CAMPI_OFF),
+        "page_size": quanti * 2,  # ne chiediamo di piu': alcuni verranno scartati
+        "sort_by": "unique_scans_n",
+    }
+    try:
+        risposta = _con_cache(client, "ricerca_" + tag, URL_RICERCA, parametri, "products")
+    except RuntimeError as errore:  # anche ErroreNonRiprovabile
+        if categoria not in CODICI_DI_RISERVA:
+            raise
+        print(f"  ricerca fallita ({errore}): uso i codici di riserva di '{categoria}'")
+        scelti: list[dict] = []
+        for codice in CODICI_DI_RISERVA[categoria]:
+            if len(scelti) >= quanti:
+                break
+            if codice not in gia_presi:
+                scelti += _prodotto_singolo(client, codice, categoria, gia_presi)
+        return scelti
+    return scegli_prodotti(risposta["products"], categoria, quanti, gia_presi)
+
+
 def main() -> None:
-    campi = ",".join(CAMPI_OFF)
     prodotti: list[dict] = []
     gia_presi: set[str] = set()
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
         for categoria, tag, quanti in CATEGORIE:
             print(f"Scarico {tag} -> {categoria} ...")
-            parametri = {
-                "categories_tags": tag,
-                "countries_tags": "en:italy",
-                "fields": campi,
-                "page_size": quanti * 2,  # ne chiediamo di piu': alcuni verranno scartati
-                "sort_by": "unique_scans_n",
-            }
-            risposta = _con_cache(client, "ricerca_" + tag, URL_RICERCA, parametri, "products")
-            scelti = scegli_prodotti(risposta.get("products", []), categoria, quanti, gia_presi)
+            scelti = prodotti_della_categoria(client, categoria, tag, quanti, gia_presi)
             print(f"  {len(scelti)} prodotti")
             prodotti += scelti
 
         for codice, categoria in PRODOTTI_PER_I_TEST:
-            print(f"Scarico il prodotto {codice} ({categoria}) ...")
-            try:
-                risposta = _con_cache(
-                    client, "prodotto_" + codice, URL_PRODOTTO.format(codice=codice), {"fields": campi}, "product"
-                )
-            except RuntimeError as errore:  # anche ErroreNonRiprovabile; per un prodotto non e' fatale
-                print(f"  prodotto saltato: {errore}")
-                continue
-            scelti = scegli_prodotti([risposta.get("product", {})], categoria, 1, gia_presi)
-            prodotti += scelti
+            prodotti += _prodotto_singolo(client, codice, categoria, gia_presi)
 
     catalogo = componi_catalogo(prodotti, date.today().isoformat())
     PERCORSO_CATALOGO.parent.mkdir(parents=True, exist_ok=True)
