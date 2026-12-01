@@ -1,7 +1,7 @@
 ---
 tags: [domande-aperte, agenti]
 stato: bozza
-aggiornato: 2026-11-30
+aggiornato: 2026-12-01
 ---
 
 # Domande aperte
@@ -23,6 +23,13 @@ Le guide [[brief-ruolo-agente]] e [[brief-ruolo-rag]] contengono, al § 2, una *
 - **DA-15** Tabella di normalizzazione allergeni utente → tag OFF (C-T03c). **Stato (2026-11-30): proposta del ruolo Agente in [[adr-012-normalizzazione-allergeni]]** (verifica per categoria, poi ricerca negli ingredienti in un secondo passo).
 - **DA-16** Misura delle metriche (TTFT, token/s). Proposta dell'app: le misura l'agente verso LM Studio e le invia nell'evento `metrics`; l'app non misura nulla per conto suo. **Stato (2026-11-30): confermata dal ruolo Agente in [[adr-013-metriche-agente]]** (TTFT dalla prima chiamata a modello pronto).
 - **DA-18** Conferma dal ruolo Agente: `ts_ms` intero in ogni evento e codici d'errore dell'evento `error` (l'agente finto usa `lm_studio_non_raggiungibile`, inventato). Parte di DA-10. **Stato (2026-11-30): `ts_ms` intero confermato; 12 codici proposti in [[contratto-app-agente]]** (sezione «Proposta del ruolo Agente e strumenti»).
+
+## Agente e strumenti (utente del ruolo Agente)
+- **DA-19** Nodi in più nel grafo dell'agente: **router** (prima della risposta: il modello classifica la richiesta — prodotti / linee guida / fuori ambito — e riceve solo strumenti e prompt pertinenti) e/o **revisore** (dopo la risposta: controllo contro i risultati degli strumenti). Non valutati nel brainstorming: [[adr-017-grafo-esplicito-client-openai]] sceglie solo come costruire il ciclo modello ↔ strumenti, con instradamento deterministico (COM-02). Emersa il 2026-12-01 nella prova del Task 13: con il catalogo spento `liquid/lfm2-24b-a2b` inventa l'esito di `verifica_allergeni` senza chiamarlo (TC-05 fallito due volte). Compromessi:
+  - router con il modello: prompt più corto e meno strumenti (primo token più veloce, meno confusione nei modelli piccoli, fuori ambito TC-07 gestibile prima) contro una chiamata in più a turno (10–30 s su questo PC), errori di classificazione, domande combinate (TC-03) da gestire;
+  - revisore con il modello: in conflitto con lo **streaming** del [[contratto-app-agente]] (il testo già mostrato non si ritira: bisognerebbe trattenere la risposta o aggiungere un avviso in coda), tempi raddoppiati, poco affidabile se rivede lo stesso modello debole;
+  - controllo **deterministico** dopo la risposta (come già per le fonti in [[adr-018-fonti-dalle-citazioni]]), es. avviso «nessun dato verificato in questo turno» se nessuno strumento ha avuto successo: nessun costo di modello.
+  - **Orientamento dell'utente (2026-12-01)**: un router forse ha senso, un revisore no. **Quando decidere**: nel Task 14, sui dati (modello e prompt scelti; se TC-05/06/07 falliscono ancora). Se si aggiunge un nodo: ADR nuovo che modifica ADR-017 e revisione della specifica. Vincolo: consegna il 2026-12-16.
 
 ## Repository e organizzazione
 - **DA-20** Repository unico deciso ([[adr-007-monorepo]]). Restano da confermare **con i compagni**: struttura delle cartelle e assegnazione di `cerca_linee_guida` (proposta: secondo server MCP in `rag/`). **Catalogo Open Food Facts (2026-11-30):** passa al ruolo Agente ([[adr-016-catalogo-off-json-grezzo]]), **confermato dal ruolo Documenti e retrieval**; si parte dallo script del branch `catalogo-off`, che dopo l'unione si può chiudere.
