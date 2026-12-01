@@ -82,7 +82,7 @@ PAROLE_DI_CONTROLLO = {
     "en:mustard": ["senape", "mustard"],
     "en:lupin": ["lupini", "lupino", "lupin", "lupine"],
     "en:sulphur-dioxide-and-sulphites": [
-        "anidride solforosa", "solfiti", "solfito", "sulphites", "sulfites", "sulphite",
+        "anidride solforosa e solfiti", "anidride solforosa", "solfiti", "solfito", "sulphites", "sulfites", "sulphite",
         "sulfite", "sulphur dioxide", "sulfur dioxide"],
 }
 

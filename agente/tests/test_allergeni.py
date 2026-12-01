@@ -187,7 +187,6 @@ def test_parole_di_controllo_allineate_alla_tabella():
     for tag, (_, nomi) in _CATEGORIE.items():
         parole = [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]
         for nome in nomi:
-            # «anidride solforosa e solfiti» è coperto dalle due parti, presenti una per una
-            assert all(parte in parole for parte in normalizza(nome).split(" e ")) or normalizza(nome) in parole
+            assert normalizza(nome) in parole
     for nome, (tag, _) in _SPECIFICI.items():
         assert normalizza(nome) in [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]
