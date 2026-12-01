@@ -1,0 +1,55 @@
+# Servizi del ruolo Agente e strumenti: `agente` (porta 8000) e `mcp-prodotti` (porta 8001).
+# Si usa come override del compose principale, DALLA RADICE del repository:
+#   docker compose -f docker-compose.yml -f agente/docker-compose.agente.yml up --build
+# Con più file `-f` i percorsi relativi si risolvono rispetto alla cartella del PRIMO
+# file (la radice): per questo qui compaiono `./agente` e `./data/off`.
+# Questo blocco è anche la PROPOSTA da integrare nel compose principale: lo farà il
+# ruolo Applicazione.
+# NON usarlo insieme a docker-compose.lmstudio.yml (agente ponte temporaneo): i due
+# file definiscono entrambi il servizio `agente`.
+# Nessun servizio pubblica porte sull'host (rete interna del compose) e nessun
+# `depends_on` tra agente e server MCP: se uno strumento non risponde, l'agente lo
+# dichiara nella risposta (COM-06), non impedisce l'avvio.
+
+services:
+  agente:
+    build: ./agente
+    # Nome esplicito dell'immagine: mcp-prodotti usa lo stesso nome, così `up --build`
+    # la costruisce una volta sola e la riusa.
+    image: assistente-agente:locale
+    # Il file .env è facoltativo (come per gli altri servizi).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # LM Studio gira sull'host, fuori da Docker.
+      LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
+      # Nomi dei servizi del compose: stessi valori dei default del codice, resi espliciti.
+      MCP_PRODOTTI_URL: http://mcp-prodotti:8001/mcp
+      MCP_LINEE_GUIDA_URL: http://mcp-linee-guida:8002/mcp
+    # Su Docker Desktop host.docker.internal esiste già; su Linux serve questa riga.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  mcp-prodotti:
+    # Stessa immagine dell'agente (ADR-011). `build` + `image` identici a quelli di
+    # `agente`: anche se si avvia solo questo servizio l'immagine viene costruita,
+    # senza dipendere dall'ordine di avvio.
+    build: ./agente
+    image: assistente-agente:locale
+    command: ["python", "-m", "mcp_prodotti.server"]
+    volumes:
+      # Catalogo Open Food Facts versionato, in sola lettura (ADR-003): il server
+      # non scrive nulla e non chiama mai Open Food Facts.
+      - ./data/off:/data/off:ro
+    environment:
+      # Valori uguali ai default del codice, resi espliciti.
+      CATALOGO_PATH: /data/off/catalogo.json
+      ALLERGENI_OFF_PATH: /data/off/allergeni_off.json
+    restart: unless-stopped
+
+  app:
+    environment:
+      # Dove l'app trova l'agente (è anche il default dell'app).
+      AGENTE_URL: http://agente:8000
