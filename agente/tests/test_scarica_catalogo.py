@@ -323,3 +323,51 @@ def test_prodotti_mirati_fallita_restituisce_lista_vuota(attese, monkeypatch, tm
         client, "x", "biscotti", "en:biscuits", {}, 1, scarica_catalogo.con_mandorle, set()
     )
     assert scelti == []
+
+
+# --- Dizionario degli allergeni di OFF (C-O04, C-T03b) ---
+
+TASSONOMIA_PROVA = {
+    "en:nuts": {"name": {"it": "frutta a guscio", "fr": "fruits à coque", "x": None},
+                "wikidata": {"en": "Q1"}},
+    "en:milk": {"name": {"it": "latte"}},
+    "en:orange": {"name": {"it": "arancia"}},
+}
+
+
+def test_tag_allergeni_ue_uguali_alla_tabella_di_allergeni():
+    from mcp_prodotti.allergeni import _CATEGORIE
+    assert set(scarica_catalogo.TAG_ALLERGENI_UE) == set(_CATEGORIE)
+    assert len(scarica_catalogo.TAG_ALLERGENI_UE) == 14
+
+
+def test_riduci_tassonomia_tiene_solo_i_tag_ue_e_i_nomi():
+    r = scarica_catalogo.riduci_tassonomia(TASSONOMIA_PROVA, "2026-12-01")
+    assert r["allergeni"] == {
+        "en:nuts": {"it": "frutta a guscio", "fr": "fruits à coque"},
+        "en:milk": {"it": "latte"},
+    }
+
+
+def test_riduci_tassonomia_intestazione():
+    r = scarica_catalogo.riduci_tassonomia(TASSONOMIA_PROVA, "2026-12-01")
+    assert r["acquisito_il"] == "2026-12-01"
+    assert scarica_catalogo.URL_TASSONOMIA in r["fonte"]
+    assert r["script"] == "agente/script/scarica_catalogo.py"
+    assert "ODbL" in r["licenza"] and "AGPL" in r["licenza"]
+
+
+def test_scarica_tassonomia_scrive_il_file(monkeypatch, tmp_path):
+    percorso = tmp_path / "allergeni_off.json"
+    monkeypatch.setattr(scarica_catalogo, "PERCORSO_TASSONOMIA", percorso)
+    chiamate = []
+
+    def finta(client, nome_cache, url, parametri, chiave):
+        chiamate.append((nome_cache, url, chiave))
+        return TASSONOMIA_PROVA
+
+    monkeypatch.setattr(scarica_catalogo, "_con_cache", finta)
+    risultato = scarica_catalogo.scarica_tassonomia(None)
+    assert chiamate == [("tassonomia_allergeni", scarica_catalogo.URL_TASSONOMIA, "en:nuts")]
+    assert json.loads(percorso.read_text(encoding="utf-8")) == risultato
+    assert "fruits à coque" in percorso.read_text(encoding="utf-8")  # niente \u escape

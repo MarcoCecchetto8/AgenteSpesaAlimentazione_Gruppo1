@@ -14,11 +14,15 @@ Il file contiene i campi di OFF cosi' come arrivano, ridotti all'elenco
 CAMPI_OFF. Un campo assente in OFF resta assente: serve a distinguere
 "nessun allergene" da "nessun dato".
 
+Scrive anche `data/off/allergeni_off.json`, il dizionario dei 14 allergeni UE (spec § 6.4).
+
 Uso (dalla cartella agente/):
-    python -m script.scarica_catalogo
+    python -m script.scarica_catalogo                       (catalogo + dizionario)
+    python -m script.scarica_catalogo --solo-tassonomia     (solo il dizionario)
 """
 
 import json
+import sys
 import time
 from datetime import date
 from pathlib import Path
@@ -28,6 +32,7 @@ import httpx
 
 URL_RICERCA = "https://world.openfoodfacts.org/api/v2/search"
 URL_PRODOTTO = "https://world.openfoodfacts.org/api/v2/product/{codice}"
+URL_TASSONOMIA = "https://static.openfoodfacts.org/data/taxonomies/allergens.json"
 USER_AGENT = "AssistenteCulinario/0.1 (+https://github.com/MarcoCecchetto8/AgenteSpesaAlimentazione_Gruppo1)"
 PAUSA_SECONDI = 8  # almeno 6 s per il limite di 10 ricerche/minuto; 8 per margine
 TIMEOUT_SECONDI = 30
@@ -38,6 +43,14 @@ CARTELLA_SCRIPT = Path(__file__).resolve().parent
 # dopo aver cambiato le quote in CATEGORIE, cancellare questa cartella per riscaricare.
 CARTELLA_CACHE = CARTELLA_SCRIPT / "cache_off"
 PERCORSO_CATALOGO = CARTELLA_SCRIPT.parent.parent / "data" / "off" / "catalogo.json"
+PERCORSO_TASSONOMIA = CARTELLA_SCRIPT.parent.parent / "data" / "off" / "allergeni_off.json"
+
+# I 14 allergeni UE (stessi tag della tabella di mcp_prodotti/allergeni.py, c'e' un test)
+TAG_ALLERGENI_UE = (
+    "en:nuts", "en:peanuts", "en:milk", "en:gluten", "en:eggs", "en:soybeans", "en:sesame-seeds",
+    "en:fish", "en:crustaceans", "en:molluscs", "en:celery", "en:mustard", "en:lupin",
+    "en:sulphur-dioxide-and-sulphites",
+)
 
 # (categoria nel catalogo, tag della categoria su OFF, numero di prodotti)
 CATEGORIE: list[tuple[str, str, int]] = [
@@ -222,6 +235,24 @@ def componi_catalogo(prodotti: list[dict], acquisito_il: str) -> dict:
     }
 
 
+def riduci_tassonomia(grezza: dict, acquisito_il: str) -> dict:
+    """Dalla tassonomia di OFF tiene i 14 tag UE con i nomi nelle varie lingue."""
+    allergeni = {}
+    for tag in TAG_ALLERGENI_UE:
+        nomi = (grezza.get(tag) or {}).get("name")
+        if isinstance(nomi, dict):
+            allergeni[tag] = {lingua: nome for lingua, nome in nomi.items() if isinstance(nome, str)}
+    return {
+        "fonte": "Open Food Facts — tassonomia degli allergeni, " + URL_TASSONOMIA,
+        "licenza": "Non dichiarata esplicitamente da Open Food Facts per le tassonomie; "
+                   "il database e' ODbL 1.0, il repository openfoodfacts-server che contiene "
+                   "le tassonomie e' AGPL-3.0",
+        "acquisito_il": acquisito_il,
+        "script": "agente/script/scarica_catalogo.py",
+        "allergeni": allergeni,
+    }
+
+
 # --- Parte con la rete: _richiedi e' testata con risposte finte, main() si lancia a mano ---
 
 class ErroreNonRiprovabile(RuntimeError):
@@ -352,6 +383,22 @@ def prodotti_mirati(
     return scelti
 
 
+def scarica_tassonomia(client: httpx.Client) -> dict:
+    """Scarica (o legge dalla cache) la tassonomia degli allergeni e la salva ridotta."""
+    print("Scarico la tassonomia degli allergeni ...")
+    grezza = _con_cache(client, "tassonomia_allergeni", URL_TASSONOMIA, {}, "en:nuts")
+    tassonomia = riduci_tassonomia(grezza, date.today().isoformat())
+    PERCORSO_TASSONOMIA.parent.mkdir(parents=True, exist_ok=True)
+    PERCORSO_TASSONOMIA.write_text(json.dumps(tassonomia, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Dizionario salvato in {PERCORSO_TASSONOMIA}: {len(tassonomia['allergeni'])} allergeni")
+    return tassonomia
+
+
+def solo_tassonomia() -> None:
+    with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
+        scarica_tassonomia(client)
+
+
 def main() -> None:
     prodotti: list[dict] = []
     gia_presi: set[str] = set()
@@ -374,6 +421,12 @@ def main() -> None:
     PERCORSO_CATALOGO.write_text(json.dumps(catalogo, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Catalogo salvato in {PERCORSO_CATALOGO}: {len(prodotti)} prodotti")
 
+    solo_tassonomia()
 
+
+# Con --solo-tassonomia si riscarica solo il dizionario, senza toccare il catalogo
 if __name__ == "__main__":
-    main()
+    if "--solo-tassonomia" in sys.argv:
+        solo_tassonomia()
+    else:
+        main()
