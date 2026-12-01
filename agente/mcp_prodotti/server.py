@@ -69,7 +69,7 @@ DESCRIZIONE_ALLERGENI = """Verifica se un prodotto contiene o può contenere all
 Usalo per ogni domanda su allergeni, intolleranze e tracce: non rispondere a memoria.
 Parametri: codice_a_barre del prodotto; allergeni, lista di nomi in italiano (es. ["latte", "nocciole"]).
 Risultato JSON: per ogni allergene un esito con motivo; "non verificabile" significa dati
-mancanti: non dire mai che l'allergene è assente.
+mancanti o incoerenti: non dire mai che l'allergene è assente e riporta il motivo all'utente.
 Errori: parametri_non_validi, prodotto_non_trovato, catalogo_non_disponibile."""
 
 DESCRIZIONE_CONFRONTA = """Confronta da 2 a 5 prodotti. Usalo per OGNI confronto tra prodotti:

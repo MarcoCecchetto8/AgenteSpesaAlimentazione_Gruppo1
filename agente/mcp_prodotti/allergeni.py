@@ -2,8 +2,12 @@
 
 Il passo 2 (ricerca del tipo specifico negli ingredienti) arriva più avanti:
 la terza colonna della TABELLA è già pronta per quello, qui non si usa.
+
+Prima di dire «assente» (regola 4) c'è un controllo di coerenza: se il testo degli
+ingredienti cita una parola di PAROLE_DI_CONTROLLO, l'esito è «non verificabile».
 """
 import json
+import re
 
 from mcp_prodotti.catalogo import prodotto
 from mcp_prodotti.errori import ErroreStrumento
@@ -53,6 +57,35 @@ _SPECIFICI = {
     "kamut": ("en:gluten", ["kamut"]),
 }
 
+# Controllo di coerenza (regola 4): prima di dire «assente» il testo degli ingredienti non deve
+# nominare l'allergene. I tag di Open Food Facts a volte sono incompleti (es. «Può contenere
+# tracce di soia» nel testo, ma traces_tags vuoto). Parole in italiano e in inglese.
+# Volutamente NESSUNA eccezione («senza latte», «latte di cocco», «noce moscata» scattano
+# lo stesso): l'errore possibile è un «non verificabile» in più, mai un falso «assente» (C-T03b).
+PAROLE_DI_CONTROLLO = {
+    "en:nuts": ["frutta a guscio", "frutta secca a guscio", "nocciola", "nocciole", "mandorla",
+                "mandorle", "noce", "noci", "pistacchio", "pistacchi", "anacardo", "anacardi",
+                "nuts", "hazelnut", "hazelnuts", "almond", "almonds", "walnut", "walnuts",
+                "pistachio", "pistachios", "cashew", "cashews"],
+    "en:peanuts": ["arachidi", "arachide", "noccioline americane", "peanut", "peanuts"],
+    "en:milk": ["latte", "lattosio", "latticini", "latticino", "milk", "lactose", "whey"],
+    "en:gluten": ["glutine", "cereali contenenti glutine", "grano", "frumento", "orzo", "segale",
+                  "farro", "avena", "kamut", "gluten", "wheat", "barley", "rye", "spelt",
+                  "oat", "oats"],
+    "en:eggs": ["uova", "uovo", "egg", "eggs"],
+    "en:soybeans": ["soia", "soy", "soya"],
+    "en:sesame-seeds": ["sesamo", "semi di sesamo", "sesame"],
+    "en:fish": ["pesce", "pesci", "fish"],
+    "en:crustaceans": ["crostacei", "crostaceo", "crustaceans", "crustacean"],
+    "en:molluscs": ["molluschi", "mollusco", "molluscs", "mollusc"],
+    "en:celery": ["sedano", "celery"],
+    "en:mustard": ["senape", "mustard"],
+    "en:lupin": ["lupini", "lupino", "lupin", "lupine"],
+    "en:sulphur-dioxide-and-sulphites": [
+        "anidride solforosa", "solfiti", "solfito", "sulphites", "sulfites", "sulphite",
+        "sulfite", "sulphur dioxide", "sulfur dioxide"],
+}
+
 
 def _costruisci_tabella() -> dict:
     """Chiave = nome già normalizzato; valore = (tag, categoria, parole passo 2 o None)."""
@@ -85,6 +118,17 @@ def _tags(record: dict, campo: str) -> list | None:
     return valore if isinstance(valore, list) else None
 
 
+def _parola_negli_ingredienti(record: dict, tag: str) -> tuple[str, str] | None:
+    """Prima parola di controllo del tag trovata negli ingredienti: (campo, parola), o None.
+    Cerca prima nel testo italiano, poi nell'altro; solo parole intere («coconut» non è «nut»)."""
+    for campo in ("ingredients_text_it", "ingredients_text"):
+        testo = normalizza(record.get(campo) or "")
+        for parola in PAROLE_DI_CONTROLLO[tag]:
+            if re.search(r"\b" + re.escape(normalizza(parola)) + r"\b", testo):
+                return campo, parola
+    return None
+
+
 def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
     voce = {"richiesto": richiesto, "tag": None, "verificato_come": None,
             "esito": None, "campo": None}
@@ -101,7 +145,13 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
     elif tag in (_tags(record, "traces_tags") or []):  # regola 3
         voce["esito"], voce["campo"] = "tracce", "traces_tags"
     elif _ha_dati_sugli_allergeni(record):  # regola 4
-        voce["esito"], voce["campo"] = "assente", "allergens_tags"
+        trovata = _parola_negli_ingredienti(record, tag)
+        if trovata is None:
+            voce["esito"], voce["campo"] = "assente", "allergens_tags"
+        else:  # controllo di coerenza: i tag dicono «assente», il testo no
+            voce["esito"], voce["campo"] = "non verificabile", trovata[0]
+            voce["motivo"] = (f"dati incoerenti: Open Food Facts non registra {categoria}, "
+                              f"ma gli ingredienti citano «{trovata[1]}»")
     else:  # regola 5: mai «assente» senza dati (C-T03b)
         voce["esito"] = "non verificabile"
         voce["motivo"] = "dati sugli allergeni non disponibili"
