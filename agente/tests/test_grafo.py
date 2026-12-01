@@ -18,7 +18,7 @@ from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
 from agente.strumenti import EsitoStrumento, schema_openai
-from tests.finti import LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
+from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
 FINALE = "Gli Oro Saiwa contengono latte. Verifica sempre l'etichetta del prodotto."
@@ -103,6 +103,14 @@ async def esegui(lm, strumenti=None, config=None, orologio=None, req=None) -> Ra
 
 def chiamata_prodotto() -> list:
     return pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"})])
+
+
+class StrumentiAsincroni(StrumentiFinti):
+    """Strumenti finti con risposte `async def` (per attese e parallelismo veri)."""
+
+    async def esegui(self, nome, argomenti_json):
+        self.chiamate.append((nome, argomenti_json))
+        return await self.risposte[nome](argomenti_json)
 
 
 # ---------------------------------------------------------------------------
@@ -238,11 +246,6 @@ async def test_strumenti_della_stessa_risposta_in_parallelo():
         sblocca.set()
         return esito_ok("Oro Saiwa · 800: latte → presente")
 
-    class StrumentiAsincroni(StrumentiFinti):
-        async def esegui(self, nome, argomenti_json):
-            self.chiamate.append((nome, argomenti_json))
-            return await self.risposte[nome](argomenti_json)
-
     strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": veloce}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([
         pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
@@ -278,8 +281,7 @@ async def test_max_iterazioni_chiusura():
     chiamata_prodotto(),                                    # chiama ancora uno strumento
     pezzi_testo(""),                                        # nessun testo
     pezzi_testo(TESTUALE),                                  # chiamata scritta come testo
-    ErroreAgente("lm_studio_interrotto"),                   # la chiamata fallisce
-], ids=["strumento", "vuota", "testuale", "errore"])
+], ids=["strumento", "vuota", "testuale"])
 async def test_chiusura_fallita_limite_iterazioni(chiusura):
     lm = LMStudioFinto([chiamata_prodotto(), chiamata_prodotto(), chiusura])
     emetti = await esegui(lm, config=configurazione(max_iterazioni=1))
@@ -293,37 +295,75 @@ async def test_chiusura_fallita_limite_iterazioni(chiusura):
     assert "metrics" not in emetti.tipi() and "done" not in emetti.tipi()
 
 
-@pytest.mark.parametrize("dove", ["durante_gli_strumenti", "durante_il_modello"])
-async def test_tempo_massimo(dove):
+async def test_chiusura_con_errore_di_lm_studio_mantiene_il_codice():
+    """Un errore vero durante la chiusura (LM Studio spento, stream interrotto) non viene mascherato."""
+    lm = LMStudioFinto([chiamata_prodotto(), chiamata_prodotto(), ErroreAgente("lm_studio_interrotto")])
+    emetti = await esegui(lm, config=configurazione(max_iterazioni=1))
+
+    assert lm.chiamate[-1]["tool_choice"] == "none"
+    assert [d["codice"] for d in emetti.di_tipo("error")] == ["lm_studio_interrotto"]
+    assert emetti.tipi()[-1] == "error"
+
+
+@pytest.mark.parametrize("dove, passo, attese, esito", [
+    # Gli strumenti portano il turno a 520 s (oltre 570 - 60): chiusura prima della chiamata, con 50 s di tempo.
+    ("strumenti", 520, [None, "none"], "done"),
+    # Ogni chiamata al modello «dura» 260 s: dopo la seconda risposta (520 s) si va in chiusura.
+    ("modello", 260, [None, None, "none"], "done"),
+    # Ogni chiamata «dura» 300 s: la chiusura partirebbe a 600 s, oltre la scadenza di 570 s.
+    ("modello", 300, [None, None], "tempo_esaurito"),
+], ids=["durante_gli_strumenti", "durante_il_modello", "chiusura_oltre_la_scadenza"])
+async def test_tempo_massimo(dove, passo, attese, esito):
     """Oltre 570 - 60 s: si passa alla chiusura, sia prima di una chiamata sia dopo una risposta."""
     orologio = Orologio()
     config = configurazione(tempo_massimo_turno_s=570, margine_chiusura_s=60, max_iterazioni=6)
-    if dove == "durante_gli_strumenti":
+    if dove == "strumenti":
         def lento(argomenti_json):
-            orologio.avanza(600)
+            orologio.avanza(passo)
             return esito_ok()
         strumenti = strumenti_di_base(cerca_prodotto=lento)
         lm = LMStudioFinto([chiamata_prodotto(), pezzi_testo(FINALE)])
-        attese = [None, "none"]
     else:
         strumenti = strumenti_di_base()
-        # Ogni chiamata al modello «dura» 300 s: dopo la seconda risposta il tempo è finito.
         lm = LMStudioFinto([chiamata_prodotto(), chiamata_prodotto(), pezzi_testo(FINALE)],
-                           prima_della_chiamata=lambda: orologio.avanza(300))
-        attese = [None, None, "none"]
+                           prima_della_chiamata=lambda: orologio.avanza(passo))
     emetti = await esegui(lm, strumenti, config=config, orologio=orologio)
 
     assert [c["tool_choice"] for c in lm.chiamate] == attese
-    assert lm.chiamate[-1]["messaggi"][-1] == {"role": "user", "content": CHIUSURA}
-    assert emetti.tipi()[-1] == "done"
-    assert emetti.di_tipo("text_delta") == [{"testo": FINALE}]
+    if esito == "done":
+        assert lm.chiamate[-1]["messaggi"][-1] == {"role": "user", "content": CHIUSURA}
+        assert emetti.tipi()[-1] == "done"
+        assert emetti.di_tipo("text_delta") == [{"testo": FINALE}]
+    else:
+        assert [d["codice"] for d in emetti.di_tipo("error")] == [esito]
+        assert emetti.tipi()[-1] == "error"
+
+
+@pytest.mark.parametrize("dove", ["chiamata_normale", "chiusura"])
+async def test_scadenza_rigida_durante_una_chiamata(dove):
+    """Una chiamata lenta si interrompe alla scadenza del turno (tempo vero): `tempo_esaurito`, stream chiuso."""
+    config = configurazione(tempo_massimo_turno_s=0.3, margine_chiusura_s=0, max_iterazioni=1)
+    lenta = Lento(pezzi_testo(FINALE), attesa_s=5)
+    if dove == "chiamata_normale":
+        lm = LMStudioFinto([lenta])
+        attese = [None]
+    else:
+        lm = LMStudioFinto([chiamata_prodotto(), chiamata_prodotto(), lenta])
+        attese = [None, None, "none"]
+    emetti = await asyncio.wait_for(esegui(lm, config=config), timeout=3)
+
+    assert [c["tool_choice"] for c in lm.chiamate] == attese
+    assert [d["codice"] for d in emetti.di_tipo("error")] == ["tempo_esaurito"]
+    assert emetti.tipi()[-1] == "error"
+    assert "text_delta" not in emetti.tipi()
+    assert lm.flussi_aperti == len(attese) and lm.flussi_chiusi == lm.flussi_aperti
 
 
 async def test_tempo_massimo_chiusura_fallita():
     orologio = Orologio()
 
     def lento(argomenti_json):
-        orologio.avanza(600)
+        orologio.avanza(520)   # oltre 570 - 60, ma prima della scadenza: la chiusura parte
         return esito_ok()
 
     lm = LMStudioFinto([chiamata_prodotto(), pezzi_testo("")])
@@ -569,6 +609,33 @@ async def test_eccezione_imprevista_errore_interno(caplog):
     assert strumenti.chiusi == 1
 
 
+async def test_errore_imprevisto_annulla_gli_altri_strumenti():
+    """Un'eccezione imprevista in uno strumento annulla gli altri: dopo `error` nessun `tool_end`."""
+    finito = asyncio.Event()
+
+    async def lento(argomenti_json):
+        await asyncio.sleep(0.2)
+        finito.set()
+        return esito_ok()
+
+    async def rotto(argomenti_json):
+        raise RuntimeError("guasto inatteso")
+
+    strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": rotto}, tools_openai=list(TOOLS))
+    lm = LMStudioFinto([
+        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
+        pezzi_testo(FINALE),
+    ])
+    emetti = await esegui(lm, strumenti)
+    await asyncio.sleep(0.4)   # se lo strumento lento fosse ancora vivo, qui manderebbe il suo tool_end
+
+    assert emetti.di_tipo("error") == [{"codice": "errore_interno_agente", "messaggio": "Errore interno dell'agente."}]
+    assert emetti.tipi()[-1] == "error"
+    assert "tool_end" not in emetti.tipi()
+    assert not finito.is_set()
+    assert strumenti.chiusi == 1
+
+
 async def test_cancellazione_non_catturata():
     """Se l'app chiude la connessione il turno viene cancellato: niente `error`, strumenti chiusi."""
     partito = asyncio.Event()
@@ -576,10 +643,6 @@ async def test_cancellazione_non_catturata():
     async def bloccato(argomenti_json):
         partito.set()
         await asyncio.sleep(60)
-
-    class StrumentiAsincroni(StrumentiFinti):
-        async def esegui(self, nome, argomenti_json):
-            return await self.risposte[nome](argomenti_json)
 
     strumenti = StrumentiAsincroni({"cerca_prodotto": bloccato}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([chiamata_prodotto(), pezzi_testo(FINALE)])
@@ -607,7 +670,7 @@ def _scenari():
         orologio = Orologio()
 
         def lento(argomenti_json):
-            orologio.avanza(600)
+            orologio.avanza(520)
             return esito_ok()
         return base(LMStudioFinto([chiamata_prodotto(), pezzi_testo("")]),
                     strumenti_di_base(cerca_prodotto=lento), orologio=orologio)

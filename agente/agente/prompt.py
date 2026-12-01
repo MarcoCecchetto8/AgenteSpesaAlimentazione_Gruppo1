@@ -5,6 +5,10 @@ from collections.abc import Sequence
 from agente.cronologia import OMESSA
 from agente.fonti import etichetta
 
+# Categorie del catalogo locale. Copia di `mcp_prodotti.catalogo.CATEGORIE_AMMESSE`:
+# l'agente non importa il server MCP; un test controlla che restino uguali.
+CATEGORIE = ("biscotti", "cereali", "yogurt", "bevande")
+
 
 def prompt_sistema(categorie: Sequence[str], strumenti_mancanti: Sequence[str]) -> str:
     esempio = etichetta("6", 92)

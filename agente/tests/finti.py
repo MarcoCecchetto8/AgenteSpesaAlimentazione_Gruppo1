@@ -1,4 +1,5 @@
 """Doppioni per i test: strumenti finti e LM Studio finto (niente rete, niente modello)."""
+import asyncio
 import json
 from contextlib import asynccontextmanager
 
@@ -81,17 +82,28 @@ def pezzi_chiamate(chiamate: list[tuple[str, object]], testo: str | None = None,
     return pezzi
 
 
+class Lento:
+    """Una risposta di `LMStudioFinto` che attende `attesa_s` secondi (tempo vero) prima di ogni pezzo."""
+
+    def __init__(self, pezzi: list, attesa_s: float):
+        self.pezzi = pezzi
+        self.attesa_s = attesa_s
+
+
 class FlussoFinto:
     """Lo stream di una chiamata: restituisce i pezzi e registra la chiusura su LM Studio finto."""
 
-    def __init__(self, pezzi: list, lm: "LMStudioFinto"):
+    def __init__(self, pezzi: list, lm: "LMStudioFinto", attesa_s: float = 0):
         self.pezzi = list(pezzi)
         self.lm = lm
+        self.attesa_s = attesa_s
 
     def __aiter__(self):
         return self
 
     async def __anext__(self):
+        if self.attesa_s:
+            await asyncio.sleep(self.attesa_s)
         if not self.pezzi:
             raise StopAsyncIteration
         return self.pezzi.pop(0)
@@ -104,7 +116,7 @@ class LMStudioFinto:
     """LM Studio programmabile: stato del modello e risposte scritte a mano, una per chiamata.
 
     Ogni elemento di `risposte` è una lista di pezzi (vedi `pezzi_testo`,
-    `pezzi_chiamate`) oppure un'eccezione da sollevare in `avvia_chat`.
+    `pezzi_chiamate`), una risposta `Lento` oppure un'eccezione da sollevare in `avvia_chat`.
     """
 
     def __init__(self, risposte: list, stato: StatoModello | None = None,
@@ -144,6 +156,8 @@ class LMStudioFinto:
         if isinstance(risposta, Exception):
             raise risposta
         self.flussi_aperti += 1
+        if isinstance(risposta, Lento):
+            return FlussoFinto(risposta.pezzi, self, risposta.attesa_s)
         return FlussoFinto(risposta, self)
 
     async def aclose(self) -> None:

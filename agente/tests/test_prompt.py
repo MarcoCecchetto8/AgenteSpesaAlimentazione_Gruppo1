@@ -1,6 +1,6 @@
 """Test del prompt di sistema (§ 14)."""
 
-from agente.prompt import prompt_sistema
+from agente.prompt import CATEGORIE, prompt_sistema
 
 
 def test_prompt_contiene_regole():
@@ -28,3 +28,9 @@ def test_prompt_marcatore_omesso_e_regole():
     assert "Fuori ambito" in p
     assert "verifica_allergeni" in p
     assert "porzioni" not in p  # l'esempio non deve contenere fatti inventati
+
+
+def test_categorie_uguali_a_quelle_del_catalogo():
+    """L'agente non importa `mcp_prodotti`: la copia locale deve restare allineata."""
+    from mcp_prodotti.catalogo import CATEGORIE_AMMESSE
+    assert tuple(CATEGORIE) == tuple(CATEGORIE_AMMESSE)

@@ -34,9 +34,8 @@ from agente.lmstudio import (
     traduci_livello,
 )
 from agente.metriche import Metriche
-from agente.prompt import prompt_sistema
+from agente.prompt import CATEGORIE, prompt_sistema
 from agente.strumenti import Strumenti
-from mcp_prodotti.catalogo import CATEGORIE_AMMESSE  # stessa immagine Docker (ADR-011)
 
 log = logging.getLogger(__name__)
 
@@ -137,25 +136,37 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
     contesto = contesto or config.contesto_predefinito_token
     numeri = itertools.count(1)   # invocazione_id: inv-1, inv-2, ... in tutto il turno (§ 22)
 
-    async def chiama(messaggi: list[dict], prima: bool, tool_choice: str | None = None) -> RispostaModello:
-        """Una chiamata al modello: controllo del contesto, eventi e metriche."""
+    async def chiama(messaggi: list[dict], inizio: float, prima: bool,
+                     tool_choice: str | None = None) -> RispostaModello:
+        """Una chiamata al modello: controllo del contesto, scadenza del turno, eventi e metriche."""
+        # Anche alla prima chiamata: dopo `tronca` passa sempre (la riserva copre la differenza),
+        # nelle successive ferma i risultati degli strumenti che non ci stanno più (§ 11.4).
         if stima_token(messaggi) + stima_token(strumenti.tools_openai) > contesto:
-            raise ErroreAgente("contesto_superato")   # i risultati del turno non ci stanno più
+            raise ErroreAgente("contesto_superato")
+        # Scadenza rigida: nessuna chiamata va oltre inizio + TEMPO_MASSIMO_TURNO_S.
+        resto_s = inizio + config.tempo_massimo_turno_s - orologio()
+        if resto_s <= 0:
+            raise ErroreAgente("tempo_esaurito")
         if not prima:
             await emetti("fase", {"fase": "ragionamento"})   # una riga per chiamata (ADR-006)
         metriche.inizio_chiamata()
-        pezzi = await lm.avvia_chat(modello, messaggi, strumenti.tools_openai, reasoning_effort, tool_choice)
-        risposta = await leggi_stream(pezzi, emetti, ragionamento_aperto=not prima, orologio=orologio)
+        try:
+            # Allo scadere la chiamata viene annullata; `leggi_stream` chiude comunque lo stream.
+            async with asyncio.timeout(resto_s):
+                pezzi = await lm.avvia_chat(modello, messaggi, strumenti.tools_openai, reasoning_effort, tool_choice)
+                risposta = await leggi_stream(pezzi, emetti, ragionamento_aperto=not prima, orologio=orologio)
+        except TimeoutError as e:
+            raise ErroreAgente("tempo_esaurito") from e
         metriche.registra(risposta)
         return risposta
 
     async def nodo_modello(stato: StatoTurno) -> dict:
         messaggi = stato["messaggi"]
-        risposta = await chiama(messaggi, prima=stato["ultima"] is None)
+        risposta = await chiama(messaggi, stato["inizio"], prima=stato["ultima"] is None)
         if _e_testuale(risposta):
             # Un solo nuovo tentativo con un'istruzione correttiva; non conta come iterazione.
             messaggi = messaggi + [{"role": "user", "content": CORREZIONE_TESTUALE}]
-            risposta = await chiama(messaggi, prima=False)
+            risposta = await chiama(messaggi, stato["inizio"], prima=False)
             if _e_testuale(risposta):
                 raise ErroreAgente("risposta_modello_non_valida")
         if not risposta.chiamate and not risposta.testo.strip():
@@ -178,7 +189,11 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
                                       "risultato_sintesi": esito.sintesi, "errore": esito.errore})
             return esito
 
-        esiti = await asyncio.gather(*(esegui_una(i, c) for i, c in zip(ids, chiamate)))
+        # TaskGroup: se una chiamata solleva un'eccezione imprevista, le altre vengono annullate
+        # (nessun tool_end dopo l'`error`); l'ExceptionGroup diventa `errore_interno_agente`.
+        async with asyncio.TaskGroup() as gruppo:
+            compiti = [gruppo.create_task(esegui_una(i, c)) for i, c in zip(ids, chiamate)]
+        esiti = [compito.result() for compito in compiti]
         risultati = [{"role": "tool", "tool_call_id": c.id, "content": e.per_modello}
                      for c, e in zip(chiamate, esiti)]
         return {
@@ -188,17 +203,15 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
         }
 
     async def nodo_chiusura(stato: StatoTurno) -> dict:
-        # Il motivo decide l'errore se anche la chiusura non produce una risposta.
-        codice = "limite_iterazioni" if stato["iterazioni"] >= config.max_iterazioni else "tempo_esaurito"
         # Le ultime chiamate non eseguite non entrano: si riparte dai messaggi del giro precedente.
+        # Il testo già mostrato all'utente in quella risposta (caso raro § 9.4) non torna al modello.
         messaggi = stato["messaggi"] + [{"role": "user", "content": CHIUSURA}]
-        try:
-            risposta = await chiama(messaggi, prima=stato["ultima"] is None, tool_choice="none")
-        except ErroreAgente as e:
-            log.warning("Chiamata di chiusura fallita (%s)", e.codice)
-            raise ErroreAgente(codice) from e
+        # Gli errori della chiamata (LM Studio, contesto, scadenza) escono col loro codice.
+        risposta = await chiama(messaggi, stato["inizio"], prima=stato["ultima"] is None, tool_choice="none")
         if risposta.chiamate or not risposta.testo.strip() or _e_testuale(risposta):
-            raise ErroreAgente(codice)
+            # Nessuna risposta utilizzabile: il codice dice quale limite è stato raggiunto.
+            limite = stato["iterazioni"] >= config.max_iterazioni
+            raise ErroreAgente("limite_iterazioni" if limite else "tempo_esaurito")
         return {"messaggi": messaggi, "ultima": risposta, "chiusura": True,
                 "testo_finale": _accoda_testo(stato["testo_finale"], risposta)}
 
@@ -244,7 +257,7 @@ async def _prepara_ed_esegui(richiesta: dict, config: Config, lm: LMStudio,
 
     # 2. Strumenti, prompt e cronologia troncata se serve (§ 10.1, § 11.4)
     async with apri(config) as strumenti:
-        prompt = prompt_sistema(CATEGORIE_AMMESSE, strumenti.non_disponibili)
+        prompt = prompt_sistema(CATEGORIE, strumenti.non_disponibili)
         spazio = spazio_cronologia(contesto, [{"role": "system", "content": prompt}] + strumenti.tools_openai,
                                    config.riserva_turno_token)
         messaggi = tronca(costruisci_messaggi(prompt, richiesta["messaggi"]), spazio)
