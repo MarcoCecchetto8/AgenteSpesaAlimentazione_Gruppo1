@@ -1,7 +1,7 @@
 ---
 tags: [adr, decisione, agente, allergeni, open-food-facts]
 stato: proposta
-aggiornato: 2026-11-30
+aggiornato: 2026-12-01
 ---
 
 # ADR-012 — Allergeni: tabella di normalizzazione per categoria e ricerca negli ingredienti in due passi
@@ -18,6 +18,8 @@ Risponde a **DA-15** in [[domande-aperte]] (C-T03c).
 - **Passo 1** (costruzione principale): verifica per **categoria** con le cinque regole di [[2026-11-30-agente-design]] § 7.2; quando il nome è più specifico della categoria il risultato riporta `verificato_come` e la risposta lo spiega.
 - **Passo 2** (dopo l'integrazione con l'app): solo per frutta a guscio e cereali con glutine, solo se la categoria è in `allergens_tags`, ricerca del tipo specifico nel testo degli ingredienti (parole intere, varianti italiane e inglesi, eccezioni come «noce moscata», «senza …», «può contenere …»). Trovato → `presente` dal campo degli ingredienti; non trovato → `non verificabile`. `assente` deriva **solo** dalla categoria assente.
 
+- **Controllo di coerenza** (dell'utente, 2026-12-01, dopo l'analisi del catalogo scaricato): prima di dire `assente` (regola 4) si cercano nel testo degli ingredienti le **parole di controllo** della categoria (italiano e inglese, comprese le frasi «può contenere …»); se una compare, l'esito è `non verificabile` con motivo «dati incoerenti». I prodotti con dati rotti che il controllo non può leggere (testo illeggibile) si escludono dal catalogo nello script. Dettagli e misure in [[2026-11-30-agente-design]] § 6.1 e § 7.2.
+
 ## Alternative valutate
 | Opzione | Esito |
 |---|---|
@@ -26,6 +28,8 @@ Risponde a **DA-15** in [[domande-aperte]] (C-T03c).
 | C — categoria + ingredienti | **scelta**, in due passi per non mettere a rischio la consegna |
 | Il modello legge gli ingredienti | scartata: viola C-T03a |
 | Solo testo degli ingredienti, senza tag | scartata: un testo incompleto darebbe `assente` falsi |
+| Fidarsi solo dei tag (regola 4 originale) | superata il 2026-12-01: sui dati reali 3 prodotti su 96 avevano tag incompleti → `assente` falsi |
+| Solo esclusione dei prodotti incoerenti | scartata: un prodotto nuovo con tag incompleti darebbe di nuovo un `assente` falso |
 
 ## Conseguenze
 - Errori sempre a favore della sicurezza: falsi allarmi possibili, falsi `assente` no.
