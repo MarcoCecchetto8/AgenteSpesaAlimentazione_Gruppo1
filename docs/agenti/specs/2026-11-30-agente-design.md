@@ -271,7 +271,7 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
   - arriva una chiamata a strumento → era testo intermedio → `thinking_delta`;
   - lo stream finisce senza chiamate, oppure il buffer supera 200 caratteri senza chiamate → è la risposta finale → `fase: scrittura`, il buffer come `text_delta`, poi i pezzi successivi direttamente;
   - caso raro: chiamata a strumento **dopo** che il testo è già partito come risposta → si esegue lo strumento e il ciclo continua; quando riprende il testo finale si manda di nuovo `fase: scrittura` e il testo si accoda dopo una riga vuota. Il testo già inviato non si ritira: limite noto.
-- **Chiamata scritta come testo** (`<tool_call>`, `{"name": …` all'inizio del buffer): non è una risposta; si riprova **una volta** la chiamata aggiungendo un'istruzione correttiva; se si ripete → `error` `risposta_modello_non_valida`.
+- **Chiamata scritta come testo** (all'inizio del buffer, per famiglia di formati: `<tool_call>`, `{"name": …`, un token speciale `<|…` come `<|tool_call_start|>` di LFM2 o `<|python_tag|>` di Llama, `[TOOL_CALLS]` di Mistral [utente, 2026-12-01, dopo la prova del Task 13 con lfm2]): non è una risposta; si riprova **una volta** la chiamata aggiungendo un'istruzione correttiva; se si ripete → `error` `risposta_modello_non_valida`.
 - Stream finito senza testo e senza chiamate → `error` `risposta_vuota`.
 - Errore a metà stream (eccezione del client) → `lm_studio_interrotto`; errore HTTP prima dello stream → `lm_studio_errore`, oppure `contesto_superato` se il messaggio di LM Studio indica il superamento del contesto (testo da riconoscere, [da verificare]).
 

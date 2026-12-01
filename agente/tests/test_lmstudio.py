@@ -360,6 +360,27 @@ def test_sembra_chiamata_testuale():
     assert not sembra_chiamata_testuale("")
 
 
+# Testo esatto scritto da liquid/lfm2-24b-a2b nella prova del Task 13 (catalogo spento, nessuno strumento offerto)
+LFM2 = '<|tool_call_start|>[verifica_allergeni(allergene="latte")]<|tool_call_end|>'
+
+
+def test_sembra_chiamata_testuale_token_speciali():
+    assert sembra_chiamata_testuale(LFM2)                                     # LFM2
+    assert sembra_chiamata_testuale('<|python_tag|>{"name": "x"}')            # Llama
+    assert sembra_chiamata_testuale('\n<|tool_call>call:x{}<tool_call|>')     # token speciale generico
+    assert sembra_chiamata_testuale('[TOOL_CALLS][{"name": "x", "arguments": {}}]')  # Mistral
+    # una risposta normale non inizia mai così; «<» o «[» da soli non bastano
+    assert not sembra_chiamata_testuale("<b>Nota</b>: i Baiocchi contengono latte.")
+    assert not sembra_chiamata_testuale("[1] Secondo le linee guida…")
+    assert not sembra_chiamata_testuale("La risposta è <|tool_call_start|> a metà")
+
+
+async def test_chiamata_testuale_lfm2_non_inviata():
+    risposta, emetti = await leggi([pezzo({"content": LFM2})])
+    assert emetti.eventi == []
+    assert risposta.testo_inviato is False
+
+
 # ---------------------------------------------------------------------------
 # Chiamate HTTP a LM Studio (API nativa)
 # ---------------------------------------------------------------------------

@@ -322,7 +322,11 @@ class RispostaModello:
     testo_inviato: bool                 # il testo è partito verso l'app come risposta
 
 
-_CHIAMATA_TESTUALE = re.compile(r'^\s*(<tool_call>|\{\s*"name")')
+# Inizi tipici di una chiamata a strumento scritta come testo, per famiglia di formati:
+# <tool_call> (Qwen), {"name" (JSON), <| (token speciali: <|tool_call_start|> di LFM2,
+# <|python_tag|> di Llama, ...), [TOOL_CALLS] (Mistral). Una risposta in italiano non
+# inizia mai così. Si guarda solo l'inizio: una chiamata dopo una frase non si vede (limite noto).
+_CHIAMATA_TESTUALE = re.compile(r'^\s*(<tool_call>|\{\s*"name"|<\||\[TOOL_CALLS\])')
 
 
 def sembra_chiamata_testuale(testo: str) -> bool:
