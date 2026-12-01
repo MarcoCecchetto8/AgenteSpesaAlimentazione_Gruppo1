@@ -1,6 +1,12 @@
 """Test del client MCP, degli esiti e delle sintesi (COM-03, COM-06)."""
+import asyncio
 import json
+import types
+from contextlib import asynccontextmanager
 
+import pytest
+
+from agente import strumenti as strumenti_modulo
 from agente.config import Config
 from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, interpreta,
                               per_modello, schema_openai, sintesi)
@@ -139,3 +145,145 @@ async def test_server_spento_strumenti_non_disponibili():
         assert strumenti.tools_openai == []
         e = await strumenti.esegui("cerca_prodotto", "{}")
         assert e.esito == "errore"
+
+
+# --- Risultati malformati: mai fatali (COM-06) ---------------------------------
+
+@pytest.mark.parametrize("nome", ["cerca_prodotto", "verifica_allergeni", "confronta_prodotti", "cerca_linee_guida"])
+async def test_risultato_malformato_non_solleva(nome):
+    for payload in ({"esito": "ok"}, {"esito": "vuoto"}, {"esito": "ok", "prodotti": [{}], "risultati": [{}], "allergeni": [{}]}):
+        sessione = SessioneFinta({nome: j(payload)})
+        s = Strumenti([], [], {nome: sessione})
+        e = await s.esegui(nome, "{}")
+        assert e.esito in ("ok", "vuoto", "errore")
+        if e.esito == "errore":
+            assert e.errore == "risposta dello strumento non leggibile"
+
+
+async def test_risultato_malformato_diventa_errore():
+    s = Strumenti([], [], {"verifica_allergeni": SessioneFinta({"verifica_allergeni": j({"esito": "ok"})})})
+    e = await s.esegui("verifica_allergeni", "{}")
+    assert (e.esito, e.errore) == ("errore", "risposta dello strumento non leggibile")
+
+
+def test_messaggio_errore_troncato_e_stringa():
+    e = interpreta("x", j({"codice": "c", "messaggio": "m" * 500}), True)
+    assert len(e.errore) == 300
+    assert interpreta("x", j({"messaggio": 42}), True).errore == "42"
+
+
+# --- Sessioni finte: chiusura, server giù, server appeso, timeout ----------------
+
+class Risultato:
+    def __init__(self, testo, errore=False):
+        self.content = [types.SimpleNamespace(type="text", text=testo)]
+        self.isError = errore
+
+
+class SessioneFinta:
+    """Sessione MCP finta per `esegui`: risposte per nome strumento."""
+    def __init__(self, risposte=None, ritardo=0):
+        self.risposte, self.ritardo = risposte or {}, ritardo
+
+    async def call_tool(self, nome, argomenti):
+        await asyncio.sleep(self.ritardo)
+        return Risultato(self.risposte[nome])
+
+
+@pytest.fixture
+def rete_finta(monkeypatch):
+    """Sostituisce il client MCP: il comportamento di ogni URL e' 'ok', 'giu' o 'appeso'."""
+    stato = types.SimpleNamespace(comportamento={}, aperte=[], chiuse=[])
+
+    @asynccontextmanager
+    async def trasporto(url):
+        yield (url, None, None)
+
+    class SessioneMcp:
+        def __init__(self, lettura, scrittura):
+            self.url = lettura
+
+        async def __aenter__(self):
+            stato.aperte.append(self.url)
+            return self
+
+        async def __aexit__(self, *args):
+            stato.chiuse.append(self.url)
+
+        async def initialize(self):
+            c = stato.comportamento[self.url]
+            if c == "giu":
+                raise ConnectionError("rifiutata")
+            if c == "appeso":
+                await asyncio.sleep(60)
+
+        async def list_tools(self):
+            nome = "cerca_linee_guida" if "linee" in self.url else "cerca_prodotto"
+            return types.SimpleNamespace(tools=[types.SimpleNamespace(
+                name=nome, description="d", inputSchema={"type": "object"})])
+
+    monkeypatch.setattr(strumenti_modulo, "streamable_http_client", trasporto)
+    monkeypatch.setattr(strumenti_modulo, "ClientSession", SessioneMcp)
+    monkeypatch.setattr(strumenti_modulo, "TIMEOUT_APERTURA_S", 0.3)
+    return stato
+
+
+def config_finta() -> Config:
+    return Config.da_env({"MCP_PRODOTTI_URL": "http://prodotti/mcp", "MCP_LINEE_GUIDA_URL": "http://linee/mcp"})
+
+
+async def test_un_server_su_uno_giu_chiude_la_sessione_aperta(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "giu"}
+    async with asyncio.timeout(5):
+        async with apri_strumenti(config_finta()) as s:
+            assert [t["function"]["name"] for t in s.tools_openai] == ["cerca_prodotto"]
+            assert "cerca_linee_guida" in s.non_disponibili
+            assert rete_finta.chiuse == ["http://linee/mcp"]  # quella caduta e' gia' chiusa
+    assert sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_sessioni_chiuse_se_il_blocco_solleva(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "ok"}
+    async with asyncio.timeout(5):
+        with pytest.raises(RuntimeError):
+            async with apri_strumenti(config_finta()):
+                raise RuntimeError("boom")
+    assert len(rete_finta.aperte) == 2 and sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_sessioni_chiuse_se_il_blocco_e_cancellato(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "ok"}
+
+    async def lavoro():
+        async with apri_strumenti(config_finta()):
+            await asyncio.sleep(60)
+
+    compito = asyncio.create_task(lavoro())
+    await asyncio.sleep(0.2)
+    compito.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(compito, 5)
+    assert len(rete_finta.aperte) == 2 and sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_server_appeso_scade_e_non_blocca(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "appeso", "http://linee/mcp": "ok"}
+    async with asyncio.timeout(5):
+        async with apri_strumenti(config_finta()) as s:
+            assert sorted(s.non_disponibili) == ["cerca_prodotto", "confronta_prodotti", "verifica_allergeni"]
+            assert [t["function"]["name"] for t in s.tools_openai] == ["cerca_linee_guida"]
+    assert sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_esegui_timeout_dello_strumento():
+    s = Strumenti([], [], {"cerca_prodotto": SessioneFinta({"cerca_prodotto": "{}"}, ritardo=5)}, timeout_s=0.1)
+    e = await asyncio.wait_for(s.esegui("cerca_prodotto", "{}"), 3)
+    assert (e.esito, e.errore) == ("errore", "lo strumento non ha risposto in tempo")
+
+
+async def test_esegui_eccezione_di_rete():
+    class Rotta:
+        async def call_tool(self, nome, argomenti):
+            raise ConnectionError("caduta")
+    e = await Strumenti([], [], {"cerca_prodotto": Rotta()}).esegui("cerca_prodotto", "{}")
+    assert e.esito == "errore" and e.errore == "lo strumento non è raggiungibile"

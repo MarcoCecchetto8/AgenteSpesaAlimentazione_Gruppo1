@@ -113,7 +113,8 @@ def interpreta(nome: str, testo: str, is_error: bool, argomenti: dict | None = N
 
     if is_error:
         if dati is not None and dati.get("messaggio"):
-            return _errore(dati.get("codice") or "errore_strumento", dati["messaggio"], dati["messaggio"])
+            messaggio = str(dati["messaggio"])[:300]
+            return _errore(dati.get("codice") or "errore_strumento", messaggio, messaggio)
         libero = testo.strip()[:300]
         return _errore("errore_strumento", libero, libero)
 
@@ -161,7 +162,13 @@ class Strumenti:
             return _errore("errore_strumento", "Lo strumento non è raggiungibile.",
                            "lo strumento non è raggiungibile")
         testo = "".join(c.text for c in risultato.content if getattr(c, "type", "") == "text")
-        return interpreta(nome, testo, bool(risultato.isError), argomenti)
+        try:
+            return interpreta(nome, testo, bool(risultato.isError), argomenti)
+        except (KeyError, TypeError, ValueError, AttributeError) as eccezione:
+            # Risultato con forma inattesa (es. campo mancante): errore dichiarato, mai un crash (COM-06).
+            log.warning("Risultato di %s non leggibile: %r", nome, eccezione)
+            return _errore("risposta_non_leggibile", "La risposta dello strumento non è leggibile.",
+                           "risposta dello strumento non leggibile")
 
 
 # --- Apertura delle sessioni ---------------------------------------------------
@@ -169,7 +176,8 @@ class Strumenti:
 async def _tieni_sessione(url: str, risultato: asyncio.Future, fermati: asyncio.Event) -> None:
     """Task di un server: apre la sessione, la tiene aperta fino a `fermati`, poi la chiude.
 
-    Apertura e chiusura avvengono nello stesso task (richiesto dal client MCP).
+    Apertura e chiusura avvengono nello stesso task perché il trasporto usa gli scope di
+    cancellazione di anyio, che vanno chiusi dal task che li ha aperti.
     In `risultato` finisce (sessione, strumenti) oppure None se il server non risponde.
     """
     try:
@@ -213,4 +221,7 @@ async def apri_strumenti(config: Config) -> AsyncIterator[Strumenti]:
     finally:
         # Ogni task chiude la propria sessione appena riceve `fermati`; un server giù non blocca l'altro.
         fermati.set()
-        await asyncio.gather(*task, return_exceptions=True)
+        try:
+            await asyncio.wait_for(asyncio.gather(*task, return_exceptions=True), TIMEOUT_APERTURA_S)
+        except asyncio.TimeoutError:
+            log.warning("Chiusura delle sessioni MCP troppo lenta: si prosegue")
