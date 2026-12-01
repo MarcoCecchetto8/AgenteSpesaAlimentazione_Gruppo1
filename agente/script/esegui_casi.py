@@ -252,8 +252,7 @@ def main() -> None:
     if argomenti.casi:
         scelti = [c.strip() for c in argomenti.casi.split(",")]
         casi = [c for c in casi if c["id"] in scelti]
-    contesto = leggi_contesto(argomenti.modello)
-    timeout = httpx.Timeout(TIMEOUT_TURNO_SECONDI, connect=TIMEOUT_CONNESSIONE_SECONDI)
+    timeout =httpx.Timeout(TIMEOUT_TURNO_SECONDI, connect=TIMEOUT_CONNESSIONE_SECONDI)
     with httpx.Client(timeout=timeout) as client:
         for caso in casi:
             percorso = CARTELLA_VALUTAZIONE / f"{caso['id']}-{slug(argomenti.modello)}.md"
@@ -265,6 +264,8 @@ def main() -> None:
             except httpx.HTTPError as errore:
                 print(f"{caso['id']}: agente non raggiungibile o troppo lento ({errore})")
                 continue
+            # Dopo il caso: se il modello non era in memoria, ora l'agente l'ha caricato
+            contesto = leggi_contesto(argomenti.modello)
             testo = scrivi_markdown(caso, argomenti.modello, argomenti.livello, contesto,
                                     turni, datetime.now())
             salva_caso(CARTELLA_VALUTAZIONE, caso, argomenti.modello, testo, True)
