@@ -158,6 +158,44 @@ def test_nome_senza_parole_utili(conn):
     assert e.value.codice == "parametri_non_validi"
 
 
+# --- Punteggiatura nella ricerca (difetto trovato nel caso TC-02 del Task 14) ---
+
+def _con_prodotti(tmp_path, prodotti):
+    """Catalogo di prova con soli i prodotti dati (codice, nome, marca, categoria)."""
+    dati = {"prodotti": [{"code": c, "product_name": n, "brands": m, "categoria": cat}
+                         for c, n, m, cat in prodotti]}
+    f = tmp_path / "catalogo.json"
+    f.write_text(json.dumps(dati, ensure_ascii=False), encoding="utf-8")
+    return carica_catalogo(f)
+
+
+def test_apostrofo_nella_marca_cercata(tmp_path):
+    # come nel catalogo vero: \u00abKELLOGG S\u00bb con lo spazio e \u00abKelloggs\u00bb senza apostrofo
+    c = _con_prodotti(tmp_path, [("1", "CORN FLAKES", "KELLOGG S PRODUITS", "cereali"),
+                                 ("2", "Kelloggs corn flakes the original", "KELLOGG ESPA\u00d1A", "cereali")])
+    r = cerca_prodotto(c, "Corn Flakes Kellogg's", None, None)
+    assert r["esito"] == "ok" and {p["codice_a_barre"] for p in r["prodotti"]} == {"1", "2"}
+
+
+def test_apostrofo_tipografico_e_dattilografico(tmp_path):
+    c = _con_prodotti(tmp_path, [("1", "Fior d\u2019Avena", "Real Forno", "biscotti")])
+    assert cerca_prodotto(c, "Fior d'Avena", None, None)["esito"] == "ok"        # ' della tastiera
+    assert cerca_prodotto(c, "Fior d\u2019Avena", None, None)["esito"] == "ok"   # \u2019 tipografico
+
+
+def test_trattino_e_varianti_senza_trattino(tmp_path):
+    c = _con_prodotti(tmp_path, [("1", "Coca Cola Original Taste", "Coca-Cola", "bevande"),
+                                 ("2", "CocaCola in lattina", "", "bevande")])
+    r = cerca_prodotto(c, "Coca-Cola", None, None)
+    assert r["esito"] == "ok" and len(r["prodotti"]) == 2
+
+
+def test_solo_punteggiatura_non_valido(conn):
+    with pytest.raises(ErroreStrumento) as e:
+        cerca_prodotto(conn, "'-.", None, None)
+    assert e.value.codice == "parametri_non_validi"
+
+
 # --- Tag di allergeni non standard tradotti con il dizionario di OFF (C-T03b) ---
 
 NOMI = {"frutta a guscio": "en:nuts", "fruits a coque": "en:nuts", "latte": "en:milk",

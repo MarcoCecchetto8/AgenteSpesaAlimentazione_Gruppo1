@@ -1,5 +1,6 @@
 """Catalogo Open Food Facts: caricamento del JSON in SQLite in memoria e ricerca (C-O04, C-O05, C-T02)."""
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -162,7 +163,10 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
         parametri.append(codice)
         cercato = codice
     else:
-        parole = normalizza(nome).split()
+        # Solo lettere e cifre: la punteggiatura fa da separatore. I dati di OFF scrivono
+        # la stessa marca in modi diversi («Kellogg's», «KELLOGG S», «Kelloggs») e gli
+        # apostrofi ' e ’ sono caratteri diversi: «kellogg» compare in tutte le varianti.
+        parole = re.findall(r"[a-z0-9]+", normalizza(nome))
         if not parole:
             raise ErroreStrumento("parametri_non_validi", "Il nome indicato non contiene parole utili.")
         for parola in parole:
