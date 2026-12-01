@@ -44,7 +44,9 @@ def eventi(testo: str) -> list[tuple[str, dict]]:
         if not blocco.strip():
             continue
         righe = blocco.split("\n")
-        risultato.append((righe[0].removeprefix("event: "), json.loads(righe[1].removeprefix("data: "))))
+        dati = json.loads(righe[1].removeprefix("data: "))
+        assert isinstance(dati["ts_ms"], int)
+        risultato.append((righe[0].removeprefix("event: "), dati))
     return risultato
 
 
@@ -97,6 +99,13 @@ def test_valida_richiesta_ok_e_chiavi_extra_ignorate():
     corpo(modello=""),
     corpo(modello=3),
     corpo(livello_ragionamento="altissimo"),
+    corpo(livello_ragionamento=[]),
+    corpo(livello_ragionamento={}),
+    corpo(livello_ragionamento=3),
+    corpo(messaggi=[{"ruolo": [], "contenuto": "x"}]),
+    corpo(messaggi=[{"ruolo": {}, "contenuto": "x"}]),
+    corpo(versione=[]),
+    corpo(modello=[]),
     corpo(messaggi=[]),
     corpo(messaggi="ciao"),
     corpo(messaggi=["ciao"]),
@@ -220,3 +229,61 @@ async def test_lifespan_chiude_lm_studio():
     async with app.router.lifespan_context(app):
         assert not lm.chiuso
     assert lm.chiuso
+
+
+CORPI_ANOMALI = [
+    "[]", "null", "3", '"x"', "{}", "ÿþ",
+    json.dumps(corpo(livello_ragionamento=[])),
+    json.dumps(corpo(livello_ragionamento={})),
+    json.dumps(corpo(messaggi=[{"ruolo": [], "contenuto": "x"}])),
+    json.dumps(corpo(messaggi=[None])),
+    "[" * 100000,
+]
+
+
+@pytest.mark.parametrize("anomalo", CORPI_ANOMALI)
+async def test_chat_corpi_anomali_sempre_200(anomalo):
+    async with client(LMStudioFinto([])) as c:
+        r = await chat(c, anomalo.encode("latin-1"))
+    assert r.status_code == 200
+    assert [(t, d["codice"]) for t, d in eventi(r.text)] == [("error", "richiesta_non_valida")]
+
+
+async def test_chat_turno_che_solleva_chiude_con_error(monkeypatch, caplog):
+    async def guasto(*args, **kwargs):
+        raise RuntimeError("segreto della conversazione")
+
+    monkeypatch.setattr("agente.server.esegui_turno", guasto)
+    async with client(LMStudioFinto([])) as c:
+        r = await chat(c, json.dumps(corpo()))
+    assert r.status_code == 200
+    ev = eventi(r.text)
+    assert [(t, d["codice"]) for t, d in ev] == [("error", "errore_interno_agente")]
+    assert "segreto" not in r.text
+
+
+async def test_chat_disconnessione_prima_del_primo_evento():
+    """Il client cade subito: nessun turno resta vivo e ogni stream aperto su LM Studio e chiuso."""
+    lm = LMStudioFinto([Lento(pezzi_testo("Ciao."), attesa_s=30)])
+    app = crea_app(configurazione(), lm, apri_con(StrumentiFinti({})))
+    corpo_json = json.dumps(corpo()).encode()
+    passi = 0
+
+    async def ricevi():
+        nonlocal passi
+        passi += 1
+        if passi == 1:
+            return {"type": "http.request", "body": corpo_json, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def invia(messaggio):
+        pass
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
+             "path": "/chat", "raw_path": b"/chat", "query_string": b"", "scheme": "http",
+             "headers": [(b"content-type", b"application/json")], "server": ("agente", 80),
+             "client": ("test", 1), "root_path": ""}
+    await asyncio.wait_for(app(scope, ricevi, invia), 5)
+    await asyncio.sleep(0.2)
+    assert lm.flussi_aperti == lm.flussi_chiusi
+    assert not [t for t in asyncio.all_tasks() if "turno" in repr(t.get_coro())]

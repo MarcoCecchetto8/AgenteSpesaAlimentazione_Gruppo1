@@ -18,7 +18,7 @@ from agente.strumenti import Strumenti, apri_strumenti
 
 log = logging.getLogger(__name__)
 
-LIVELLI = {None, "off", "low", "medium", "high", "on"}
+LIVELLI = {"off", "low", "medium", "high", "on"}
 INTESTAZIONI_SSE = {"Cache-Control": "no-cache"}
 
 
@@ -34,7 +34,8 @@ def valida_richiesta(corpo: object) -> dict:
     modello = corpo.get("modello")
     if not isinstance(modello, str) or not modello:
         raise non_valida()
-    if "livello_ragionamento" not in corpo or corpo["livello_ragionamento"] not in LIVELLI:
+    livello = corpo.get("livello_ragionamento", "assente")
+    if not (livello is None or (isinstance(livello, str) and livello in LIVELLI)):
         raise non_valida()
     messaggi = corpo.get("messaggi")
     if not isinstance(messaggi, list) or not messaggi:
@@ -82,7 +83,7 @@ def crea_app(config: Config, lm: LMStudio,
         # Sempre 200 in SSE, anche con corpo non valido: l'app legge l'esito dagli eventi.
         try:
             richiesta = valida_richiesta(json.loads(await request.body()))
-        except (ValueError, ErroreAgente):  # JSON rotto (UnicodeDecodeError compresa) o corpo non valido
+        except (ValueError, RecursionError, ErroreAgente):  # JSON rotto o troppo annidato, corpo non valido
             return _risposta_sse(_solo_errore("richiesta_non_valida"))
 
         coda: asyncio.Queue = asyncio.Queue()
@@ -93,12 +94,16 @@ def crea_app(config: Config, lm: LMStudio,
         async def turno() -> None:
             try:
                 await esegui_turno(richiesta, config, lm, apri, emetti)
+            except Exception:  # rete di sicurezza: il flusso deve chiudersi con `error`
+                log.exception("Errore imprevisto nel turno")
+                await emetti("error", {"codice": "errore_interno_agente",
+                                       "messaggio": ErroreAgente("errore_interno_agente").messaggio})
             finally:
                 await coda.put(None)
 
-        task = asyncio.create_task(turno())
-
         async def flusso():
+            # Il task nasce qui: se il client cade prima che il flusso parta, non nasce affatto.
+            task = asyncio.create_task(turno())
             try:
                 async for evento in flusso_con_ping(coda, config.intervallo_ping_s):
                     yield evento
