@@ -33,7 +33,9 @@ TIMEOUT_SECONDI = 30
 MAX_TENTATIVI = 8
 
 CARTELLA_SCRIPT = Path(__file__).resolve().parent
-CARTELLA_CACHE = CARTELLA_SCRIPT / "cache_off"  # risposte grezze, escluse da git
+# Risposte grezze, escluse da git. La chiave della cache non include page_size:
+# dopo aver cambiato le quote in CATEGORIE, cancellare questa cartella per riscaricare.
+CARTELLA_CACHE = CARTELLA_SCRIPT / "cache_off"
 PERCORSO_CATALOGO = CARTELLA_SCRIPT.parent.parent / "data" / "off" / "catalogo.json"
 
 # (categoria nel catalogo, tag della categoria su OFF, numero di prodotti)
@@ -76,6 +78,7 @@ def riduci_prodotto(grezzo: dict, categoria: str) -> dict | None:
         ridotto["nutriments"] = {
             chiave: nutrimenti[chiave] for chiave in CHIAVI_NUTRIMENTI if chiave in nutrimenti
         }
+    ridotto["code"] = codice  # sempre testo, senza spazi
     ridotto["categoria"] = categoria
     return ridotto
 
@@ -106,10 +109,22 @@ def componi_catalogo(prodotti: list[dict], acquisito_il: str) -> dict:
     }
 
 
-# --- Parte con la rete (NON testata: si lancia a mano) ---
+# --- Parte con la rete: _richiedi e' testata con risposte finte, main() si lancia a mano ---
 
-def _richiedi(client: httpx.Client, url: str, parametri: dict) -> dict:
-    """GET con nuovi tentativi (attesa crescente) su 429/503/errori di rete."""
+class ErroreNonRiprovabile(RuntimeError):
+    """Risposta che non ha senso rifare (es. 404 o risposta senza i dati attesi)."""
+
+
+# Solo questi codici HTTP si ritentano: limite di richieste o server in difficolta'
+STATUS_DA_RITENTARE = {429, 502, 503, 504}
+
+
+def _richiedi(client: httpx.Client, url: str, parametri: dict, chiave: str) -> dict:
+    """GET con nuovi tentativi (attesa crescente) su 429/502/503/504, errori di rete
+    e risposte 200 non JSON. Altri codici HTTP: ErroreNonRiprovabile subito.
+
+    La risposta deve essere un dizionario che contiene `chiave`.
+    """
     for tentativo in range(1, MAX_TENTATIVI + 1):
         try:
             risposta = client.get(url, params=parametri, timeout=TIMEOUT_SECONDI)
@@ -117,19 +132,30 @@ def _richiedi(client: httpx.Client, url: str, parametri: dict) -> dict:
             print(f"  errore di rete ({errore}), tentativo {tentativo}/{MAX_TENTATIVI}")
         else:
             if risposta.status_code == 200:
-                return risposta.json()
-            print(f"  HTTP {risposta.status_code}, tentativo {tentativo}/{MAX_TENTATIVI}")
-        time.sleep(min(PAUSA_SECONDI * 2 * tentativo, 60))
+                try:
+                    dati = risposta.json()
+                except ValueError:
+                    print(f"  risposta non JSON, tentativo {tentativo}/{MAX_TENTATIVI}")
+                else:
+                    if isinstance(dati, dict) and chiave in dati:
+                        return dati
+                    raise ErroreNonRiprovabile(f"risposta senza '{chiave}': {url}")
+            elif risposta.status_code in STATUS_DA_RITENTARE:
+                print(f"  HTTP {risposta.status_code}, tentativo {tentativo}/{MAX_TENTATIVI}")
+            else:
+                raise ErroreNonRiprovabile(f"HTTP {risposta.status_code}: {url}")
+        if tentativo < MAX_TENTATIVI:  # niente attesa dopo l'ultimo tentativo
+            time.sleep(min(PAUSA_SECONDI * 2 * tentativo, 60))
     raise RuntimeError(f"Impossibile scaricare {url}")
 
 
-def _con_cache(client: httpx.Client, nome_cache: str, url: str, parametri: dict) -> dict:
+def _con_cache(client: httpx.Client, nome_cache: str, url: str, parametri: dict, chiave: str) -> dict:
     """Risposta dalla cache su disco, oppure scaricata e salvata."""
     file_cache = CARTELLA_CACHE / (nome_cache.replace(":", "_") + ".json")
     if file_cache.exists():
         print("  (dalla cache)")
         return json.loads(file_cache.read_text(encoding="utf-8"))
-    risposta = _richiedi(client, url, parametri)
+    risposta = _richiedi(client, url, parametri, chiave)  # in cache solo risposte valide
     CARTELLA_CACHE.mkdir(parents=True, exist_ok=True)
     file_cache.write_text(json.dumps(risposta, ensure_ascii=False), encoding="utf-8")
     time.sleep(PAUSA_SECONDI)  # pausa solo dopo una richiesta reale
@@ -150,14 +176,20 @@ def main() -> None:
                 "page_size": quanti * 2,  # ne chiediamo di piu': alcuni verranno scartati
                 "sort_by": "unique_scans_n",
             }
-            risposta = _con_cache(client, "ricerca_" + tag, URL_RICERCA, parametri)
+            risposta = _con_cache(client, "ricerca_" + tag, URL_RICERCA, parametri, "products")
             scelti = scegli_prodotti(risposta.get("products", []), categoria, quanti, gia_presi)
             print(f"  {len(scelti)} prodotti")
             prodotti += scelti
 
         for codice, categoria in PRODOTTI_PER_I_TEST:
             print(f"Scarico il prodotto {codice} ({categoria}) ...")
-            risposta = _con_cache(client, "prodotto_" + codice, URL_PRODOTTO.format(codice=codice), {"fields": campi})
+            try:
+                risposta = _con_cache(
+                    client, "prodotto_" + codice, URL_PRODOTTO.format(codice=codice), {"fields": campi}, "product"
+                )
+            except ErroreNonRiprovabile as errore:
+                print(f"  prodotto saltato: {errore}")
+                continue
             scelti = scegli_prodotti([risposta.get("product", {})], categoria, 1, gia_presi)
             prodotti += scelti
 
