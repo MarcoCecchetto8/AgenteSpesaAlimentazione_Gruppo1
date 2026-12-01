@@ -137,7 +137,8 @@ def _richiedi(client: httpx.Client, url: str, parametri: dict, chiave: str) -> d
                 except ValueError:
                     print(f"  risposta non JSON, tentativo {tentativo}/{MAX_TENTATIVI}")
                 else:
-                    if isinstance(dati, dict) and chiave in dati:
+                    # un valore null (es. {"products": null}) conta come chiave mancante
+                    if isinstance(dati, dict) and dati.get(chiave) is not None:
                         return dati
                     raise ErroreNonRiprovabile(f"risposta senza '{chiave}': {url}")
             elif risposta.status_code in STATUS_DA_RITENTARE:
@@ -155,11 +156,13 @@ def _con_cache(client: httpx.Client, nome_cache: str, url: str, parametri: dict,
     if file_cache.exists():
         print("  (dalla cache)")
         return json.loads(file_cache.read_text(encoding="utf-8"))
-    risposta = _richiedi(client, url, parametri, chiave)  # in cache solo risposte valide
-    CARTELLA_CACHE.mkdir(parents=True, exist_ok=True)
-    file_cache.write_text(json.dumps(risposta, ensure_ascii=False), encoding="utf-8")
-    time.sleep(PAUSA_SECONDI)  # pausa solo dopo una richiesta reale
-    return risposta
+    try:
+        risposta = _richiedi(client, url, parametri, chiave)  # in cache solo risposte valide
+        CARTELLA_CACHE.mkdir(parents=True, exist_ok=True)
+        file_cache.write_text(json.dumps(risposta, ensure_ascii=False), encoding="utf-8")
+        return risposta
+    finally:
+        time.sleep(PAUSA_SECONDI)  # pausa dopo OGNI richiesta reale (anche fallita), non dopo la cache
 
 
 def main() -> None:
@@ -187,7 +190,7 @@ def main() -> None:
                 risposta = _con_cache(
                     client, "prodotto_" + codice, URL_PRODOTTO.format(codice=codice), {"fields": campi}, "product"
                 )
-            except ErroreNonRiprovabile as errore:
+            except RuntimeError as errore:  # anche ErroreNonRiprovabile; per un prodotto non e' fatale
                 print(f"  prodotto saltato: {errore}")
                 continue
             scelti = scegli_prodotti([risposta.get("product", {})], categoria, 1, gia_presi)

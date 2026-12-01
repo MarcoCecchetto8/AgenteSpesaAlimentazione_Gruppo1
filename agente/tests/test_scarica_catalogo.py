@@ -144,3 +144,24 @@ def test_richiedi_dopo_i_tentativi_solleva_e_non_dorme_in_fondo(attese):
         _richiedi(client, "http://x", {}, "products")
     assert len(chiamate) == MAX_TENTATIVI
     assert len(attese) == MAX_TENTATIVI - 1
+
+
+def test_richiedi_valore_null_conta_come_chiave_mancante(attese):
+    client, chiamate = client_finto([httpx.Response(200, json={"products": None})])
+    with pytest.raises(ErroreNonRiprovabile):
+        _richiedi(client, "http://x", {}, "products")
+    assert len(chiamate) == 1
+
+
+def test_pausa_anche_dopo_una_richiesta_fallita(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    client, chiamate = client_finto([httpx.Response(404), httpx.Response(200, json={"product": {"code": "2"}})])
+    with pytest.raises(ErroreNonRiprovabile):
+        scarica_catalogo._con_cache(client, "prodotto_1", "http://x", {}, "product")
+    assert attese == [scarica_catalogo.PAUSA_SECONDI]  # pausa dopo il 404
+    scarica_catalogo._con_cache(client, "prodotto_2", "http://x", {}, "product")
+    assert attese == [scarica_catalogo.PAUSA_SECONDI] * 2
+    assert not (tmp_path / "prodotto_1.json").exists()  # la risposta fallita non va in cache
+    # dalla cache: nessuna richiesta e nessuna pausa
+    scarica_catalogo._con_cache(client, "prodotto_2", "http://x", {}, "product")
+    assert len(chiamate) == 2 and len(attese) == 2
