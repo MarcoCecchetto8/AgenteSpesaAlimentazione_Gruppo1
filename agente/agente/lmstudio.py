@@ -187,10 +187,12 @@ class LMStudio:
     """LM Studio sull'host: API nativa (`/api/v1`) per i modelli, API OpenAI (`/v1`) per la chat."""
 
     def __init__(self, url: str, trasporto: httpx.AsyncBaseTransport | None = None,
-                 client_openai=None):
+                 client_openai=None, temperatura: float | None = None):
         # `trasporto` e `client_openai` servono solo ai test (niente rete).
         self.url = url.rstrip("/")
         self.trasporto = trasporto
+        # None: si usa il valore predefinito del modello in LM Studio
+        self.temperatura = temperatura
         # La chiave è richiesta dal client, LM Studio la ignora.
         # - max_retries=0: nessun nuovo tentativo automatico; con LM Studio spento
         #   l'errore deve arrivare in pochi secondi (CONS-06c);
@@ -286,6 +288,8 @@ class LMStudio:
             argomenti["reasoning_effort"] = reasoning_effort
         if tool_choice is not None:
             argomenti["tool_choice"] = tool_choice
+        if self.temperatura is not None:
+            argomenti["temperature"] = self.temperatura
         try:
             return await self.openai.chat.completions.create(**argomenti)
         except openai.APIConnectionError as e:

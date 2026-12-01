@@ -618,3 +618,11 @@ def test_modello_con_campi_nulli():
 def test_modello_con_strumenti_non_booleano_scartato():
     risposta = {"models": [{"type": "llm", "key": "a", "capabilities": {"trained_for_tool_use": "si"}}]}
     assert converti_modelli(risposta) == []
+
+
+async def test_avvia_chat_passa_la_temperatura():
+    finto = FintoCompletions("STREAM")
+    lm = LMStudio(URL, temperatura=0.2,
+                  client_openai=SimpleNamespace(chat=SimpleNamespace(completions=finto)))
+    await lm.avvia_chat("m", [], [], None, None)
+    assert finto.argomenti["temperature"] == 0.2

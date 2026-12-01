@@ -12,6 +12,17 @@ def _intero(env: Mapping[str, str], nome: str, default: int) -> int:
         raise ValueError(f"{nome} deve essere un numero intero, trovato {valore!r}") from None
 
 
+def _temperatura(env: Mapping[str, str]) -> float:
+    valore = env.get("TEMPERATURA", "0.2")
+    try:
+        numero = float(valore)
+    except ValueError:
+        numero = -1.0
+    if numero < 0:
+        raise ValueError(f"TEMPERATURA deve essere un numero maggiore o uguale a 0, trovato {valore!r}")
+    return numero
+
+
 @dataclass(frozen=True)
 class Config:
     lm_studio_url: str
@@ -25,6 +36,7 @@ class Config:
     contesto_caricamento_token: int
     contesto_predefinito_token: int
     riserva_turno_token: int
+    temperatura: float     # bassa: l'assistente riporta dati, non deve "inventare"
     livello_log: str
 
     @classmethod
@@ -44,5 +56,6 @@ class Config:
             contesto_caricamento_token=_intero(env, "CONTESTO_CARICAMENTO_TOKEN", 16384),
             contesto_predefinito_token=_intero(env, "CONTESTO_PREDEFINITO_TOKEN", 8192),
             riserva_turno_token=_intero(env, "RISERVA_TURNO_TOKEN", 4000),
+            temperatura=_temperatura(env),
             livello_log=env.get("LIVELLO_LOG", "INFO"),
         )

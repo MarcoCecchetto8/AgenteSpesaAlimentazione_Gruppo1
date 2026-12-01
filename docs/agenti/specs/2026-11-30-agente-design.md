@@ -397,6 +397,7 @@ I 7 codici della proposta dell'app più 4 aggiunti dal ruolo Agente (`contesto_s
 | `CONTESTO_CARICAMENTO_TOKEN` | 16384 | agente |
 | `CONTESTO_PREDEFINITO_TOKEN` | 8192 | agente |
 | `RISERVA_TURNO_TOKEN` | 4000 | agente |
+| `TEMPERATURA` | 0.2 | agente — passata a LM Studio in ogni chiamata (`temperature`); bassa perché l'assistente riporta dati degli strumenti e non deve inventare; uguale per tutti i modelli nel confronto del § 18.4 [utente, 2026-12-01; valore da rivedere sui finalisti] |
 | `CATALOGO_PATH` | `/data/off/catalogo.json` | mcp-prodotti |
 | `LIVELLO_LOG` | `INFO` | entrambi |
 

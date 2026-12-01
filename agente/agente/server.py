@@ -123,4 +123,4 @@ def crea_app(config: Config, lm: LMStudio,
 # Per uvicorn: `uvicorn agente.server:app`. Nessuna chiamata di rete all'importazione.
 _config = Config.da_env()
 logging.basicConfig(level=_config.livello_log)
-app = crea_app(_config, LMStudio(_config.lm_studio_url), apri_strumenti)
+app = crea_app(_config, LMStudio(_config.lm_studio_url, temperatura=_config.temperatura), apri_strumenti)
