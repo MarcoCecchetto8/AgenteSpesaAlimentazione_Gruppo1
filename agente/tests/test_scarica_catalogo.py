@@ -221,3 +221,105 @@ def test_ricerca_fallita_senza_codici_di_riserva_solleva(attese, monkeypatch, tm
     client, _ = client_per_url(httpx.Response(503), {})
     with pytest.raises(RuntimeError):
         scarica_catalogo.prodotti_della_categoria(client, "pasta", "en:pasta", 5, set())
+
+
+# --- Esclusioni, controlli e ricerche mirate ---
+
+def test_scegli_salta_i_codici_esclusi(monkeypatch):
+    monkeypatch.setitem(scarica_catalogo.ESCLUSI, "2", "prova")
+    codici = [p["code"] for p in scegli_prodotti(grezzi(), "biscotti", 5, set())]
+    assert "2" not in codici and codici == ["1", "3"]
+
+
+def test_esclusi_contiene_lo_yogurt_greco_rotto():
+    assert "8017596079480" in scarica_catalogo.ESCLUSI
+    assert scarica_catalogo.ESCLUSI["8017596079480"].strip()
+
+
+def test_prodotto_singolo_gia_preso_o_escluso_non_chiama_la_rete(monkeypatch):
+    def vietato(*args, **kwargs):
+        raise AssertionError("nessuna chiamata attesa")
+
+    monkeypatch.setattr(scarica_catalogo, "_con_cache", vietato)
+    assert scarica_catalogo._prodotto_singolo(None, "111", "x", {"111"}) == []
+    assert scarica_catalogo._prodotto_singolo(None, "8017596079480", "x", set()) == []
+
+
+def test_scegli_con_controllo():
+    solo_pari = lambda p: int(p["code"]) % 2 == 0
+    scelti = scegli_prodotti(grezzi(), "biscotti", 5, set(), controllo=solo_pari)
+    assert [p["code"] for p in scelti] == ["2"]
+    # lo scartato dal controllo non va in gia_presi
+    presi: set[str] = set()
+    scegli_prodotti(grezzi(), "biscotti", 5, presi, controllo=solo_pari)
+    assert presi == {"2"}
+
+
+NUTRIMENTI_COMPLETI = {chiave: 1.5 for chiave in scarica_catalogo.CHIAVI_NUTRIMENTI}
+
+
+def test_senza_ingredienti_con_valori_caso_vero():
+    f = scarica_catalogo.senza_ingredienti_con_valori
+    assert f({"nutriments": dict(NUTRIMENTI_COMPLETI)}) is True
+    # testo fatto di soli spazi: conta come assente
+    assert f({"nutriments": dict(NUTRIMENTI_COMPLETI), "ingredients_text_it": "  ", "ingredients_text": ""}) is True
+
+
+def test_senza_ingredienti_con_valori_casi_falsi():
+    f = scarica_catalogo.senza_ingredienti_con_valori
+    manca = dict(NUTRIMENTI_COMPLETI)
+    del manca["salt_100g"]
+    assert f({"nutriments": manca}) is False
+    con_bool = dict(NUTRIMENTI_COMPLETI, fat_100g=True)
+    assert f({"nutriments": con_bool}) is False
+    assert f({}) is False
+    assert f({"nutriments": dict(NUTRIMENTI_COMPLETI), "ingredients_text_it": "latte"}) is False
+    assert f({"nutriments": dict(NUTRIMENTI_COMPLETI), "ingredients_text": "milk"}) is False
+
+
+def test_con_mandorle():
+    f = scarica_catalogo.con_mandorle
+    assert f({"ingredients_text_it": "farina, Mandorle 10%"}) is True
+    assert f({"ingredients_text": "flour, almonds"}) is True
+    assert f({"ingredients_text_it": "MANDORLE"}) is True
+    assert f({"ingredients_text_it": "farina", "ingredients_text": "flour"}) is False
+    assert f({}) is False
+
+
+def test_ricerche_mirate_cinque_prodotti_e_cache_senza_collisioni():
+    ricerche = scarica_catalogo.RICERCHE_MIRATE
+    assert sum(r[4] for r in ricerche) == 5
+    nomi = {"ricerca_" + r[0] for r in ricerche}
+    assert len(nomi) == len(ricerche)
+    assert not nomi & {"ricerca_" + tag for _, tag, _ in scarica_catalogo.CATEGORIE}
+
+
+def prodotto_con_testo(codice: str, ingredienti: str) -> dict:
+    return {"code": codice, "product_name": "P" + codice, "ingredients_text_it": ingredienti}
+
+
+def test_prodotti_mirati_parametri_cache_e_controllo(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    prodotti = [prodotto_con_testo("1", "farina"), prodotto_con_testo("2", "mandorle"), prodotto_con_testo("3", "Almond")]
+    client, richieste = client_per_url(httpx.Response(200, json={"products": prodotti}), {})
+    scelti = scarica_catalogo.prodotti_mirati(
+        client, "mandorle_prova", "biscotti", "en:biscuits", {"ingredients_tags": "en:almond"},
+        3, scarica_catalogo.con_mandorle, set(),
+    )
+    assert [p["code"] for p in scelti] == ["2", "3"]
+    assert all(p["categoria"] == "biscotti" for p in scelti)
+    url = httpx.URL(richieste[0])
+    assert url.params["ingredients_tags"] == "en:almond"
+    assert url.params["categories_tags"] == "en:biscuits"
+    assert url.params["countries_tags"] == "en:italy"
+    assert url.params["page_size"] == "20"
+    assert (tmp_path / "ricerca_mandorle_prova.json").exists()
+
+
+def test_prodotti_mirati_fallita_restituisce_lista_vuota(attese, monkeypatch, tmp_path):
+    monkeypatch.setattr(scarica_catalogo, "CARTELLA_CACHE", tmp_path)
+    client, _ = client_per_url(httpx.Response(503), {})
+    scelti = scarica_catalogo.prodotti_mirati(
+        client, "x", "biscotti", "en:biscuits", {}, 1, scarica_catalogo.con_mandorle, set()
+    )
+    assert scelti == []

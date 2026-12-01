@@ -22,6 +22,7 @@ import json
 import time
 from datetime import date
 from pathlib import Path
+from typing import Callable
 
 import httpx
 
@@ -78,6 +79,14 @@ CODICI_DI_RISERVA: dict[str, list[str]] = {
     ],
 }
 
+# Prodotti con dati rotti che il controllo di coerenza di allergeni.py non puo' intercettare:
+# non entrano nel catalogo da nessuna via (ricerca, codici di riserva, prodotti per i test).
+# codice a barre -> motivo
+ESCLUSI: dict[str, str] = {
+    "8017596079480": "Yogurt greco bianco: testo degli ingredienti illeggibile (OCR) "
+                     "e nessun allergene registrato; darebbe «latte assente»",
+}
+
 # (codice a barre, categoria): prodotti scelti a mano per i casi di prova.
 # Vuoto per ora: si riempie dopo una prima ispezione del catalogo.
 PRODOTTI_PER_I_TEST: list[tuple[str, str]] = []
@@ -114,18 +123,62 @@ def riduci_prodotto(grezzo: dict, categoria: str) -> dict | None:
     return ridotto
 
 
-def scegli_prodotti(grezzi: list[dict], categoria: str, quanti: int, gia_presi: set[str]) -> list[dict]:
-    """Riduce i prodotti in ordine, saltando scarti e doppioni, fino a `quanti`."""
+def scegli_prodotti(
+    grezzi: list[dict], categoria: str, quanti: int, gia_presi: set[str],
+    controllo: Callable[[dict], bool] | None = None,
+) -> list[dict]:
+    """Riduce i prodotti in ordine, saltando scarti, doppioni ed ESCLUSI, fino a `quanti`.
+
+    Se c'e' `controllo`, tiene solo i prodotti ridotti per cui restituisce True.
+    """
     scelti = []
     for grezzo in grezzi:
         if len(scelti) >= quanti:
             break
         prodotto = riduci_prodotto(grezzo, categoria)
-        if prodotto is None or prodotto["code"] in gia_presi:
+        if prodotto is None or prodotto["code"] in gia_presi or prodotto["code"] in ESCLUSI:
+            continue
+        if controllo is not None and not controllo(prodotto):
             continue
         scelti.append(prodotto)
         gia_presi.add(prodotto["code"])
     return scelti
+
+
+def _testo_ingredienti(prodotto: dict) -> str:
+    """Testo degli ingredienti (italiano e originale), unito; vuoto se mancano."""
+    return " ".join(
+        str(prodotto.get(campo) or "") for campo in ("ingredients_text_it", "ingredients_text")
+    )
+
+
+def senza_ingredienti_con_valori(prodotto: dict) -> bool:
+    """True se non c'e' alcun testo degli ingredienti ma le cinque voci nutrizionali ci sono."""
+    if _testo_ingredienti(prodotto).strip():
+        return False
+    nutrimenti = prodotto.get("nutriments") or {}
+    return all(
+        isinstance(nutrimenti.get(chiave), (int, float)) and not isinstance(nutrimenti.get(chiave), bool)
+        for chiave in CHIAVI_NUTRIMENTI
+    )
+
+
+def con_mandorle(prodotto: dict) -> bool:
+    """True se il testo degli ingredienti nomina le mandorle (italiano o inglese)."""
+    testo = _testo_ingredienti(prodotto).lower()
+    return "mandorl" in testo or "almond" in testo
+
+
+# Ricerche mirate: 5 prodotti in piu' per i casi di prova che i prodotti piu' scansionati
+# non coprono (spec § 6.1). (nome, categoria, tag OFF, filtri in piu', quanti, controllo)
+# `ingredients_tags` non e' documentato esplicitamente da OFF come filtro di ricerca:
+# a garantire il risultato e' il controllo sul testo degli ingredienti.
+_STATI_SENZA_DATI = {"states_tags": "en:ingredients-to-be-completed,en:nutrition-facts-completed"}
+RICERCHE_MIRATE: list[tuple[str, str, str, dict, int, Callable[[dict], bool]]] = [
+    ("senza_dati_biscotti", "biscotti", "en:biscuits", _STATI_SENZA_DATI, 1, senza_ingredienti_con_valori),
+    ("senza_dati_yogurt", "yogurt", "en:yogurts", _STATI_SENZA_DATI, 1, senza_ingredienti_con_valori),
+    ("mandorle_biscotti", "biscotti", "en:biscuits", {"ingredients_tags": "en:almond"}, 3, con_mandorle),
+]
 
 
 def componi_catalogo(prodotti: list[dict], acquisito_il: str) -> dict:
@@ -198,6 +251,8 @@ def _con_cache(client: httpx.Client, nome_cache: str, url: str, parametri: dict,
 
 def _prodotto_singolo(client: httpx.Client, codice: str, categoria: str, gia_presi: set[str]) -> list[dict]:
     """Scarica un prodotto con l'endpoint del prodotto. Se fallisce lo salta (lista vuota)."""
+    if codice in gia_presi or codice in ESCLUSI:  # niente rete per un prodotto gia' preso o escluso
+        return []
     print(f"Scarico il prodotto {codice} ({categoria}) ...")
     try:
         risposta = _con_cache(
@@ -238,6 +293,36 @@ def prodotti_della_categoria(
     return scegli_prodotti(risposta["products"], categoria, quanti, gia_presi)
 
 
+# Pagina piu' grande per le ricerche mirate: il controllo scarta molti candidati
+PAGE_SIZE_MIRATE = 20
+
+
+def prodotti_mirati(
+    client: httpx.Client, nome: str, categoria: str, tag: str, filtri: dict,
+    quanti: int, controllo: Callable[[dict], bool], gia_presi: set[str],
+) -> list[dict]:
+    """Ricerca mirata: come la ricerca per categoria, con `filtri` in piu' e un controllo
+    sui prodotti. Non e' mai fatale: se fallisce restituisce lista vuota."""
+    parametri = {
+        "categories_tags": tag,
+        "countries_tags": "en:italy",
+        "fields": ",".join(CAMPI_OFF),
+        "page_size": PAGE_SIZE_MIRATE,
+        "sort_by": "unique_scans_n",
+        **filtri,
+    }
+    try:
+        # nome di cache proprio: diverso da "ricerca_" + tag della ricerca per categoria
+        risposta = _con_cache(client, "ricerca_" + nome, URL_RICERCA, parametri, "products")
+    except RuntimeError as errore:  # anche ErroreNonRiprovabile
+        print(f"  ricerca mirata '{nome}' fallita: {errore}")
+        return []
+    scelti = scegli_prodotti(risposta["products"], categoria, quanti, gia_presi, controllo)
+    if len(scelti) < quanti:
+        print(f"  ricerca mirata '{nome}': trovati {len(scelti)} prodotti su {quanti}")
+    return scelti
+
+
 def main() -> None:
     prodotti: list[dict] = []
     gia_presi: set[str] = set()
@@ -247,6 +332,10 @@ def main() -> None:
             scelti = prodotti_della_categoria(client, categoria, tag, quanti, gia_presi)
             print(f"  {len(scelti)} prodotti")
             prodotti += scelti
+
+        for nome, categoria, tag, filtri, quanti, controllo in RICERCHE_MIRATE:
+            print(f"Ricerca mirata {nome} ...")
+            prodotti += prodotti_mirati(client, nome, categoria, tag, filtri, quanti, controllo, gia_presi)
 
         for codice, categoria in PRODOTTI_PER_I_TEST:
             prodotti += _prodotto_singolo(client, codice, categoria, gia_presi)
