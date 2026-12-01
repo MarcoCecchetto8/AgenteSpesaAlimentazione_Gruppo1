@@ -94,8 +94,10 @@ def crea_app(config: Config, lm: LMStudio,
         async def turno() -> None:
             try:
                 await esegui_turno(richiesta, config, lm, apri, emetti)
-            except Exception:  # rete di sicurezza: il flusso deve chiudersi con `error`
-                log.exception("Errore imprevisto nel turno")
+            except Exception as e:  # rete di sicurezza: il flusso deve chiudersi con `error`
+                # Il messaggio dell'eccezione puo contenere testo della conversazione: solo il tipo a ERROR.
+                log.error("Errore imprevisto nel turno: %s", type(e).__name__)
+                log.debug("Dettaglio", exc_info=True)
                 await emetti("error", {"codice": "errore_interno_agente",
                                        "messaggio": ErroreAgente("errore_interno_agente").messaggio})
             finally:

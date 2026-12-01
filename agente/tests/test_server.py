@@ -5,6 +5,7 @@ passano da `httpx.ASGITransport`.
 """
 import asyncio
 import json
+import logging
 from dataclasses import replace
 
 import httpx
@@ -254,12 +255,15 @@ async def test_chat_turno_che_solleva_chiude_con_error(monkeypatch, caplog):
         raise RuntimeError("segreto della conversazione")
 
     monkeypatch.setattr("agente.server.esegui_turno", guasto)
+    caplog.set_level(logging.INFO)
     async with client(LMStudioFinto([])) as c:
         r = await chat(c, json.dumps(corpo()))
     assert r.status_code == 200
     ev = eventi(r.text)
     assert [(t, d["codice"]) for t, d in ev] == [("error", "errore_interno_agente")]
     assert "segreto" not in r.text
+    assert "RuntimeError" in caplog.text
+    assert "segreto della conversazione" not in caplog.text
 
 
 async def test_chat_disconnessione_prima_del_primo_evento():

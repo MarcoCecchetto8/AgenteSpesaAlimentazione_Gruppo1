@@ -158,7 +158,8 @@ class Strumenti:
             return _errore("timeout_strumento", "Lo strumento non ha risposto in tempo.",
                            "lo strumento non ha risposto in tempo")
         except Exception as eccezione:
-            log.warning("Chiamata a %s fallita: %r", nome, eccezione)
+            log.warning("Chiamata a %s fallita: %s", nome, type(eccezione).__name__)
+            log.debug("Dettaglio", exc_info=True)
             return _errore("errore_strumento", "Lo strumento non è raggiungibile.",
                            "lo strumento non è raggiungibile")
         testo = "".join(c.text for c in risultato.content if getattr(c, "type", "") == "text")
@@ -166,7 +167,8 @@ class Strumenti:
             return interpreta(nome, testo, bool(risultato.isError), argomenti)
         except (KeyError, TypeError, ValueError, AttributeError) as eccezione:
             # Risultato con forma inattesa (es. campo mancante): errore dichiarato, mai un crash (COM-06).
-            log.warning("Risultato di %s non leggibile: %r", nome, eccezione)
+            log.warning("Risultato di %s non leggibile: %s", nome, type(eccezione).__name__)
+            log.debug("Dettaglio", exc_info=True)
             return _errore("risposta_non_leggibile", "La risposta dello strumento non è leggibile.",
                            "risposta dello strumento non leggibile")
 
@@ -189,7 +191,8 @@ async def _tieni_sessione(url: str, risultato: asyncio.Future, fermati: asyncio.
                 risultato.set_result((sessione, elenco.tools))
                 await fermati.wait()
     except Exception as eccezione:  # server spento, timeout, protocollo: si va avanti senza
-        log.warning("Server MCP %s non disponibile: %r", url, eccezione)
+        log.warning("Server MCP %s non disponibile: %s", url, type(eccezione).__name__)
+        log.debug("Dettaglio", exc_info=True)
     finally:
         if not risultato.done():
             risultato.set_result(None)

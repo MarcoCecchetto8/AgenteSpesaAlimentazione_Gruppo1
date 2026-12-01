@@ -296,6 +296,10 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
     except ErroreAgente as e:
         log.info("Turno concluso con errore %s", e.codice)
         await emetti("error", {"codice": e.codice, "messaggio": e.messaggio})
-    except Exception:
-        log.exception("Errore interno dell'agente durante il turno")
+    except Exception as e:
+        # Il messaggio dell'eccezione puo contenere testo della conversazione: solo il tipo a ERROR.
+        while isinstance(e, BaseExceptionGroup) and e.exceptions:  # i task paralleli raggruppano gli errori
+            e = e.exceptions[0]
+        log.error("Errore interno dell'agente durante il turno: %s", type(e).__name__)
+        log.debug("Dettaglio", exc_info=True)
         await emetti("error", {"codice": "errore_interno_agente", "messaggio": MESSAGGI["errore_interno_agente"]})

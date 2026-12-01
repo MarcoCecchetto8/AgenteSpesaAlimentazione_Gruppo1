@@ -605,7 +605,8 @@ async def test_eccezione_imprevista_errore_interno(caplog):
 
     assert emetti.tipi()[-1] == "error"
     assert emetti.di_tipo("error") == [{"codice": "errore_interno_agente", "messaggio": "Errore interno dell'agente."}]
-    assert "guasto inatteso" in caplog.text and "Traceback" in caplog.text
+    assert "RuntimeError" in caplog.text
+    assert "guasto inatteso" not in caplog.text and "Traceback" not in caplog.text
     assert strumenti.chiusi == 1
 
 
