@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import CallToolResult, TextContent
 
 from mcp_prodotti.allergeni import verifica_allergeni as verifica_allergeni_catalogo
-from mcp_prodotti.catalogo import CATEGORIE_AMMESSE, carica_catalogo
+from mcp_prodotti.catalogo import CATEGORIE_AMMESSE, carica_catalogo, carica_nomi_allergeni
 from mcp_prodotti.catalogo import cerca_prodotto as cerca_prodotto_catalogo
 from mcp_prodotti.confronto import confronta_prodotti as confronta_prodotti_catalogo
 from mcp_prodotti.errori import ErroreStrumento
@@ -27,10 +27,17 @@ mcp = FastMCP("mcp-prodotti", host="0.0.0.0", port=int(os.environ.get("MCP_PRODO
 _stato: dict = {"conn": None, "errore": None}
 
 
-def carica(percorso) -> None:
-    """Carica il catalogo; se fallisce il server resta su e ogni strumento restituisce l'errore."""
+def carica(percorso, percorso_allergeni=None) -> None:
+    """Carica il catalogo; se fallisce il server resta su e ogni strumento restituisce l'errore.
+
+    Il dizionario degli allergeni di OFF e' facoltativo: se manca o non e' valido, avviso nel log
+    e si usano solo i tag standard (il controllo di coerenza resta attivo).
+    """
+    nomi = carica_nomi_allergeni(None if percorso_allergeni is None else Path(percorso_allergeni))
+    if not nomi:
+        log.warning("Dizionario degli allergeni non caricato (%s): solo tag standard", percorso_allergeni)
     try:
-        _stato["conn"] = carica_catalogo(Path(percorso))
+        _stato["conn"] = carica_catalogo(Path(percorso), nomi)
         _stato["errore"] = None
     except ErroreStrumento as errore:
         _stato["conn"] = None
@@ -99,7 +106,8 @@ def confronta_prodotti(codici_a_barre: list[str]) -> CallToolResult:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
-    carica(os.environ.get("CATALOGO_PATH", "/data/off/catalogo.json"))
+    carica(os.environ.get("CATALOGO_PATH", "/data/off/catalogo.json"),
+           os.environ.get("ALLERGENI_OFF_PATH", "/data/off/allergeni_off.json"))
     mcp.run(transport="streamable-http")
 
 

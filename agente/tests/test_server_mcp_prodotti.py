@@ -74,3 +74,22 @@ def test_porta_predefinita_e_da_ambiente(monkeypatch):
     assert importlib.reload(server).mcp.settings.port == 9123
     monkeypatch.delenv("MCP_PRODOTTI_PORTA")
     importlib.reload(server)
+
+
+def test_server_carica_il_dizionario_degli_allergeni(tmp_path):
+    cat = tmp_path / "c.json"
+    cat.write_text(json.dumps({"prodotti": [{
+        "code": "1", "product_name": "Biscotto", "allergens_tags": ["en:gluten"],
+        "traces_tags": ["en:Fruits à coque"], "ingredients_text_it": "farina"}]}), encoding="utf-8")
+    diz = tmp_path / "a.json"
+    diz.write_text(json.dumps({"allergeni": {"en:nuts": {"fr": "fruits à coque"}}}), encoding="utf-8")
+    server.carica(cat, diz)
+    r = chiama("verifica_allergeni", {"codice_a_barre": "1", "allergeni": ["frutta a guscio"]})
+    assert json.loads(r.content[0].text)["allergeni"][0]["esito"] == "tracce"
+
+
+def test_server_dizionario_mancante_avvisa_e_continua(tmp_path, caplog):
+    with caplog.at_level("WARNING", logger="mcp-prodotti"):
+        server.carica(CATALOGO, tmp_path / "non_esiste.json")
+    assert "dizionario" in caplog.text.lower()
+    assert server._stato["errore"] is None

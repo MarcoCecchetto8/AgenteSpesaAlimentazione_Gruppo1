@@ -57,10 +57,55 @@ def _riga(p: dict) -> tuple:
     )
 
 
-def carica_catalogo(percorso: Path) -> sqlite3.Connection:
+def carica_nomi_allergeni(percorso: Path | None) -> dict[str, str]:
+    """Dal dizionario di OFF: nome normalizzato (in ogni lingua) -> tag standard.
+
+    File mancante o non valido: dizionario vuoto, senza eccezioni (decide il chiamante).
+    """
+    if percorso is None:
+        return {}
     try:
         dati = json.loads(Path(percorso).read_text(encoding="utf-8"))
-        righe = [_riga(p) for p in dati["prodotti"]]
+        nomi = {}
+        for tag, per_lingua in dati["allergeni"].items():
+            for nome in per_lingua.values():
+                nomi[normalizza(nome)] = tag
+        return nomi
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def traduci_tag(tags: list, nomi: dict[str, str]) -> list:
+    """Aggiunge il tag standard per ogni tag non standard il cui testo e' ESATTAMENTE un nome
+    del dizionario (es. «en:Fruits à coque» -> «en:nuts»). I tag originali restano."""
+    risultato = list(tags)
+    standard = set(nomi.values())
+    for tag in tags:
+        if not isinstance(tag, str) or tag in standard:
+            continue
+        testo = normalizza(tag.split(":", 1)[-1].replace("-", " "))
+        trovato = nomi.get(testo)
+        if trovato is not None and trovato not in risultato:
+            risultato.append(trovato)
+    return risultato
+
+
+def _tradotti(valore, nomi_allergeni: dict | None):
+    """Applica traduci_tag a una lista di tag; assente o non lista resta com'e'."""
+    if nomi_allergeni and isinstance(valore, list):
+        return traduci_tag(valore, nomi_allergeni)
+    return valore
+
+
+def carica_catalogo(percorso: Path, nomi_allergeni: dict | None = None) -> sqlite3.Connection:
+    try:
+        dati = json.loads(Path(percorso).read_text(encoding="utf-8"))
+        prodotti = dati["prodotti"]
+        for p in prodotti:
+            for campo in ("allergens_tags", "traces_tags"):
+                if campo in p:
+                    p[campo] = _tradotti(p[campo], nomi_allergeni)
+        righe = [_riga(p) for p in prodotti]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as errore:
         raise ErroreStrumento(
             "catalogo_non_disponibile", f"Catalogo dei prodotti non disponibile: {errore}"

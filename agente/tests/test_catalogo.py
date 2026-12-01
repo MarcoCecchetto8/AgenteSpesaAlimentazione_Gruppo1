@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from mcp_prodotti.allergeni import verifica_su_prodotto
 from mcp_prodotti.catalogo import (
-    CATEGORIE_AMMESSE, carica_catalogo, cerca_prodotto, come_risultato, prodotto,
+    CATEGORIE_AMMESSE, carica_catalogo, carica_nomi_allergeni, cerca_prodotto, come_risultato,
+    prodotto, traduci_tag,
 )
 from mcp_prodotti.errori import ErroreStrumento
 from mcp_prodotti.testo import normalizza
@@ -154,3 +156,77 @@ def test_nome_senza_parole_utili(conn):
     with pytest.raises(ErroreStrumento) as e:
         cerca_prodotto(conn, "\u0301", None, None)  # solo un accento combinato
     assert e.value.codice == "parametri_non_validi"
+
+
+# --- Tag di allergeni non standard tradotti con il dizionario di OFF (C-T03b) ---
+
+NOMI = {"frutta a guscio": "en:nuts", "fruits a coque": "en:nuts", "latte": "en:milk",
+        "lait": "en:milk"}
+
+
+def test_traduci_tag_non_standard():
+    assert traduci_tag(["en:Fruits à coque"], NOMI) == ["en:Fruits à coque", "en:nuts"]
+
+
+def test_traduci_tag_con_trattini():
+    assert traduci_tag(["fr:fruits-a-coque"], NOMI) == ["fr:fruits-a-coque", "en:nuts"]
+
+
+def test_traduci_tag_senza_prefisso_di_lingua():
+    assert traduci_tag(["Frutta a guscio"], NOMI) == ["Frutta a guscio", "en:nuts"]
+
+
+def test_traduci_tag_gia_presente_non_aggiunge_doppioni():
+    assert traduci_tag(["en:milk", "en:Lait"], NOMI) == ["en:milk", "en:Lait"]
+
+
+def test_traduci_tag_sconosciuti_invariati():
+    assert traduci_tag(["en:orange", "fr:avoine"], NOMI) == ["en:orange", "fr:avoine"]
+
+
+def test_traduci_tag_solo_corrispondenza_esatta():
+    assert traduci_tag(["it:CRÈME DE LAIT"], NOMI) == ["it:CRÈME DE LAIT"]
+
+
+def test_traduci_tag_elementi_non_testo_ignorati():
+    assert traduci_tag([None, 5, "fr:lait"], NOMI) == [None, 5, "fr:lait", "en:milk"]
+
+
+def test_carica_nomi_allergeni(tmp_path):
+    f = tmp_path / "a.json"
+    f.write_text(json.dumps({"allergeni": {"en:nuts": {"it": "Frutta a guscio", "fr": "fruits à coque"}}}),
+                 encoding="utf-8")
+    assert carica_nomi_allergeni(f) == {"frutta a guscio": "en:nuts", "fruits a coque": "en:nuts"}
+
+
+def test_carica_nomi_allergeni_file_mancante_o_non_valido(tmp_path):
+    assert carica_nomi_allergeni(tmp_path / "non_esiste.json") == {}
+    assert carica_nomi_allergeni(None) == {}
+    rotto = tmp_path / "rotto.json"
+    rotto.write_text("{non json", encoding="utf-8")
+    assert carica_nomi_allergeni(rotto) == {}
+    forma_errata = tmp_path / "forma.json"
+    forma_errata.write_text(json.dumps({"allergeni": ["en:nuts"]}), encoding="utf-8")
+    assert carica_nomi_allergeni(forma_errata) == {}
+
+
+def _catalogo_con_tracce_francesi(tmp_path):
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"prodotti": [{
+        "code": "1", "product_name": "Biscotto", "categoria": "biscotti",
+        "allergens_tags": ["en:gluten"], "traces_tags": ["en:Fruits à coque"],
+        "ingredients_text_it": "farina",
+    }]}), encoding="utf-8")
+    return f
+
+
+def test_carica_catalogo_con_dizionario_vede_le_tracce(tmp_path):
+    conn = carica_catalogo(_catalogo_con_tracce_francesi(tmp_path), NOMI)
+    voce = verifica_su_prodotto(prodotto(conn, "1"), ["frutta a guscio"])[0]
+    assert voce["esito"] == "tracce"
+
+
+def test_carica_catalogo_senza_dizionario_comportamento_precedente(tmp_path):
+    conn = carica_catalogo(_catalogo_con_tracce_francesi(tmp_path))
+    voce = verifica_su_prodotto(prodotto(conn, "1"), ["frutta a guscio"])[0]
+    assert voce["esito"] == "assente"
