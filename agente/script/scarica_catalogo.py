@@ -87,9 +87,38 @@ ESCLUSI: dict[str, str] = {
                      "e nessun allergene registrato; darebbe «latte assente»",
 }
 
-# (codice a barre, categoria): prodotti scelti a mano per i casi di prova.
-# Vuoto per ora: si riempie dopo una prima ispezione del catalogo.
-PRODOTTI_PER_I_TEST: list[tuple[str, str]] = []
+# (codice a barre, categoria): prodotti scelti a mano per i casi di prova, dopo l'ispezione
+# del catalogo del 2026-12-01. Garantiscono che i casi restino nel catalogo anche se
+# le ricerche di OFF cambiano; quelli gia' presi dalle ricerche non costano richieste.
+PRODOTTI_PER_I_TEST: list[tuple[str, str]] = [
+    # allergeni presenti, frutta a guscio con nocciole nel testo italiano
+    ("8000500310427", "biscotti"),  # Nutella B-ready
+    ("8076809573252", "biscotti"),  # Baiocchi
+    # frutta a guscio con mandorle (passo 2 del § 7.2 della specifica)
+    ("8076809584746", "biscotti"),  # Gran Cereale Mandorla Salata: mandorle vere
+    ("7311070346916", "biscotti"),  # Pågen Gifflar: mandorle, nessuna nocciola
+    ("4056489892441", "biscotti"),  # Fior d'Avena: mandorle solo in «può contenere»
+    # sole tracce: latte solo in traces_tags
+    ("7622300336738", "biscotti"),  # Oreo Original
+    # senza dati sugli allergeni (regola 5): nessun testo degli ingredienti
+    ("8410376058260", "biscotti"),  # Gullón Biscotti al cioccolato
+    ("4056489905783", "yogurt"),    # Milbona Yogurt Greco
+    # dati incoerenti (controllo di coerenza della regola 4)
+    ("5900617002983", "cereali"),   # Granola: «may contain milk» senza en:milk
+    ("5411188139942", "yogurt"),    # Alpro Dessert: «può contenere soia, frutta a guscio»
+    # Nutri-Score da a a e nella stessa categoria
+    ("20003166", "cereali"),        # a - Fiocchi d'avena
+    ("3560070792368", "cereali"),   # b - Croccante Semplici
+    ("3159470001424", "cereali"),   # c - All-Bran
+    ("8410188012092", "cereali"),   # d - Corn Flakes
+    ("3159470005071", "cereali"),   # e - Extra Pépites Chocolat Noisette
+    # nomi simili, piu' di 5 corrispondenze per «coca cola» (TC-06)
+    ("5449000000439", "bevande"), ("5449000000996", "bevande"), ("5449000054227", "bevande"),
+    ("5449000131805", "bevande"), ("5449000131836", "bevande"), ("5449000133328", "bevande"),
+    ("5449000214799", "bevande"), ("5449000214911", "bevande"),
+    # bevanda (valori per 100 ml) con un allergene: solfiti
+    ("20019907", "bevande"),        # Succo di limone
+]
 
 CAMPI_OFF = [
     "code", "product_name", "product_name_it", "brands", "lang",
