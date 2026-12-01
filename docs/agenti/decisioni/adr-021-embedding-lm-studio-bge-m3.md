@@ -1,10 +1,11 @@
 ---
 tags: [adr, decisione, rag, embedding, lm-studio, soglia]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-01
 ---
 
 # ADR-021 — Embedding da LM Studio con `text-embedding-bge-m3` e soglia di pertinenza 0.607
+**Accettata il 2026-12-01**: approvata dal ruolo Applicazione (Mattia).
 
 Risponde alla seconda metà di **DA-13** in [[domande-aperte]] (dove si calcolano gli embedding). **Modifica [[adr-004-scelta-modello-dal-client]]**: oltre al servizio agente, anche il server `mcp-linee-guida` chiama LM Studio, **solo** per gli embedding.
 
@@ -13,7 +14,7 @@ Risponde alla seconda metà di **DA-13** in [[domande-aperte]] (dove si calcolan
 - [[brief-ruolo-rag]] § 2 lascia due strade: embedding da **LM Studio** (immagine leggera, ma LM Studio deve essere acceso con il modello caricato) o **modello nel container** (pesi da includere nell'immagine).
 - [[adr-004-scelta-modello-dal-client]] (accettata) stabilisce che il servizio agente è l'unico componente che parla con LM Studio: la strada LM Studio richiede questo ADR, approvato dal gruppo.
 
-## Decisione (proposta dal ruolo Documenti e retrieval, da approvare dal gruppo)
+## Decisione (proposta dal ruolo Documenti e retrieval)
 1. Gli embedding si calcolano in **LM Studio** (`POST {LM_STUDIO_URL}/v1/embeddings`), modello **`text-embedding-bge-m3`** (multilingue), **senza prefissi**.
 2. Il server `mcp-linee-guida` è il secondo componente autorizzato a chiamare LM Studio, **solo** per `/v1/embeddings`; tutto il resto di [[adr-004-scelta-modello-dal-client]] resta valido.
 3. La soglia di pertinenza (`SOGLIA_PERTINENZA`) vale **0.607**, sulla scala del `punteggio` di [[contratto-risultati-ricerca]] (similarità coseno).
@@ -39,7 +40,7 @@ Calibrata su 23 domande pertinenti e 17 fuori tema ([[adr-023-chunking-e-valutaz
 | Soglia | Pertinenti scartate | Fuori tema accettate |
 |---|---|---|
 | 0.59 | 0/23 | 3/17 (G04 0.603, G05 0.611, G06 0.661) |
-| **0.607 (proposta)** | **0/23** | **2/17 (G05, G06)** |
+| **0.607 (adottata)** | **0/23** | **2/17 (G05, G06)** |
 | 0.618 (minimo di errori, massimo margine) | 1/23 (X06, il cui primo risultato era comunque errato) | 1/17 (G06) |
 
 0.607 non scarta domande pertinenti. Le differenze con 0.59 e 0.618 riguardano 1–2 domande e sono entro il rumore, perché la soglia è calibrata sulle stesse domande con cui è misurata. **Nessuna soglia separa del tutto le due classi**: G06 («Quanti passi al giorno bisogna fare per stare in forma?», 0.661) supera 20 pertinenti su 23.
