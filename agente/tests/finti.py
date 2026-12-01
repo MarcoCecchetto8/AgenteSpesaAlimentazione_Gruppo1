@@ -120,7 +120,8 @@ class LMStudioFinto:
     """
 
     def __init__(self, risposte: list, stato: StatoModello | None = None,
-                 errore_stato: Exception | None = None, prima_della_chiamata=None):
+                 errore_stato: Exception | None = None, prima_della_chiamata=None,
+                 elenco: dict | None = None, errore_elenco: Exception | None = None):
         self.risposte = list(risposte)
         self._stato = stato or StatoModello(esiste=True, caricato=True, contesto=16384)
         self.errore_stato = errore_stato
@@ -130,6 +131,13 @@ class LMStudioFinto:
         self.flussi_aperti = 0
         self.flussi_chiusi = 0
         self.chiuso = False
+        self.elenco = elenco if elenco is not None else {"models": []}
+        self.errore_elenco = errore_elenco
+
+    async def elenco_grezzo(self) -> dict:
+        if self.errore_elenco is not None:
+            raise self.errore_elenco
+        return self.elenco
 
     async def stato(self, modello: str) -> StatoModello:
         if self.errore_stato is not None:
