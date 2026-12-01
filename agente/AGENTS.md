@@ -25,7 +25,12 @@ Questo file riguarda solo il lavoro del ruolo Agente e strumenti.
     configurazione in `pytest.ini`)
   - verifiche delle API delle librerie e di LM Studio:
     `docs/agenti/piani/2026-11-30-agente-verifiche.md`
-  - altri comandi (avvio dei servizi, catalogo, prova con l'app): da aggiungere
+  - catalogo Open Food Facts (rete, **solo a mano**, mai da Docker):
+    `python -m script.scarica_catalogo` (catalogo + dizionario degli allergeni,
+    con cache in `script/cache_off/`) oppure
+    `python -m script.scarica_catalogo --solo-tassonomia` (solo
+    `data/off/allergeni_off.json`, il catalogo non si tocca)
+  - altri comandi (avvio dei servizi, prova con l'app): da aggiungere
     quando verificati
 
 ## Obiettivo
