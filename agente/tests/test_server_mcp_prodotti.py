@@ -64,3 +64,13 @@ def test_server_errore_interno(monkeypatch):
     dati = json.loads(r.content[0].text)
     assert r.isError and dati["codice"] == "errore_interno_strumento"
     assert "segreto" not in r.content[0].text
+
+
+def test_porta_predefinita_e_da_ambiente(monkeypatch):
+    import importlib
+    monkeypatch.delenv("MCP_PRODOTTI_PORTA", raising=False)
+    assert importlib.reload(server).mcp.settings.port == 8001
+    monkeypatch.setenv("MCP_PRODOTTI_PORTA", "9123")
+    assert importlib.reload(server).mcp.settings.port == 9123
+    monkeypatch.delenv("MCP_PRODOTTI_PORTA")
+    importlib.reload(server)

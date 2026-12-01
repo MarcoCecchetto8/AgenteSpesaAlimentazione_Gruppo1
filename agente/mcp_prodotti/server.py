@@ -19,7 +19,9 @@ from mcp_prodotti.errori import ErroreStrumento
 
 log = logging.getLogger("mcp-prodotti")
 
-mcp = FastMCP("mcp-prodotti", host="0.0.0.0", port=8001, streamable_http_path="/mcp")
+# Porta da MCP_PRODOTTI_PORTA (default 8001): altrove la 8001 può essere occupata.
+mcp = FastMCP("mcp-prodotti", host="0.0.0.0", port=int(os.environ.get("MCP_PRODOTTI_PORTA", "8001")),
+              streamable_http_path="/mcp")
 
 # Stato del catalogo: la connessione, oppure l'errore di caricamento che ogni strumento restituisce.
 _stato: dict = {"conn": None, "errore": None}
