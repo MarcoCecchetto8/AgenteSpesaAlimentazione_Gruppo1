@@ -93,3 +93,7 @@ def test_server_dizionario_mancante_avvisa_e_continua(tmp_path, caplog):
         server.carica(CATALOGO, tmp_path / "non_esiste.json")
     assert "dizionario" in caplog.text.lower()
     assert server._stato["errore"] is None
+
+
+def test_descrizione_allergeni_cita_la_spiegazione():
+    assert "spiegazione" in server.DESCRIZIONE_ALLERGENI

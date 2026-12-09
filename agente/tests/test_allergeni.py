@@ -106,6 +106,7 @@ def test_risultato_completo_sul_catalogo():
     assert res["esito"] == "ok" and res["codice_a_barre"] == "8000000000001"
     assert set(res) == {"esito", "codice_a_barre", "nome", "marca", "allergeni"}
     assert res["allergeni"][0]["richiesto"] == "latte"
+    assert res["allergeni"][0]["spiegazione"]
 
 
 def test_noci_e_noce_sono_tipi_specifici():
@@ -136,7 +137,7 @@ def test_coerenza_tracce_nel_testo_ma_non_nei_tag():
     rec = record('[]', '[]', ing_it="acqua, soia. Può contenere tracce di soia, frutta a guscio (no arachidi).")
     r = una(rec, "soia")
     assert r["esito"] == "non verificabile" and r["campo"] == "ingredients_text_it"
-    assert r["motivo"] == ("dati incoerenti: Open Food Facts non registra soia, "
+    assert r["motivo"] == ("dati incoerenti, perché Open Food Facts non registra soia "
                            "ma gli ingredienti citano «soia»")
     assert una(rec, "frutta a guscio")["esito"] == "non verificabile"
 
@@ -190,3 +191,35 @@ def test_parole_di_controllo_allineate_alla_tabella():
             assert normalizza(nome) in parole
     for nome, (tag, _) in _SPECIFICI.items():
         assert normalizza(nome) in [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]
+
+
+# --- frase spiegazione, scritta dal codice (C-T03, COM-06) ---
+
+@pytest.mark.parametrize("rec, nome, atteso", [
+    (record('["en:milk"]'), "latte",
+     "Dichiarato tra gli allergeni del prodotto: da evitare."),
+    (record('[]', '["en:milk"]', ing_it="farina"), "latte",
+     "Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; "
+     "se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai."),
+    (record('[]', '[]', ing_it="farina"), "latte",
+     "Non risulta dai dati di Open Food Facts, inseriti da volontari: "
+     "controlla l'etichetta prima di mangiarlo."),
+])
+def test_spiegazione_per_esito(rec, nome, atteso):
+    assert una(rec, nome)["spiegazione"] == atteso
+
+
+def test_spiegazione_non_verificabile_riporta_il_motivo():
+    voce = una(record(None, None, ing_it="farina"), "latte")
+    assert voce["spiegazione"] == (
+        "Non è possibile verificarlo: dati sugli allergeni non disponibili. "
+        "Consideralo incerto: controlla l'etichetta e, nel dubbio, evitalo.")
+
+
+def test_spiegazione_leggibile_con_ogni_motivo():
+    incoerente = record('[]', '[]', ing_it="acqua, soia. Può contenere tracce di soia.")
+    for voce in (una(record('[]', ing_it="x"), "kiwi"),
+                 una(incoerente, "soia"),
+                 una(record(None, None, ing_it="farina"), "latte")):
+        assert voce["motivo"] in voce["spiegazione"]
+        assert voce["spiegazione"].count(":") == 2

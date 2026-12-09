@@ -134,7 +134,7 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
             "esito": None, "campo": None}
     if voce_tabella is None:  # regola 1
         voce["esito"] = "non verificabile"
-        voce["motivo"] = "allergene non riconosciuto: non è tra i 14 allergeni che Open Food Facts registra"
+        voce["motivo"] = "allergene non riconosciuto, perché non è tra i 14 allergeni che Open Food Facts registra"
         return voce
     tag, categoria, parole = voce_tabella
     voce["tag"] = tag
@@ -150,12 +150,32 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
             voce["esito"], voce["campo"] = "assente", "allergens_tags"
         else:  # controllo di coerenza: i tag dicono «assente», il testo no
             voce["esito"], voce["campo"] = "non verificabile", trovata[0]
-            voce["motivo"] = (f"dati incoerenti: Open Food Facts non registra {categoria}, "
+            voce["motivo"] = (f"dati incoerenti, perché Open Food Facts non registra {categoria} "
                               f"ma gli ingredienti citano «{trovata[1]}»")
     else:  # regola 5: mai «assente» senza dati (C-T03b)
         voce["esito"] = "non verificabile"
         voce["motivo"] = "dati sugli allergeni non disponibili"
     return voce
+
+
+# Frase scritta dal codice per ogni voce: il modello la riporta senza cambiarne il senso.
+# Prudente sì, rassicurante mai. Il motivo segue un «:», perciò non ne contiene.
+SPIEGAZIONI = {
+    "presente": "Dichiarato tra gli allergeni del prodotto: da evitare.",
+    "tracce": ("Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; "
+               "se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai."),
+    "assente": ("Non risulta dai dati di Open Food Facts, inseriti da volontari: "
+                "controlla l'etichetta prima di mangiarlo."),
+}
+SPIEGAZIONE_NON_VERIFICABILE = ("Non è possibile verificarlo: {motivo}. "
+                                "Consideralo incerto: controlla l'etichetta e, nel dubbio, evitalo.")
+
+
+def spiegazione(voce: dict) -> str:
+    """Dipende solo dall'esito e, per «non verificabile», dal motivo."""
+    if voce["esito"] == "non verificabile":
+        return SPIEGAZIONE_NON_VERIFICABILE.format(motivo=voce["motivo"])
+    return SPIEGAZIONI[voce["esito"]]
 
 
 def verifica_su_prodotto(record: dict, allergeni: list[str]) -> list[dict]:
@@ -166,7 +186,9 @@ def verifica_su_prodotto(record: dict, allergeni: list[str]) -> list[dict]:
         if chiave in visti:
             continue
         visti.add(chiave)
-        voci.append(_verifica_uno(record, richiesto, TABELLA.get(chiave)))
+        voce = _verifica_uno(record, richiesto, TABELLA.get(chiave))
+        voce["spiegazione"] = spiegazione(voce)
+        voci.append(voce)
     return voci
 
 

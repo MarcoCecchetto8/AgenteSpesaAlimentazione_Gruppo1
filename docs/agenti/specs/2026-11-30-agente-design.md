@@ -2,7 +2,7 @@
 tags: [spec, design, agente, mcp, open-food-facts, langgraph]
 stato: accettata
 approvato: 2026-11-30
-aggiornato: 2026-12-01
+aggiornato: 2026-12-09
 ---
 
 # Design — Componente Agente e strumenti (`agente/`, `data/off/`, `valutazione/agente/`)
@@ -204,10 +204,10 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
   ```
   Categorie e tag: `en:nuts` (frutta a guscio, noci, nocciole, mandorle, pistacchi, anacardi, …), `en:peanuts`, `en:milk` (latte, lattosio, latticini), `en:gluten` (glutine, grano, frumento, orzo, segale, farro, …), `en:eggs`, `en:soybeans`, `en:sesame-seeds`, `en:fish`, `en:crustaceans`, `en:molluscs`, `en:celery`, `en:mustard`, `en:lupin`, `en:sulphur-dioxide-and-sulphites`. I tag DEVONO essere verificati sui dati scaricati [da verificare]. Confronto senza maiuscole, accenti e spazi in più.
 - **Regole, nell'ordine, per ogni allergene** (passo 1, costruzione principale):
-  1. nome non in tabella → `non verificabile`, `motivo: "allergene non riconosciuto: non è tra i 14 allergeni che Open Food Facts registra"`;
+  1. nome non in tabella → `non verificabile`, `motivo: "allergene non riconosciuto, perché non è tra i 14 allergeni che Open Food Facts registra"`;
   2. tag in `allergens_tags` → `presente`, `campo: "allergens_tags"`;
   3. tag in `traces_tags` → `tracce`, `campo: "traces_tags"`;
-  4. il prodotto ha dati sugli allergeni (`ingredients_text_it` **o** `ingredients_text` non vuoto **e** campo `allergens_tags` presente nel record, anche vuoto) → **controllo di coerenza** [utente, 2026-12-01]: se il testo degli ingredienti (prima `ingredients_text_it`, poi `ingredients_text`, normalizzati) contiene come parola intera una delle **parole di controllo** della categoria → `non verificabile`, `campo` = il campo del testo in cui è stata trovata, `motivo: "dati incoerenti: Open Food Facts non registra <categoria>, ma gli ingredienti citano «<parola>»"`; altrimenti → `assente`, `campo: "allergens_tags"`;
+  4. il prodotto ha dati sugli allergeni (`ingredients_text_it` **o** `ingredients_text` non vuoto **e** campo `allergens_tags` presente nel record, anche vuoto) → **controllo di coerenza** [utente, 2026-12-01]: se il testo degli ingredienti (prima `ingredients_text_it`, poi `ingredients_text`, normalizzati) contiene come parola intera una delle **parole di controllo** della categoria → `non verificabile`, `campo` = il campo del testo in cui è stata trovata, `motivo: "dati incoerenti, perché Open Food Facts non registra <categoria> ma gli ingredienti citano «<parola>»"`; altrimenti → `assente`, `campo: "allergens_tags"`;
   5. altrimenti → `non verificabile`, `campo: null`, `motivo: "dati sugli allergeni non disponibili"` (C-T03b: **mai** `assente` senza dati).
 - **Parole di controllo** della regola 4 [utente, 2026-12-01]: un elenco esplicito per ciascuna delle 14 categorie in `allergeni.py`, in italiano e in inglese (es. `en:milk`: «latte», «lattosio», «milk», «lactose»…), con i nomi della categoria e dei tipi specifici della tabella. Motivo: nel catalogo del 2026-12-01 alcuni prodotti hanno tag incompleti rispetto al testo («Può contenere tracce di soia, frutta a guscio» con `traces_tags` vuoto; «may contain milk» senza `en:milk`); senza il controllo la regola 4 darebbe un `assente` falso. Misura sul catalogo: 9 esiti su 96 × 14 passano da `assente` a `non verificabile`, 6 corretti e 3 prudenti in più. Scelte:
   - **nessuna eccezione** per «senza …», «latte di cocco» e simili: l'errore possibile è un `non verificabile` in più, mai un `assente` falso (C-T03b), e il codice resta semplice (ORG-01);
@@ -215,7 +215,13 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
   - **limite dichiarato**: si controllano solo testi in italiano e in inglese; un testo in un'altra lingua (es. francese) non viene letto. Sul catalogo del 2026-12-01 nessun prodotto con il solo testo francese ha parole francesi degli allergeni fuori dai tag.
 - Quando il nome dell'utente è più specifico della categoria (es. «nocciole» → `en:nuts`), il risultato lo dice: campo `verificato_come: "frutta a guscio (categoria)"` [utente].
 - **Passo 2** [utente: dopo l'integrazione con l'app; non cambia il formato del risultato]: solo per frutta a guscio e cereali con glutine, solo quando la categoria è in `allergens_tags`, si cercano nel testo degli ingredienti le parole del tipo specifico (parole intere, varianti italiane e inglesi). Trovato → `presente`, `campo: "ingredients_text_it"` (o `ingredients_text`); trovato solo dentro «può contenere …» → `tracce`, stesso campo; non trovato → `non verificabile` (mai `assente`: il testo potrebbe dire solo «frutta a guscio»). **Presentazione** [utente, 2026-12-01: «versione 2»]: si risponde voce per voce a ciò che l'utente ha chiesto, e la categoria non si perde perché sta nel `motivo`, che cita sempre la categoria e i tipi trovati, es. `motivo: "contiene frutta a guscio (nocciole), ma i dati non dicono se ci sono anche mandorle"`; il prompt chiede al modello di riportare il motivo, non solo l'esito. Eccezioni coperte da test: «noce moscata», «senza …», «può contenere …» dentro il testo. `assente` arriva **solo** dalla categoria assente (regola 4).
-- Risultato: `{"esito": "ok", "codice_a_barre", "nome", "marca", "allergeni": [{"richiesto", "tag", "verificato_come", "esito", "campo", "motivo"?}]}`. Codice inesistente → `prodotto_non_trovato`; elenco vuoto → `parametri_non_validi`.
+- Risultato: `{"esito": "ok", "codice_a_barre", "nome", "marca", "allergeni": [{"richiesto", "tag", "verificato_come", "esito", "campo", "motivo"?, "spiegazione"}]}`. Codice inesistente → `prodotto_non_trovato`; elenco vuoto → `parametri_non_validi`.
+- **`spiegazione`** [aggiornamento 2026-12-09, [[2026-12-02-rifiniture-agente-design]] § 5.1]: ogni voce ha una frase scritta dal codice (`spiegazione(voce)` in `allergeni.py`, aggiunta in `verifica_su_prodotto` dopo `_verifica_uno`, quindi vale per tutte le regole). Dipende solo da `esito` e, per `non verificabile`, da `motivo`. Il modello DEVE riportarla all'utente senza cambiarne il senso (prudente sì, rassicurante mai). Frasi:
+  - `presente`: «Dichiarato tra gli allergeni del prodotto: da evitare.»
+  - `tracce`: «Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai.»
+  - `assente`: «Non risulta dai dati di Open Food Facts, inseriti da volontari: controlla l'etichetta prima di mangiarlo.»
+  - `non verificabile`: «Non è possibile verificarlo: {motivo}. Consideralo incerto: controlla l'etichetta e, nel dubbio, evitalo.»
+  - I `motivo` NON DEVONO contenere «:», perché nella frase seguono già un «:» (per questo i due motivi delle regole 1 e 4 sono stati riscritti con «, perché»).
 
 ### 7.3 `confronta_prodotti` (C-T04) [utente: nella costruzione principale]
 - Parametri: `codici_a_barre: list[str]` (2–5).

@@ -1,7 +1,7 @@
 ---
 tags: [adr, decisione, agente, allergeni, open-food-facts]
 stato: proposta
-aggiornato: 2026-12-01
+aggiornato: 2026-12-09
 ---
 
 # ADR-012 — Allergeni: tabella di normalizzazione per categoria e ricerca negli ingredienti in due passi
@@ -37,3 +37,6 @@ Risponde a **DA-15** in [[domande-aperte]] (C-T03c).
 - Il formato del risultato non cambia tra passo 1 e passo 2: il passo 2 è un'aggiunta interna a `mcp-prodotti`.
 - Il catalogo DEVE contenere prodotti con frutta a guscio diverse e ingredienti in italiano ([[adr-016-catalogo-off-json-grezzo]]).
 - I tag OFF della tabella vanno verificati sui dati scaricati.
+
+## Aggiornamento 2026-12-09
+Ogni voce del risultato di `verifica_allergeni` ha in più il campo `spiegazione`, una frase scritta dal codice a partire da `esito` e `motivo`; i motivi delle regole 1 e 4 sono riscritti senza «:». Dettagli in [[2026-12-02-rifiniture-agente-design]] § 5.1 e in [[2026-11-30-agente-design]] § 7.2. Il resto della decisione non cambia.
