@@ -190,6 +190,104 @@ class SessioneFinta:
         return Risultato(self.risposte[nome])
 
 
+class SessioneLineeGuida:
+    """Sessione finta: registra gli argomenti e risponde in base alla presenza del filtro."""
+    def __init__(self, con_filtro, senza_filtro):   # testi JSON, oppure Risultato(..., errore=True)
+        self.chiamate, self.con_filtro, self.senza_filtro = [], con_filtro, senza_filtro
+
+    async def call_tool(self, nome, argomenti):
+        self.chiamate.append(dict(argomenti))
+        r = self.con_filtro if "direttiva" in argomenti else self.senza_filtro
+        return r if isinstance(r, Risultato) else Risultato(r)
+
+
+VUOTO = j({"esito": "vuoto", "motivo": "Nessun passaggio delle linee guida supera la soglia di pertinenza."})
+ANNUNCIO_3 = "Nessun passaggio pertinente nella direttiva 3: ricerca ripetuta su tutte le linee guida."
+
+
+def strumenti_linee_guida(sessione) -> Strumenti:
+    return Strumenti([], [], {"cerca_linee_guida": sessione})
+
+
+async def test_filtro_vuoto_ripete_senza_filtro():
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3","k":4}')
+    assert sessione.chiamate == [{"query": "q", "direttiva": "3", "k": 4}, {"query": "q", "k": 4}]
+    assert e.esito == "ok"
+    assert e.per_modello.startswith(ANNUNCIO_3 + "\n[direttiva 6, pag. 92]")
+    assert e.sintesi == "direttiva 3: nessun passaggio; su tutte: 3 passaggi: dir. 6 p. 92, dir. 6 p. 93, dir. 9 p. 120"
+    assert e.passaggi == LINEE_GUIDA["risultati"]
+
+
+async def test_filtro_vuoto_e_anche_senza_filtro():
+    sessione = SessioneLineeGuida(VUOTO, VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 2
+    assert e.esito == "vuoto"
+    assert e.sintesi == "direttiva 3: nessun passaggio; su tutte: nessun passaggio pertinente"
+    assert ANNUNCIO_3 in e.per_modello
+    assert "soglia di pertinenza" in e.per_modello
+
+
+async def test_senza_filtro_nessuna_ripetizione():
+    sessione = SessioneLineeGuida(VUOTO, VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui("cerca_linee_guida", '{"query":"q"}')
+    assert sessione.chiamate == [{"query": "q"}]
+    assert e.esito == "vuoto"
+
+
+async def test_filtro_con_risultati_nessuna_ripetizione():
+    sessione = SessioneLineeGuida(j(LINEE_GUIDA), VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"6"}')
+    assert len(sessione.chiamate) == 1
+    assert e.esito == "ok"
+
+
+async def test_errore_della_prima_nessuna_ripetizione():
+    errore = Risultato('{"codice":"embedding_non_disponibile","messaggio":"x"}', errore=True)
+    sessione = SessioneLineeGuida(errore, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 1
+    assert e.esito == "errore"
+
+
+async def test_errore_della_seconda():
+    errore = Risultato('{"codice":"embedding_non_disponibile","messaggio":"x"}', errore=True)
+    sessione = SessioneLineeGuida(VUOTO, errore)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 2
+    assert e.esito == "errore"
+    assert e.errore == "x"
+
+
+async def test_direttiva_intera():
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":9}')
+    assert "Nessun passaggio pertinente nella direttiva 9:" in e.per_modello
+    assert e.sintesi.startswith("direttiva 9: nessun passaggio;")
+
+
+async def test_ripetizione_nel_log_senza_query(caplog):
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    with caplog.at_level("INFO", logger="agente.strumenti"):
+        await strumenti_linee_guida(sessione).esegui(
+            "cerca_linee_guida", '{"query":"olio per bambini","direttiva":"3"}')
+    messaggi = [r.getMessage() for r in caplog.records]
+    assert any("direttiva 3" in m for m in messaggi)
+    assert not any("olio per bambini" in m for m in messaggi)
+
+
+def test_sintesi_un_passaggio_al_singolare():
+    dati = {"esito": "ok", "risultati": [{"direttiva": "9", "pagina": 138}]}
+    assert sintesi("cerca_linee_guida", dati) == "1 passaggio: dir. 9 p. 138"
+
+
 @pytest.fixture
 def rete_finta(monkeypatch):
     """Sostituisce il client MCP: il comportamento di ogni URL e' 'ok', 'giu' o 'appeso'."""

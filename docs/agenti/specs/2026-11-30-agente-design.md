@@ -290,6 +290,7 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
 - Esecuzione: le chiamate della stessa risposta del modello si eseguono **in parallelo** (`asyncio.gather`); `tool_start` di tutte prima dell'esecuzione, `tool_end` di ciascuna appena finisce. Timeout per chiamata `TIMEOUT_STRUMENTO_S` (default 30 s: `cerca_linee_guida` può impiegare ~15 s se LM Studio non risponde agli embedding).
 - **Esito per l'app**: JSON con `esito: "ok"` → `ok`; `vuoto` o `troppe_corrispondenze` → `vuoto`; `isError: true` (testo JSON o libero, compresi gli errori di validazione dell'SDK), timeout o eccezione di rete → `errore` con il messaggio in `errore`. Nessuno di questi è un evento `error`: il turno continua.
 - **Al modello** si passa il risultato in forma compatta [utente: risultati compatti]: per gli strumenti dei prodotti il JSON ricevuto; per `cerca_linee_guida` ogni passaggio diventa `[direttiva N, pag. P] sezione — testo` (etichetta pronta da copiare, § 12), senza punteggio né URL. Per un errore: `{"errore": "<codice>", "messaggio": "…"}`.
+- **Ricerca ripetuta senza filtro** (COM-05, COM-06): se `cerca_linee_guida` con `direttiva` ha esito `vuoto`, `Strumenti.esegui` ripete **una sola volta** la ricerca senza `direttiva`, in modo trasparente (per l'app resta una sola coppia `tool_start`/`tool_end`). Al modello il risultato arriva preceduto dall'annuncio «Nessun passaggio pertinente nella direttiva N: ricerca ripetuta su tutte le linee guida.»; gli errori non innescano la ripetizione. La sintesi resta ≤ 300 caratteri e contiene le etichette «dir. N p. P» dei passaggi trovati.
 - **`risultato_sintesi`** per l'app (stringa ≤ 300 caratteri, leggibile da una persona e usata anche come memoria dei turni successivi, § 11.2) [utente: formato garantito dal codice]:
   | Strumento | Esempio |
   |---|---|
@@ -298,6 +299,8 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
   | `verifica_allergeni` ok | `Oro Saiwa · 8001234567890: frutta a guscio → tracce; latte → presente` |
   | `confronta_prodotti` ok | `confronto di 2 prodotti: Oro Saiwa · 8001234567890; Pavesini · 8001234567891` |
   | `cerca_linee_guida` ok / vuoto | `3 passaggi: dir. 6 p. 92, dir. 6 p. 93, dir. 9 p. 120` / `nessun passaggio pertinente` |
+  | `cerca_linee_guida` ok, un solo passaggio | `1 passaggio: dir. 9 p. 138` |
+  | `cerca_linee_guida` ripetuta senza filtro | `direttiva 3: nessun passaggio; su tutte: 3 passaggi: dir. 6 p. 92, dir. 6 p. 93, dir. 9 p. 120` |
   | errore | `null` (il messaggio va nel campo `errore`) |
 
 ### 10.2 Stato e nodi

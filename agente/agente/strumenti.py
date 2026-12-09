@@ -90,7 +90,8 @@ def sintesi(nome: str, dati: dict, argomenti: dict | None = None) -> str:
             return "nessun passaggio pertinente"
         risultati = dati["risultati"]
         elenco = ", ".join(f"dir. {r['direttiva']} p. {r['pagina']}" for r in risultati)
-        return _tronca(f"{len(risultati)} passaggi: {elenco}")
+        parola = "passaggio" if len(risultati) == 1 else "passaggi"
+        return _tronca(f"{len(risultati)} {parola}: {elenco}")
     return _tronca("risultato ricevuto")
 
 
@@ -127,6 +128,21 @@ def interpreta(nome: str, testo: str, is_error: bool, argomenti: dict | None = N
                           sintesi(nome, dati, argomenti), None, passaggi)
 
 
+ANNUNCIO_RICERCA_ALLARGATA = ("Nessun passaggio pertinente nella direttiva {direttiva}: "
+                              "ricerca ripetuta su tutte le linee guida.")
+
+
+def allarga_ricerca(direttiva: str, seconda: EsitoStrumento) -> EsitoStrumento:
+    """Esito della ricerca ripetuta senza filtro: dice al modello e all'app che il filtro non trovava nulla."""
+    if seconda.esito == "errore":
+        return seconda
+    annuncio = ANNUNCIO_RICERCA_ALLARGATA.format(direttiva=direttiva)
+    return EsitoStrumento(
+        seconda.esito, annuncio + "\n" + seconda.per_modello,
+        _tronca(f"direttiva {direttiva}: nessun passaggio; su tutte: {seconda.sintesi}"),
+        None, seconda.passaggi)
+
+
 # --- Strumenti usati dal grafo -------------------------------------------------
 
 class Strumenti:
@@ -148,6 +164,19 @@ class Strumenti:
         if not isinstance(argomenti, dict):
             return _errore("argomenti_non_validi",
                            "Argomenti non validi: devono essere un oggetto JSON.", "argomenti non validi")
+        esito = await self._chiama(nome, argomenti)
+        if nome == "cerca_linee_guida" and esito.esito == "vuoto" and argomenti.get("direttiva") is not None:
+            # Filtro sbagliato = falso «le linee guida non lo dicono»: si ripete una volta sola senza filtro.
+            direttiva = str(argomenti["direttiva"])
+            senza_filtro = {k: v for k, v in argomenti.items() if k != "direttiva"}
+            seconda = await self._chiama(nome, senza_filtro)
+            log.info("cerca_linee_guida: nessun passaggio con la direttiva %s, "
+                     "ricerca ripetuta senza filtro (esito %s)", direttiva, seconda.esito)
+            return allarga_ricerca(direttiva, seconda)
+        return esito
+
+    async def _chiama(self, nome: str, argomenti: dict) -> EsitoStrumento:
+        """Una chiamata allo strumento sulla sua sessione MCP, con tutti i casi d'errore."""
         sessione = self._sessioni.get(nome)
         if sessione is None:
             return _errore("strumento_non_disponibile",
