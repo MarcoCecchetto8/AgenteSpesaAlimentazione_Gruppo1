@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from mcp_prodotti.allergeni import (
-    PAROLE_DI_CONTROLLO, _CATEGORIE, _SPECIFICI, verifica_allergeni, verifica_su_prodotto)
+    MOTIVO_SENZA_LATTOSIO, PAROLE_DI_CONTROLLO, _CATEGORIE, _SPECIFICI, verifica_allergeni, verifica_su_prodotto)
 from mcp_prodotti.testo import normalizza
 from mcp_prodotti.catalogo import carica_catalogo
 from mcp_prodotti.errori import ErroreStrumento
@@ -12,10 +12,10 @@ from mcp_prodotti.errori import ErroreStrumento
 CATALOGO = Path(__file__).parent / "dati" / "catalogo_piccolo.json"
 
 
-def record(allergens=None, traces=None, ing_it=None, ing=None):
+def record(allergens=None, traces=None, ing_it=None, ing=None, nome=None):
     """Record come quello della tabella `prodotti`: i tag sono testo JSON o None."""
     return {"allergens_tags": allergens, "traces_tags": traces,
-            "ingredients_text_it": ing_it, "ingredients_text": ing}
+            "ingredients_text_it": ing_it, "ingredients_text": ing, "nome": nome}
 
 
 def una(rec, nome):
@@ -223,3 +223,88 @@ def test_spiegazione_leggibile_con_ogni_motivo():
                  una(record(None, None, ing_it="farina"), "latte")):
         assert voce["motivo"] in voce["spiegazione"]
         assert voce["spiegazione"].count(":") == 2
+
+
+# --- «lattosio» separato dal latte, «solfito» (spec breve § 5.3; C-T03, C-T03b) ---
+
+SENZA_LATTOSIO_IT = "Latte senza lattosio, proteine del latte"
+
+
+def test_lattosio_presente_senza_frase():
+    voce = una(record('["en:milk"]', ing_it="latte intero"), "lattosio")
+    assert voce["esito"] == "presente"
+    assert voce["tag"] == "en:milk"
+    assert voce["verificato_come"] == "latte (il lattosio viene dal latte)"
+
+
+def test_lattosio_senza_lattosio_negli_ingredienti():
+    voce = una(record('["en:milk"]', ing_it=SENZA_LATTOSIO_IT), "lattosio")
+    assert voce["esito"] == "non verificabile"
+    assert voce["campo"] == "ingredients_text_it"
+    assert voce["motivo"] == MOTIVO_SENZA_LATTOSIO
+    assert voce["spiegazione"].startswith(
+        "Non è possibile verificarlo: il latte è indicato come senza lattosio")
+
+
+def test_lattosio_frase_nel_nome():
+    voce = una(record('["en:milk"]', ing_it="latte", nome="Yogurt senza lattosio"), "lattosio")
+    assert voce["esito"] == "non verificabile"
+    assert voce["campo"] == "nome"
+
+
+@pytest.mark.parametrize("frase", ["Privo di lattosio", "priva di lattosio", "lactose-free***",
+                                   "Lactose free", "sans lactose"])
+def test_lattosio_varianti(frase):
+    voce = una(record('["en:milk"]', ing_it=f"latte {frase}"), "lattosio")
+    assert voce["esito"] == "non verificabile"
+
+
+def test_lattosio_delattosato_resta_presente():
+    voce = una(record('["en:milk"]', ing_it="latte delattosato"), "lattosio")
+    assert voce["esito"] == "presente"
+
+
+def test_lattosio_tracce():
+    assert una(record('[]', '["en:milk"]', ing_it="farina"), "lattosio")["esito"] == "tracce"
+
+
+def test_lattosio_assente():
+    assert una(record('[]', '[]', ing_it="farina, zucchero"), "lattosio")["esito"] == "assente"
+
+
+def test_lattosio_dati_incoerenti_come_il_latte():
+    voce = una(record('[]', '[]', ing_it="farina, latte"), "lattosio")
+    assert voce["esito"] == "non verificabile"
+
+
+def test_lattosio_senza_dati():
+    voce = una(record(None, ing_it="farina"), "lattosio")
+    assert voce["esito"] == "non verificabile"
+    assert voce["motivo"] == "dati sugli allergeni non disponibili"
+
+
+def test_latte_non_cambia_con_senza_lattosio():
+    assert una(record('["en:milk"]', ing_it=SENZA_LATTOSIO_IT), "latte")["esito"] == "presente"
+
+
+def test_latte_e_lattosio_nella_stessa_richiesta():
+    voci = verifica_su_prodotto(record('["en:milk"]', ing_it=SENZA_LATTOSIO_IT), ["latte", "lattosio"])
+    assert [v["esito"] for v in voci] == ["presente", "non verificabile"]
+
+
+def test_lattosio_maiuscole_e_spazi():
+    rec = record('["en:milk"]', ing_it="latte intero")
+    base = una(rec, "lattosio")
+    for scritto in (" Lattosio ", "LATTOSIO"):
+        voce = una(rec, scritto)
+        assert voce["esito"] == base["esito"]
+        assert voce["verificato_come"] == base["verificato_come"]
+
+
+def test_latticini_resta_latte():
+    assert una(record('["en:milk"]', ing_it="latte"), "latticini")["verificato_come"] == "latte"
+
+
+def test_solfito_singolare_riconosciuto():
+    voce = una(record('["en:sulphur-dioxide-and-sulphites"]'), "solfito")
+    assert voce["esito"] == "presente"

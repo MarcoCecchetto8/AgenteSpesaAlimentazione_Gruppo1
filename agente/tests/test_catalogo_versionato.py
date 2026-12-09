@@ -52,3 +52,12 @@ def test_tag_non_standard_letto_col_dizionario():
     conn = carica_catalogo(PERCORSO, carica_nomi_allergeni(PERCORSO_DIZIONARIO))
     voce = verifica_allergeni(conn, "3168930010906", ["frutta a guscio"])["allergeni"][0]
     assert voce["esito"] == "tracce" and voce["campo"] == "traces_tags"
+
+
+def test_lattosio_sui_prodotti_senza_lattosio():
+    # latte dichiarato senza lattosio (spec breve § 5.3): per il lattosio è incerto, per il latte no
+    conn = carica_catalogo(PERCORSO, carica_nomi_allergeni(PERCORSO_DIZIONARIO))
+    for codice, campo in (("8034066309120", "ingredients_text_it"), ("4056489258353", "ingredients_text")):
+        lattosio, latte = verifica_allergeni(conn, codice, ["lattosio", "latte"])["allergeni"]
+        assert lattosio["esito"] == "non verificabile" and lattosio["campo"] == campo, codice
+        assert latte["esito"] == "presente", codice

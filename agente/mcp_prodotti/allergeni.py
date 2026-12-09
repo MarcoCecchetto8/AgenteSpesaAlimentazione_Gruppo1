@@ -20,7 +20,7 @@ from mcp_prodotti.testo import normalizza
 _CATEGORIE = {
     "en:nuts": ("frutta a guscio", ["frutta a guscio", "frutta secca a guscio"]),
     "en:peanuts": ("arachidi", ["arachidi", "arachide", "noccioline americane"]),
-    "en:milk": ("latte", ["latte", "lattosio", "latticini", "latticino"]),
+    "en:milk": ("latte", ["latte", "latticini", "latticino"]),
     "en:gluten": ("cereali contenenti glutine", ["glutine", "cereali contenenti glutine"]),
     "en:eggs": ("uova", ["uova", "uovo"]),
     "en:soybeans": ("soia", ["soia"]),
@@ -33,7 +33,7 @@ _CATEGORIE = {
     "en:lupin": ("lupini", ["lupini", "lupino"]),
     "en:sulphur-dioxide-and-sulphites": (
         "anidride solforosa e solfiti",
-        ["anidride solforosa", "solfiti", "anidride solforosa e solfiti"]),
+        ["anidride solforosa", "solfiti", "solfito", "anidride solforosa e solfiti"]),
 }
 
 # tipi specifici: nome -> (tag, parole da cercare negli ingredienti al passo 2)
@@ -87,6 +87,18 @@ PAROLE_DI_CONTROLLO = {
 }
 
 
+# «Lattosio» non è un sinonimo di latte: Open Food Facts registra il latte (allergia), non il
+# lattosio (intolleranza). Si verifica sul latte, ma se il latte è dichiarato «senza lattosio»
+# l'esito è «non verificabile»: non si sa se lo sono anche gli altri ingredienti (C-T03b).
+# «delattosato» non c'è di proposito: non garantisce l'assenza di lattosio.
+LATTOSIO = "lattosio"
+SENZA_LATTOSIO = ["senza lattosio", "privo di lattosio", "priva di lattosio",
+                  "lactose free", "lactose-free", "sans lactose"]
+VERIFICATO_COME_LATTOSIO = "latte (il lattosio viene dal latte)"
+MOTIVO_SENZA_LATTOSIO = ("il latte è indicato come senza lattosio, "
+                         "ma i dati non dicono se lo sono anche gli altri ingredienti")
+
+
 def _costruisci_tabella() -> dict:
     """Chiave = nome già normalizzato; valore = (tag, categoria, parole passo 2 o None)."""
     tabella = {}
@@ -95,6 +107,7 @@ def _costruisci_tabella() -> dict:
             tabella[normalizza(nome)] = (tag, categoria, None)
     for nome, (tag, parole) in _SPECIFICI.items():
         tabella[normalizza(nome)] = (tag, _CATEGORIE[tag][0], parole)
+    tabella[normalizza(LATTOSIO)] = ("en:milk", "latte", None)
     return tabella
 
 
@@ -118,14 +131,30 @@ def _tags(record: dict, campo: str) -> list | None:
     return valore if isinstance(valore, list) else None
 
 
+def _parola_in_testo(parole: list[str], testo: str) -> str | None:
+    """Prima parola della lista presente nel testo (già normalizzato) come parola intera
+    («coconut» non è «nut»), oppure None."""
+    for parola in parole:
+        if re.search(r"\b" + re.escape(normalizza(parola)) + r"\b", testo):
+            return parola
+    return None
+
+
 def _parola_negli_ingredienti(record: dict, tag: str) -> tuple[str, str] | None:
     """Prima parola di controllo del tag trovata negli ingredienti: (campo, parola), o None.
-    Cerca prima nel testo italiano, poi nell'altro; solo parole intere («coconut» non è «nut»)."""
+    Cerca prima nel testo italiano, poi nell'altro."""
     for campo in ("ingredients_text_it", "ingredients_text"):
-        testo = normalizza(record.get(campo) or "")
-        for parola in PAROLE_DI_CONTROLLO[tag]:
-            if re.search(r"\b" + re.escape(normalizza(parola)) + r"\b", testo):
-                return campo, parola
+        parola = _parola_in_testo(PAROLE_DI_CONTROLLO[tag], normalizza(record.get(campo) or ""))
+        if parola is not None:
+            return campo, parola
+    return None
+
+
+def _campo_senza_lattosio(record: dict) -> str | None:
+    """Primo campo tra nome e ingredienti che dichiara «senza lattosio», o None."""
+    for campo in ("nome", "ingredients_text_it", "ingredients_text"):
+        if _parola_in_testo(SENZA_LATTOSIO, normalizza(record.get(campo) or "")) is not None:
+            return campo
     return None
 
 
@@ -140,8 +169,15 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
     voce["tag"] = tag
     # parole è None solo per i nomi che coincidono con la categoria
     voce["verificato_come"] = categoria if parole is None else f"{categoria} (categoria)"
+    lattosio = normalizza(richiesto) == LATTOSIO
+    if lattosio:
+        voce["verificato_come"] = VERIFICATO_COME_LATTOSIO
     if tag in (_tags(record, "allergens_tags") or []):  # regola 2
         voce["esito"], voce["campo"] = "presente", "allergens_tags"
+        campo_senza = _campo_senza_lattosio(record) if lattosio else None
+        if campo_senza is not None:  # latte «senza lattosio»: per il lattosio è incerto
+            voce["esito"], voce["campo"] = "non verificabile", campo_senza
+            voce["motivo"] = MOTIVO_SENZA_LATTOSIO
     elif tag in (_tags(record, "traces_tags") or []):  # regola 3
         voce["esito"], voce["campo"] = "tracce", "traces_tags"
     elif _ha_dati_sugli_allergeni(record):  # regola 4

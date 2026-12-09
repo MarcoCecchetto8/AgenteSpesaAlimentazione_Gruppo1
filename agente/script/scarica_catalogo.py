@@ -131,6 +131,9 @@ PRODOTTI_PER_I_TEST: list[tuple[str, str]] = [
     ("5449000214799", "bevande"), ("5449000214911", "bevande"),
     # bevanda (valori per 100 ml) con un allergene: solfiti
     ("20019907", "bevande"),        # Succo di limone
+    # lattosio: latte dichiarato senza lattosio (spec breve § 5.3)
+    ("8034066309120", "yogurt"),    # Fiocchi di Latte Milk Pro
+    ("4056489258353", "yogurt"),    # yogurt «lactose-free» solo nel testo inglese
 ]
 
 CAMPI_OFF = [
