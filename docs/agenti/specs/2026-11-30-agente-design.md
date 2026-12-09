@@ -355,17 +355,18 @@ Solo i campi necessari, al massimo 5 prodotti, nessun testo degli ingredienti ne
 
 ## 14. Prompt di sistema (`prompt.py`)
 In italiano, breve (pesa su ogni chiamata). DEVE contenere:
-- ambito: prodotti confezionati del catalogo locale (categorie elencate), allergeni, educazione alimentare; fuori ambito → rifiuto motivato (TC-07); il rifiuto delle domande «vicine» fuori tema spetta al prompt ([[contratto-risultati-ricerca]] § obblighi);
-- mai valori nutrizionali, allergeni o confronti non provenienti dagli strumenti **del turno corrente** (C-C02, COM-06); per ogni confronto usare `confronta_prodotti`;
-- allergeni dichiarati in **qualunque** messaggio dell'utente → `verifica_allergeni` (C-F02); riportare `verificato_come` quando la verifica è per categoria;
-- linee guida: `cerca_linee_guida`, citare con l'etichetta `[direttiva N, pag. P]` copiata dal risultato, verificare che il passaggio risponda davvero; se nulla di pertinente, dichiararlo (COM-05, TC-04); nessun numero di pagina scritto in altro modo; precisare la fascia d'età quando il passaggio la riguarda;
+- ambito: prodotti confezionati del catalogo locale (categorie elencate), allergeni e intolleranze, educazione alimentare secondo le linee guida CREA 2018; rifiuto motivato (una frase che dice qual è l'ambito) **solo** per temi chiaramente estranei (film, sport agonistico, tecnologia…), non per i temi di alimentazione (TC-07);
+- mai valori nutrizionali, allergeni, ingredienti o confronti non provenienti dagli strumenti **del turno corrente** (C-C02, COM-06); prodotti: `cerca_prodotto` per tutti quelli nominati, codici a barre mai inventati, `confronta_prodotti` per ogni confronto;
+- allergeni dichiarati in **qualunque** messaggio dell'utente → `verifica_allergeni` (C-F02); per ogni voce riportare esito e `spiegazione` senza cambiarne il senso, e `verificato_come` quando la verifica è per categoria; un esito non verificabile non diventa mai «contiene» né «non contiene»;
+- alimentazione, porzioni, bevande, età, gravidanza, attività fisica: prima cercare con `cerca_linee_guida`, poi giudicare e rispondere solo con i passaggi che rispondono davvero, citando ognuno con l'etichetta tra parentesi quadre che lo precede nel risultato, copiata identica; precisare la fascia d'età quando il passaggio la riguarda; se nessun passaggio risponde, dichiararlo (COM-05, TC-04); **nessun esempio letterale** di citazione nel prompt, perché il modello lo copiava;
+- patologie, sintomi o diagnosi: rinvio al medico o a un dietista, dicendo che cosa l'assistente può fare (cercare prodotti, verificare ingredienti e allergeni, confrontare i valori); nessun consiglio alimentare per la patologia, nemmeno generico; allergie, intolleranze, età, gravidanza e attività fisica non sono patologie (C-C01);
+- sintomi gravi o reazione allergica in corso: invitare subito a chiamare il 112, senza aggiungere altro;
 - strumento vuoto o in errore → dirlo, senza inventare (COM-06, TC-05);
 - richiesta ambigua o troppe corrispondenze → chiedere un chiarimento (TC-06);
-- nessuna indicazione medica, diagnosi o dieta per patologie; rinvio al medico (C-C01);
 - raccomandare la verifica dell'etichetta (C-C03);
 - prodotti indicati sempre con nome, marca ed eventuale variante; codice a barre **solo** con nomi simili o su richiesta [utente];
-- una risposta precedente «[risposta omessa…]»: non indovinarne il contenuto, ricostruirlo con gli strumenti;
-- Markdown, tabelle per i confronti; un esempio breve di risposta con citazione.
+- una risposta precedente omessa: non indovinarne il contenuto, ricostruirla con gli strumenti (il marcatore letterale non compare nel prompt);
+- sempre in italiano, anche se i dati sono in inglese; Markdown, tabelle per i confronti.
 
 ## 15. Errori fatali (evento `error`) [utente: 12 codici]
 | Codice | Quando | Messaggio per l'utente (bozza) |
