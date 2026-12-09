@@ -29,6 +29,7 @@ from agente.fonti import scegli_fonti
 from agente.lmstudio import (
     LMStudio,
     RispostaModello,
+    formato_chiamata_testuale,
     leggi_stream,
     sembra_chiamata_testuale,
     traduci_livello,
@@ -165,6 +166,9 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
         risposta = await chiama(messaggi, stato["inizio"], prima=stato["ultima"] is None)
         if _e_testuale(risposta):
             # Un solo nuovo tentativo con un'istruzione correttiva; non conta come iterazione.
+            # Nel log solo formato e modello, mai il testo della conversazione.
+            log.info("Chiamata a strumento scritta come testo (formato: %s, modello: %s): nuovo tentativo",
+                     formato_chiamata_testuale(risposta.testo), modello)
             messaggi = messaggi + [{"role": "user", "content": CORREZIONE_TESTUALE}]
             risposta = await chiama(messaggi, stato["inizio"], prima=False)
             if _e_testuale(risposta):

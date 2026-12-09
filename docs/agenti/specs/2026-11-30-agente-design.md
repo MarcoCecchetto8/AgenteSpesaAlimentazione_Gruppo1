@@ -278,7 +278,7 @@ FastMCP con `host="0.0.0.0"`, `port=8001`, `streamable_http_path="/mcp"` **nel c
   - arriva una chiamata a strumento → era testo intermedio → `thinking_delta`;
   - lo stream finisce senza chiamate, oppure il buffer supera 200 caratteri senza chiamate → è la risposta finale → `fase: scrittura`, il buffer come `text_delta`, poi i pezzi successivi direttamente;
   - caso raro: chiamata a strumento **dopo** che il testo è già partito come risposta → si esegue lo strumento e il ciclo continua; quando riprende il testo finale si manda di nuovo `fase: scrittura` e il testo si accoda dopo una riga vuota. Il testo già inviato non si ritira: limite noto.
-- **Chiamata scritta come testo** (all'inizio del buffer, per famiglia di formati: `<tool_call>`, `{"name": …`, un token speciale `<|…` come `<|tool_call_start|>` di LFM2 o `<|python_tag|>` di Llama, `[TOOL_CALLS]` di Mistral [utente, 2026-12-01, dopo la prova del Task 13 con lfm2]): non è una risposta; si riprova **una volta** la chiamata aggiungendo un'istruzione correttiva; se si ripete → `error` `risposta_modello_non_valida`.
+- **Chiamata scritta come testo** (all'inizio del buffer, per famiglia di formati: `<tool_call>`, `{"name": …`, un token speciale `<|…` come `<|tool_call_start|>` di LFM2 o `<|python_tag|>` di Llama, `[TOOL_CALLS]` di Mistral, un blocco di codice che si apre con `{` o `[` come ```` ```json ```` di lfm2-8b [R3, 2026-12-09, dopo la fase 1] [utente, 2026-12-01, dopo la prova del Task 13 con lfm2]): non è una risposta; si riprova **una volta** la chiamata aggiungendo un'istruzione correttiva; se si ripete → `error` `risposta_modello_non_valida`. Quando la rete scatta, una riga di log INFO dice il formato e il modello («Chiamata a strumento scritta come testo (formato: …, modello: …): nuovo tentativo»), mai il testo.
 - Stream finito senza testo e senza chiamate → `error` `risposta_vuota`.
 - Errore a metà stream (eccezione del client) → `lm_studio_interrotto`; errore HTTP prima dello stream → `lm_studio_errore`, oppure `contesto_superato` se il messaggio di LM Studio indica il superamento del contesto (testo da riconoscere, [da verificare]).
 
@@ -448,6 +448,8 @@ Candidati: Qwen3 4B 2507, LFM2 8B A1B, LFM2 24B A2B, Gemma 4 E2B, Qwen3 30B A3B 
 - Catalogo fermo alla data di acquisizione; dati inseriti da volontari.
 - Lattosio: un prodotto senza lattosio che non lo scrive in nome o ingredienti resta `presente` (falso allarme prudente); «delattosato» non è riconosciuto come «senza lattosio».
 - Velocità: turni da 1 a 3 minuti su questo PC con un modello adatto e pensiero spento o basso; molto di più con pensiero alto.
+- Chiamata scritta dopo una frase: non riconosciuta, perché la rete guarda solo l'inizio della risposta.
+- Una risposta che comincia con un blocco JSON viene scambiata per una chiamata scritta come testo (e dopo il nuovo tentativo, se si ripete, diventa `risposta_modello_non_valida`).
 
 ## 21. Ordine di costruzione consigliato [Claude]
 1. Catalogo: script adattato, scaricamento, ispezione e scelta dei prodotti per i test.

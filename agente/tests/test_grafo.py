@@ -510,6 +510,18 @@ async def test_fonti_solo_citate(caplog):
     assert "passaggi ricevuti 3, citati 1, citazioni non valide 0" in caplog.text
 
 
+async def test_chiamata_testuale_registrata_nel_log(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    lm = LMStudioFinto([pezzi_testo(TESTUALE), pezzi_testo(FINALE)])
+    await esegui(lm)
+
+    righe = [r.getMessage() for r in caplog.records if "scritta come testo" in r.getMessage()]
+    assert len(righe) == 1
+    assert "formato: <tool_call>" in righe[0]
+    assert MODELLO in righe[0]
+    assert "Oro Saiwa" not in righe[0]
+
+
 async def test_nessuna_fonte_senza_citazioni(caplog):
     caplog.set_level(logging.INFO, logger="agente.grafo")
     lm = LMStudioFinto([
