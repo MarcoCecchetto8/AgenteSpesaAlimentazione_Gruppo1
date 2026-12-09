@@ -443,6 +443,8 @@ Candidati: Qwen3 4B 2507, LFM2 8B A1B, LFM2 24B A2B, Gemma 4 E2B, Qwen3 30B A3B 
 4. **Catalogo**: passa al ruolo Agente ([[adr-016-catalogo-off-json-grezzo]]), **confermato dal ruolo Documenti e retrieval il 2026-11-30**; il branch `catalogo-off` si può chiudere dopo l'unione del nostro script.
 5. **`docker-compose.yml`, `.env.example`, README** (ruolo Applicazione): blocco dei servizi `agente` e `mcp-prodotti` (§ 5.1, con le variabili del § 17), testi del README (prerequisiti: Python non serve all'utente finale; LM Studio ≥ 0.4.8 con contesto ≥ 16k, pensiero spento o basso per la demo, modello di chat e bge-m3 caricati a mano; tabella degli strumenti; script del catalogo e licenza ODbL). Se le misure lo richiedono: alzare `TIMEOUT_TOTALE_S`.
 6. **Agente ponte**: da togliere (`git revert 46edb2e`) quando l'agente vero è integrato.
+7. **README** (ruolo Applicazione), file di bge-m3 [proposta, dopo la misura del 2026-12-09, vedi [[2026-12-02-rifiniture-agente-design]] § 5.5]: il README DOVREBBE indicare il file preciso da scaricare, `gpustack/bge-m3-GGUF` in quantizzazione Q8_0, caricato in LM Studio con la chiave `text-embedding-bge-m3`. Con questo file la soglia 0.607 del RAG dà gli stessi esiti dell'indice del ruolo RAG (misura sulle tre liste congelate); con un altro file o un'altra quantizzazione non è dimostrato.
+8. **Controllo dell'indice** (ruolo Documenti e retrieval) [proposta, vedi [[2026-12-02-rifiniture-agente-design]] § 5.5]: il controllo dell'indice DOVREBBE confrontare, oltre al nome del modello, anche un dato che distingua il file (per esempio la quantizzazione o un'impronta del file). Oggi confronta solo il **nome**, quindi un file diverso o un'altra quantizzazione con lo stesso nome passano senza avvisi.
 
 ## 20. Limiti noti (da riportare nel rapporto, CONS-04)
 - Verifica per categoria degli allergeni specifici fino al passo 2 (falsi allarmi, mai falsi «assente»); anche dopo, `non verificabile` quando il testo degli ingredienti non basta.
@@ -455,6 +457,7 @@ Candidati: Qwen3 4B 2507, LFM2 8B A1B, LFM2 24B A2B, Gemma 4 E2B, Qwen3 30B A3B 
 - Velocità: turni da 1 a 3 minuti su questo PC con un modello adatto e pensiero spento o basso; molto di più con pensiero alto.
 - Chiamata scritta dopo una frase: non riconosciuta, perché la rete guarda solo l'inizio della risposta.
 - Una risposta che comincia con un blocco JSON viene scambiata per una chiamata scritta come testo (e dopo il nuovo tentativo, se si ripete, diventa `risposta_modello_non_valida`).
+- Log: a ogni chiusura di sessione MCP entrambi i server MCP stampano un traceback `ClosedResourceError` (libreria `mcp` 1.30.0); è innocuo e non blocca niente (debito accettato, [[2026-12-02-rifiniture-agente-design]] §§ 5.8 e 8).
 
 ## 21. Ordine di costruzione consigliato [Claude]
 1. Catalogo: script adattato, scaricamento, ispezione e scelta dei prodotti per i test.
