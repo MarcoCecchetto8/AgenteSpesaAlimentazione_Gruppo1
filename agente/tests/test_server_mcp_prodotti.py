@@ -97,3 +97,4 @@ def test_server_dizionario_mancante_avvisa_e_continua(tmp_path, caplog):
 
 def test_descrizione_allergeni_cita_la_spiegazione():
     assert "spiegazione" in server.DESCRIZIONE_ALLERGENI
+    assert "presente o assente" in server.DESCRIZIONE_ALLERGENI

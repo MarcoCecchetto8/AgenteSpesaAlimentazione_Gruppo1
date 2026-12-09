@@ -77,7 +77,7 @@ Usalo per ogni domanda su allergeni, intolleranze e tracce: non rispondere a mem
 Parametri: codice_a_barre del prodotto; allergeni, lista di nomi in italiano (es. ["latte", "nocciole"]).
 Risultato JSON: per ogni allergene esito, motivo (se serve) e spiegazione: riporta la spiegazione
 all'utente senza cambiarne il senso. "non verificabile" significa dati mancanti o incoerenti:
-non dire mai che l'allergene è assente.
+non dire mai che l'allergene è presente o assente.
 Errori: parametri_non_validi, prodotto_non_trovato, catalogo_non_disponibile."""
 
 DESCRIZIONE_CONFRONTA = """Confronta da 2 a 5 prodotti. Usalo per OGNI confronto tra prodotti:

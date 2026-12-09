@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from mcp_prodotti.allergeni import (
-    MOTIVO_SENZA_LATTOSIO, PAROLE_DI_CONTROLLO, _CATEGORIE, _SPECIFICI, verifica_allergeni, verifica_su_prodotto)
+    LATTOSIO, MOTIVO_SENZA_LATTOSIO, PAROLE_DI_CONTROLLO, _CATEGORIE, _SPECIFICI, verifica_allergeni, verifica_su_prodotto)
 from mcp_prodotti.testo import normalizza
 from mcp_prodotti.catalogo import carica_catalogo
 from mcp_prodotti.errori import ErroreStrumento
@@ -191,6 +191,7 @@ def test_parole_di_controllo_allineate_alla_tabella():
             assert normalizza(nome) in parole
     for nome, (tag, _) in _SPECIFICI.items():
         assert normalizza(nome) in [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]
+    assert normalizza(LATTOSIO) in [normalizza(p) for p in PAROLE_DI_CONTROLLO["en:milk"]]
 
 
 # --- frase spiegazione, scritta dal codice (C-T03, COM-06) ---
@@ -220,7 +221,8 @@ def test_spiegazione_leggibile_con_ogni_motivo():
     incoerente = record('[]', '[]', ing_it="acqua, soia. Può contenere tracce di soia.")
     for voce in (una(record('[]', ing_it="x"), "kiwi"),
                  una(incoerente, "soia"),
-                 una(record(None, None, ing_it="farina"), "latte")):
+                 una(record(None, None, ing_it="farina"), "latte"),
+                 una(record('["en:milk"]', ing_it=SENZA_LATTOSIO_IT), "lattosio")):
         assert voce["motivo"] in voce["spiegazione"]
         assert voce["spiegazione"].count(":") == 2
 
@@ -308,3 +310,9 @@ def test_latticini_resta_latte():
 def test_solfito_singolare_riconosciuto():
     voce = una(record('["en:sulphur-dioxide-and-sulphites"]'), "solfito")
     assert voce["esito"] == "presente"
+
+
+def test_senza_lattosio_con_tag_vuoti_resta_non_verificabile():
+    rec = record('[]', '[]', ing_it="yogurt intero senza lattosio, fermenti lattici vivi")
+    for nome in ("latte", "lattosio"):
+        assert una(rec, nome)["esito"] == "non verificabile"

@@ -7,6 +7,7 @@ che il turno manda all'app.
 import asyncio
 import json
 import logging
+import types
 from dataclasses import replace
 
 import pytest
@@ -17,7 +18,7 @@ from agente.errori import ErroreAgente
 from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
-from agente.strumenti import EsitoStrumento, schema_openai
+from agente.strumenti import EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
@@ -508,6 +509,38 @@ async def test_fonti_solo_citate(caplog):
         "pagina": 93, "url": None, "chunk_id": "c-93",
     }]}]
     assert "passaggi ricevuti 3, citati 1, citazioni non valide 0" in caplog.text
+
+
+class SessioneLineeGuidaFinta:
+    """Sessione MCP finta: «vuoto» se gli argomenti hanno il filtro `direttiva`, un passaggio senza."""
+
+    async def call_tool(self, nome, argomenti):
+        if "direttiva" in argomenti:
+            testo = json.dumps({"esito": "vuoto", "motivo": "Nessun passaggio supera la soglia."})
+        else:
+            testo = json.dumps({"esito": "ok", "query": argomenti["query"], "direttiva": None, "risultati": [{
+                "chunk_id": "c-92", "documento": "Linee guida CREA 2018", "direttiva": "6",
+                "sezione": "Zuccheri", "pagina": 92, "url": None, "testo": "Limita i dolci.",
+                "punteggio": 0.6}]})
+        return types.SimpleNamespace(content=[types.SimpleNamespace(type="text", text=testo)], isError=False)
+
+
+async def test_turno_con_strumenti_veri_filtro_vuoto_ripetuto_senza_filtro():
+    strumenti = Strumenti(list(TOOLS), [], {"cerca_linee_guida": SessioneLineeGuidaFinta()})
+    strumenti.aperti = strumenti.chiusi = 0  # `apri_con` li conta
+    lm = LMStudioFinto([
+        pezzi_chiamate([("cerca_linee_guida", {"query": "dolci", "direttiva": "3"})]),
+        pezzi_testo("Limita i dolci [direttiva 6, pag. 92]. Verifica sempre l'etichetta."),
+    ])
+    emetti = await esegui(lm, strumenti)
+
+    assert [d["nome"] for d in emetti.di_tipo("tool_start")] == ["cerca_linee_guida"]
+    fine = emetti.di_tipo("tool_end")
+    assert len(fine) == 1 and fine[0]["nome"] == "cerca_linee_guida" and fine[0]["esito"] == "ok"
+    assert fine[0]["risultato_sintesi"].startswith("direttiva 3: nessun passaggio; su tutte:")
+    fonti = emetti.di_tipo("sources")[0]["fonti"]
+    assert [f["pagina"] for f in fonti] == [92]
+    assert fonti[0]["documento"] == "Linee guida CREA 2018"
 
 
 async def test_chiamata_testuale_registrata_nel_log(caplog):
