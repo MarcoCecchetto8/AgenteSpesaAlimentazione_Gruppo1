@@ -1,7 +1,7 @@
 ---
 tags: [domande-aperte, agenti]
 stato: bozza
-aggiornato: 2026-11-30
+aggiornato: 2026-12-10
 ---
 
 # Domande aperte
@@ -13,18 +13,22 @@ Le precedenti DA-01..DA-09 sono risolte in [[adr-004-scelta-modello-dal-client]]
 - **DA-17** Lista dei passaggi a righe alternate. Oggi (design §7.2) la fase `ragionamento` resta aperta mentre gli strumenti lavorano, quindi nella lista il ragionamento appare come un unico passaggio che "contiene" gli strumenti. ADR-006 immagina invece righe alternate "Ragionamento → strumento → Ragionamento". Opzione: chiudere la fase aperta a ogni `tool_start`. È una modifica di §7.2 e del traduttore in `app/backend/src/agente.rs`. Vedi [[adr-009-scelte-implementazione-applicazione]].
 - **ADR-009** ([[adr-009-scelte-implementazione-applicazione]]) è in stato `proposta`: le scelte prese dall'agente durante l'implementazione vanno confermate.
 
-## Integrazione con i compagni (proposta: risolvere entro il 2026-12-01; la data precedente del 2026-11-27 è slittata)
-Le guide [[brief-ruolo-agente]] e [[brief-ruolo-rag]] contengono, al § 2, una **proposta** per ciascuna di queste domande: restano aperte finché il ruolo interessato non le conferma con un ADR o nel contratto.
-- **DA-10** Schema definitivo di [[contratto-app-agente]] (esiste una **proposta v0.1** concreta, già implementata dall'app, con le regole verificate nel codice) e di [[contratto-risultati-ricerca]] (proposte per punteggio, soglia, errori, `chunk_id`). **Stato (2026-11-30): contratto aggiornato, in attesa di approvazione** — il ruolo Documenti e retrieval ha aggiornato [[contratto-risultati-ricerca]] (stato `proposta`).
-- **DA-11** Troncamento della cronologia quando supera il contesto del modello. Finché non è deciso, l'app invia tutta la cronologia.
-- **DA-12** Trasporto MCP (stdio dentro il container agente o servizio HTTP separato) → numero di servizi nel compose. Collegata alla proposta di due server MCP in [[adr-007-monorepo]]. Proposta nelle guide: due server Streamable HTTP, `mcp-prodotti` (8001) e `mcp-linee-guida` (8002). **Stato (2026-11-30): proposta in [[adr-022-trasporto-mcp-linee-guida]] (parte `mcp-linee-guida`), in attesa di approvazione. Già integrata nel `docker-compose.yml` sulla proposta, per decisione dell'utente (ruolo Applicazione).**
-- **DA-13** Quale database vettoriale (Chroma, Qdrant, pgvector, …) e dove si calcolano gli embedding (LM Studio o modello nel container). Proposta nella guida RAG: Qdrant come servizio; embedding da decidere con i compromessi scritti. **Stato (2026-11-30): proposta in [[adr-020-database-vettoriale-chroma]] (Chroma) e [[adr-021-embedding-lm-studio-bge-m3]] (embedding da LM Studio con bge-m3, modifica ADR-004), in attesa di approvazione. Già integrata nel `docker-compose.yml` sulla proposta, per decisione dell'utente; l'approvazione di ADR-021 resta necessaria perché modifica un ADR accettato.**
-- **DA-14** Quale modello **consigliare** nel README e usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile). La scelta del modello in sé è dell'utente finale ([[adr-004-scelta-modello-dal-client]]).
-- **DA-15** Tabella di normalizzazione allergeni utente → tag OFF (C-T03c).
-- **DA-16** Misura delle metriche (TTFT, token/s). Proposta dell'app: le misura l'agente verso LM Studio e le invia nell'evento `metrics`; l'app non misura nulla per conto suo. Da confermare con il ruolo Agente.
-- **DA-18** Conferma dal ruolo Agente: `ts_ms` intero in ogni evento e codici d'errore dell'evento `error` (l'agente finto usa `lm_studio_non_raggiungibile`, inventato). Parte di DA-10.
+## Integrazione con i compagni
+**Risolte il 2026-12-10** (approvazione del gruppo comunicata dall'utente del ruolo Applicazione):
+DA-10 e DA-18 → [[contratto-app-agente]] `accettata` (v0.1 + proposta del ruolo Agente: campo `strumenti`, 12 codici d'errore, `ts_ms` intero) e [[contratto-risultati-ricerca]] `accettata`;
+DA-11 → [[adr-015-troncamento-cronologia]]; DA-12 → [[adr-011-trasporto-mcp-prodotti]] e [[adr-022-trasporto-mcp-linee-guida]] (servizi `mcp-prodotti` e `mcp-linee-guida` nel `docker-compose.yml`);
+DA-13 → [[adr-020-database-vettoriale-chroma]] e [[adr-021-embedding-lm-studio-bge-m3]]; DA-15 → [[adr-012-normalizzazione-allergeni]]; DA-16 → [[adr-013-metriche-agente]].
+
+- **DA-14** Quale modello **consigliare** nel README e usare nella demo e nei casi di prova (deve supportare gli strumenti e girare sull'hardware disponibile). La scelta del modello in sé è dell'utente finale ([[adr-004-scelta-modello-dal-client]]). **Stato (2026-12-02): metodo deciso dal ruolo Agente**, fase 1 del Task 14 chiusa: candidati per la fase 2 Qwen3 30B A3B 2507, gpt-oss-20b (`low`), Qwen3 4B 2507 (`valutazione/agente/riepilogo.md`). La scelta si fa dopo la fase 3, con il gruppo; tutti i membri hanno lo stesso PC (solo processore, 48 GB di RAM).
+
+## Agente e strumenti (utente del ruolo Agente)
+- **DA-19** Nodi in più nel grafo dell'agente: **router** (prima della risposta: il modello classifica la richiesta — prodotti / linee guida / fuori ambito — e riceve solo strumenti e prompt pertinenti) e/o **revisore** (dopo la risposta: controllo contro i risultati degli strumenti). Non valutati nel brainstorming: [[adr-017-grafo-esplicito-client-openai]] sceglie solo come costruire il ciclo modello ↔ strumenti, con instradamento deterministico (COM-02). Emersa il 2026-12-01 nella prova del Task 13: con il catalogo spento `liquid/lfm2-24b-a2b` inventa l'esito di `verifica_allergeni` senza chiamarlo (TC-05 fallito due volte). Compromessi:
+  - router con il modello: prompt più corto e meno strumenti (primo token più veloce, meno confusione nei modelli piccoli, fuori ambito TC-07 gestibile prima) contro una chiamata in più a turno (10–30 s su questo PC), errori di classificazione, domande combinate (TC-03) da gestire;
+  - revisore con il modello: in conflitto con lo **streaming** del [[contratto-app-agente]] (il testo già mostrato non si ritira: bisognerebbe trattenere la risposta o aggiungere un avviso in coda), tempi raddoppiati, poco affidabile se rivede lo stesso modello debole;
+  - controllo **deterministico** dopo la risposta (come già per le fonti in [[adr-018-fonti-dalle-citazioni]]), es. avviso «nessun dato verificato in questo turno» se nessuno strumento ha avuto successo: nessun costo di modello.
+  - **Orientamento dell'utente (2026-12-01)**: un router forse ha senso, un revisore no. **Quando decidere**: nel Task 14, sui dati (modello e prompt scelti; se TC-05/06/07 falliscono ancora). Se si aggiunge un nodo: ADR nuovo che modifica ADR-017 e revisione della specifica. Vincolo: consegna il 2026-12-16.
 
 ## Repository e organizzazione
-- **DA-20** Repository unico deciso ([[adr-007-monorepo]]). Restano da confermare **con i compagni**: struttura delle cartelle e assegnazione di `cerca_linee_guida` (proposta: secondo server MCP in `rag/`).
+DA-20 **risolta il 2026-12-10**: struttura delle cartelle di [[adr-007-monorepo]] in uso (`app/`, `agente/`, `rag/`, `data/`), `cerca_linee_guida` nel server MCP di `rag/` ([[adr-022-trasporto-mcp-linee-guida]]), catalogo al ruolo Agente ([[adr-016-catalogo-off-json-grezzo]]).
 - **DA-22** Quali strumenti AI usano i compagni (Claude Code, Codex, Cursor, …)? `AGENTS.md` copre i più diffusi; verificare che il loro strumento lo legga.
-- **DA-23** Repository GitHub: URL deciso e primo push fatto (2026-11-28, `https://github.com/MarcoCecchetto8/AgenteSpesaAlimentazione_Gruppo1`). Restano da verificare visibilità (consigliato privato) e collaboratori (compagni, docente).
+- **DA-23** Repository GitHub: URL deciso e primo push fatto (2026-11-28, `https://github.com/MarcoCecchetto8/AgenteSpesaAlimentazione_Gruppo1`). Restano da verificare visibilità (consigliato privato) e collaboratori (compagni, docente). **2026-11-30:** il repository è **pubblico** (comunicato dall'utente del ruolo Agente); lo User-Agent dello script del catalogo usa il suo URL come contatto.

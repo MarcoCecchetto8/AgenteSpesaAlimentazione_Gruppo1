@@ -1,7 +1,7 @@
 ---
 tags: [brief, ruolo, agente, mcp, open-food-facts, guida]
 stato: proposta
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # Brief e guida passo per passo — Ruolo Agente e strumenti (`agente/`)
@@ -14,7 +14,7 @@ Documento per il ruolo Agente e strumenti **e per l'assistente AI che scrive il 
 - L'**app** (interfaccia React + backend Rust + SQLite) è **completa** e in `main`. Chiama l'agente su `AGENTE_URL` (default `http://agente:8000`) con il formato di [[contratto-app-agente]] (proposta v0.1, già implementata dalla parte dell'app).
 - Due agenti temporanei dell'app servono da **riferimento eseguibile**:
   - agente finto `app/backend/src/mock.rs` (`docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build`): scenari scriptati; mostra la **sequenza di eventi** attesa (i nomi degli strumenti e degli argomenti sono quelli di questa guida, i valori sono finti);
-  - agente ponte `app/backend/src/ponte.rs` (`docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`): inoltra la chat a LM Studio **senza strumenti né fonti**; mostra come leggere davvero lo stream di LM Studio. Sparirà quando arriva il vostro agente.
+  - agente ponte `app/backend/src/ponte.rs` (**tolto il 2026-12-10**, si legge nella storia di git al commit `46edb2e`): inoltra la chat a LM Studio **senza strumenti né fonti**; mostra come leggere davvero lo stream di LM Studio. Sparirà quando arriva il vostro agente.
 - Mancano: catalogo Open Food Facts, server MCP dei prodotti, agente LangGraph, servizio HTTP. **Sono il vostro lavoro.**
 
 ## 1. Requisiti assegnati
@@ -226,6 +226,7 @@ Un turno può contenere più chiamate al modello:
 ## 13. Test e casi di prova
 - **pytest**: regole di `verifica_allergeni` (una prova per regola), normalizzazione, `cerca_prodotto` (vuoto, troppe corrispondenze, per codice, «esattamente uno»), `confronta_prodotti`, conversione di `/models` (anche con campi mancanti), traduzione di `livello_ragionamento`, separazione di `<think>`, formato degli eventi (ogni `data` è un oggetto con `ts_ms` intero; `tool_end` ha `nome`; ogni fonte ha `documento`; lo stream finisce sempre con `done` o `error`), `/chat` con corpo non valido → `200` + `error`.
 - **Casi di prova** con l'app e un modello vero, da registrare in `valutazione/` (richiesta, strumenti invocati, risposta, esito): TC-02 (strumento e argomenti corretti), TC-03 (esempio della traccia: `cerca_prodotto` → `verifica_allergeni` ×2 → `cerca_linee_guida`), TC-05 (prodotto inesistente o allergeni mancanti), TC-06 (nome ambiguo), TC-07 (domanda fuori ambito).
+- **Benchmark di 20 domande** ([[benchmark-agente]]): a fine lavoro (BM-01) si DEVE rifare con `google/gemma-4-e2b` (`medium` e `off`) e confrontarlo con la linea di base del 2026-12-10 (81 / 51 su 100). I problemi già trovati lì (strumenti ignorati con `off`, allergie senza `verifica_allergeni`, chiamata nativa di Gemma nel testo, «di» che svuota `cerca_prodotto`) sono un buon elenco di cose da correggere prima.
 
 ## 14. Checklist di consegna
 - [ ] `data/off/catalogo.json` ≥ 50 prodotti, 3–4 categorie; script in `agente/script/` con User-Agent e pause; comando nel README.

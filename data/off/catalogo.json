@@ -1,0 +1,2444 @@
+{
+ "fonte": "Open Food Facts — https://world.openfoodfacts.org",
+ "licenza": "Open Database License (ODbL) 1.0; dati dei contributori di Open Food Facts",
+ "acquisito_il": "2026-12-01",
+ "user_agent": "AssistenteCulinario/0.1 (+https://github.com/MarcoCecchetto8/AgenteSpesaAlimentazione_Gruppo1)",
+ "script": "agente/script/scarica_catalogo.py",
+ "prodotti": [
+  {
+   "code": "8000500310427",
+   "product_name": "Biscuits NUTELLA Biscuits Noisettes et Cacao x22 - 304g",
+   "product_name_it": "Nutella B-ready",
+   "brands": "Ferrero Technical Services Srl, Nutella biscuits",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 515,
+    "fat_100g": 24.8,
+    "sugars_100g": 35.8,
+    "salt_100g": 0.559,
+    "proteins_100g": 7.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:mustard"
+   ],
+   "ingredients_text_it": "Crema alle nocciole e al cacao 81,5% (zucchero, olio di palma, nocciole 13%, latte scremato in polvere 8,7%, cacao magro 7,4%, emulsionanti: lecitine (soia); vanillina), cialda 16% (farina di frumento, lievito di birra, estratto di malto d'orzo, sale, latte scremato in polvere, emulsionanti: lecitine (soia), proteine di frumento, proteine del latte), chicchi di soia 2,5%.",
+   "ingredients_text": "Pâte à tartiner aux NOISETTES et au cacao 40% (sucre, huile de palme, NOISETTES 13%**, LAIT écrémé en poudre 8,7%**, cacao maigre 7,4%**, émulsifiants : lécithines [SOJA]; vanilline), farine de FROMENT 32,5%, graisses végétales (palme, palmiste), sucre de canne (contient BLE) 8,5%, LACTOSE, son de BLE, LAIT en poudre, miel, poudres à lever (diphosphate disodique, carbonate acide de sodium, carbonate acide d'ammonium), farine d'ORGE malté, cacao maigre en poudre, sel, extrait en poudre de malt d'ORGE et de maïs, amidon de FROMENT, émulsifiants: lécithines [SOJA]; vanilline.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8076809573252",
+   "product_name": "Baiocchi nocciola & cacao",
+   "product_name_it": "Baiocchi",
+   "brands": "Barilla, Mulino Bianco",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 509,
+    "fat_100g": 26,
+    "sugars_100g": 23,
+    "salt_100g": 0.6,
+    "proteins_100g": 8
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:mustard",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Biscotto (farina di frumento, zucchero, olio di girasole, uova fresche, latte scremato in polvere, latte fresco pastorizzato, agenti lievitanti (carbonato acido di ammonio, carbonato acido di sodio, tartrato monopotassico), sale, amido di frumento, aroria). Crema alla nocciola e cacao 26,5% (zucchero, grassi ed oli vegetali (karité, cocco, cacao), nocciole 6,4% sul prodotto finito, cacao 2,7% sul prodotto finito, latte scremato in polvere, amido di frumento, aroma). Può contenere tracce di arachidi, altra frutta a guscio, sesamo e soia.",
+   "ingredients_text": "Biscuit: Farine de BLÉ 51,6%*, sucre, huile de tournesol, OEUFS, LAIT en poudre écrémé, LAIT entier pasteurisé, sel, poudres à lever (carbonate acide de sodium, tartrate monopotassique, carbonate acide d'ammonium), amidon de BLÉ, arôme. Fourrage aux NOISETTES et au cacao 28%*: sucre, graisses et huiles végétales (palme, karité, tournesol), NOISETTES 7,1%*, cacao 2,6%*, LAIT en poudre écrémé, amidon de BLÉ, arôme. *% exprimés sur le produit fini. Peut contenir des traces d'autres FRUITS A COQUE, MOUTARDE et SOJA.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3023470001015",
+   "product_name": "Galettes St Michel au beurre 4X5 - 130g",
+   "product_name_it": "",
+   "brands": "St Michel",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 470,
+    "fat_100g": 16,
+    "sugars_100g": 26,
+    "salt_100g": 0.87,
+    "proteins_100g": 7.4
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Farina di frumento, zucchero, burro (18%), uova, aromi naturali, sale agenti lievitanti (carbonati di ammonio et di sodio, acido citrico), latte scremato in polvere",
+   "ingredients_text": "Farine de BLÉ 66%, sucre, BEURRE 18%, ŒUFS, arôme naturel, sel, poudres à lever : carbonates d'ammonium, carbonates de sodium, LAIT écrémé en poudre",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "7622210100917",
+   "product_name": "Milka galette choco",
+   "brands": "Mondelez Schweiz GmbH",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 504,
+    "fat_100g": 24,
+    "sugars_100g": 35,
+    "salt_100g": 0.6,
+    "proteins_100g": 5.7
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "Farine de BLE 42 %, sucre, huile de palme, chocolat au LAIT du pays alpin 6% (sucre, beurre de cacao, LAIT écrémé en poudre, pâte de cacao, lactoserum en poudre (de LAIT), BEURRE pâtissier, émulsifiant (lécithines de SOJA), arome), cacao maigre en poudre 3,2 %, lactosérum en poudre (de LAIT), sirop de glucose, sel, LAIT entier en poudre, poudres à lever (carbonates d'ammonium, carbonates de sodium), arome (contient LAIT), émulsifiants (lécithines de SOJA, lécithines de tournesol)",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "7622300336738",
+   "product_name": "OREO ORIGINAL",
+   "product_name_it": "Oreo Original",
+   "brands": "Oreo",
+   "lang": "nl",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 472,
+    "fat_100g": 19,
+    "sugars_100g": 35,
+    "salt_100g": 0.76,
+    "proteins_100g": 5.6
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:milk"
+   ],
+   "ingredients_text_it": "Farina di FRUMENTO, zucchero, olio di palma, olio di colza, cacao magro in polvere 4,3%, amido di FRUMENTO, sciroppo di glucosie-fruttosio, agenti lievitanti (carbonati di ammonio, carbonati di pota carbonati di sodio), sale, emulsionante (lecitine di SOIA), correttore E midità lin) aroma",
+   "ingredients_text": "Farine de BLÉ, sucre, huiles végétales (palme, palmiste), cacao maigre en poudre 4,6 %, amidon de BLÉ, sirop de glucose-fructose, poudre à lever (carbonate acide de potassium, carbonate acide d'ammonium, carbonate acide de sodium), sel, émulsifiants (lécithine de SOJA, lécithine de tournesol), arôme (vanille),",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8076809517706",
+   "product_name": "BAIOCCHI NOCCIOLA &CACAO SNACK 336g",
+   "product_name_it": "",
+   "brands": "Mulino Bianco",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 509,
+    "fat_100g": 26,
+    "sugars_100g": 23,
+    "salt_100g": 0.6,
+    "proteins_100g": 8
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:mustard",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "biscotto",
+   "ingredients_text": "Biscuit: Farine de BLÉ 51,6%*, sucre, huile de tournesol, OEUFS, LAIT en poudre écrémé, LAIT entier pasteurisé, sel, poudres à lever (carbonate acide de sodium, tartrate monopotassique, carbonate acide d'ammonium), amidon de BLÉ, arôme. Fourrage aux NOISETTES et au cacao 28%*: sucre, graisses et huiles végétales (palme, karité, tournesol), NOISETTES 7,1%*, cacao 2,6%*, LAIT en poudre écrémé, amidon de BLÉ, arôme. *% exprimé sur le produit fini. Peut contenir des traces d'autres FRUITS A COQUE, MOUTARDE et SOJA.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500269169",
+   "product_name": "Biscuits Fourrés KINDER Cards Lait et Cacao 2x5 - 128g",
+   "product_name_it": "Kinder Cards Confezione da 5",
+   "brands": "Kinder",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 510,
+    "fat_100g": 26.3,
+    "sugars_100g": 42.9,
+    "salt_100g": 0.445,
+    "proteins_100g": 11.5
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "ingredients_text_it": "_LATTE_ scremato in polvere (28%), zucchero, olio di palma, farina di _FRUMENTO_ (15,5%), cacao magro (4%), emulsionanti: lecitine (_SOIA_); sale, agente lievitante (carbonato acido di sodio), vanillina.",
+   "ingredients_text": "LAIT écrémé en poudre 28%, sucre, huile de palme, farine de FROMENT 15,5%, cacao maigre en poudre 4%, émulsifiants: lécithines [SOJA]; sel, poudre à lever: carbonate acide de sodium; vanilline.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8410376047578",
+   "product_name": "Digestive Avena Naranja",
+   "brands": "GALLETAS GULLON S.A.",
+   "lang": "es",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 475,
+    "fat_100g": 21,
+    "sugars_100g": 18,
+    "salt_100g": 0.965,
+    "proteins_100g": 8.1
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:soybeans"
+   ],
+   "ingredients_text": "Copos de avena 42,5 %, harina integral de trigo 18%, aceite vegetal (girasol alto oleico) 17,5%, azúcar, jarabe de glucosa y fructosa, preparado de frutas 1,5% (jarabe de fructosa y glucOsa, fruta (puré de manzana y zumo de naranja), jarabe de glucosa, humectante (glicerol), azúcar, fibra de trigo, gelificante (pectina), corrector de acidez (ácido citrico), aroma, colorante (curcumina), gasificantes (carbonato ácido de sodio y carbonato ácido de amonio), sal, aroma de naranja 0,1%,",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8410376040425",
+   "product_name": "Cuor di Cereale",
+   "product_name_it": "Frutta e fibra",
+   "brands": "gullón",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 459,
+    "fat_100g": 19,
+    "sugars_100g": 21,
+    "salt_100g": 0.75,
+    "proteins_100g": 7.2
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'avena 31,5%, farine integrale di frumento 22,5%, olio vegetale (girasole altamente oleico) 16%, zucchero, uvetta sultanina 5,5%, preparato di frutta 3,5% (frutta (pure di mela, succo di kiwi), sciroppo di fruttosio e glucosio, sciroppo di glucosio, umidificante (glícerina), zucchero, fibra di frumento, agente gelificante (pectina), olio vegetale (girasole), correttore di acidita (acido cítrico), aroma, colorante (E141)], fibra di mela 2,5%, sciroppo di glucosio e fruttosio, fibra vegetale, agenti lievitanti (carbonato acido di sodio, carbonato acido di ammonio), sale, aroma vaniglia.",
+   "ingredients_text": "zabpehely  31,5%, wholemeal wheat flour 22,5%,high oleic sunflower oil 16%, sugar, raisins 5,5%, fruit and a mixture of 3,5% (fruit (apple puree, kivil's), fructose and glucose syrup, glucose syrup, humectant: glycerol, sugar,  búzarost , gelling agent (pectin), sunflower oil, acidity regulator (citric acid), flavouring, colouring: (e141) almarost 2,5%, glucose - fructose syrup, vegetable fibre, raising agent: sodium hydrogen carbonate,  ammonium carbonates, salt , vanilla flavouring trace amounts of  tejet  and  szóját may include",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500391228",
+   "product_name": "Kinder Kinderini",
+   "product_name_it": "Kinder Kinderini",
+   "brands": "Kinder",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 504,
+    "fat_100g": 23,
+    "sugars_100g": 28.8,
+    "salt_100g": 0.34,
+    "proteins_100g": 6
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:mustard"
+   ],
+   "ingredients_text_it": "Farina (44%), zucchero, burro concentrato (LATTE), olio vegetale (palma), amido di FRUMENTO , LATTE scremato in polvere (2%), cacao magro (1,3 %), CREMA in polvere (0,7%), siero di LATTE in polvere, burro di cacao, NOCCIOLE, sale, agenti lievitanti: bicarbonato di ammonio, bicarbonato di sodio; emulsionante: lecitina di SOIA, vanillina, massa di cacao, albume d'UOVO in polvere. Può contenere tracce di senape.",
+   "ingredients_text": "Farine de BLE 44%, sucre, BEURRE concentré, graisses végétales (palme, karité), amidon de BLE, LAIT écrémé en poudre 2%, cacao maigre en poudre 1,3%, CREME en poudre 0,7%, LACTOSERUM en poudre, beurre de cacao, NOISETTES, sel, poudres à lever : carbonate acide d'ammonium, carbonate acide de sodium; émulsifiants: lecithines [SOJA], vanilline, pâte de cacao, blanc d'ŒUFS en poudre, Peut contenir MOUTARDE.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3560071455279",
+   "product_name": "Biscuits avoine chocolat",
+   "product_name_it": "Biscotti avena cioccolato",
+   "brands": "Carrefour, Carrefour BIO",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 468,
+    "fat_100g": 20,
+    "sugars_100g": 17,
+    "salt_100g": 0.18,
+    "proteins_100g": 8.4
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:mustard",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_* 34,1%, farina di _frumento_* 28,4%, olio di colza*, zucchero di canna grezzo*, agglomerati di riso soffiato*, gocce di cioccolato* 5,2% (zucchero di canna*, pasta di cacao*, burro di cacao*), cacao magro in polvere * 1,6%, _uova_*, fibra di acacia*, agenti lievitanti: carbonati di ammonio - carbonati di potassio - acido citrico, _latte_ scremato in polvere*, sale, aroma naturale di cacao*, aroma naturale di vaniglia, antiossidante: estratti di rosmarino*. *biologico. Può contenere soia, frutta a guscio, senape e semi di sesamo.",
+   "ingredients_text": "Flocons d'_avoine_* 34,1%, farine de _blé_* 28,4%, huile de colza*, sucre roux de canne*, billettes de riz soufflé*, pépites de chocolat* 5,2% (sucre de canne*, pâte de cacao*, beurre de cacao*), cacao maigre en poudre* 1,6%, _œufs_*, fibre d'acacia*, poudres à lever : carbonates d'ammonium - carbonates de potassium - acide citrique, _lait_ écrémé en poudre*, sel, arôme naturel de cacao*, arôme naturel de vanille, antioxydant : extraits de romarin*. *biologique. Peut contenir des traces de soja, de fruits à coque, de moutarde et de graines de sésame.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3270190127871",
+   "product_name": "cookies bio chocolat noisette",
+   "product_name_it": "COOKIES Cioccolato Nocciole",
+   "brands": "Carrefour BIO",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 501,
+    "fat_100g": 26,
+    "sugars_100g": 27,
+    "salt_100g": 0.31,
+    "proteins_100g": 7.1
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Farina di _frumento_*, zucchero integrale di canna*, gocce di cioccolato fondente* 15,3% (zucchero di canna*, pasta di cacao*, burro di cacao*), _burro_*, amido di _frumento_*, _nocciole_ tostate tritate* 5,9%, olio di colza*, estratto di malto d'_orzo_*, _uova_ in polvere*, aroma naturale di vaniglia, agenti lievitanti: carbonati di ammonio, sale di Guérande, _latte_ scremato in polvere*, zucchero di canna*.\n*biologico.\nPuò contenere altra frutta a guscio, soia e semi di sesamo.",
+   "ingredients_text": "Farine de _blé_*, sucre roux de canne*, pépites de chocolat noir* 15,3% (sucre de canne*, pâte de cacao*, beurre de cacao*), _beurre_*, amidon de _blé_*, _noisettes_ grillées hachées* 5,9%, huile de colza*, extrait de malt d'_orge_*, _œufs_ en poudre*, arôme naturel de vanille, poudre à lever : carbonates d'ammonium, sel de Guérande, _lait_ écrémé en poudre*, sucre de canne*.\n*bio.\nPeut contenir des traces d'autres fruits à coque, de soja et de graines de sésame.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "80418085",
+   "product_name": "Baiocchi Classici",
+   "product_name_it": "Baiocchi",
+   "brands": "Baiocchi",
+   "lang": "en",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 510.714285714286,
+    "fat_100g": 26,
+    "sugars_100g": 23,
+    "salt_100g": 0.75,
+    "proteins_100g": 8
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Biscotto: farina di frumento, zucchero, olio di girasole, uova fresche, latte scremato in polvere, latte fresco pastorizzato, agenti lievitanti (carbonato acido di ammonio, carbonato acido di sodio, tartrato monopotassico), sale, amido di frumento, aroma. Crema alla nocciola e cacao 26,5%: zucchero, grassi ed oli vegetali (karité, cocco, cacao), nocciole 6,4% sul prodotto finito, cacao 2,7% sul prodotto finito, latte scremato in polvere, amido di frumento, aroma.\r\nPuò contenere tracce di altra frutta a guscio, sesamo e soia.",
+   "ingredients_text": "biscuit: wheat flour, sugar, palm oil, eggs, skimmed milk powder, pasteurized whole milk, baking powders (ammonium acid carbonate, sodium acid carbonate, monopotassium tartrate), salt, wheat starch, flavouring,\r\nhazelnut and cocoa cream 26,5%: sugar, vegetable fats and oils (shea, coconut, cocoa), hazelnuts 6,4% of the finished product, cocoa 2,7% of the finished product, skimmed milk powder, wheat starch, flavouring,",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3560070439881",
+   "product_name": "Galleta de mantequilla",
+   "product_name_it": "Biscotti al burro",
+   "brands": "Carrefour",
+   "lang": "es",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 441,
+    "fat_100g": 12,
+    "sugars_100g": 26,
+    "salt_100g": 1.1,
+    "proteins_100g": 8
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:mustard",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Farina di _frumento_* 66,5%, zucchero di canna grezzo*, _burro_* 14,4%, farina di _frumento_ integrale* 3,8%, _latte_ scremato in polvere*, agenti lievitanti: carbonati di ammonio e carbonati di sodio, sale, aroma naturale di vaniglia, acidificante: acido citrico. *Biologico. Può contenere soia, uova, frutta a guscio, semi di sesamo e senape.",
+   "ingredients_text": "Harina de _trigo_* 66,5%, azúcar moreno de caña*, _mantequilla_* 14,4%, harina integral de _trigo_* 3,8%, _leche_ desnatada en polvo*, gasificantes: carbonatos de amonio y carbonatos de sodio, sal, aroma natural de vainilla, acidulante: ácido cítrico. \n*ecológico. Puede contener trazas de soja, huevo, frutos de cáscara, granos de sésamo y mostaza.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500267103",
+   "product_name": "Kinder délice 10x",
+   "product_name_it": "Kinder délice",
+   "brands": "Kinder",
+   "lang": "en",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 455,
+    "fat_100g": 22.6,
+    "sugars_100g": 41,
+    "salt_100g": 0.262,
+    "proteins_100g": 5.5
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:mustard"
+   ],
+   "ingredients_text_it": "zucchero, grassi vegetall (palma, karité), sciroppo di glucosio-fruttosio, umidificante (glicerolo), LATTE in polvere reidratato (7%), farina di FRUMENTO (6.5%), cacao magro (5.5%), LATTE scremato in polvere (5,5%), destrosio, UOVA (2.5%), siero di LATTE in polvere. succo di pera concentrato, amido di FRUMENTO, LATTE intero in polvere (0.5%), emulsionanti mono e digliceridi degli acidi grassi, lecitine (SOIA), agenti lievitanti (carbonato d'ammonio. carbonato acido di sodio, succo di limone concentrato, aromi, burro di cacao, sale, pasta di cacao, BURRO anidro. Può contenere SENAPE.",
+   "ingredients_text": "sugar, vegetable fats (palm, shea, sal), glucose-fructose syrup, humectant: glycerol, rehydrated milk powder 7%, wheat flour 6,5%, skimmed milk powder 5%, dextrose, lean cocoa 3%, cocoa 3%, egg 2,5%, whey powder, concentrated pear juice, wheat starch, milk powder 0,5%, emulsifiers (lecithins [soy], mono and diglycerides of fatty acids), baking powders (ammonium carbonate, sodium acid carbonate), lemon juice concentrate, flavourings, cocoa butter, salt, cocoa paste, concentrated butter",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8013355999143",
+   "product_name": "Gocciole classiche pav 500 gr",
+   "product_name_it": "Gocciole chocolate",
+   "brands": "Pavesi",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 488,
+    "fat_100g": 22,
+    "sugars_100g": 22,
+    "salt_100g": 0.53,
+    "proteins_100g": 6.5
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:mustard",
+    "en:nuts",
+    "en:sesame-seeds"
+   ],
+   "ingredients_text_it": "Farina di grano tenero, zucchero, cioccolato 14.6% [zucchero, pasta di cacao, burro di cacao, cacao magro, emulsionante: lecitine (soia)], olio di semi di girasole, burro, sciroppo di glucosio, amido di frumento, agenti lievitanti (carbonato acido di sodio, carbonato acido d'ammonio), sale, aroma vaniglia. Può contenere tracce di frutta a guscio, senape, semi di sesamo e uovo.",
+   "ingredients_text": "Farine de BLÉ, sucre, chocolat 14,6%* (sucre, pâte de cacao, beurre de cacao, cacao maigre, émulsifiant : lécithine de SOJA), huile de tournesol, BEURRE, sirop de glucose, amidon de BLÉ, poudres à lever (carbonate acide de sodium, carbonate acide d'ammonium), sel, arôme vanilline. *% exprimé sur le produit fini. Peut contenir des traces de FRUITS À COQUE, MOUTARDE, SÉSAME et OEUFS.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500310397",
+   "product_name": "Nutella biscuits",
+   "product_name_it": "Nutella - Biscuits",
+   "brands": "Nutella, Ferrero, Nutella biscuits",
+   "lang": "en",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 515,
+    "fat_100g": 24.8,
+    "sugars_100g": 35.8,
+    "salt_100g": 0.559,
+    "proteins_100g": 7.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans",
+    "en:Fruits à coque",
+    "en:Lait"
+   ],
+   "traces_tags": [
+    "en:mustard"
+   ],
+   "ingredients_text_it": "Crema alle NOCCIOLE e al cacao 40% (zucchero, olio di palma, NOCCIOLE 13%, LATTE scremato in polvere 8,7%**, cacao magro 7,4%**, emulsionanti: lecitine (SOIA); vanillina), farina di FRUMENTO (32,5%), grassi vegetall (palma, palmisto), zucchero di canna (contiene FRUMENTO) (8,5%), LATTOSIO, crusca di FRUMENTO, LATTE intero in polvere, miele, agenti lievitanti (difosfato disodico, carbonato acido di sodio, carbonato acido di ammonio), farina d'ORZO maltata, cacao magro, sale, estratto in polvere di malto d'ORZO e mais, amido di FRUMENTO, emulsionanti: lecitine (SOLA), vanillina.",
+   "ingredients_text": "hazelnut spread with cocoa 40% (sugar, palm oil, hazelnuts (13%), skimmed milk powder (8,7%), fat - reduced cocoa (7,4%), emulsifier: lecithins (soya), vanillin), wheat flour (32,5%), vegetable fats (palm, palm kernel, cane sugar (8,5%), lactose (milk), wheat bran, milk powder, honey, raising agents (disodium diphosphate, sodium bicarbonate, ammonium bicarbonate), malted barley flour, fat-reduced cocoa, salt, barley - malze malt extract,  wheat starch, emulsifier: lecithins (soya), vanillin.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8410376026979",
+   "product_name": "Digestive Muesli",
+   "brands": "GALLETAS GULLON S.A.",
+   "lang": "es",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 462,
+    "fat_100g": 18,
+    "sugars_100g": 21,
+    "salt_100g": 0.7,
+    "proteins_100g": 7.5
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:milk"
+   ],
+   "ingredients_text": "Harina integral de trigo 50%, aceite vegetal (girasol alto oleico) 16,5%, azúcar, trozos de soja caramelizada 5,5% (semillas de soja, azúcar), copos de avena 5%, jarabe de glucosa y fructosa, pasas 2%, preparado de albaricoque 2% [jarabe de fructosa y glucosa, concentrado de puré de albaricoque, jarabe de glucosa, humectante (glicerol), azúcar, fibra de trigo, gelificante (pectina), aceite vegetal (girasol), corrector de acidez (ácido citrico), aromas), gasificantes (carbonato ácido de sodio, carbonato ácido de amonio), sal, y aroma de melocotón, Puede contener trazas de leche, Alto contenido en fibra,",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8410376017113",
+   "product_name": "Biscuits Mega Duo imp",
+   "product_name_it": "Mega Duo Chocolate",
+   "brands": "GALLETAS GULLON S.A., gullón",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 480,
+    "fat_100g": 20,
+    "sugars_100g": 31,
+    "salt_100g": 0.45,
+    "proteins_100g": 5.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Fourrage goût chocolat 42% (sucre, graisse végétale (palme et palmiste), cacao maigre en poudre 15%, amidon de _blé_, arôme, émulsifiant (lécithine de _soja_), arôme naturel), farine de _blé_, sucre, huile végétale (tournesol haut oléique), sirop de fructose, protéines de _lait_, poudre à lever (carbonate acide d'ammonium, carbonate acide de sodium), _lait_ écrémé en poudre, sel, émulsifiant (lécithine de _soja_), arôme, antioxydant (disulfite de sodium)",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500227848",
+   "product_name": "Biscuits NUTELLA B-ready Noisettes et Cacao x6 - 132g",
+   "product_name_it": "B-ready",
+   "brands": "Nutella, Nutella b-ready",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 521,
+    "fat_100g": 27,
+    "sugars_100g": 47.1,
+    "salt_100g": 0.559,
+    "proteins_100g": 7.2
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Crema alle NOCCIOLE e al cacao 81,5% (zucchero, olio di palma, NOCCIOLE 13%**, LATTE scremato in polvere 8,7%**, cacao magro 7,4%**, emulsionanti: lecitine (SOIA); vanillina), farina di GRANO tenero tipo &quot;00&quot; 16%, lievito di birra, estratto di malto d'ORZO, sale, LATTE scremato in polvere, emulsionanti: lecitine (SOIA); proteine di FRUMENTO, proteine del LATTE.",
+   "ingredients_text": "Pâte à tartiner aux NOISETTES et au cacao 81,5% (sucre, huile de palme, NOISETTES 13%**, LAIT écrémé en poudre 8,7%**, cacao maigre 7,4%**, émulsifiants: lécithines [SOJA]; vanilline), farine de FROMENT 16%, levure de bière, extrait de malt d'ORGE, sel, LAIT écrémé en poudre, émulsifiants : lécithines [SOJA]; protéines de FROMENT, protéines de LAIT. **Correspond à 10,6% de noisettes, 7% de lait écrémé en poudre et 6% de cacao maigre dans le produit fini.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8410376039986",
+   "product_name": "Gullon Cuordi Cereale Tradizionale, Alto Contenuto Di Fibra",
+   "product_name_it": "Gullon Cuordi Cereale Tradizionale, Alto Contenuto Di Fibra imp",
+   "brands": "Gullon",
+   "lang": "de",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 455,
+    "fat_100g": 19,
+    "sugars_100g": 16,
+    "salt_100g": 0.75,
+    "proteins_100g": 7.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans",
+    "de:FRUMENTO"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'AVENA 36%, farina integrale di FRUMENTO 35%, olio vegetale (girasole alto oleico) 16%, zucchero, sciroppo di glucosio e fruttosio, polidestrosio, agenti lievitanti (carbonato acido di sodio e carbonato acido di gasificantes/carbonato ácido de sodio y carbonato ácido de amonio), sal, emulgente (lecitina de SOJA), aroma, antioxidante (extracto rico en tocoferoles). Puede contener trazas de leche y mostaza. Alto contenido en fibra. Almacenar en lugar fresco confezione, mantenere nelle stesse condizioni e richiudere dopo ogni utilizzo.",
+   "ingredients_text": "Fiocchi d'AVENA 36%, farina integrale di FRUMENTO 35%, olio vegetale (girasole alto oleico) 16%, zucchero, sciroppo di glucosio e fruttosio, polidestrosio, agenti lievitanti (carbonato acido di sodio e carbonato acido di gasificantes/carbonato ácido de sodio y carbonato ácido de amonio), sal, emulgente (lecitina de SOJA), aroma, antioxidante (extracto rico en tocoferoles). Puede contener trazas de leche y mostaza. Alto contenido en fibra. Almacenar en lugar fresco confezione, mantenere nelle stesse condizioni e richiudere dopo ogni utilizzo.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3270190128519",
+   "product_name": "Petit beurre tablette Chocolat noir",
+   "product_name_it": "Biscotti con tavoletta Cioccolato fondente",
+   "brands": "Carrefour BIO, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 493,
+    "fat_100g": 24,
+    "sugars_100g": 35,
+    "salt_100g": 0.4,
+    "proteins_100g": 7.5
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:mustard",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Cioccolato fondente* 48% (zucchero di canna grezzo*, pasta di cacao*, burro di cacao*, _latte_ intero in polvere*, estratto di vaniglia*), farina di _frumento_* 21,7%, farina di _frumento_ integrale* 16,6%, zucchero di canna grezzo*, _burro_* 6,8%, _latte_ scremato in polvere*, agenti lievitanti: carbonati di ammonio e carbonati di sodio, sale marino, acidificante: tartrati di potassio, antiossidante: estratti di rosmarino*. *biologico.\nPuò contenere soia, uova, frutta a guscio, semi di sesamo e senape.",
+   "ingredients_text": "Chocolat noir* 48% (sucre de canne roux*, pâte de cacao*, beurre de cacao*, lait entier en poudre*, extrait de vanille*), farine de blé* 21,7%, farine complète de blé* 16,6%, sucre de canne roux*, beurre* 6,8%, lait écrémé en poudre*, poudres à lever: carbonates d'ammonium et carbonates de sodium, sel de mer, acidifiant: tartrates de potassium, antioxydant: extraits de romarin*. *biologique. Peut contenir des traces de soja, d'œufs, de fruits à coque, de graines de sésame et de moutarde.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "8000500217078",
+   "product_name": "B-ready",
+   "product_name_it": "Nutella B-ready",
+   "brands": "Nutella, Ferrero, Nutella b-ready",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 521,
+    "fat_100g": 27,
+    "sugars_100g": 47.1,
+    "salt_100g": 0.559,
+    "proteins_100g": 7.2
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Crema alle NOCCIOLE e al cacao 81,5% (zucchero, olio di palma, NOCCIOLE 13%**, LATTE scremato in polvere 8,7%**, cacao magro 7,4%**, emulsionanti: lecitine (SOIA); vanillina), farina di GRANO tenero tipo '00' 16%, lievito di birra, estratto di malto d'ORZO, sale, LATTE scremato in polvere, emulsionanti: lecitine (SOIA); proteine di FRUMENTO, proteine del LATTE.",
+   "ingredients_text": "Pâte à tartiner aux NOISETTES et au cacao 81,5% (sucre, huile de palme, NOISETTES 13%**, LAIT écrémé en poudre 8,7%**, cacao maigre 7,4%**, émulsifiants : lecithines [SOJA]; vanilline), farine de FROMENT 16%, levure de bière, extrait de malt d'ORGE, sel, LAIT écrémé en poudre, émulsifiants: lecithines [SOJA]; protéines de FROMENT, protéines de LAIT.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3560071231019",
+   "product_name": "Palets Bretons",
+   "product_name_it": "Palets bretons",
+   "brands": "Carrefour, Interdis",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 514,
+    "fat_100g": 26,
+    "sugars_100g": 27,
+    "salt_100g": 0.98,
+    "proteins_100g": 7
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Farina di _frumento_* 52%, _burro_* 30%, zucchero di canna semi-raffinato*, _uova_*, sale marino grigio, agenti lievitanti: carbonati di sodio, correttore di acidità: acido citrico, emulsionante: lecitine (girasole)*. \r\n* biologico\r\nPuò contenere frutta a guscio, semi di sesamo e soia.",
+   "ingredients_text": "Farine de _blé_* 52%, _beurre_* 30%, sucre mi-blanc de canne*, _œufs_*, sel marin gris, poudre à lever : carbonates de sodium, correcteur d'acidité : acide citrique, émulsifiant : lécithines (tournesol)*.\r\n*biologique.\r\nPeut contenir des traces de fruits à coque, de graines de sésame et de soja.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "5201004021328",
+   "product_name": "Caprice",
+   "brands": "Papadopoulos",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 477,
+    "fat_100g": 19,
+    "sugars_100g": 48,
+    "salt_100g": 0.39,
+    "proteins_100g": 7.4
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:peanuts",
+    "el:Ξηροί Καρποί"
+   ],
+   "ingredients_text": "Sucre, farine de _blé_, huiles végétales (huile de palme, huile de palmiste, huile de karité), _lactose_, pâte de _noisettes_ 6 %, cacao dégraissé en poudre 3,5 %, protéines de _lait_, stabilisant (sirop de sorbitol), amidon, fructose, _lait_ écrémé en poudre, colorant (caramel ammoniacal), fibres alimentaires, sel, émulsifiant (lécithine de _soja_), antioxydants (palmitate d'ascorbyle, extraits riches en tocophérols), arômes,",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "3168930010265",
+   "product_name": "cruesly mélange de noix",
+   "brands": "Quaker, Cruesli",
+   "lang": "fr",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 462,
+    "fat_100g": 19,
+    "sugars_100g": 12,
+    "salt_100g": 0,
+    "proteins_100g": 8.5
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text": "_avoine_ complète (32%), _blé_ complet (18%), sirop de glucose, huile de tournesol, sucre, _amandes_ grillées (4,2%), _noisettes_ (4%), oligofructose, _noix de Pécan_ (1,5%), farine de _blé_, farine de riz, _noix du Brésil_ (1%), miel, arômes naturels, antioxydant (tocophérol).",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3229820129488",
+   "product_name": "muesli raisin,datte,figue",
+   "brands": "Bjorg",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 352,
+    "fat_100g": 5.8,
+    "sugars_100g": 14,
+    "salt_100g": 0.03,
+    "proteins_100g": 11
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text": "Flocons d'avoine* complète, Flocons de blé* complet, Raisins 8% (raisins*, huile de tournesol*), Figues* séchées 8% (figues*, farine de riz*), Flocons d'épeautre* complet, Pétales de maïs*, Dattes* 4 % (dattes*, farine de riz*), Abricots* secs 3% (abricots*, farine de riz*), Graines de tournesol*, Pétales d'épeautre* complet, Graines de lin*, Graines de courge*.\r\n \r\n *Ingrédients biologiques.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "5010477348678",
+   "product_name": "Special Muesli 30% fruits & noix",
+   "product_name_it": "",
+   "brands": "The Jordans & Ryvita Company Limited - A Division of ABF Grain Products Limited",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 360,
+    "fat_100g": 7.2,
+    "sugars_100g": 17,
+    "salt_100g": 0.03,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:nuts"
+   ],
+   "ingredients_text_it": "",
+   "ingredients_text": "Céréales complètes (59%) (flocons d'_avoine_, flocons de _blé_, flocons de _blé_ grillés), fruits secs (30%)  (raisins secs, raisins de sultane, abricots secs hachés, tranches de pommes séchées, éclats de noix de coco grillés, _noisettes_ hachées grillées, _amandes_ effilées), flocons d'_orge_, graines de tournesol.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "5010477348357",
+   "product_name": "Country Crisp 4 noix",
+   "brands": "Jordans",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 465,
+    "fat_100g": 20,
+    "sugars_100g": 18,
+    "salt_100g": 0.03,
+    "proteins_100g": 11
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:nuts"
+   ],
+   "ingredients_text": "Céréales complètes (48%) (flocons d'_avoine_, farine d'_avoine_), sucre, noix (14%) (_noisettes_ grillées en morceaux et entières, _amandes_ effilées et entières, morceaux de _noix du Brésil_, éclats de _noix de pécan_), flocons d'_orge_, huile végétale (huile de colza, huile de tournesol), farine de riz, noix de coco séchée, arôme naturel.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3159470000120",
+   "product_name": "CORN FLAKES",
+   "brands": "KELLOGG S PRODUITS ALIMENT SAS",
+   "lang": "en",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 376.666666666667,
+    "fat_100g": 0.9,
+    "sugars_100g": 8,
+    "salt_100g": 1.1,
+    "proteins_100g": 7
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "corn, sugar, aroma of malt of barley, salt, vitamins and minerals : vitamin b3/pp, vitamin b6, vitamin b2, vitamin b1, vitamin b9, vitamin d, vitamin b12, iron,",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3168930010906",
+   "product_name": "Cruesli Chocolat noir",
+   "brands": "PEPSICO FRANCE",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 455,
+    "fat_100g": 19,
+    "sugars_100g": 16,
+    "salt_100g": 0.48,
+    "proteins_100g": 8.1
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans",
+    "en:Fruits à coque"
+   ],
+   "ingredients_text": "full oats (37%), dark chocolate* (12%) (cocoa, sugar, natural vanilla flavour, emulsifiers (soy lecithin, polyglycerol polyricinoleate)),sunflower oil,sugar,complete wheat (9,6%),glucose syrup,oligofructose,rice flours and wheat (1,9%),dried coconut,molasses,salt,cinnamon,caramelized sugar,flavourings,antioxidant (tocopherol),*dark chocolate contains a minimum of 65% cocoa,",
+   "categoria": "cereali"
+  },
+  {
+   "code": "20003166",
+   "product_name": "FLOCONS D'AVOINE",
+   "product_name_it": "Fiocchi d'avena",
+   "brands": "Crownfield",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 372,
+    "fat_100g": 7,
+    "sugars_100g": 0.7,
+    "salt_100g": 0.02,
+    "proteins_100g": 13.5
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:gluten"
+   ],
+   "ingredients_text_it": "Fiocchi d'avena",
+   "ingredients_text": "100% flocons d'avoine complets.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "5010477348630",
+   "product_name": "Muesli 36% fruits noix & graines",
+   "brands": "The Jordans & Ryvita Company Limited - A Division of ABF Grain Products Limited",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 373,
+    "fat_100g": 8.4,
+    "sugars_100g": 18.9,
+    "salt_100g": 0.03,
+    "proteins_100g": 9.3
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "fr:Avoine"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:nuts"
+   ],
+   "ingredients_text": "Céréales complètes (64%) (flocons de blé, flocons d'avoine, pétales de blé grillé (13%)), raisins de sultane (16%), raisins secs (11%), copeaux de noix de coco (3,5%), noisettes grillées entières (3%), graines de tournesol (2,5%)",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560070614202",
+   "product_name": "Copos de Avena Integral",
+   "product_name_it": "Fiocchi d'avena integrale",
+   "brands": "CARREFOUR FRANCE",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 372,
+    "fat_100g": 7,
+    "sugars_100g": 0.7,
+    "salt_100g": 0,
+    "proteins_100g": 14
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "fr:Avoine"
+   ],
+   "traces_tags": [
+    "en:lupin",
+    "en:Moutarde"
+   ],
+   "ingredients_text_it": "100% fiocchi d'_avena_ integrale.\r\nPuò contenere lupini e senape.",
+   "ingredients_text": "100% wholegrain oat flakes,",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3168930010869",
+   "product_name": "Cruesli Chocolat noir maxi format",
+   "brands": "Quaker",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 455,
+    "fat_100g": 19,
+    "sugars_100g": 16,
+    "salt_100g": 0.48,
+    "proteins_100g": 8.1
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "fr:Noix-non-traitees"
+   ],
+   "ingredients_text": "AVOINE complète (37%),chocolat noir* (12%) [pâte de cacao, sucre, arôme naturel de vanille, émulsifiants (lécithine de SOJA, polyglycérol polyricinoléate)],huile de tournesol,sucre,BLÉ complet (9,6%),sirop de glucose,oligofructose (extrait de racine de chicorée),farine de riz,farine de BLÉ,noix de coco séchée,mélasse,sel,cannelle,arôme naturel de caramel aux pommes et autres arômes naturels,antioxydant (tocophérol),*le chocolat noir contient 65% de cacao minimum.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3159470005071",
+   "product_name": "Céréales Extra Pépites Chocolat Noisettes",
+   "brands": "Kellogg's, KELLOGG S PRODUITS ALIMENT SAS",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 497,
+    "fat_100g": 25,
+    "sugars_100g": 21,
+    "salt_100g": 0.68,
+    "proteins_100g": 8
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:en-nuts-en-en-en-en-en-en-en-en-gluten-en-milk-en-nuts-en-soybeans",
+    "fr:Autres céréales"
+   ],
+   "ingredients_text": "Avoine complète (49%), sucre, huile de palme certifié durable, morceaux de chocolat (9%) (sucre, pâte de cacao, beurre de cacao, graisses végétales (palme certifié durable, karité, sal, mangue} en proportions variables, matière grasse du lait, émulsifiant {lecithine de soja}), farine de blé, noisettes (3%), sel, mélasse, noix de coco séchée, extrait de malt d'orge.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "4056489300786",
+   "product_name": "Knusper Müsli Schoko",
+   "brands": "Crownfield",
+   "lang": "de",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 447,
+    "fat_100g": 16.2,
+    "sugars_100g": 13.7,
+    "salt_100g": 0.41,
+    "proteins_100g": 10.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "de:Dinkelweizenmehl"
+   ],
+   "traces_tags": [
+    "en:lupin",
+    "en:mustard",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text": "_Hafervollkornflocken_, Zartbitterschokolade (Kakaomasse, Rohrzucker, Kakaobutter, Emulgator: Sonnenblumenlecithin), Glukosesirup, _Weizenvollkornflocken_, Sonnenblumenöl, fettarmes Kakaopulver, _Weizenmehl_, Rohrzucker, _Dinkelweizenmehl_, Kokosraspel, Honig, Vollmilchschokoladenstückchen (Zucker, Kakaomasse, _Vollmilchpulver_, Kakaobutter, Emulgator: Lecithine), Meersalz, _Gerstenmalzextrakt_",
+   "categoria": "cereali"
+  },
+  {
+   "code": "5900617002983",
+   "product_name": "Granola chocolate / pieces of chocolate",
+   "brands": "Nutrition sante, Sante",
+   "lang": "en",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 456,
+    "fat_100g": 16,
+    "sugars_100g": 22,
+    "salt_100g": 0.61,
+    "proteins_100g": 8.6
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "Whole grain oat flakes 40,8%, flour: barley, oat, corn; cane sugar, sunflower oil, chocolate 7% (sugar, cocoa mass, cocoa butter, emulsifier: lecithin (soy); natural vanilla flavouring), corn grits, fat-reduced cocoa powder 2,4%, cane molasses, sea salt, raising agent: sodium carbonates; emulsifier: lecithin (soy); flavouring. Product may contain milk, peanuts and nuts.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "4056489296805",
+   "product_name": "Bio Knusper Müsli Früchte",
+   "product_name_it": "",
+   "brands": "Crownfield, Lidl",
+   "lang": "de",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 441,
+    "fat_100g": 14.8,
+    "sugars_100g": 14,
+    "salt_100g": 0.2,
+    "proteins_100g": 9.9
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "46% fiocchi di, avena' integrale, 14% fiocchi di frumento' integrale, zucchero di canna', sciroppo di glucosio', olio di semi di girasole', cocco' grattugiato, farina di avena' integrale, miele, 1,5% more' liofilizzate, 0,5% lamponi¹ liofilizzati a pezzetti, 0,5% fragole' liofilizzate a pezzetti, sale marino, antiossidante: estratto ricco di tocoferolo. 'Da agricoltura biologica. Può contenere tracce di arachidi, frutta a guscio (nocciole, mandorle, noci, noci di pecan, noci del Brasile, noci macadamia, pistacchi, noci di acagiù), altri cereali contenenti glutine (orzo, segale), latte, soia, semi di sesamo, senape e lupini.",
+   "ingredients_text": "46% Hafervollkornflocken, 14% Weizenvollkornflocken, Rohrzucker, Glukosesirup, Sonnenblumenöl, Kokosraspel, Hafervollkornmehl, Honig, 1,5% gefriergetrocknete Brombeeren, 0,5% gefriergetrocknete Himbeere, 0,5% gefriergetrocknete Erdbeerstücke, Meersalz, Antioxidationsmittel: stark tocopherolhaltige Extrakte",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3159470001424",
+   "product_name": "Céréales All Bran Kellogg's Fibre Plus",
+   "product_name_it": "All-bran",
+   "brands": "KELLOGG S PRODUITS ALIMENT SAS",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 334,
+    "fat_100g": 3.5,
+    "sugars_100g": 18,
+    "salt_100g": 0.95,
+    "proteins_100g": 14
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:\u001fen:\u001fen:gluten\u001f  \u001ffr:Ingrédient issu de l'orge\u001f"
+   ],
+   "ingredients_text_it": "Crusca di frumento (86%), zucchero, estratto di malto d'orzo, sale, niacina, ferro, vitamina B6, riboflavina, tiammina, acido folico, vitamina D, vitamina B12. Può contenere: glutine.",
+   "ingredients_text": "Son de _blé_ (87%), Sucre, Arôme de malt d'_orge_, Sel. Vitamines et Minéraux: Vitamines (Niacine, B6, B2, B1, Acide folique, B12) et Fer.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560071407773",
+   "product_name": "Croustillant graines de courge et de tournesol",
+   "product_name_it": "Croccante Semi di zucca e di girasole",
+   "brands": "Carrefour BIO, CARREFOUR FRANCE, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 425,
+    "fat_100g": 14,
+    "sugars_100g": 15,
+    "salt_100g": 0.02,
+    "proteins_100g": 11
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_* integrale 42.5%, zucchero di canna* integrale, riso* integrale 8%, uvetta* (uva*, olio di semi di girasole*), olio di semi di girasole*, riso* 5.5%, farina di _frumento_* 5.4%, semi di zucca* 5.4%, petali di _frumento_*, semi di girasole* 3.6%, _avena_* integrale 0.8%, cannella*, _orzo_* 0.2%.\n*biologico.\nPuò contenere latte, soia, frutta a guscio e semi di sesamo.",
+   "ingredients_text": "Flocons d'_avoine_* complets 42.5%, sucre de canne* complet, riz* complet 8%, raisins* secs (raisins*, huile de tournesol*), huile de tournesol*, riz* 5.5%, farine de _blé_* 5.4%, graines de courges* 5,4%, pétales de _blé_*, graines de tournesol* 3,6%, _avoine_* complète 0.8%, cannelle*, _orge_* 0.2%.\n*biologique.\nPeut contenir des traces de lait, de soja, de fruits à coque et de graines de sésame.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "8410188012092",
+   "product_name": "Kelloggs corn flakes the original",
+   "product_name_it": "Kelloggs corn flakes the original",
+   "brands": "KELLOGG ESPAÑA S.L.",
+   "lang": "it",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 383.205863607393,
+    "fat_100g": 0.9,
+    "sugars_100g": 8,
+    "salt_100g": 1.1,
+    "proteins_100g": 7
+   },
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:gluten"
+   ],
+   "ingredients_text_it": "Mais, estratto di malto d'_orzo_, zucchero, sale, niacina, ferro, vitamina B6, riboflavina, tiamina, acido folico, vitamina D, vitamina B12.",
+   "ingredients_text": "Mais, estratto di malto d'_orzo_, zucchero, sale, niacina, ferro, vitamina B6, riboflavina, tiamina, acido folico, vitamina D, vitamina B12.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560071190965",
+   "product_name": "Flocons d'avoine",
+   "product_name_it": "Fiocchi d'avena",
+   "brands": "Carrefour BIO, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 372,
+    "fat_100g": 7,
+    "sugars_100g": 0.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 14
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:lupin",
+    "en:milk",
+    "en:mustard",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:lupin",
+    "en:milk",
+    "en:mustard",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_ integrali biologici 100%.\nPuò contenere altri cereali contenenti glutine, arachidi, frutta a guscio, latte, soia, senape, lupini e semi di sesamo.",
+   "ingredients_text": "Flocons d'_avoine_ complète bio 100 %.\nPeut contenir des traces d'autres céréales contenant du gluten, d'arachides, de fruits à coque, de lait, de soja, de moutarde, de lupin et de graines de sésames.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "5900020043481",
+   "product_name": "Nestle fitness protein cocoa 0% added sugar",
+   "product_name_it": "",
+   "brands": "Nestlé",
+   "lang": "es",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 351,
+    "fat_100g": 5.1,
+    "sugars_100g": 0.8,
+    "salt_100g": 0.89,
+    "proteins_100g": 12.1
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "es:avena"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "ingredients_text_it": "Farina di _FRUMENTO_ integrale 65 %, edulcorante maltitoli, farina di _AVENA_ integrale 8,2 %, cacao in polvere 6,2 %, farina di quinoa integrale 5 %, _GLUTINE_ di _FRUMENTO_, frutto-oligosaccaridi, olio di girasole, aromi naturali, sale, agente lievitante carbonati di sodio, emulsionante lecitine, antiossidante estratto ricco di tocoferolo.",
+   "ingredients_text": "Harina de _trigo_ integral 65%, jarabe de maltitol, harina de _avena_ integral 8.2%, cacao en polvo 6.2%, harina de quinoa integral 5%, _gluten_ de _trigo_, fructooligosacáridos, aceite de girasol, aromas naturales, sal, bicarbonato de sodio, lecitinas, extracto rico en tocoferoles",
+   "categoria": "cereali"
+  },
+  {
+   "code": "4056489210016",
+   "product_name": "Muesli crunchy 4 noix",
+   "brands": "Crownfield, Lidl",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 460,
+    "fat_100g": 18.6,
+    "sugars_100g": 7.9,
+    "salt_100g": 0.11,
+    "proteins_100g": 10.3
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "37% flocons d'avoine complets, 19% flocons de blé complets, sirop de glucose, huile de tournesol, 8,3% farine de blé complète, sucre, 4,2% noisettes torréfiées, 4,2% amandes, 2,5% farine de blé, 1,5% noix du Brésil, 1,5% noix de pécan, arôme naturel, miel, cannelle, sirop de sucre caramélisé, sel, antioxydant: extrait riche en tocopherols.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560070792368",
+   "product_name": "Croustillant Nature",
+   "product_name_it": "Croccante Semplici",
+   "brands": "Carrefour BIO",
+   "lang": "fr",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 447,
+    "fat_100g": 13,
+    "sugars_100g": 16,
+    "salt_100g": 0.01,
+    "proteins_100g": 8.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:lupin",
+    "en:milk",
+    "en:mustard",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_ integrali* 53%, fiocchi d'_orzo_ integrali* 16%, olio di semi di girasole*, farina di _frumento_* 6,9%, agglomerati di _fumento_* 4,7%, miele*.\n*ingredienti da agricoltura biologica.\nPuò contenere frutta a guscio, soia, semi di sesamo, latte, arachidi, senape e lupini.",
+   "ingredients_text": "Flocons d'_avoine_ complets* 53%, flocons d'_orge_ complets* 16%, sucre de canne*, huile de tournesol*, farine de _blé_* 6.9%, billettes de _blé_* 4,7%, miel*.\n*ingrédients issus de l'agriculture biologique.\nPeut contenir des traces de fruits à coque, de soja, de graines de sésame, de lait, d'arachides, de moutarde et de lupin.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560071407711",
+   "product_name": "Croustillant tout chocolat",
+   "product_name_it": "Croccante Cioccolato",
+   "brands": "Carrefour, Carrefour BIO",
+   "lang": "fr",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 447,
+    "fat_100g": 16,
+    "sugars_100g": 20,
+    "salt_100g": 0.02,
+    "proteins_100g": 9.4
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_* integrale 34.3%, fiocchi di _grano_* integrale 17.1%, zucchero di canna*, riso* integrale 9.9%, cioccolato fondente* 9.5% (pasta di cacao*, zucchero di canna*, burro di cacao*), olio di semi di girasole*, cocco* grattugiato, cacao* magro in polvere 2.4%.\r\n*biologico.\r\nPuò contenere latte, soia, frutta a guscio e semi di sesamo.",
+   "ingredients_text": "Flocons d'_avoine_* complets 34.3%, flocons de _blé_* complets 17.1%, sucre de canne*, riz* complet 9.9%, chocolat noir* 9,5% (pâte de cacao*, sucre de canne*, beurre de cacao*), huile de tournesol*, noix de coco* râpée, cacao* maigre en poudre 2,4%.\r\n*biologique.\r\nPeut contenir des traces de lait, soja, fruits à coques et graines de sésame.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560070800209",
+   "product_name": "Céréales cœur fondant",
+   "product_name_it": "Cereali Cuore fondente",
+   "brands": "CARREFOUR FRANCE",
+   "lang": "fr",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 419,
+    "fat_100g": 12,
+    "sugars_100g": 29,
+    "salt_100g": 0.38,
+    "proteins_100g": 9.2
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:sesame-seeds"
+   ],
+   "ingredients_text_it": "Cereali* 53,8% (farina di _frumento_*, riso*, _avena_*, crusca di _frumento_*), zucchero*, _nocciole_* 5,3%, olio di semi di girasole*, _latte_ scremato*, caramello* (zucchero di canna*, acqua), cacao magro in polvere*, cioccolato fondente* 2,1% (pasta di cacao*, zucchero di canna*, burro di cacao*), burro di cacao*, sale marino, emulsionante: lecitine di _soia_*, estratto di vaniglia*.\n*biologico.\nPuò contenere semi di sesamo e altra frutta a guscio.",
+   "ingredients_text": "Céréales* 53,8% (farine de _blé_*, riz*, _avoine_*, son de _blé_*), sucre*, _noisettes_* 5,3%, huile de tournesol*, _lait_ écrémé*, caramel* (sucre de canne*, eau), cacao maigre en poudre*, chocolat noir* 2,1% (pâte de cacao*, sucre de canne*, beurre de cacao*), beurre de cacao*, sel de mer, émulsifiant: lécithines de _soja_*, extrait de vanille*. \n* biologique.\nPeut contenir des traces de graines de sésame et d'autres fruits à coques.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "8445290728791",
+   "product_name": "KitKat Cereal",
+   "product_name_it": "Kit Kat Cereal",
+   "brands": "SOCIETE DES PRODUITS NESTLE S.A.",
+   "lang": "de",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 420,
+    "fat_100g": 10.9,
+    "sugars_100g": 24.9,
+    "salt_100g": 0.37,
+    "proteins_100g": 7.9
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "ingredients_text_it": "Farina di FRUMENTO integrale 31,4%, semola di mais 21,7%, zucchero, destrosio, olio di palma, farina di FRUMENTO 6,1%, cacao in polvere 5,4%, sciroppo di glucosio, amido di FRUMENTO, LATTE scremato in polvere, olio di girasole, carbonato di calcio, estratto di malto d'ORZO, cacao magro in polvere 0,5%, aromi naturali, burro di cacao, sale, pasta di cacao, emulsionante (lecitine), siero di LATTE in polvere, grasso del LATTE anidro, antiossidante (estratto ricco di tocoferolo), Ferro, Niacina, Acido pantotenico, Vitamina B6, Riboflavina, Acido folico. Può contenere: FRUTTA A GUSCIO.",
+   "ingredients_text": "31,4% VOLLKORNWEIZENMEHL, Maisgrieß, Zucker, Dextrose, Palmöl, WEIZENMEHL, 5,4% Kakaopulver*, Glukosesirup, WEIZENSTÄRKE, MAGERMILCHPULVER, Sonnenblumenöl, Calciumcarbonat, GERSTENMALZEXTRAKT, fettarmes Kakaopulver*, natürliche Aromen, Kakaobutter*, Salz, Kakaomasse*, Emulgator (Lecithine), MOLKENERZEUGNIS, BUTTERREINFETT, Antioxidationsmittel (stark tocopherolhaltige Extrakte), Eisen, Niacin, Pantothensäure, Vitamin B6, Riboflavin (Vit. B2), Folsäure.Kann NÜSSE enthalten. *Rainforest Alliance-zertifiziert.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3560071407803",
+   "product_name": "Croustillant Chocolat",
+   "product_name_it": "Croccante Cioccolato",
+   "brands": "Carrefour, Carrefour BIO",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 449,
+    "fat_100g": 16,
+    "sugars_100g": 15,
+    "salt_100g": 0,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "fr:Avoine",
+    "fr:avoine"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text_it": "Fiocchi d'_avena_* integrale 35,2%, fiocchi di _frumento_* integrale 17,1%, zucchero di canna*, cioccolato fondente* 10% (pasta di cacao*, zucchero di canna*, burro di cacao*), riso* integrale 9,8%, olio di semi di girasole*, farina di _frumento_* 4,2%, semi di lino* 3,5%, cocco* grattugiato.\r\n*biologico.\r\nPuò contenere latte, soia, frutta a guscio e semi di sesamo.",
+   "ingredients_text": "Flocons d'_avoine_* complets 35,2%, flocons de _blé_* complets 17,1%, sucre de canne*, chocolat noir* 10% (pâte de cacao*, sucre de canne*, beurre de cacao*), riz* complet 9,8%, huile de tournesol*, farine de _blé_* 4.2%, graines de lin* 3,5%, noix de coco* râpée.\r\n*biologique.\r\nPeut contenir des traces de lait, de soja, de fruits à coque et de graines de sésame.",
+   "categoria": "cereali"
+  },
+  {
+   "code": "3033490004743",
+   "product_name": "Skyr",
+   "brands": "Danone",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 57,
+    "fat_100g": 0.2,
+    "sugars_100g": 3.9,
+    "salt_100g": 0.09,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "Lait écrémé, ferments lactiques (lait).",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489258346",
+   "product_name": "High Protein Blueberry milk product",
+   "product_name_it": "Yogurt High Protein Mirtillo",
+   "brands": "LIDL, Pilos",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 65,
+    "fat_100g": 0.3,
+    "sugars_100g": 4,
+    "salt_100g": 0.21,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:milk"
+   ],
+   "ingredients_text_it": "",
+   "ingredients_text": "79% пастьоризирано обезмаслено мляко, млечен белтък, 5% боровинки, 1,5% сок от боровинка от концентрат, царевично нишесте, оцветяващ концентрат от морков, подсладители: еритритол, сукралоза, ацесулфам К; млечнокисели култури, лактаза, естествен ароматизант.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489216216",
+   "product_name": "High Protein Quark Dessert - Vanilla",
+   "product_name_it": "Quark Proteico Vaniglia",
+   "brands": "LIDL",
+   "lang": "hu",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 66,
+    "fat_100g": 0.4,
+    "sugars_100g": 2.4,
+    "salt_100g": 0.14,
+    "proteins_100g": 12.5
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "50% cottage cheese, 40% yogurt, water, starch, coloring carrots concentrate, thickener: guar gum, sweeteners: acesulfame k  sucralose, natural vanilla flavoring, no added sugar, naturally contains sugar,",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489258353",
+   "product_name": "Raspberry-Pomegranate Milk Product",
+   "brands": "LIDL",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 65,
+    "fat_100g": 0.3,
+    "sugars_100g": 4,
+    "salt_100g": 0.22,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:milk",
+    "pt:SEM LACTOSE"
+   ],
+   "ingredients_text": "lactose-free*** yoghurt product from skimmed milk with 12% raspberry-pomegranate preparation, with sweeteners, ingredients: skimmed milk, milk protein product, 5% raspberries, 1,5% pomegranate juice from pomegranate juice concentrate, stārke, colouring carrot concentrate, sweetener: erythrocytes (e968) , sucralose e955 , acesulfame k (e950) , yoghurt cultures (contains milk), lactase, natural flavouring,",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489216230",
+   "product_name": "Fromage blanc fraise",
+   "brands": "Milbona",
+   "lang": "fr",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 67,
+    "fat_100g": 0.4,
+    "sugars_100g": 2.8,
+    "salt_100g": 0.34,
+    "proteins_100g": 12.4
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "50% fromage blanc, 40% yaourt, 7% fraises, amidon, colorant concentré de carottes, acésulfame K, sucralose,  gomme de caroube, arôme naturel 1%.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489216223",
+   "product_name": "High Protein Quark Dessert Raspberry",
+   "product_name_it": "Quark Proteico Lampone",
+   "brands": "LIDL",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 68,
+    "fat_100g": 0.4,
+    "sugars_100g": 3,
+    "salt_100g": 0.14,
+    "proteins_100g": 12.6
+   },
+   "allergens_tags": [
+    "en:apple",
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "curd cheese 50%, yoghurt product 40%, raspberries 7%, starch, colouring plant concentrates (radish, sweet potato, apple), thickener: locust bean gum, sweetener: acesulfame k, sucralose, natural flavouring",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489467953",
+   "product_name": "Strawberry Milk Product",
+   "product_name_it": "High Protein Fragola",
+   "brands": "Milbona",
+   "lang": "en",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 65,
+    "fat_100g": 0.3,
+    "sugars_100g": 4,
+    "salt_100g": 0.25,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "skimmed milk, milk protein, 5,2% strawberries, 1,3% strawberry juice from concentrate, maize starch, beetroot juice concentrate, sweeteners: erythritol, sucralose, yogurt cultures (milk), lactase, natural flavouring,",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201054017111",
+   "product_name": "Yogurt Total 0%",
+   "product_name_it": "Yogurt Total 0%",
+   "brands": "Fage",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 54,
+    "fat_100g": 0,
+    "sugars_100g": 3,
+    "salt_100g": 0.0975,
+    "proteins_100g": 10.3
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, fermenti lattici vivi.",
+   "ingredients_text": "Latte scremato, fermenti lattici vivi.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4061462615481",
+   "product_name": "Skyr Natur",
+   "product_name_it": "Yogurt",
+   "brands": "Milsani",
+   "lang": "de",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 64,
+    "fat_100g": 0.2,
+    "sugars_100g": 4,
+    "salt_100g": 0.08,
+    "proteins_100g": 11
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato pastorizzato, fermenti lattici (contiene latte), caglio microbico.",
+   "ingredients_text": "Magermilch pasteurisiert, Milchsäurekulturen (enthalten Milch), mikrobielles Lab.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5200106871183",
+   "product_name": "YOGURT GRECO",
+   "brands": "Koukakis Dairy Farm",
+   "lang": "it",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 133,
+    "fat_100g": 10,
+    "sugars_100g": 4,
+    "salt_100g": 0.1,
+    "proteins_100g": 6.6
+   },
+   "allergens_tags": [
+    "en:milk",
+    "it:CRÈME DE LAIT",
+    "it:FERMENTS LACTIQUES",
+    "it:PROTÉINES DE LAIT"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "LAIT DE VACHE PASTEURISÉ, CRÈME DE LAIT, PROTÉINES DE LAIT, FERMENTS LACTIQUES (L BULGARICUS, S. THERMOPHILUS)",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201054017616",
+   "product_name": "Yogurt greco Total 0%",
+   "product_name_it": "Yogurt greco Total 0%",
+   "brands": "Fage",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 54,
+    "fat_100g": 0,
+    "sugars_100g": 3,
+    "salt_100g": 0.1,
+    "proteins_100g": 10.3
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, fermenti lattici vivi",
+   "ingredients_text": "Latte scremato, fermenti lattici vivi",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "8034066309120",
+   "product_name": "Fiocchi di Latte Milk Pro",
+   "product_name_it": "Fiocchi di Latte Milk Pro",
+   "brands": "milk PRO",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 67.1428571428571,
+    "fat_100g": 0.904761904761905,
+    "sugars_100g": 2.80952380952381,
+    "salt_100g": 0,
+    "proteins_100g": 11.9047619047619
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte senza lattosio, proteine del latte, sale, fermenti lattici vivi, caglio.",
+   "ingredients_text": "Latte senza lattosio, proteine del latte, sale, fermenti lattici vivi, caglio.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "3273227581028",
+   "product_name": "Sojasun Bifidus Bianco Naturale",
+   "product_name_it": "Sojasun Bifidus Bianco Naturale",
+   "brands": "Sojasun",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 61,
+    "fat_100g": 2.7,
+    "sugars_100g": 0,
+    "salt_100g": 0.0775,
+    "proteins_100g": 4.6
+   },
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "succo di soia* 99,5% (acqua, semi di soia* 9%), sali di calcio, vitamina D2, fermenti selezionati di cui Bifidus",
+   "ingredients_text": "succo di soia* 99,5% (acqua, semi di soia* 9%), sali di calcio, vitamina D2, fermenti selezionati di cui Bifidus",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201054017135",
+   "product_name": "Total 5%",
+   "product_name_it": "Yogurt",
+   "brands": "Fage",
+   "lang": "en",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 61.9821542383683,
+    "fat_100g": 5,
+    "sugars_100g": 3,
+    "salt_100g": 0.1,
+    "proteins_100g": 9
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, crema di latte, fermenti lattici vivi",
+   "ingredients_text": "Latte scremato, crema di latte, fermenti lattici vivi",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "8007735005203",
+   "product_name": "Yogurt intero - 500g - Bianco",
+   "product_name_it": "Yogurt intero - 500g - Bianco",
+   "brands": "Yogurt",
+   "lang": "it",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 74,
+    "fat_100g": 4.2,
+    "sugars_100g": 4.4,
+    "salt_100g": 0.1,
+    "proteins_100g": 3.7
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Yogurt intero (latte intero pastorizzato, fermenti lattici vivi: Streptococcus thermophilus e Lactobacillus bulgaricus).",
+   "ingredients_text": "Yogurt intero (latte intero pastorizzato, fermenti lattici vivi: Streptococcus thermophilus e Lactobacillus bulgaricus).",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201054017128",
+   "product_name": "yogurt greco",
+   "product_name_it": "yogurt greco",
+   "brands": "Fage",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 70,
+    "fat_100g": 2,
+    "sugars_100g": 3,
+    "salt_100g": 0.1,
+    "proteins_100g": 9.9
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, crema di latte, fermenti lattici vivi.",
+   "ingredients_text": "Latte scremato, crema di latte, fermenti lattici vivi.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4002971247909",
+   "product_name": "High protein double choc",
+   "brands": "Ehrmann",
+   "lang": "de",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 81,
+    "fat_100g": 2.3,
+    "sugars_100g": 4,
+    "salt_100g": 0.12,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:milk",
+    "de:MILCHEIWEISS"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "Entrahmte MILCH, MILCHEIWEISS 8,0%, SAHNE, Kakaopulver 1,4%, modifizierte Stärke, fettarmes Kakaopulver 0,5%, Verdickungsmittel (Carrageen, E 466), Speisegelatine (Rind), Farbstoff (E 150c), Emulgator (E 472b), Laktose, natürliches Aroma, Säurungsmittel (Acesulfam K, Sucralose), Aroma, Stickstoff.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489110125",
+   "product_name": "Stracciatella",
+   "brands": "Envia",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 116,
+    "fat_100g": 5.7,
+    "sugars_100g": 11.8,
+    "salt_100g": 0.13,
+    "proteins_100g": 3
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "yoghurt mild with 16% preparation with chocolate chips, 5% fat in the milk content, : yoghurt mild, water, sugar, 2.4% chocolate chips (cocoa mass cocoa butter, sugar), modified starch, natural flavor rainforest alliance certifiedm, also store after opening in chtank and deflect within 3 days, net below  8 °c minimum shelf life until: see lid,",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201037712439",
+   "product_name": "Yogurt greco autentici",
+   "product_name_it": "Yogurt greco autentici",
+   "brands": "DELTA",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 57,
+    "fat_100g": 0.1,
+    "sugars_100g": 3.8,
+    "salt_100g": 0.1175,
+    "proteins_100g": 9.6
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, fermenti lattici vivi.",
+   "ingredients_text": "Latte scremato, fermenti lattici vivi.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "8017596131867",
+   "product_name": "Yogurt al latte fieno intero",
+   "brands": "Alpenspitz",
+   "lang": "it",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 68,
+    "fat_100g": 3.6,
+    "sugars_100g": 4.9,
+    "salt_100g": 0,
+    "proteins_100g": 3.6
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte",
+   "ingredients_text": "Latte",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5411188139942",
+   "product_name_it": "Dessert Chocolate Coconut",
+   "brands": "alpro",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 128,
+    "fat_100g": 6.2,
+    "sugars_100g": 12,
+    "salt_100g": 0.17,
+    "proteins_100g": 1.1
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte di cocco (49,1%) (acqua, crema di cocco (22,5%]), acqua, zucchero, amido modificato, cacao in polvere* (2,8%), cioccolato fondente* (0,7%), addensante (agar-agar), sale marino. Può contenere tracce di soia, frutta a guscio (no arachidi). Senza latte, derivati del latte e glutine. Naturalmente senza lattosio.",
+   "ingredients_text": "Lait de coco (49,1%) (eau, crème de noix de coco (22,5%]), eau, sucre, amidon modifié, cacao en poudre* (2,8%), chocolat noir* (0,7%), épaississant (agar-agar), sel marin",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201704064038",
+   "product_name": "véritable yaourt grec nature",
+   "brands": "Kolios",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 132,
+    "fat_100g": 10,
+    "sugars_100g": 4,
+    "salt_100g": 0.28,
+    "proteins_100g": 6
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text": "Lait de vache pasteurisé écrémé, crème légère, protéines de lait, ferments lactiques.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "8001630010218",
+   "product_name": "HiPRO Fragola Lampone",
+   "product_name_it": "HiPRO Fragola Lampone",
+   "brands": "Danone, Lala",
+   "lang": "it",
+   "nutriscore_grade": "not-applicable",
+   "nutriments": {
+    "energy-kcal_100g": 60,
+    "fat_100g": 0.5,
+    "sugars_100g": 5.2,
+    "salt_100g": 0.000425,
+    "proteins_100g": 8.4
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, sieroproteine del latte 9,1%, purea di fragole da concentrato 0,75%, addensanti (amido modificato di mais, pectina), sali di magnesio dell'acido citrico, purea di lampone da concentrato 0,25%, regolatori di acidità (acido citrico, citrato di sodio), aromi, edulcoranti (acesulfame K, sucralosio), fermenti lattici, acido folico",
+   "ingredients_text": "Latte scremato, sieroproteine del latte 9,1%, purea di fragole da concentrato 0,75%, addensanti (amido modificato di mais, pectina), sali di magnesio dell'acido citrico, purea di lampone da concentrato 0,25%, regolatori di acidità (acido citrico, citrato di sodio), aromi, edulcoranti (acesulfame K, sucralosio), fermenti lattici, acido folico",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "5201054017630",
+   "product_name": "yogurt greco 5%",
+   "product_name_it": "yogurt greco 5%",
+   "brands": "Fage",
+   "lang": "it",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 93,
+    "fat_100g": 5,
+    "sugars_100g": 3,
+    "salt_100g": 0.1,
+    "proteins_100g": 9
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "_Latte_ scremato, crema di latte, fermenti lattici vivi",
+   "ingredients_text": "_Latte_ scremato, crema di latte, fermenti lattici vivi",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489144830",
+   "product_name": "Yogurt Bianco Magro",
+   "product_name_it": "Yogurt Bianco Magro",
+   "brands": "Milbona",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 42.4,
+    "fat_100g": 0.1,
+    "sugars_100g": 4.7,
+    "salt_100g": 0.16,
+    "proteins_100g": 5.2
+   },
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Latte scremato, latte scremato concentrato, fermenti lattici.",
+   "ingredients_text": "Latte scremato, latte scremato concentrato, fermenti lattici.",
+   "categoria": "yogurt"
+  },
+  {
+   "code": "4056489028109",
+   "product_name": "Shot de gingembre bio",
+   "brands": "LIDL",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 35,
+    "fat_100g": 0.4,
+    "sugars_100g": 7.6,
+    "salt_100g": 0,
+    "proteins_100g": 0.4
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text": "Jus de pomme* 65%, jus de gingembre* 25%, jus de citron* 10%, antioxydant (acide ascorbique)",
+   "categoria": "bevande"
+  },
+  {
+   "code": "20019907",
+   "product_name": "Succo di limone",
+   "product_name_it": "Succo di limone",
+   "brands": "Italiamo",
+   "lang": "it",
+   "nutriscore_grade": "b",
+   "nutriments": {
+    "energy-kcal_100g": 28,
+    "fat_100g": 0.5,
+    "sugars_100g": 2.2,
+    "salt_100g": 0.01,
+    "proteins_100g": 0.4
+   },
+   "allergens_tags": [
+    "en:sulphur-dioxide-and-sulphites"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "99,88% succo di limone da concentrato, antiossidante: acido ascorbico; conservante: metabisolfito di potassio (contiene _solfiti_)",
+   "ingredients_text": "99,88% succo di limone da concentrato, antiossidante: acido ascorbico; conservante: metabisolfito di potassio (contiene _solfiti_)",
+   "categoria": "bevande"
+  },
+  {
+   "code": "4056489791799",
+   "product_name": "BIO Ginger Mango-Lime Shot",
+   "brands": "Solevita",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 47,
+    "fat_100g": 0.5,
+    "sugars_100g": 8.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 0.5
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text": "47% jus de pomme¹, 25% purée de mangue, 19,4% jus de gingembre¹, 8% jus de citron vert', 0,6% jus de citron¹, antioxydant: &lt;0,1% acide ascorbique.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3502110003201",
+   "product_name": "Tropicana Multivitamines 1 L",
+   "product_name_it": "Tropicana multivitaminico",
+   "brands": "Tropicana",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 45,
+    "fat_100g": 0,
+    "sugars_100g": 11,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [
+    "en:orange"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "Succo di mela da concentrato (50%), succo d'arancia da concentrato (11%), succo d'uva da concentrato (9%), purea di ananas da concentrato (6%), purea di albicocca (6%), purea di pesca (4%), succo di mandarino (4%), succo di cachi (3%), purea di frutto della passione (3%), purea di mango da concentrato (2%), purea di banana (1,5%), succo di limone, vitamina C, B1, B2, B6, E, A.",
+   "ingredients_text": "Jus et purées de fruits (pomme, orange, raisin, ananas, abricot, pêche, mandarine, kaki, fruit de la passion, mangue, banane, citron),vitamines C, B1, B2, B6, E,bêta-carotène.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070820597",
+   "product_name": "100% pur jus JUS DE POMME",
+   "product_name_it": "100% succo SUCCO DI MELA",
+   "brands": "Carrefour BIO, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 43,
+    "fat_100g": 0,
+    "sugars_100g": 10,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus de pomme issu de l'agriculture biologique.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070820542",
+   "product_name": "100% Pur jus Orange Sans pulpe",
+   "product_name_it": "100% Succo Arancia Senza polpa",
+   "brands": "Carrefour BIO, CARREFOUR FRANCE, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 44,
+    "fat_100g": 0.5,
+    "sugars_100g": 8.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 0.7
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "jus d'orange bio",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070478637",
+   "product_name": "100% pur jus orange sans pulpe",
+   "product_name_it": "100% succo succo d'arancia senza polpa",
+   "brands": "CARREFOUR FRANCE, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 39,
+    "fat_100g": 0,
+    "sugars_100g": 8.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 0.5
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus d'orange.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070823246",
+   "product_name": "100% pur jus jus d'orange sans pulpe",
+   "product_name_it": "100% succo succo d'arancia senza polpa",
+   "brands": "Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 38,
+    "fat_100g": 0,
+    "sugars_100g": 8.7,
+    "salt_100g": 0,
+    "proteins_100g": 0.7
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus d'orange.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070275267",
+   "product_name": "100% Pur Jus - Pomme",
+   "product_name_it": "100% succo mela",
+   "brands": "CMI (Carrefour Marchandises Internationales), Carrefour, Groupe Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 41,
+    "fat_100g": 0,
+    "sugars_100g": 9.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus de pomme.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3245412373039",
+   "product_name": "100% pur jus orange sans pulpe",
+   "product_name_it": "100% succo d'arancia senza polpa",
+   "brands": "Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 38,
+    "fat_100g": 0,
+    "sugars_100g": 8.7,
+    "salt_100g": 0.01,
+    "proteins_100g": 0.7
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus d'orange.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070167470",
+   "product_name": "100% pur jus orange sans pulpe",
+   "product_name_it": "100% succo arancia senza polpa",
+   "brands": "Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 39,
+    "fat_100g": 0,
+    "sugars_100g": 8.7,
+    "salt_100g": 0,
+    "proteins_100g": 0.5
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Jus d'Orange",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070275328",
+   "product_name": "100% pur jus multifruits",
+   "product_name_it": "100% succo multifrutti",
+   "brands": "CMI (Carrefour Marchandises Internationales), Carrefour, Groupe Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 48,
+    "fat_100g": 0.5,
+    "sugars_100g": 10,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Succo di mela 75,3%, purea di banana 11,9%, purea di pera 5%, purea di albicocca 4,8%, purea di mango 1,8%, succo d'ananas 1%, succo di frutto della passione 0,2%.",
+   "ingredients_text": "Jus de pomme 75,3%, purée de banane 11,9%, purée de poire 5%, purée d'abricot 4,8%, purée de mangue 1,8%, jus d'ananas 1%, jus de fruit de la passion 0,2%.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "3560070820566",
+   "product_name": "100% pur jus RAISIN",
+   "product_name_it": "100% succo UVA",
+   "brands": "Carrefour BIO, Carrefour",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 66,
+    "fat_100g": 0.5,
+    "sugars_100g": 16,
+    "salt_100g": 0.5,
+    "proteins_100g": 0.5
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Succo d'uva bianca*, succo d'uva rossa*. *Da agricoltura biologica.",
+   "ingredients_text": "Jus de raisin blanc*, jus de raisin rouge*. *Issus de l'agriculture biologique.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000000439",
+   "product_name": "Coca Cola Original Taste 1.5L",
+   "product_name_it": "",
+   "brands": "Coca-Cola",
+   "lang": "es",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 45,
+    "fat_100g": 0,
+    "sugars_100g": 11.2,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Acqua, Zucchero, Anidride Carbonica, Colorante E 150d, Acidificante Acido Fosforico, Arominaturali Inclusa Caffeina,",
+   "ingredients_text": "Kolsyrat vatten, socker, färgämne (sockerkulör E150d), surhetsreglerande medel (E338), naturliga aromer (inkl. koffein).",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000000996",
+   "product_name": "Coca-Cola Original",
+   "product_name_it": "Coca-Cola",
+   "brands": "COCA-COLA SERVICES SA/NV",
+   "lang": "es",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 44,
+    "fat_100g": 0,
+    "sugars_100g": 10.9,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Acqua, zucchero, anidride carbonica, colorante E150d, acidificante acido fosoforico, aromi naturali (inclusa caffeina)",
+   "ingredients_text": "Agua carbonatada, azúcar, colorante (E-150d), acidulante (ácido fosfórico), aromas naturales (contiene cafeína).",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000054227",
+   "product_name": "Coca-Cola Original Taste",
+   "product_name_it": "",
+   "brands": "Coca-Cola",
+   "lang": "en",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 42,
+    "fat_100g": 0,
+    "sugars_100g": 10.6,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "Water, fructose - glucose syrup, carbon dioxide, colorant: e150d, acid: phosphoric acid, natural flavorings (including caffeine).",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000131805",
+   "product_name": "Coca-Cola Zero Sugar",
+   "brands": "Coca-Cola",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 0,
+    "fat_100g": 0,
+    "sugars_100g": 0,
+    "salt_100g": 0.02,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "ingredients_text": "carbonated water, colour (e150d), acid (phosphoric acid), sweeteners (aspartame, acesulfame-k, enzymatically produced steviol glycosides), natural flavourings, caffeine flavouring, acidity regulator (sodium citrates)",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000131836",
+   "product_name": "Coca-Cola Zero 500ml",
+   "brands": "COCA-COLA SERVICES SA/NV",
+   "lang": "en",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 0.2,
+    "fat_100g": 0,
+    "sugars_100g": 0,
+    "salt_100g": 0.05,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [
+    "en:none"
+   ],
+   "ingredients_text": "water, carbonic acid, colouring: e150d, sweeteners: cyclamate, acesulfame k and aspartame, acidifiers: e 338, acidity regulator: sodium citrates, natural flavourings, flavouring caffeine",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000133328",
+   "product_name": "Coca-Cola zero sugar",
+   "product_name_it": "",
+   "brands": "COCA-COLA SERVICES SA/NV, Coke ZERO",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 0.3,
+    "fat_100g": 0,
+    "sugars_100g": 0,
+    "salt_100g": 0.02,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Acqua, anidride carbonica, colorante E 150d, edulcoranti ciclammato di sodio, acesulfame K e aspartame, acidificante acido fosforico, aromi naturali (inclusa caffeina), correttore di acidità citrato trisodico.\r\n\r\nCONTIENE UNA FONTE DI FENILALANINA.",
+   "ingredients_text": "Eau gazéifiée, colorant E150d, acidifiants , acide phosphorique, citrate de sodium, édulcorants , aspartame, acésulfame-K, arômes naturels (extraits végétaux), dont caféine, Contient une source de phénylalanine,",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000214799",
+   "product_name": "Coca-Cola sans sucres",
+   "product_name_it": "Coca-Cola Zero",
+   "brands": "Coca-Cola",
+   "lang": "fr",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 1,
+    "fat_100g": 0,
+    "sugars_100g": 0,
+    "salt_100g": 0.01,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "Ingrédients : eau gazéifiée; colorant : E150d; acidifiant: acide phosphorique; edulcorants: aspartame, acésulfame-K; arômes naturels dont cafeine; correcteur d'acidité: citrates de sodium.\r\nContient une source de phénylalanine.",
+   "ingredients_text": "Eau gazéifiée; colorant: E150d; acidifiant: acide phosphorique; édulcorants: aspartame, acésulfame-K, glycosides de stéviol produits par voie enzymatique; arômes naturels; arôme caféine; correcteur d'acidité: citrates de Sodium",
+   "categoria": "bevande"
+  },
+  {
+   "code": "5449000214911",
+   "product_name": "Coca-Cola Original",
+   "product_name_it": "CocaCola in lattina",
+   "brands": "Coca-Cola",
+   "lang": "fr",
+   "nutriscore_grade": "e",
+   "nutriments": {
+    "energy-kcal_100g": 42,
+    "fat_100g": 0,
+    "sugars_100g": 10.6,
+    "salt_100g": 0,
+    "proteins_100g": 0
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "ingredients_text_it": "",
+   "ingredients_text": "eau gazéifiée ; sucre ; colorant : E150d ; acidifiant : acide phosphorique ; arômes naturels ; arôme caféine.",
+   "categoria": "bevande"
+  },
+  {
+   "code": "8410376058260",
+   "product_name": "Biscotti Al Cioccolato",
+   "product_name_it": "Biscotti Al Cioccolato",
+   "brands": "Gullón",
+   "lang": "it",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 470,
+    "fat_100g": 19,
+    "sugars_100g": 25,
+    "salt_100g": 0.58,
+    "proteins_100g": 6.2
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "categoria": "biscotti"
+  },
+  {
+   "code": "4056489905783",
+   "product_name": "Yogurt Greco",
+   "product_name_it": "Yogurt Greco",
+   "brands": "Milbona",
+   "lang": "it",
+   "nutriscore_grade": "a",
+   "nutriments": {
+    "energy-kcal_100g": 58,
+    "fat_100g": 0,
+    "sugars_100g": 3.5,
+    "salt_100g": 0.0975,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [],
+   "traces_tags": [],
+   "categoria": "yogurt"
+  },
+  {
+   "code": "8076809584746",
+   "product_name": "Mandorla Salata",
+   "brands": "Gran Cereale",
+   "lang": "it",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 476,
+    "fat_100g": 22,
+    "sugars_100g": 19,
+    "salt_100g": 0.93,
+    "proteins_100g": 10
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:milk",
+    "en:mustard"
+   ],
+   "ingredients_text_it": "Farina integrale di frumento 29%, fiocchi di avena 29%, zucchero, olio di girasole, mandorle salate tostate 9,7% (mandorle 9,5%, sale), cioccolato fondente 7,1% (pasta di cacao 3,5%, zucchero, burro di cacao, emulsionante (lecitina di soia)), sciroppo di glucosio, agenti lievitanti (carbonato acido d'ammonio, carbonato acido di sodio), sale. Può contenere tracce di: frutta a guscio, latte, senape, uova. Origine Pasta di Cacao: Ecuador.",
+   "ingredients_text": "Farina integrale di frumento 29%, fiocchi di avena 29%, zucchero, olio di girasole, mandorle salate tostate 9,7% (mandorle 9,5%, sale), cioccolato fondente 7,1% (pasta di cacao 3,5%, zucchero, burro di cacao, emulsionante (lecitina di soia)), sciroppo di glucosio, agenti lievitanti (carbonato acido d'ammonio, carbonato acido di sodio), sale. Può contenere tracce di: frutta a guscio, latte, senape, uova. Origine Pasta di Cacao: Ecuador.",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "4056489892441",
+   "product_name": "Fior d’Avena: frollini per la prima colazione",
+   "product_name_it": "Fior d’Avena: frollini per la prima colazione",
+   "brands": "Real Forno",
+   "lang": "it",
+   "nutriscore_grade": "c",
+   "nutriments": {
+    "energy-kcal_100g": 444,
+    "fat_100g": 19,
+    "sugars_100g": 0.3,
+    "salt_100g": 0.4925,
+    "proteins_100g": 7
+   },
+   "allergens_tags": [
+    "en:gluten",
+    "en:mustard",
+    "en:nuts",
+    "en:soybeans",
+    "it:avena"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:milk",
+    "en:mustard",
+    "en:nuts"
+   ],
+   "ingredients_text_it": "Farina di _frumento_, edulcorante: maltitolo, olio di semi di girasole, 7,8% fiocchi di _avena_, agenti lievitanti: carbonato acido di ammonio, carbonato acido di sodio, estratto di malto (_frumento e orzo_), aromi, sale, emulsionante: lecitine di _soia_, antiossidante: estratti di rosmarino, _Può contenere tracce di latte, uova, frutta a guscio (nocciole, mandorle) e senape,_ Contiene edulcorante: un consumo eccessivo può avere effetti lassativi, Conservare in luogo fresco ed asciutto nell'involucro originale, Tenere al riparo da fonti dirette di luce o calore,",
+   "ingredients_text": "Farina di _frumento_, edulcorante: maltitolo, olio di semi di girasole, 7,8% fiocchi di _avena_, agenti lievitanti: carbonato acido di ammonio, carbonato acido di sodio, estratto di malto (_frumento e orzo_), aromi, sale, emulsionante: lecitine di _soia_, antiossidante: estratti di rosmarino, _Può contenere tracce di latte, uova, frutta a guscio (nocciole, mandorle) e senape,_ Contiene edulcorante: un consumo eccessivo può avere effetti lassativi, Conservare in luogo fresco ed asciutto nell'involucro originale, Tenere al riparo da fonti dirette di luce o calore,",
+   "categoria": "biscotti"
+  },
+  {
+   "code": "7311070346916",
+   "product_name": "Pågen Gifflar Zimt  Hefe-Röllchen mit cremiger Zimtfüllung",
+   "product_name_it": "",
+   "brands": "Pågen",
+   "lang": "de",
+   "nutriscore_grade": "d",
+   "nutriments": {
+    "energy-kcal_100g": 373,
+    "fat_100g": 14,
+    "sugars_100g": 19,
+    "salt_100g": 0.03,
+    "proteins_100g": 7.3
+   },
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [],
+   "ingredients_text_it": "farina di _frumento_, ripieno alla cannella 22% (zucchero, margarina (grassi vegetali (palma, colza), acqua, sale, emulsionante (E471), correttore di acidità (E330), aroma), zucchero di canna, noccioli di albicocca, acqua, amido modificato, cannella, conservante (E282), addensante (E440), sale, sciroppo di glucosio, _mandorle_), _latte_ scremato, oli vegetali (colza, palma), zucchero, lievito, _uova_, acqua, sale, agenti lievitanti (E450, E500), conservanti (E200, E282), emulsionante (E471)",
+   "ingredients_text": "Weizenmehl, Wasser, Zucker, Rapsöl, Brauner Zucker, Ganz gehärtete pflanzliche Öle (Kokosnuss, Raps), Aprikosenkerne, Mandeln, Magermilchpulver, Eier, Invertzucker, Hefe, Gerstenmalz, Salz, modifizierte Stärke, Backtriebmittel (E450, E500) pflanzlicher Emulgator (E471), Konservierungsstoffe (E200, 282) Verdickungsmittel (E440), Säureregulator (E330), Zimt (0.7%). Zimtcremefüllung:23%.",
+   "categoria": "biscotti"
+  }
+ ]
+}

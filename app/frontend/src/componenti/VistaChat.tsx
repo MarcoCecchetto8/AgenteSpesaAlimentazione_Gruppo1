@@ -24,12 +24,13 @@ interface Props {
   inStreaming: boolean;
   interrotta: boolean;
   suInvia: (testo: string) => void;
+  suFerma: () => void;
 }
 
 // La conversazione aperta: messaggi in alto, campo di inserimento in basso.
 export function VistaChat({
   conversazioneId, titolo, conversazione, modelli, agenteRaggiungibile, onCambiaModello, onCambiaLivello,
-  messaggi, generazioneAttiva, inStreaming, interrotta, suInvia,
+  messaggi, generazioneAttiva, inStreaming, interrotta, suInvia, suFerma,
 }: Props) {
   const fondo = useRef<HTMLDivElement>(null);
   // Il testo del campo sta qui e non dentro CampoMessaggio: così le domande di esempio,
@@ -121,6 +122,7 @@ export function VistaChat({
         onInvia={invia}
         disabilitato={campoSpento}
         inAttesa={qui}
+        onFerma={suFerma}
         strumenti={
           // Pillola del modello accanto all'invio (spec §7). Spenta durante una generazione in
           // questa conversazione: il cambio varrebbe solo dal messaggio successivo e confonderebbe.

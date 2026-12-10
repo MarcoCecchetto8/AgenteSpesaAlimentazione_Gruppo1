@@ -266,16 +266,34 @@ pub async fn inizia_turno(
 }
 
 /// Messaggi della conversazione in ordine cronologico, per ricostruire la cronologia.
+/// Per ogni risposta completata dell'assistente legge anche gli strumenti usati
+/// (passaggi di tipo `strumento`, nell'ordine di `posizione`): l'agente li
+/// rimette nella cronologia del modello (adr-014-strumenti-nella-cronologia).
 pub async fn messaggi_per_cronologia(
     db: &SqlitePool,
     conversazione_id: &str,
 ) -> Result<Vec<MessaggioStorico>, sqlx::Error> {
-    sqlx::query_as::<_, MessaggioStorico>(
-        "SELECT ruolo, contenuto, stato FROM messaggi WHERE conversazione_id = ? ORDER BY posizione",
+    let mut messaggi = sqlx::query_as::<_, MessaggioStorico>(
+        "SELECT id, ruolo, contenuto, stato FROM messaggi WHERE conversazione_id = ? ORDER BY posizione",
     )
     .bind(conversazione_id)
     .fetch_all(db)
-    .await
+    .await?;
+
+    for messaggio in messaggi.iter_mut() {
+        // Le risposte in errore o in corso non vanno all'agente: inutile leggerle.
+        if messaggio.ruolo != "assistente" || messaggio.stato != "completato" {
+            continue;
+        }
+        messaggio.strumenti = sqlx::query_as::<_, StrumentoStorico>(
+            "SELECT strumento_nome, argomenti_json, esito_json FROM passaggi
+             WHERE messaggio_id = ? AND tipo = 'strumento' ORDER BY posizione",
+        )
+        .bind(&messaggio.id)
+        .fetch_all(db)
+        .await?;
+    }
+    Ok(messaggi)
 }
 
 pub async fn salva_passaggio(

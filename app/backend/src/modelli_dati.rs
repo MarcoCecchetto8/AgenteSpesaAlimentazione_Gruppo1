@@ -108,9 +108,24 @@ pub struct ModificaConversazione {
 /// Un messaggio come serve per ricostruire la cronologia da mandare all'agente.
 #[derive(Debug, Clone, FromRow)]
 pub struct MessaggioStorico {
+    pub id: String,
     pub ruolo: String,
     pub contenuto: String,
     pub stato: String,
+    // Non è una colonna: la riempie `db::messaggi_per_cronologia`, solo per le
+    // risposte completate dell'assistente (campo `strumenti` del contratto).
+    #[sqlx(skip)]
+    pub strumenti: Vec<StrumentoStorico>,
+}
+
+/// Un passaggio di tipo `strumento` di un messaggio già salvato: le tre colonne
+/// di `passaggi` che servono per dire all'agente quali strumenti ha usato
+/// (adr-014-strumenti-nella-cronologia).
+#[derive(Debug, Clone, FromRow)]
+pub struct StrumentoStorico {
+    pub strumento_nome: Option<String>,
+    pub argomenti_json: Option<String>,
+    pub esito_json: Option<String>,
 }
 
 /// Risultato di `db::inizia_turno`: gli id nuovi e i dati per avviare la generazione.

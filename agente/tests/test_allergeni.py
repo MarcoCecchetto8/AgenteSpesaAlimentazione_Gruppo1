@@ -1,0 +1,192 @@
+"""Test di verifica_allergeni, passo 1 (C-T03, C-T03a, C-T03b)."""
+from pathlib import Path
+
+import pytest
+
+from mcp_prodotti.allergeni import (
+    PAROLE_DI_CONTROLLO, _CATEGORIE, _SPECIFICI, verifica_allergeni, verifica_su_prodotto)
+from mcp_prodotti.testo import normalizza
+from mcp_prodotti.catalogo import carica_catalogo
+from mcp_prodotti.errori import ErroreStrumento
+
+CATALOGO = Path(__file__).parent / "dati" / "catalogo_piccolo.json"
+
+
+def record(allergens=None, traces=None, ing_it=None, ing=None):
+    """Record come quello della tabella `prodotti`: i tag sono testo JSON o None."""
+    return {"allergens_tags": allergens, "traces_tags": traces,
+            "ingredients_text_it": ing_it, "ingredients_text": ing}
+
+
+def una(rec, nome):
+    return verifica_su_prodotto(rec, [nome])[0]
+
+
+def test_regola1_non_riconosciuto():
+    r = una(record('["en:milk"]'), "kiwi")
+    assert r["esito"] == "non verificabile"
+    assert "14 allergeni" in r["motivo"]
+    assert r["tag"] is None and r["verificato_come"] is None and r["campo"] is None
+    assert r["richiesto"] == "kiwi"
+
+
+def test_regola2_presente():
+    r = una(record('["en:milk"]'), "latte")
+    assert r["esito"] == "presente" and r["campo"] == "allergens_tags"
+    assert r["tag"] == "en:milk" and r["verificato_come"] == "latte"
+    assert "motivo" not in r
+
+
+def test_regola3_tracce():
+    r = una(record('[]', '["en:nuts"]', ing_it="farina"), "frutta a guscio")
+    assert r["esito"] == "tracce" and r["campo"] == "traces_tags"
+
+
+def test_regola4_assente_con_dati():
+    r = una(record('[]', None, ing_it="farina, zucchero"), "latte")
+    assert r["esito"] == "assente" and r["campo"] == "allergens_tags"
+
+
+def test_regola4_con_ingredienti_non_italiani():
+    assert una(record('[]', ing="flour"), "latte")["esito"] == "assente"
+
+
+def test_regola5_senza_dati():
+    r = una(record(None, None, ing_it="farina"), "latte")
+    assert r["esito"] == "non verificabile" and r["campo"] is None
+    assert r["motivo"] == "dati sugli allergeni non disponibili"
+
+
+def test_lista_vuota_senza_ingredienti_non_verificabile():
+    assert una(record('[]'), "latte")["esito"] == "non verificabile"
+    assert una(record('[]', ing_it="  ", ing=""), "latte")["esito"] == "non verificabile"
+
+
+def test_sinonimi_stessa_categoria():
+    for nome in ("noci", "nocciole", "frutta a guscio"):
+        assert una(record('[]', ing_it="x"), nome)["tag"] == "en:nuts"
+
+
+def test_verificato_come_per_nome_specifico():
+    assert una(record('[]', ing_it="x"), "nocciole")["verificato_come"] == "frutta a guscio (categoria)"
+    assert una(record('[]', ing_it="x"), "frutta a guscio")["verificato_come"] == "frutta a guscio"
+
+
+def test_allergene_con_accenti_e_spazi():
+    r = una(record('[]', ing_it="x"), " Frutta  a GUSCIO ")
+    assert r["tag"] == "en:nuts" and r["richiesto"] == " Frutta  a GUSCIO "
+
+
+def test_duplicati_una_volta_sola():
+    voci = verifica_su_prodotto(record('["en:milk"]'), ["Latte", "latte", "kiwi"])
+    assert [v["richiesto"] for v in voci] == ["Latte", "kiwi"]
+
+
+@pytest.mark.parametrize("cattivo", [[""], ["  "], [5], [None]])
+def test_elementi_non_validi(cattivo):
+    with pytest.raises(ErroreStrumento) as e:
+        verifica_allergeni(carica_catalogo(CATALOGO), "8000000000001", cattivo)
+    assert e.value.codice == "parametri_non_validi"
+
+
+def test_codice_inesistente():
+    with pytest.raises(ErroreStrumento) as e:
+        verifica_allergeni(carica_catalogo(CATALOGO), "0000", ["latte"])
+    assert e.value.codice == "prodotto_non_trovato"
+
+
+def test_elenco_vuoto():
+    with pytest.raises(ErroreStrumento) as e:
+        verifica_allergeni(carica_catalogo(CATALOGO), "8000000000001", [])
+    assert e.value.codice == "parametri_non_validi"
+
+
+def test_risultato_completo_sul_catalogo():
+    res = verifica_allergeni(carica_catalogo(CATALOGO), "8000000000001", ["latte"])
+    assert res["esito"] == "ok" and res["codice_a_barre"] == "8000000000001"
+    assert set(res) == {"esito", "codice_a_barre", "nome", "marca", "allergeni"}
+    assert res["allergeni"][0]["richiesto"] == "latte"
+
+
+def test_noci_e_noce_sono_tipi_specifici():
+    for nome in ("noci", "noce"):
+        assert una(record('[]', ing_it="x"), nome)["verificato_come"] == "frutta a guscio (categoria)"
+
+
+@pytest.mark.parametrize("illeggibile", ['', 'null', '{rotto', '{"a": 1}'])
+def test_tag_illeggibili_valgono_nessun_dato(illeggibile):
+    r = una(record(illeggibile, ing_it="farina"), "latte")
+    assert r["esito"] == "non verificabile" and r["campo"] is None
+
+
+def test_tracce_illeggibili_non_rompono():
+    r = una(record('[]', '{rotto', ing_it="farina"), "latte")
+    assert r["esito"] == "assente"
+
+
+def test_allergeni_non_lista():
+    with pytest.raises(ErroreStrumento) as e:
+        verifica_allergeni(carica_catalogo(CATALOGO), "8000000000001", "latte")
+    assert e.value.codice == "parametri_non_validi"
+
+
+# --- regola 4: controllo di coerenza tra tag e ingredienti (C-T03b) ---
+
+def test_coerenza_tracce_nel_testo_ma_non_nei_tag():
+    rec = record('[]', '[]', ing_it="acqua, soia. Può contenere tracce di soia, frutta a guscio (no arachidi).")
+    r = una(rec, "soia")
+    assert r["esito"] == "non verificabile" and r["campo"] == "ingredients_text_it"
+    assert r["motivo"] == ("dati incoerenti: Open Food Facts non registra soia, "
+                           "ma gli ingredienti citano «soia»")
+    assert una(rec, "frutta a guscio")["esito"] == "non verificabile"
+
+
+def test_coerenza_testo_generico_in_inglese():
+    rec = record('["en:gluten"]', None, ing="oats. Product may contain milk, peanuts and nuts.")
+    r = una(rec, "latte")
+    assert r["esito"] == "non verificabile" and r["campo"] == "ingredients_text"
+    assert "«milk»" in r["motivo"]
+
+
+def test_coerenza_precede_il_testo_italiano():
+    rec = record('[]', '[]', ing_it="acqua, latte", ing="water, milk")
+    assert una(rec, "latte")["campo"] == "ingredients_text_it"
+
+
+def test_coerenza_prodotto_senza_allergeni_resta_assente():
+    rec = record('[]', '[]', ing_it="acqua, zucchero, anidride carbonica, colorante: caramello")
+    assert una(rec, "latte")["esito"] == "assente"
+
+
+def test_coerenza_parole_intere():
+    assert una(record('[]', '[]', ing="coconut"), "frutta a guscio")["esito"] == "assente"
+    rec = record('[]', '[]', ing="peanuts")
+    assert una(rec, "frutta a guscio")["esito"] == "assente"
+    assert una(rec, "arachidi")["esito"] == "non verificabile"
+    assert una(record('[]', '[]', ing="hazelnuts"), "frutta a guscio")["esito"] == "non verificabile"
+
+
+def test_coerenza_senza_eccezioni_per_negazioni():
+    rec = record('[]', '[]', ing_it="latte di cocco, noce moscata")
+    assert una(rec, "latte")["esito"] == "non verificabile"
+    assert una(rec, "frutta a guscio")["esito"] == "non verificabile"
+
+
+def test_coerenza_maiuscole_e_accenti():
+    r = una(record('[]', '[]', ing_it="Può contenere SOIA"), "soia")
+    assert r["esito"] == "non verificabile"
+
+
+def test_coerenza_regole_2_e_3_vincono_sul_testo():
+    assert una(record('["en:milk"]', None, ing_it="latte"), "latte")["esito"] == "presente"
+    assert una(record('[]', '["en:milk"]', ing_it="latte"), "latte")["esito"] == "tracce"
+
+
+def test_parole_di_controllo_allineate_alla_tabella():
+    assert set(PAROLE_DI_CONTROLLO) == set(_CATEGORIE) and len(PAROLE_DI_CONTROLLO) == 14
+    for tag, (_, nomi) in _CATEGORIE.items():
+        parole = [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]
+        for nome in nomi:
+            assert normalizza(nome) in parole
+    for nome, (tag, _) in _SPECIFICI.items():
+        assert normalizza(nome) in [normalizza(p) for p in PAROLE_DI_CONTROLLO[tag]]

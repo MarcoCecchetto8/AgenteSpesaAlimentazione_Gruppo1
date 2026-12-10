@@ -1,0 +1,6 @@
+# ambiente virtuale e cache di Python (solo componente agente)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+script/cache_off/

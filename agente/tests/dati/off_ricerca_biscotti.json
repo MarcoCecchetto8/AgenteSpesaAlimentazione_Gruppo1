@@ -1,0 +1,15 @@
+{
+ "products": [
+  {"code": "1", "product_name": "Cookies", "product_name_it": "Biscotti al cacao", "brands": "Marca A, Altra", "lang": "it", "nutriscore_grade": "d",
+   "nutriments": {"energy-kcal_100g": 480, "energy_100g": 2010, "fat_100g": 22, "sugars_100g": 30, "salt_100g": 0.6},
+   "allergens_tags": ["en:gluten", "en:milk"], "traces_tags": ["en:nuts"],
+   "ingredients_text_it": "farina, zucchero, cacao", "ingredients_text": "flour, sugar, cocoa", "images": {"x": 1}},
+  {"code": "2", "product_name": "Butter biscuits", "brands": "Marca B", "lang": "en",
+   "nutriments": {"energy-kcal_100g": 500, "proteins_100g": 6},
+   "allergens_tags": ["en:gluten"], "traces_tags": []},
+  {"code": "3", "product_name_it": "Frollini", "brands": "Marca C", "lang": "it", "nutriscore_grade": "c",
+   "nutriments": {"energy-kcal_100g": 450},
+   "ingredients_text_it": "farina, burro"},
+  {"code": "4", "brands": "Marca D", "allergens_tags": []}
+ ]
+}
