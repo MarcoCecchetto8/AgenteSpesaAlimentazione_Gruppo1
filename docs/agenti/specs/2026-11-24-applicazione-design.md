@@ -2,7 +2,7 @@
 tags: [spec, design, applicazione, frontend, backend, database, docker]
 stato: accettata
 approvato: 2026-11-24
-aggiornato: 2026-11-25
+aggiornato: 2026-12-10
 ---
 
 # Design — Componente Applicazione (frontend, backend, DB conversazioni, Docker Compose)
@@ -34,7 +34,7 @@ Il componente Applicazione è l'unica parte del sistema che l'utente finale vede
 
 **Non-obiettivi**
 - Autenticazione, utenti, profili, autorizzazioni (COM-09).
-- Pulsante "interrompi generazione", modifica/rigenerazione dei messaggi, esportazione delle chat.
+- Modifica/rigenerazione dei messaggi, esportazione delle chat. (Il pulsante "interrompi generazione" era qui: aggiunto il 2026-12-10, vedi [[adr-031-pulsante-ferma]].)
 - Prestazioni del backend oltre il necessario: la latenza è dominata dal modello.
 - Responsività mobile curata (basta che non si rompa).
 
@@ -163,6 +163,7 @@ Tutte sotto `/api`. JSON con `snake_case` [Claude]. Errori non-stream: `{"errore
 | `PATCH /api/conversazioni/{id}` | rinomina e/o cambio modello e livello | 200; 404; 422 (titolo vuoto dopo trim o > 100 caratteri) |
 | `DELETE /api/conversazioni/{id}` | elimina con cascata | 204; 404; 409 se la generazione in corso è di questa conversazione [Claude] |
 | `POST /api/conversazioni/{id}/messaggi` | invia messaggio e riceve lo stream | `200 text/event-stream`; 404; 409 generazione già in corso nell'app (§8.3); 422 testo vuoto. Modello mancante → stream con `errore` (§8 punto 1) |
+| `POST /api/conversazioni/{id}/interrompi` | pulsante «Ferma»: interrompe la risposta in corso ([[adr-031-pulsante-ferma]]) | 204; 409 se in quella conversazione non c'è una risposta in corso. Lo stream della risposta si chiude con `errore` (codice `interrotto`) e `fine` |
 
 ### 7.1 Stream verso il browser: schema di proprietà dell'app [Claude]
 Lo stream verso il browser ha uno **schema proprio dell'app**, indipendente dal formato dell'agente: `agente.rs` traduce gli eventi dell'agente in questi eventi interni, che pilotano **sia** le scritture nel DB **sia** l'inoltro al browser. Così una modifica del contratto con l'agente tocca solo `agente.rs` (C4) e il frontend non cambia nemmeno passando a FastAPI (C5).
@@ -227,6 +228,7 @@ LM Studio è unico e locale: due generazioni contemporanee (magari con modelli d
 - Frontend: lo stato "generazione in corso" è **globale**. Nelle altre conversazioni l'invio è disabilitato con la scritta "Risposta in corso in un'altra conversazione".
 - Se l'utente cambia conversazione durante lo streaming, il frontend **interrompe la lettura dello stream** (il backend prosegue e salva, §8 punto 4). Tornando alla conversazione si applica §8.2.
 - `GET /api/salute` include `generazione_attiva: id_conversazione | null`, così il frontend ricostruisce lo stato dopo un ricaricamento della pagina.
+- Nella conversazione che genera, il pulsante «Ferma» interrompe la risposta e libera lo slot ([[adr-031-pulsante-ferma]]).
 
 ## 9. Elenco modelli e selettori
 

@@ -306,6 +306,32 @@ data: {"passaggio_id":"2ecfcc0d-...-p1","testo":"Devo controllare "}
 - Errori di validazione = JSON con codice 4xx *prima* dello stream, perché dopo il `200` il codice non si cambia.
 - Keep-alive = "un battito ogni 15 s perché nessuno chiuda la linea mentre il modello pensa".
 
+## 9.1 Il pulsante «Ferma» (2026-12-10)
+
+**Il problema.** La generazione è un task in background che continua anche se il browser smette di leggere (§8). Per fermarla davvero serve un modo di **parlare al task da fuori**: l'endpoint `POST /api/conversazioni/{id}/interrompi` gira in un altro handler, su un'altra richiesta HTTP. Decisione: [[adr-031-pulsante-ferma]].
+
+**Il campanello: `tokio::sync::Notify`.** Lo slot della generazione in corso (`stato.rs`) ora contiene una struct invece del solo id:
+```rust
+pub struct GenerazioneAttiva {
+    pub conversazione_id: String,
+    pub ferma: Arc<Notify>,   // il campanello, condiviso tra endpoint e task
+}
+```
+`Arc` perché lo tengono in mano due parti diverse (lo slot e il task). L'endpoint chiama `ferma.notify_one()`; il task aspetta con `ferma.notified().await`. Dettaglio importante: se nessuno sta aspettando quando si suona, `notify_one` lascia un **gettone** e la prossima `notified()` lo trova subito. Così un clic che arriva mentre il task sta scrivendo nel database non va perso. Il campanello è nuovo per ogni turno: un clic arrivato tardi non può fermare il turno dopo.
+
+**Aspettare due cose insieme: `tokio::select!`.**
+```rust
+let prossimo = tokio::select! {
+    _ = ferma.notified() => None,
+    esito = timeout_at(scadenza_attesa, flusso.next()) => Some(esito),
+};
+```
+`select!` avvia entrambe le attese e prende **la prima che finisce**, abbandonando l'altra. Se vince il campanello, il Traduttore chiude i passaggi aperti ed emette `errore` (codice `interrotto`) + `fine`, esattamente come per un timeout: il Registratore salva il testo arrivato fin lì. Uscendo dal ciclo `flusso` viene distrutto, la connessione HTTP con l'agente si chiude e l'agente smette di lavorare.
+
+**Perché non bastava l'`AbortController` del browser.** Quello interrompe solo la *lettura*: il backend andrebbe avanti fino alla fine e lo slot resterebbe occupato (nessun altro messaggio possibile).
+
+**Alla lavagna:** "Il pulsante chiama un endpoint che suona un campanello (`Notify`) salvato nello slot della generazione. Il task ascolta il campanello e l'agente insieme con `select!`: se suona chiude il turno come un errore `interrotto`, salva il parziale e chiude la connessione con l'agente."
+
 ## 10. L'ordine delle chiavi JSON (`preserve_order`)
 
 Nella lista dei passaggi, una riga di strumento mostra il nome e l'argomento principale, per esempio `cerca_prodotto · «Oro Saiwa»`. L'interfaccia prende **il primo argomento di tipo testo** dell'oggetto `argomenti` che l'agente ha mandato.
