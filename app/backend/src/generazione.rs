@@ -12,19 +12,21 @@ use crate::db;
 use crate::errori::ErroreApp;
 use crate::eventi::{EventoApp, StatoPassaggio, TipoPassaggio};
 use crate::modelli_dati::{MetricheDati, PassaggioDaSalvare, Turno};
-use crate::stato::StatoApp;
+use crate::stato::{GenerazioneAttiva, StatoApp};
 use futures_util::StreamExt;
 use serde_json::Value;
 use sqlx::SqlitePool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use tokio::sync::mpsc::{self, Sender};
+use tokio::sync::Notify;
 use tokio::time::{timeout_at, Instant};
 
 const MESSAGGIO_NESSUN_MODELLO: &str = "Nessun modello selezionato: avvia LM Studio e scegli un modello";
 const MESSAGGIO_TIMEOUT: &str = "L'agente non ha risposto in tempo.";
 const MESSAGGIO_STREAM_INTERROTTO: &str = "La risposta si è interrotta inaspettatamente.";
 const MESSAGGIO_ERRORE_INTERNO: &str = "Errore interno: non è stato possibile preparare la risposta.";
+const MESSAGGIO_INTERROTTO: &str = "Risposta interrotta.";
 
 // ---------------------------------------------------------------------------
 // 1. Lo slot globale e la sua guardia
@@ -35,13 +37,15 @@ const MESSAGGIO_ERRORE_INTERNO: &str = "Errore interno: non è stato possibile p
 /// task, su un errore e anche se il task va in panic, perché Rust esegue
 /// `drop` anche mentre "svolge" lo stack dopo un panic.
 pub struct GuardiaSlot {
-    slot: Arc<Mutex<Option<String>>>,
+    slot: Arc<Mutex<Option<GenerazioneAttiva>>>,
+    /// Il campanello di questo turno (copia dell'Arc salvato nello slot).
+    ferma: Arc<Notify>,
 }
 
 /// Blocca il mutex. Se un altro thread è andato in panic tenendolo (mutex
 /// "avvelenato") i dati però sono ancora validi: li usiamo lo stesso, altrimenti
 /// uno slot rimasto occupato non si libererebbe mai.
-fn blocca(slot: &Mutex<Option<String>>) -> MutexGuard<'_, Option<String>> {
+fn blocca(slot: &Mutex<Option<GenerazioneAttiva>>) -> MutexGuard<'_, Option<GenerazioneAttiva>> {
     slot.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -60,8 +64,34 @@ pub fn occupa_slot(stato: &StatoApp, conversazione_id: &str) -> Result<GuardiaSl
             "C'è già una risposta in corso: attendi che finisca.".to_string(),
         ));
     }
-    *slot = Some(conversazione_id.to_string());
-    Ok(GuardiaSlot { slot: stato.generazione_attiva.clone() })
+    let attiva = GenerazioneAttiva::new(conversazione_id);
+    let ferma = attiva.ferma.clone();
+    *slot = Some(attiva);
+    Ok(GuardiaSlot { slot: stato.generazione_attiva.clone(), ferma })
+}
+
+/// Chiede di fermare la risposta in corso nella conversazione `conversazione_id`
+/// (pulsante «Ferma» dell'interfaccia). Suona solo il campanello: il task della
+/// generazione chiude da solo, salvando quello che ha già ricevuto.
+/// Errore 409 se in quella conversazione non c'è nessuna risposta in corso
+/// (per esempio è appena finita).
+pub fn interrompi(stato: &StatoApp, conversazione_id: &str) -> Result<(), ErroreApp> {
+    // Copiamo il campanello e rilasciamo subito il lucchetto.
+    let ferma = blocca(&stato.generazione_attiva)
+        .as_ref()
+        .filter(|g| g.conversazione_id == conversazione_id)
+        .map(|g| g.ferma.clone());
+    match ferma {
+        Some(ferma) => {
+            // `notify_one` lascia un "gettone" se in quel momento nessuno sta
+            // aspettando: il task lo troverà alla sua prossima attesa.
+            ferma.notify_one();
+            Ok(())
+        }
+        None => Err(ErroreApp::Conflitto(
+            "Nessuna risposta in corso in questa conversazione.".to_string(),
+        )),
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -283,6 +313,8 @@ async fn esegui_turno(
     turno: Turno,
     tx: Sender<EventoApp>,
 ) {
+    // Il campanello di questo turno: lo copiamo prima di mettere la guardia nell'Option.
+    let ferma = guardia.ferma.clone();
     // `Option` per poterla rilasciare in anticipo (vedi `emetti`).
     let mut guardia = Some(guardia);
 
@@ -350,7 +382,17 @@ async fn esegui_turno(
     // Anche l'apertura della connessione ha il suo limite: senza, un agente che
     // accetta ma non risponde ci terrebbe appesi (il timeout di connessione di
     // reqwest copre solo la connessione TCP).
-    let connessione = timeout_at(scadenza_attesa, avvia_chat(&stato.http, &stato.config, &richiesta)).await;
+    // `tokio::select!` aspetta DUE cose insieme e prende la prima che succede:
+    // la risposta dell'agente oppure il campanello «Ferma».
+    let connessione = tokio::select! {
+        _ = ferma.notified() => None,
+        esito = timeout_at(scadenza_attesa, avvia_chat(&stato.http, &stato.config, &richiesta)) => Some(esito),
+    };
+    let Some(connessione) = connessione else {
+        let eventi = traduttore.interrompi("interrotto", MESSAGGIO_INTERROTTO);
+        emetti(&mut registratore, &mut guardia, &tx, eventi).await;
+        return;
+    };
     let flusso = match connessione {
         Ok(Ok(flusso)) => flusso,
         Ok(Err(_)) => {
@@ -370,7 +412,21 @@ async fn esegui_turno(
 
     // Ciclo principale: un evento alla volta, ognuno con la sua scadenza.
     loop {
-        match timeout_at(scadenza_attesa, flusso.next()).await {
+        // Come sopra: il prossimo evento dell'agente oppure il campanello «Ferma».
+        let prossimo = tokio::select! {
+            _ = ferma.notified() => None,
+            esito = timeout_at(scadenza_attesa, flusso.next()) => Some(esito),
+        };
+        let Some(prossimo) = prossimo else {
+            // Fermata dall'utente: il Traduttore chiude i passaggi aperti ed emette
+            // Errore + Fine; il Registratore salva il testo ricevuto fin qui.
+            // Uscendo dal ciclo `flusso` viene distrutto e la connessione con
+            // l'agente si chiude: anche l'agente smette di lavorare.
+            let eventi = traduttore.interrompi("interrotto", MESSAGGIO_INTERROTTO);
+            emetti(&mut registratore, &mut guardia, &tx, eventi).await;
+            break;
+        };
+        match prossimo {
             // Scaduta la scadenza (inattività, primo evento o totale).
             Err(_) => {
                 let eventi = traduttore.interrompi("timeout_agente", MESSAGGIO_TIMEOUT);

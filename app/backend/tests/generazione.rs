@@ -214,6 +214,81 @@ async fn silenzio_agente_timeout() {
 }
 
 #[tokio::test]
+async fn ferma_interrompe_la_risposta_in_corso() {
+    // Pulsante «Ferma»: l'agente finto resta zitto (`[silenzio]`), l'utente ferma.
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+
+    let mut rx = generazione::avvia(stato.clone(), conv.clone(), "[silenzio]".to_string())
+        .await
+        .unwrap();
+    // Aspettiamo che l'agente abbia aperto il primo passaggio: la risposta è davvero in corso.
+    loop {
+        let ev = rx.recv().await.unwrap();
+        if matches!(ev, EventoApp::PassaggioInizio { .. }) {
+            break;
+        }
+    }
+    generazione::interrompi(&stato, &conv).unwrap();
+
+    let eventi = raccogli(rx).await;
+    assert_eq!(codice_errore(&eventi).as_deref(), Some("interrotto"));
+    assert_eq!(stato_finale(&eventi), "errore");
+    assert!(slot_libero(&stato));
+
+    let m = ultima_risposta(&stato, &conv).await;
+    assert_eq!(m.stato, "errore");
+    assert_eq!(m.errore_codice.as_deref(), Some("interrotto"));
+    assert_eq!(m.errore_messaggio.as_deref(), Some("Risposta interrotta."));
+    assert_eq!(m.passaggi[0].stato, "errore", "il passaggio aperto viene chiuso");
+
+    // Ora non c'è più niente da fermare: 409.
+    assert!(matches!(generazione::interrompi(&stato, &conv), Err(ErroreApp::Conflitto(_))));
+}
+
+#[tokio::test]
+async fn ferma_prima_del_primo_evento() {
+    // Il clic arriva quando il task non sta ancora aspettando l'agente:
+    // `notify_one` lascia il gettone e il task lo trova alla prima attesa.
+    let url = comune::avvia_mock_con_ritardo(300).await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+
+    let rx = generazione::avvia(stato.clone(), conv.clone(), "ciao".to_string())
+        .await
+        .unwrap();
+    generazione::interrompi(&stato, &conv).unwrap();
+    let eventi = raccogli(rx).await;
+    assert_eq!(codice_errore(&eventi).as_deref(), Some("interrotto"));
+    assert!(slot_libero(&stato));
+}
+
+#[tokio::test]
+async fn ferma_su_altra_conversazione_409() {
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+    let altra = nuova_conversazione(&stato, Some("m-completo")).await;
+
+    let rx = generazione::avvia(stato.clone(), conv.clone(), "[silenzio]".to_string())
+        .await
+        .unwrap();
+    // Fermare un'altra conversazione non tocca la risposta in corso.
+    assert!(matches!(generazione::interrompi(&stato, &altra), Err(ErroreApp::Conflitto(_))));
+    // Via HTTP: 204 senza corpo; poi lo stream si chiude con `interrotto`.
+    let risposta = tower::ServiceExt::oneshot(
+        app::router(stato.clone()),
+        comune::post_json(&format!("/api/conversazioni/{conv}/interrompi"), ""),
+    )
+    .await
+    .unwrap();
+    assert_eq!(risposta.status(), axum::http::StatusCode::NO_CONTENT);
+    let eventi = raccogli(rx).await;
+    assert_eq!(codice_errore(&eventi).as_deref(), Some("interrotto"));
+}
+
+#[tokio::test]
 async fn stream_troncato_errore() {
     let url = comune::avvia_mock().await;
     let (stato, _tmp) = comune::stato_di_test(&url).await;

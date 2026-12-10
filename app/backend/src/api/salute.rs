@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 pub async fn salute(State(stato): State<StatoApp>) -> Json<Value> {
     // Il lock si tiene il tempo di clonare il valore e poi si rilascia
     // (non si deve tenere il lock attraverso un `.await`).
-    let attiva = stato.generazione_attiva.lock().unwrap().clone();
+    let attiva = stato.conversazione_in_generazione();
     // Controllo reale dell'agente (timeout di 2 s dentro `agente::salute`).
     let agente_vivo = agente::salute(&stato.http, &stato.config.agente_url).await;
     Json(json!({

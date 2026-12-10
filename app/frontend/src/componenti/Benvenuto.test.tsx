@@ -25,6 +25,7 @@ function vista(messaggi: MessaggioVista[], conv: Conversazione | null = conversa
       agenteRaggiungibile={true} onCambiaModello={vi.fn()} onCambiaLivello={vi.fn()}
       messaggi={messaggi} generazioneAttiva={null} inStreaming={false} interrotta={false}
       suInvia={vi.fn()}
+      suFerma={vi.fn()}
     />,
   );
 }

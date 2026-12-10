@@ -71,6 +71,11 @@ export const eliminaConversazione = (id: string) =>
 
 export const elencoModelli = () => chiama<ModelloAgente[]>("GET", "/api/modelli");
 
+// Pulsante «Ferma»: chiede al backend di fermare la risposta in corso (204, nessun corpo).
+// La fine vera arriva poi nello stream, con l'evento `errore` (codice `interrotto`) e `fine`.
+export const interrompiGenerazione = (id: string) =>
+  chiama<void>("POST", `/api/conversazioni/${id}/interrompi`);
+
 const TIPI_NOTI = new Set([
   "avvio",
   "passaggio_inizio",

@@ -33,6 +33,7 @@ function vista(messaggi: MessaggioVista[] = [], generazioneAttiva: string | null
       agenteRaggiungibile={true} onCambiaModello={vi.fn()} onCambiaLivello={vi.fn()}
       messaggi={messaggi} generazioneAttiva={generazioneAttiva} inStreaming={false} interrotta={false}
       suInvia={suInvia}
+      suFerma={vi.fn()}
     />,
   );
   return suInvia;

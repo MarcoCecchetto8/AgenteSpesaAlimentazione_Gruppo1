@@ -35,6 +35,7 @@ pub fn router(stato: StatoApp) -> Router {
                 .delete(api::conversazioni::elimina),
         )
         .route("/api/conversazioni/{id}/messaggi", post(api::messaggi::invia))
+        .route("/api/conversazioni/{id}/interrompi", post(api::messaggi::interrompi))
         .route("/api/modelli", get(api::modelli::elenca))
         // Le rotte esatte sopra hanno la precedenza su questo jolly: qui arrivano
         // solo i percorsi /api sconosciuti, che devono dare 404 JSON.

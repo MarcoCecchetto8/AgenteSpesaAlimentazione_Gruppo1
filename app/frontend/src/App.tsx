@@ -5,6 +5,7 @@ import {
   elencoConversazioni,
   elencoModelli,
   ErroreApi,
+  interrompiGenerazione,
   inviaMessaggio,
   leggiConversazione,
   modificaConversazione,
@@ -267,6 +268,18 @@ export default function App() {
     }
   }
 
+  // Pulsante «Ferma». Non tocchiamo lo stato qui: la chiusura arriva come sempre dal
+  // backend (nello stream, oppure col controllo periodico se non lo stiamo leggendo).
+  // Un 409 vuol dire che la risposta è finita da sola nel frattempo: niente da segnalare.
+  async function ferma() {
+    if (apertaId === null) return;
+    try {
+      await interrompiGenerazione(apertaId);
+    } catch (e) {
+      if (!(e instanceof ErroreApi && e.stato === 409)) dispatch({ tipo: "errore", messaggio: (e as Error).message });
+    }
+  }
+
   return (
     <div className={barraRidotta ? "layout ridotta" : "layout"}>
       {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
@@ -329,6 +342,7 @@ export default function App() {
             inStreaming={inStreaming}
             interrotta={stato.interrotta}
             suInvia={(testo) => void invia(testo)}
+            suFerma={() => void ferma()}
           />
         )}
       </main>

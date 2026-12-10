@@ -2,6 +2,7 @@ mod comune;
 
 use app::db;
 use app::modelli_dati::{FonteDati, ModificaConversazione, PassaggioDaSalvare};
+use app::stato::GenerazioneAttiva;
 use axum::http::StatusCode;
 use comune::get;
 
@@ -309,7 +310,7 @@ async fn delete_204_poi_404() {
 async fn delete_in_generazione_409() {
     let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
     let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
-    *stato.generazione_attiva.lock().unwrap() = Some(c.id.clone());
+    *stato.generazione_attiva.lock().unwrap() = Some(GenerazioneAttiva::new(&c.id));
     let router = app::router(stato.clone());
 
     let percorso = format!("/api/conversazioni/{}", c.id);
