@@ -1,0 +1,13 @@
+# fuori dal contesto di build: l'immagine contiene solo requirements.txt e i due pacchetti
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+script/
+requirements-dev.txt
+pytest.ini
+AGENTS.md
+CLAUDE.md
+Dockerfile
+.dockerignore

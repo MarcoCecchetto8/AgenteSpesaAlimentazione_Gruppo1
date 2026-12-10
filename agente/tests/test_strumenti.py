@@ -1,0 +1,289 @@
+"""Test del client MCP, degli esiti e delle sintesi (COM-03, COM-06)."""
+import asyncio
+import json
+import types
+from contextlib import asynccontextmanager
+
+import pytest
+
+from agente import strumenti as strumenti_modulo
+from agente.config import Config
+from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, interpreta,
+                              per_modello, schema_openai, sintesi)
+from tests.finti import StrumentiFinti
+
+
+def j(dati) -> str:
+    return json.dumps(dati, ensure_ascii=False)
+
+
+PRODOTTI = {"esito": "ok", "prodotti": [
+    {"codice_a_barre": "8001234567890", "nome": "Oro Saiwa", "marca": "Saiwa"},
+    {"codice_a_barre": "8001234567891", "nome": "Pavesini", "marca": "Pavesi"}]}
+
+LINEE_GUIDA = {"esito": "ok", "query": "q", "direttiva": None, "risultati": [
+    {"chunk_id": "a", "direttiva": "6", "pagina": 92, "sezione": "Come comportarsi",
+     "testo": "Mangia frutta.", "punteggio": 0.6, "url": None},
+    {"chunk_id": "b", "direttiva": "6", "pagina": 93, "sezione": "Altro",
+     "testo": "Verdura.", "punteggio": 0.5, "url": None},
+    {"chunk_id": "c", "direttiva": "9", "pagina": 120, "sezione": "Sale",
+     "testo": "Poco sale.", "punteggio": 0.4, "url": None}]}
+
+
+def test_schema_openai_forma():
+    s = schema_openai("cerca_prodotto", "Cerca", {"type": "object"})
+    assert s == {"type": "function", "function": {
+        "name": "cerca_prodotto", "description": "Cerca", "parameters": {"type": "object"}}}
+
+
+def test_interpreta_ok_vuoto_troppe_errore():
+    assert interpreta("cerca_prodotto", j(PRODOTTI), False).esito == "ok"
+    assert interpreta("cerca_prodotto", j({"esito": "vuoto", "motivo": "x"}), False).esito == "vuoto"
+    troppe = {"esito": "troppe_corrispondenze", "numero": 14, "esempi": [], "motivo": "x"}
+    assert interpreta("cerca_prodotto", j(troppe), False).esito == "vuoto"
+    e = interpreta("cerca_prodotto", j({"codice": "parametri_non_validi", "messaggio": "Indica nome"}), True)
+    assert (e.esito, e.errore, e.sintesi) == ("errore", "Indica nome", None)
+
+
+def test_errore_testo_libero_sdk():
+    e = interpreta("cerca_prodotto", "Error executing tool: validation error " + "x" * 400, True)
+    assert e.esito == "errore"
+    assert e.errore.startswith("Error executing tool") and len(e.errore) == 300
+
+
+def test_testo_non_json_senza_errore():
+    e = interpreta("cerca_prodotto", "boh", False)
+    assert (e.esito, e.errore) == ("errore", "risposta dello strumento non leggibile")
+
+
+def test_passaggi_solo_per_linee_guida():
+    e = interpreta("cerca_linee_guida", j(LINEE_GUIDA), False)
+    assert e.passaggi == LINEE_GUIDA["risultati"]
+    assert interpreta("cerca_prodotto", j(PRODOTTI), False).passaggi == []
+
+
+def test_sintesi_cerca_prodotto():
+    assert sintesi("cerca_prodotto", PRODOTTI) == (
+        "2 prodotti: Oro Saiwa · Saiwa · 8001234567890; Pavesini · Pavesi · 8001234567891")
+    senza_marca = {"esito": "ok", "prodotti": [{"codice_a_barre": "1", "nome": "X", "marca": None}]}
+    assert sintesi("cerca_prodotto", senza_marca) == "1 prodotti: X · 1"
+    assert sintesi("cerca_prodotto", {"esito": "vuoto"}, {"nome": "biscotti al farro"}) == \
+        "nessun prodotto per «biscotti al farro»"
+    assert sintesi("cerca_prodotto", {"esito": "troppe_corrispondenze", "numero": 14},
+                   {"nome": "biscotti"}) == "14 corrispondenze per «biscotti»: serve precisare"
+
+
+def test_sintesi_verifica_allergeni():
+    dati = {"esito": "ok", "codice_a_barre": "8001234567890", "nome": "Oro Saiwa", "marca": "Saiwa",
+            "allergeni": [{"richiesto": "frutta a guscio", "esito": "tracce"},
+                          {"richiesto": "latte", "esito": "presente"}]}
+    assert sintesi("verifica_allergeni", dati) == \
+        "Oro Saiwa · 8001234567890: frutta a guscio → tracce; latte → presente"
+
+
+def test_sintesi_confronta_prodotti():
+    assert sintesi("confronta_prodotti", PRODOTTI) == \
+        "confronto di 2 prodotti: Oro Saiwa · 8001234567890; Pavesini · 8001234567891"
+
+
+def test_sintesi_linee_guida():
+    assert sintesi("cerca_linee_guida", LINEE_GUIDA) == "3 passaggi: dir. 6 p. 92, dir. 6 p. 93, dir. 9 p. 120"
+    assert sintesi("cerca_linee_guida", {"esito": "vuoto"}) == "nessun passaggio pertinente"
+
+
+def test_sintesi_massimo_300():
+    molti = {"esito": "ok", "prodotti": [
+        {"codice_a_barre": str(i), "nome": "Nome molto lungo " * 3, "marca": "M"} for i in range(20)]}
+    testo = sintesi("cerca_prodotto", molti)
+    assert len(testo) == 300 and testo.endswith("…")
+
+
+def test_per_modello_linee_guida_ha_etichette():
+    righe = per_modello("cerca_linee_guida", LINEE_GUIDA).splitlines()
+    assert righe[0] == "[direttiva 6, pag. 92] Come comportarsi — Mangia frutta."
+    assert len(righe) == 3
+    assert "punteggio" not in per_modello("cerca_linee_guida", LINEE_GUIDA)
+    assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "Nessun passaggio"}) == "Nessun passaggio"
+    assert per_modello("cerca_prodotto", {"esito": "ok", "a": "è"}) == '{"esito":"ok","a":"è"}'
+
+
+def test_interpreta_per_modello_errore():
+    e = interpreta("cerca_prodotto", j({"codice": "prodotto_non_trovato", "messaggio": "Nessun prodotto"}), True)
+    assert json.loads(e.per_modello) == {"errore": "prodotto_non_trovato", "messaggio": "Nessun prodotto"}
+
+
+async def test_esegui_argomenti_non_validi():
+    s = Strumenti([], [])
+    for argomenti in ("non json", "[1, 2]"):
+        e = await s.esegui("cerca_prodotto", argomenti)
+        assert e == EsitoStrumento(
+            "errore",
+            '{"errore": "argomenti_non_validi", "messaggio": "Argomenti non validi: devono essere un oggetto JSON."}',
+            None, "argomenti non validi", [])
+
+
+async def test_esegui_strumento_sconosciuto():
+    e = await Strumenti([], []).esegui("inventato", "{}")
+    assert (e.esito, e.errore, e.sintesi) == ("errore", "strumento non disponibile", None)
+    assert json.loads(e.per_modello)["errore"] == "strumento_non_disponibile"
+
+
+async def test_strumenti_finti_registra_le_chiamate():
+    ok = EsitoStrumento("ok", "x", "s", None, [])
+    finti = StrumentiFinti({"a": ok, "b": lambda arg: EsitoStrumento("vuoto", arg, None, None, [])})
+    assert await finti.esegui("a", "{}") is ok
+    assert (await finti.esegui("b", '{"k":1}')).per_modello == '{"k":1}'
+    assert finti.chiamate == [("a", "{}"), ("b", '{"k":1}')]
+
+
+async def test_server_spento_strumenti_non_disponibili():
+    config = Config.da_env({"MCP_PRODOTTI_URL": "http://127.0.0.1:1/mcp",
+                            "MCP_LINEE_GUIDA_URL": "http://127.0.0.1:1/mcp"})
+    async with apri_strumenti(config) as strumenti:
+        assert sorted(strumenti.non_disponibili) == [
+            "cerca_linee_guida", "cerca_prodotto", "confronta_prodotti", "verifica_allergeni"]
+        assert strumenti.tools_openai == []
+        e = await strumenti.esegui("cerca_prodotto", "{}")
+        assert e.esito == "errore"
+
+
+# --- Risultati malformati: mai fatali (COM-06) ---------------------------------
+
+@pytest.mark.parametrize("nome", ["cerca_prodotto", "verifica_allergeni", "confronta_prodotti", "cerca_linee_guida"])
+async def test_risultato_malformato_non_solleva(nome):
+    for payload in ({"esito": "ok"}, {"esito": "vuoto"}, {"esito": "ok", "prodotti": [{}], "risultati": [{}], "allergeni": [{}]}):
+        sessione = SessioneFinta({nome: j(payload)})
+        s = Strumenti([], [], {nome: sessione})
+        e = await s.esegui(nome, "{}")
+        assert e.esito in ("ok", "vuoto", "errore")
+        if e.esito == "errore":
+            assert e.errore == "risposta dello strumento non leggibile"
+
+
+async def test_risultato_malformato_diventa_errore():
+    s = Strumenti([], [], {"verifica_allergeni": SessioneFinta({"verifica_allergeni": j({"esito": "ok"})})})
+    e = await s.esegui("verifica_allergeni", "{}")
+    assert (e.esito, e.errore) == ("errore", "risposta dello strumento non leggibile")
+
+
+def test_messaggio_errore_troncato_e_stringa():
+    e = interpreta("x", j({"codice": "c", "messaggio": "m" * 500}), True)
+    assert len(e.errore) == 300
+    assert interpreta("x", j({"messaggio": 42}), True).errore == "42"
+
+
+# --- Sessioni finte: chiusura, server giù, server appeso, timeout ----------------
+
+class Risultato:
+    def __init__(self, testo, errore=False):
+        self.content = [types.SimpleNamespace(type="text", text=testo)]
+        self.isError = errore
+
+
+class SessioneFinta:
+    """Sessione MCP finta per `esegui`: risposte per nome strumento."""
+    def __init__(self, risposte=None, ritardo=0):
+        self.risposte, self.ritardo = risposte or {}, ritardo
+
+    async def call_tool(self, nome, argomenti):
+        await asyncio.sleep(self.ritardo)
+        return Risultato(self.risposte[nome])
+
+
+@pytest.fixture
+def rete_finta(monkeypatch):
+    """Sostituisce il client MCP: il comportamento di ogni URL e' 'ok', 'giu' o 'appeso'."""
+    stato = types.SimpleNamespace(comportamento={}, aperte=[], chiuse=[])
+
+    @asynccontextmanager
+    async def trasporto(url):
+        yield (url, None, None)
+
+    class SessioneMcp:
+        def __init__(self, lettura, scrittura):
+            self.url = lettura
+
+        async def __aenter__(self):
+            stato.aperte.append(self.url)
+            return self
+
+        async def __aexit__(self, *args):
+            stato.chiuse.append(self.url)
+
+        async def initialize(self):
+            c = stato.comportamento[self.url]
+            if c == "giu":
+                raise ConnectionError("rifiutata")
+            if c == "appeso":
+                await asyncio.sleep(60)
+
+        async def list_tools(self):
+            nome = "cerca_linee_guida" if "linee" in self.url else "cerca_prodotto"
+            return types.SimpleNamespace(tools=[types.SimpleNamespace(
+                name=nome, description="d", inputSchema={"type": "object"})])
+
+    monkeypatch.setattr(strumenti_modulo, "streamable_http_client", trasporto)
+    monkeypatch.setattr(strumenti_modulo, "ClientSession", SessioneMcp)
+    monkeypatch.setattr(strumenti_modulo, "TIMEOUT_APERTURA_S", 0.3)
+    return stato
+
+
+def config_finta() -> Config:
+    return Config.da_env({"MCP_PRODOTTI_URL": "http://prodotti/mcp", "MCP_LINEE_GUIDA_URL": "http://linee/mcp"})
+
+
+async def test_un_server_su_uno_giu_chiude_la_sessione_aperta(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "giu"}
+    async with asyncio.timeout(5):
+        async with apri_strumenti(config_finta()) as s:
+            assert [t["function"]["name"] for t in s.tools_openai] == ["cerca_prodotto"]
+            assert "cerca_linee_guida" in s.non_disponibili
+            assert rete_finta.chiuse == ["http://linee/mcp"]  # quella caduta e' gia' chiusa
+    assert sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_sessioni_chiuse_se_il_blocco_solleva(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "ok"}
+    async with asyncio.timeout(5):
+        with pytest.raises(RuntimeError):
+            async with apri_strumenti(config_finta()):
+                raise RuntimeError("boom")
+    assert len(rete_finta.aperte) == 2 and sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_sessioni_chiuse_se_il_blocco_e_cancellato(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "ok", "http://linee/mcp": "ok"}
+
+    async def lavoro():
+        async with apri_strumenti(config_finta()):
+            await asyncio.sleep(60)
+
+    compito = asyncio.create_task(lavoro())
+    await asyncio.sleep(0.2)
+    compito.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(compito, 5)
+    assert len(rete_finta.aperte) == 2 and sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_server_appeso_scade_e_non_blocca(rete_finta):
+    rete_finta.comportamento = {"http://prodotti/mcp": "appeso", "http://linee/mcp": "ok"}
+    async with asyncio.timeout(5):
+        async with apri_strumenti(config_finta()) as s:
+            assert sorted(s.non_disponibili) == ["cerca_prodotto", "confronta_prodotti", "verifica_allergeni"]
+            assert [t["function"]["name"] for t in s.tools_openai] == ["cerca_linee_guida"]
+    assert sorted(rete_finta.chiuse) == sorted(rete_finta.aperte)
+
+
+async def test_esegui_timeout_dello_strumento():
+    s = Strumenti([], [], {"cerca_prodotto": SessioneFinta({"cerca_prodotto": "{}"}, ritardo=5)}, timeout_s=0.1)
+    e = await asyncio.wait_for(s.esegui("cerca_prodotto", "{}"), 3)
+    assert (e.esito, e.errore) == ("errore", "lo strumento non ha risposto in tempo")
+
+
+async def test_esegui_eccezione_di_rete():
+    class Rotta:
+        async def call_tool(self, nome, argomenti):
+            raise ConnectionError("caduta")
+    e = await Strumenti([], [], {"cerca_prodotto": Rotta()}).esegui("cerca_prodotto", "{}")
+    assert e.esito == "errore" and e.errore == "lo strumento non è raggiungibile"

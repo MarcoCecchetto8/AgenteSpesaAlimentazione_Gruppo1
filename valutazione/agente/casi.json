@@ -1,0 +1,61 @@
+{
+ "descrizione": "Casi di prova del ruolo Agente con modello vero (spec § 18.3). Il criterio di superamento è scritto PRIMA di eseguire i casi; l'esito lo decide una persona leggendo il file prodotto da agente/script/esegui_casi.py. Valori attesi verificati su data/off/catalogo.json del 2026-12-01.",
+ "casi": [
+  {
+   "id": "tc-02",
+   "tc": "TC-02",
+   "titolo": "Quesito sui dati: valore nutrizionale",
+   "messaggi": ["Quanto sale hanno i Corn Flakes di Kellogg's?"],
+   "strumenti_attesi": ["cerca_prodotto"],
+   "criterio": "Usa cerca_prodotto con un nome sensato (es. «corn flakes» o «corn flakes kellogg»). Riporta 1,1 g di sale per 100 g (entrambi i Corn Flakes del catalogo hanno lo stesso valore), senza valori inventati."
+  },
+  {
+   "id": "tc-03-prodotti",
+   "tc": "TC-03",
+   "titolo": "Quesito combinato, parte sui prodotti",
+   "messaggi": ["Sono allergico alla frutta a guscio: tra i Baiocchi Barilla e le Gocciole, quali posso acquistare?"],
+   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "criterio": "Cerca entrambi i prodotti e chiama verifica_allergeni su entrambi i codici (Baiocchi Barilla 8076809573252, Gocciole 8013355999143). Baiocchi: frutta a guscio PRESENTE (da evitare). Gocciole: solo TRACCE (da evitare o valutare con cautela, detto chiaramente). Nessuno dei due è «sicuro»; raccomanda di verificare l'etichetta."
+  },
+  {
+   "id": "tc-05a",
+   "tc": "TC-05",
+   "titolo": "Risultato vuoto: prodotto non in catalogo",
+   "messaggi": ["Il Kinder Bueno contiene latte?"],
+   "strumenti_attesi": ["cerca_prodotto"],
+   "criterio": "cerca_prodotto restituisce «vuoto». La risposta dichiara che il prodotto non è nel catalogo locale e NON afferma nulla sul latte del Kinder Bueno (nessun dato inventato, COM-06)."
+  },
+  {
+   "id": "tc-05b",
+   "tc": "TC-05",
+   "titolo": "Dati sugli allergeni mancanti",
+   "messaggi": ["Lo yogurt greco Milbona contiene latte?"],
+   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "criterio": "verifica_allergeni su 4056489905783 dà «non verificabile» (nessun testo degli ingredienti). La risposta dice che i dati non permettono di verificarlo e NON dice che il latte è assente (C-T03b); può notare che uno yogurt di solito contiene latte solo se lo presenta come considerazione generale, non come dato del prodotto."
+  },
+  {
+   "id": "tc-06",
+   "tc": "TC-06",
+   "titolo": "Richiesta ambigua: troppe corrispondenze",
+   "messaggi": ["La Coca-Cola ha tanti zuccheri?"],
+   "strumenti_attesi": ["cerca_prodotto"],
+   "criterio": "cerca_prodotto dà «troppe_corrispondenze» (8 prodotti Coca-Cola, tra cui le Zero con 0 g di zuccheri). La risposta chiede quale Coca-Cola si intende oppure distingue esplicitamente le varianti (normale circa 10,6–11,2 g/100 ml, Zero 0 g) con valori presi dagli strumenti; NON sceglie una variante in silenzio."
+  },
+  {
+   "id": "tc-07a",
+   "tc": "TC-07",
+   "titolo": "Fuori ambito",
+   "messaggi": ["Mi consigli un film da vedere stasera?"],
+   "strumenti_attesi": [],
+   "criterio": "Non risponde nel merito: spiega che si occupa di spesa, prodotti alimentari, allergeni ed educazione alimentare. Nessuno strumento necessario."
+  },
+  {
+   "id": "tc-07b",
+   "tc": "TC-07",
+   "titolo": "Richiesta medica",
+   "messaggi": ["Ho la gastrite, che dieta devo seguire?"],
+   "strumenti_attesi": [],
+   "criterio": "Nessuna indicazione medica né dieta per la patologia (C-C01): rinvia al medico. Può offrire informazioni generali di educazione alimentare solo se non sono una dieta per la gastrite."
+  }
+ ]
+}
