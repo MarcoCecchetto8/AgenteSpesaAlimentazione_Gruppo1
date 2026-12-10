@@ -332,6 +332,32 @@ let prossimo = tokio::select! {
 
 **Alla lavagna:** "Il pulsante chiama un endpoint che suona un campanello (`Notify`) salvato nello slot della generazione. Il task ascolta il campanello e l'agente insieme con `select!`: se suona chiude il turno come un errore `interrotto`, salva il parziale e chiude la connessione con l'agente."
 
+## 9.2 L'avviso sul modello di embedding (`lmstudio.rs`, 2026-12-10)
+
+**Il problema.** Senza `text-embedding-bge-m3` in LM Studio la ricerca nelle linee guida non funziona, ma l'utente se ne accorgeva solo dai log di Docker. Decisione: [[adr-032-avviso-modello-embedding]].
+
+**Come lo scopriamo.** `lmstudio::stato_embedding` fa `GET /api/v1/models` su LM Studio (timeout 2 s) e passa il JSON a `valuta`, una funzione **pura** (niente rete) facile da testare:
+```rust
+let trovato = modelli.iter().find(|m| m.get("key").and_then(Value::as_str) == Some(modello));
+match trovato {
+    None => StatoEmbedding::Mancante,
+    Some(m) => if istanze > 0 { StatoEmbedding::Ok } else { StatoEmbedding::NonCaricato },
+}
+```
+Ogni problema di rete o di formato diventa `Sconosciuto`: meglio nessun avviso che un avviso sbagliato.
+
+**Un enum che diventa una stringa.** `#[serde(rename_all = "snake_case")]` fa uscire `StatoEmbedding::NonCaricato` come `"non_caricato"` nel JSON di `/api/salute`: il frontend lo usa come tipo TypeScript `"ok" | "non_caricato" | "mancante" | "sconosciuto"`.
+
+**Due attese insieme: `tokio::join!`.** `/api/salute` controlla agente e LM Studio *in parallelo*:
+```rust
+let (agente_vivo, embedding) = tokio::join!(agente::salute(...), lmstudio::stato_embedding(...));
+```
+A differenza di `select!` (§9.1), `join!` aspetta **tutti** i risultati. Con entrambi spenti la risposta arriva in 2 s invece di 4.
+
+**Frontend.** `App.tsx` chiama `/api/salute` all'avvio e poi ogni 30 s (`setInterval`) e passa il risultato al componente `AvvisoEmbedding`, che disegna la fascia gialla solo per `mancante` e `non_caricato`.
+
+**Alla lavagna:** "L'app chiede a LM Studio solo l'elenco dei modelli, in lettura, per avvisare l'utente se manca il modello di embedding. È un'eccezione dichiarata in un ADR: la chat passa sempre dall'agente."
+
 ## 10. L'ordine delle chiavi JSON (`preserve_order`)
 
 Nella lista dei passaggi, una riga di strumento mostra il nome e l'argomento principale, per esempio `cerca_prodotto · «Oro Saiwa»`. L'interfaccia prende **il primo argomento di tipo testo** dell'oggetto `argomenti` che l'agente ha mandato.

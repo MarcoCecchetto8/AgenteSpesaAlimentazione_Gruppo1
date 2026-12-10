@@ -155,7 +155,7 @@ Tutte sotto `/api`. JSON con `snake_case` [Claude]. Errori non-stream: `{"errore
 
 | Metodo e percorso | Scopo | Risposte principali |
 |---|---|---|
-| `GET /api/salute` | stato del backend, raggiungibilità dell'agente, generazione in corso | 200 `{backend: "ok", agente: "ok" \| "irraggiungibile", generazione_attiva: id \| null}` |
+| `GET /api/salute` | stato del backend, raggiungibilità dell'agente, generazione in corso, modello di embedding ([[adr-032-avviso-modello-embedding]]) | 200 `{backend: "ok", agente: "ok" \| "irraggiungibile", generazione_attiva: id \| null, embedding: "ok" \| "non_caricato" \| "mancante" \| "sconosciuto", modello_embedding: "text-embedding-bge-m3"}` |
 | `GET /api/modelli` | inoltra l'elenco modelli dell'agente | 200 elenco ([[adr-004-scelta-modello-dal-client]]); 502/504 se agente irraggiungibile → la UI mostra l'errore ma resta usabile in lettura |
 | `GET /api/conversazioni` | elenco (id, titolo, aggiornata_il, modello_id) | 200 |
 | `POST /api/conversazioni` | crea conversazione vuota (UI-01) | 201; se il corpo non indica un modello, usa quello della conversazione aggiornata più di recente [Claude] |

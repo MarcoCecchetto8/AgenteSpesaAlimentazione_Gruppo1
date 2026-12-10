@@ -58,7 +58,7 @@ Il volume si chiama `<cartella>_app-data`, qui `progetto_finale_traccia4_app-dat
 
 ## 6. `host.docker.internal` e LM Studio
 
-LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che sta nel servizio `agente` (e nei servizi RAG, che chiedono gli embedding a LM Studio); l'app non ne ha bisogno. L'app non parla direttamente con LM Studio: lo fa l'agente (ruolo Agente e strumenti); l'app parla solo con l'agente (`AGENTE_URL`).
+LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che sta nel servizio `agente`, nei servizi RAG (che chiedono gli embedding a LM Studio) e, dal 2026-12-10, anche in `app`. La chat con LM Studio la fa solo l'agente; l'app gli chiede soltanto l'elenco dei modelli, per avvisare se manca il modello di embedding ([[adr-032-avviso-modello-embedding]]).
 
 ## 7. Il file di override per l'agente finto
 

@@ -80,7 +80,7 @@ Browser ──▶ app (Rust) ──HTTP + SSE──▶ agente (Python) ──MCP
 ```
 - **App ↔ agente**: [[contratto-app-agente]]. È già implementato dalla parte dell'app; la sezione «Come l'app legge davvero lo stream» dice esattamente cosa l'agente deve mandare.
 - **Agente ↔ RAG**: [[contratto-risultati-ricerca]], lo strumento `cerca_linee_guida`.
-- **Solo l'agente parla con LM Studio.** L'app parla solo con l'agente.
+- **Solo l'agente parla con LM Studio per la chat.** L'app parla con l'agente; unica eccezione, in sola lettura, l'elenco dei modelli per avvisare se manca il modello di embedding ([[adr-032-avviso-modello-embedding]]).
 
 ## 6. Come è organizzata la documentazione
 - Aprite **`docs/` come vault in Obsidian** (non la root del repository).
