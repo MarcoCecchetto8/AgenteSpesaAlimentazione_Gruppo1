@@ -96,6 +96,7 @@ Browser ──▶ app (Rust) ──HTTP + SSE──▶ agente (Python) ──MCP
 5. **Nei commit citate i requisiti** (es. `feat(rag): filtro per direttiva (C-D04)`).
 6. **`docker-compose.yml` è condiviso**: ognuno propone nella sua pull request il blocco del proprio servizio (gli esempi sono nelle guide: Agente § 11, RAG § 8); il ruolo Applicazione lo integra.
 7. **Mai chiamare Open Food Facts mentre l'app gira**: il catalogo si scarica una volta e si salva nel repository.
+8. **Dopo una modifica all'agente si rifà il benchmark** ([[benchmark-agente]]). Sono 20 domande fisse (prodotti, linee guida, conoscenza generale) con un punteggio su 100. Il 10 dicembre gemma-4-e2b ha preso 81 con il ragionamento acceso e 51 spento: è la *linea di base*. Quando Marco finisce il lavoro sull'agente si ripete la stessa prova, con lo stesso modello, e si confrontano i numeri. Così si vede se le modifiche hanno davvero migliorato l'agente, invece di basarsi su un'impressione.
 
 ## 8. Cosa è già deciso
 Spiegazione semplice di ogni decisione: [[decisioni-spiegate]]. In breve:
@@ -113,5 +114,6 @@ Spiegazione semplice di ogni decisione: [[decisioni-spiegate]]. In breve:
 | 3 dicembre | checkpoint backend Rust — **già superato** |
 | 6 dicembre | catalogo OFF, `mcp-prodotti`, ingestion e `cerca_linee_guida` funzionanti da soli |
 | 10 dicembre | sistema integrato con `docker compose up`; casi di prova TC-01..TC-07 eseguiti |
+| dopo il lavoro di Marco | secondo benchmark dell'agente e confronto con la linea di base ([[benchmark-agente]]) |
 | 14 dicembre | rapporto di valutazione (casi di prova e limiti noti) e README di consegna |
 | 16 dicembre | consegna e presentazione |

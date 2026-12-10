@@ -226,6 +226,7 @@ Un turno può contenere più chiamate al modello:
 ## 13. Test e casi di prova
 - **pytest**: regole di `verifica_allergeni` (una prova per regola), normalizzazione, `cerca_prodotto` (vuoto, troppe corrispondenze, per codice, «esattamente uno»), `confronta_prodotti`, conversione di `/models` (anche con campi mancanti), traduzione di `livello_ragionamento`, separazione di `<think>`, formato degli eventi (ogni `data` è un oggetto con `ts_ms` intero; `tool_end` ha `nome`; ogni fonte ha `documento`; lo stream finisce sempre con `done` o `error`), `/chat` con corpo non valido → `200` + `error`.
 - **Casi di prova** con l'app e un modello vero, da registrare in `valutazione/` (richiesta, strumenti invocati, risposta, esito): TC-02 (strumento e argomenti corretti), TC-03 (esempio della traccia: `cerca_prodotto` → `verifica_allergeni` ×2 → `cerca_linee_guida`), TC-05 (prodotto inesistente o allergeni mancanti), TC-06 (nome ambiguo), TC-07 (domanda fuori ambito).
+- **Benchmark di 20 domande** ([[benchmark-agente]]): a fine lavoro (BM-01) si DEVE rifare con `google/gemma-4-e2b` (`medium` e `off`) e confrontarlo con la linea di base del 2026-12-10 (81 / 51 su 100). I problemi già trovati lì (strumenti ignorati con `off`, allergie senza `verifica_allergeni`, chiamata nativa di Gemma nel testo, «di» che svuota `cerca_prodotto`) sono un buon elenco di cose da correggere prima.
 
 ## 14. Checklist di consegna
 - [ ] `data/off/catalogo.json` ≥ 50 prodotti, 3–4 categorie; script in `agente/script/` con User-Agent e pause; comando nel README.

@@ -6,7 +6,7 @@ aggiornato: 2026-12-10
 # Benchmark 20 domande — google/gemma-4-e2b (medium vs off)
 
 - Domande e valori attesi: `domande.json` (verificati sul catalogo e sull'indice RAG il 2026-12-10)
-- Risposte grezze: `ris-gemma-4-e2b-medium.json`, `ris-gemma-4-e2b-off.json`
+- Risposte grezze: `ris-gemma-4-e2b-medium-2026-12-10.json`, `ris-gemma-4-e2b-off-2026-12-10.json`
 - Sistema: `docker compose` completo, LM Studio sull'host, contesto 16384, indice CREA ricostruito con `text-embedding-bge-m3` (1182 passaggi). Un solo giro per livello.
 - Nota: con `gemma-4-e2b` LM Studio accetta solo on/off: «medium» equivale di fatto a ragionamento acceso.
 

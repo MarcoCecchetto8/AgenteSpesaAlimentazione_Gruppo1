@@ -33,5 +33,6 @@ Questa cartella è la **fonte unica di verità** del progetto. Ogni agente o sub
 - Grafica: [[2026-11-25-grafica-design]] · [[2026-11-25-grafica-piano]] · v2: [[2026-11-27-grafica-v2-design]] · [[2026-11-27-grafica-v2-piano]]
 - Interfaccia (2026-11-28): presentazione [[2026-11-28-presentazione-design]] · [[2026-11-28-presentazione-piano]] · azioni nella voce [[2026-11-28-voce-azioni-design]] · [[2026-11-28-voce-azioni-piano]] · esempi, ricerca, copia [[2026-11-28-esempi-cerca-copia-design]] · [[2026-11-28-esempi-cerca-copia-piano]]
 - Contratti: [[contratto-app-agente]] · [[contratto-risultati-ricerca]]
+- Valutazione: [[benchmark-agente]] — 20 domande, criteri di punteggio, linea di base e regole BM-01..05 (rifare il benchmark quando il ruolo Agente chiude il lavoro)
 - [[domande-aperte]]
 - `specs/` — design approvati · `piani/` — piani di implementazione
