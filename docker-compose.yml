@@ -53,6 +53,13 @@ services:
     env_file:
       - path: .env
         required: false
+    # L'app chiede a LM Studio SOLO l'elenco dei modelli, per avvisare nell'interfaccia
+    # se manca il modello di embedding del RAG (ADR-032). Stessi valori del RAG.
+    environment:
+      LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-bge-m3}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # Riparte da solo dopo un crash o un riavvio di Docker.
     restart: unless-stopped
     # Nessun `depends_on` sull'agente: l'app deve avviarsi anche se l'agente

@@ -10,7 +10,9 @@ vi.mock("./api/client", () => ({
   ErroreApi: class extends Error {},
   elencoConversazioni: vi.fn(() => Promise.resolve([])),
   elencoModelli: vi.fn(() => Promise.resolve([])),
-  salute: vi.fn(() => Promise.resolve({ generazione_attiva: null, agente: "ok" })),
+  salute: vi.fn(() =>
+    Promise.resolve({ generazione_attiva: null, agente: "ok", embedding: "ok", modello_embedding: "text-embedding-bge-m3" }),
+  ),
   creaConversazione: vi.fn(),
   eliminaConversazione: vi.fn(),
   inviaMessaggio: vi.fn(),

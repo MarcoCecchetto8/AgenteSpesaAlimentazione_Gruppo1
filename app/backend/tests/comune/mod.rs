@@ -19,6 +19,14 @@ use tower::ServiceExt;
 /// (sparisce quando il `TempDir` restituito viene distrutto), già migrato
 /// (stesso `db::connetti` del programma vero) e con timeout brevi.
 pub async fn stato_di_test(agente_url: &str) -> (StatoApp, tempfile::TempDir) {
+    stato_di_test_con_lm_studio(agente_url, "http://127.0.0.1:9").await
+}
+
+/// Come `stato_di_test`, scegliendo anche dove sta "LM Studio" (di solito un finto).
+pub async fn stato_di_test_con_lm_studio(
+    agente_url: &str,
+    lm_studio_url: &str,
+) -> (StatoApp, tempfile::TempDir) {
     let cartella = tempfile::tempdir().unwrap();
     let url = format!("sqlite://{}", cartella.path().join("test.db").display());
     let db = db::connetti(&url).await.unwrap();
@@ -32,6 +40,8 @@ pub async fn stato_di_test(agente_url: &str) -> (StatoApp, tempfile::TempDir) {
         timeout_inattivita: Duration::from_secs(1),
         timeout_totale: Duration::from_secs(5),
         cartella_statica: PathBuf::from("./static"),
+        lm_studio_url: lm_studio_url.to_string(),
+        modello_embedding: "text-embedding-bge-m3".to_string(),
     };
     let stato = StatoApp {
         db,

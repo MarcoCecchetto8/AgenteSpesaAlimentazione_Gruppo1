@@ -31,6 +31,8 @@ async fn il_client_vero_legge_il_mock() {
         timeout_inattivita: Duration::from_secs(1),
         timeout_totale: Duration::from_secs(5),
         cartella_statica: PathBuf::from("."),
+        lm_studio_url: "http://127.0.0.1:9".to_string(),
+        modello_embedding: "text-embedding-bge-m3".to_string(),
     };
     let richiesta = RichiestaChat {
         versione: "0.1".into(),
