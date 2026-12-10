@@ -36,7 +36,11 @@ async fn il_client_vero_legge_il_mock() {
         versione: "0.1".into(),
         modello: "m-completo".into(),
         livello_ragionamento: Some("medium".into()),
-        messaggi: vec![MessaggioAgente { ruolo: "utente".into(), contenuto: "ciao".into() }],
+        messaggi: vec![MessaggioAgente {
+            ruolo: "utente".into(),
+            contenuto: "ciao".into(),
+            strumenti: vec![],
+        }],
     };
     let mut flusso = Box::pin(agente::avvia_chat(&http, &config, &richiesta).await.unwrap());
     let mut traduttore = Traduttore::new("m", "m-completo", Some("medium"));

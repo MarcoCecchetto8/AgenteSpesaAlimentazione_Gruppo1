@@ -274,6 +274,39 @@ async fn cronologia_inviata_senza_errori() {
     assert_eq!(richiesta["versione"], "0.1");
 }
 
+#[tokio::test]
+async fn cronologia_con_gli_strumenti_dei_turni_precedenti() {
+    // Campo facoltativo `strumenti` del contratto-app-agente (adr-014).
+    let url = comune::avvia_mock().await;
+    let (stato, _tmp) = comune::stato_di_test(&url).await;
+    let conv = nuova_conversazione(&stato, Some("m-completo")).await;
+
+    invia_e_raccogli(&stato, &conv, "confronta due biscotti").await;
+    invia_e_raccogli(&stato, &conv, "e il secondo?").await;
+
+    let richiesta: serde_json::Value = reqwest::get(format!("{url}/ultima-richiesta"))
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let messaggi = richiesta["messaggi"].as_array().unwrap();
+    assert_eq!(messaggi.len(), 3);
+    // I messaggi dell'utente non hanno la chiave.
+    assert!(messaggi[0].get("strumenti").is_none());
+    assert!(messaggi[2].get("strumenti").is_none());
+
+    let strumenti = messaggi[1]["strumenti"].as_array().unwrap();
+    let nomi: Vec<&str> = strumenti.iter().map(|s| s["nome"].as_str().unwrap()).collect();
+    assert_eq!(
+        nomi,
+        ["cerca_prodotto", "cerca_prodotto", "verifica_allergeni", "cerca_linee_guida"]
+    );
+    assert_eq!(strumenti[0]["argomenti"], serde_json::json!({"nome": "biscotti integrali"}));
+    assert_eq!(strumenti[0]["esito"], "ok");
+    assert_eq!(strumenti[0]["risultato_sintesi"], "3 prodotti trovati");
+}
+
 // ---------------------------------------------------------------------------
 // Endpoint HTTP (Task 7): streaming SSE, elenco modelli, salute
 // ---------------------------------------------------------------------------
