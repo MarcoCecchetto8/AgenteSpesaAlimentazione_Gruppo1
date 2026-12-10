@@ -33,6 +33,7 @@ AGENTS.md            regole comuni per gli assistenti AI (CLAUDE.md lo importa)
 README.md            questo file; diventerà il documento di consegna
 docker-compose.yml   avvio del sistema: app, agente + mcp-prodotti, RAG (vectordb, ingest-linee-guida, mcp-linee-guida)
 docker-compose.mock.yml       aggiunta: agente finto con scenari scriptati (prove senza LM Studio)
+avvia.bat / ferma.bat avvio e arresto con un doppio clic (Windows); avvia.sh per Linux e macOS
 .env.example         variabili d'ambiente con i valori predefiniti
 docs/                vault Obsidian: solo documentazione .md
   agenti/            fonte di verità: requisiti con ID, decisioni (ADR), contratti, guide dei ruoli, design, piani
@@ -84,6 +85,8 @@ Poi apri `http://localhost:8080`. Per provare scenari diversi scrivi nel messagg
 - `[tronca]`: lo stream finisce a metà, senza `done` (errore `stream_interrotto`).
 - `[strumento-ko]`: uno strumento fallisce ma la risposta si completa lo stesso.
 
+**Avvio con un doppio clic** (Windows): `avvia.bat` nella cartella del progetto. Controlla che Docker sia acceso (se no apre Docker Desktop), avvisa se LM Studio non risponde, esegue `docker compose up -d --build`, aspetta l'app e apre `http://localhost:8080`. `ferma.bat` esegue `docker compose down` (conversazioni e indice restano). Su Linux e macOS: `./avvia.sh`.
+
 **Avvio normale** (sistema completo: app, agente con i server MCP `mcp-prodotti` e `mcp-linee-guida`, RAG; serve LM Studio in esecuzione sull'host, vedi «Prerequisiti» più sotto):
 
 ```
@@ -118,7 +121,7 @@ Sezioni richieste dalla traccia (CONS-03), da completare insieme:
 - **Ingestion dei documenti**: **automatica**. A ogni `docker compose up` il servizio `ingest-linee-guida` porta l'indice delle linee guida allo stato atteso e termina ([ADR-030](docs/agenti/decisioni/adr-030-ingestion-automatica-compose.md)). La prima volta servono da 4 a 11 minuti con LM Studio acceso e `text-embedding-bge-m3` caricato; nel frattempo lo strumento di ricerca risponde «indice non pronto». Negli avvii successivi, con le stesse sorgenti, ci mette pochi secondi. `docker compose ps` lo mostra come `Exited (0)`: è normale. Con `Exited (1)` il motivo è in `docker compose logs ingest-linee-guida` (di solito LM Studio spento o modello non caricato): basta rilanciare `docker compose up`. Ricostruzione forzata, obbligatoria dopo un cambio di modello di embedding: `docker compose run --rm ingest-linee-guida python -m rag.ingest --reset`. L'indice sta nel volume `chroma-data` (sopravvive a `docker compose down`; `down -v` lo cancella). Dettagli della pipeline in [`rag/README.md`](rag/README.md).
 - **Numeri di pagina delle fonti**: la «pagina» mostrata sotto le risposte è la pagina **del file PDF** (da 1), e il collegamento «link» apre il PDF proprio lì. Il numero **stampato** sulla pagina è più basso di uno: pagina 92 = pagina stampata 91. Chi consulta la copia cartacea deve cercare quel numero.
 - **Dati strutturati**: catalogo Open Food Facts scaricato una volta e versionato in `data/off/catalogo.json` (101 prodotti: biscotti, cereali, yogurt, bevande) con la tassonomia degli allergeni `data/off/allergeni_off.json`; nessuna chiamata a Open Food Facts a runtime ([ADR-003](docs/agenti/decisioni/adr-003-catalogo-off-versionato.md), [ADR-016](docs/agenti/decisioni/adr-016-catalogo-off-json-grezzo.md)). Script di generazione: `agente/script/scarica_catalogo.py` (comandi in `agente/AGENTS.md`). Gli strumenti `cerca_prodotto`, `verifica_allergeni` e `confronta_prodotti` stanno nel server MCP `mcp-prodotti`.
-- **Avvio**: `docker compose up --build` (sei servizi: `app`, `agente`, `mcp-prodotti`, `vectordb`, `ingest-linee-guida`, `mcp-linee-guida`; l'indicizzazione termina da sola), poi `http://localhost:8080`. Scegliere il modello di chat dal selettore in alto. Modello consigliato: *da decidere con il gruppo dopo i casi di prova (DA-14)*.
+- **Avvio**: doppio clic su `avvia.bat` (Windows) o `./avvia.sh` (Linux/macOS), oppure `docker compose up --build` (sei servizi: `app`, `agente`, `mcp-prodotti`, `vectordb`, `ingest-linee-guida`, `mcp-linee-guida`; l'indicizzazione termina da sola), poi `http://localhost:8080`. Scegliere il modello di chat dal selettore in alto. Modello consigliato: *da decidere con il gruppo dopo i casi di prova (DA-14)*.
 - **Formato concordato tra i componenti**: [`contratto-app-agente.md`](docs/agenti/contratti/contratto-app-agente.md) e [`contratto-risultati-ricerca.md`](docs/agenti/contratti/contratto-risultati-ricerca.md).
 
 ## Fonti e licenze dei dati

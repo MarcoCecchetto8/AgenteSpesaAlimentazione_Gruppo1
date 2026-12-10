@@ -5,3 +5,5 @@
 *.sql text eol=lf
 *.sh text eol=lf
 Dockerfile text eol=lf
+# - *.bat: cmd.exe vuole CRLF (con solo LF i salti `goto` possono fallire).
+*.bat text eol=crlf

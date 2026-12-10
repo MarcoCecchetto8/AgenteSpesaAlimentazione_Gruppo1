@@ -158,6 +158,8 @@ La catena completa diventa: **browser → app → agente → (LM Studio, `mcp-pr
 
 **L'agente ponte non c'è più.** Era un piccolo programma Rust (`ponte.rs`) che inoltrava la chat a LM Studio senza strumenti, per provare l'interfaccia prima dell'agente vero. Era in un commit dedicato, quindi si è tolto con `git revert 46edb2e`: un nuovo commit che fa l'opposto di quello vecchio, senza riscrivere la storia.
 
+**Avvio con un doppio clic.** `avvia.bat` (Windows) e `avvia.sh` (Linux/macOS) nella radice non aggiungono niente al sistema: chiamano `docker compose up -d --build` con qualche controllo intorno (Docker acceso? LM Studio risponde?), poi interrogano `/api/salute` ogni 2 secondi finché l'app risponde e aprono il browser. Il requisito resta `docker compose up` (CONS-06a): lo script è solo una comodità. Dettaglio da saper spiegare: i `.bat` devono avere fine riga CRLF, altrimenti `cmd.exe` può sbagliare i salti `goto`; per questo in `.gitattributes` c'è `*.bat text eol=crlf`, come `*.sh text eol=lf` per gli script Linux.
+
 **Prova alla lavagna:**
 ```
 docker compose config --services     # app, agente, mcp-prodotti, vectordb, ingest-linee-guida, mcp-linee-guida
