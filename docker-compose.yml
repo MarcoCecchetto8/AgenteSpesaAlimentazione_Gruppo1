@@ -1,6 +1,6 @@
 # Avvio dell'intero sistema: `docker compose up` (COM-08, CONS-06a).
-# Contiene l'applicazione e la parte Documenti e retrieval (rag/). Il servizio
-# `agente` è commentato in fondo: arriva con il ruolo Agente e strumenti.
+# Contiene l'applicazione, la parte Documenti e retrieval (rag/) e la parte
+# Agente e strumenti (agente/).
 
 # Impostazioni comuni ai due servizi che usano l'immagine di rag/ (indicizzazione e
 # server MCP). Le chiavi che iniziano con `x-` Docker Compose le ignora: servono
@@ -99,20 +99,47 @@ services:
     <<: *rag-comune
     restart: unless-stopped
 
-  # --- Agente e strumenti (agente/): da aggiungere con il ruolo Agente -------------
-  # Blocco proposto in docs/agenti/brief-ruolo-agente.md § 11.
-  # agente:        # Python + LangGraph, porta 8000 (AGENTE_URL=http://agente:8000)
-  #   build: ./agente
-  #   environment:
-  #     LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
-  #     MCP_PRODOTTI_URL: http://mcp-prodotti:8001/mcp
-  #     MCP_LINEE_GUIDA_URL: http://mcp-linee-guida:8002/mcp
-  #   # Solo l'agente parla con LM Studio per la chat (l'app parla solo con l'agente).
-  #   # Dentro il container "localhost" è il container stesso: per raggiungere l'host
-  #   # si usa host.docker.internal.
-  #   extra_hosts:
-  #     - "host.docker.internal:host-gateway"
-  # mcp-prodotti:  # server MCP del catalogo Open Food Facts (porta 8001) -> DA-12
+  # --- Agente e strumenti (agente/): ADR-002, ADR-011, ADR-017 ------------------
+  # Blocco proposto dal ruolo Agente in agente/docker-compose.agente.yml.
+  # Nessun servizio pubblica porte sull'host (rete interna del compose) e nessun
+  # `depends_on` tra agente e server MCP: se uno strumento non risponde, l'agente lo
+  # dichiara nella risposta (COM-06), non impedisce l'avvio (CONS-06c).
+
+  agente:
+    # Python + LangGraph, porta 8000: l'app lo trova su http://agente:8000
+    # (default di AGENTE_URL nel codice dell'app).
+    build: ./agente
+    # Nome esplicito dell'immagine: mcp-prodotti usa lo stesso nome, così
+    # `up --build` la costruisce una volta sola e la riusa.
+    image: assistente-agente:locale
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Solo l'agente parla con LM Studio per la chat (l'app parla solo con l'agente).
+      # Dentro il container "localhost" è il container stesso: per raggiungere
+      # l'host si usa host.docker.internal.
+      LM_STUDIO_URL: ${LM_STUDIO_URL:-http://host.docker.internal:1234}
+      MCP_PRODOTTI_URL: http://mcp-prodotti:8001/mcp
+      MCP_LINEE_GUIDA_URL: http://mcp-linee-guida:8002/mcp
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  mcp-prodotti:
+    # Server MCP del catalogo Open Food Facts (porta 8001): cerca_prodotto,
+    # verifica_allergeni, confronta_prodotti. Stessa immagine dell'agente (ADR-011).
+    build: ./agente
+    image: assistente-agente:locale
+    command: ["python", "-m", "mcp_prodotti.server"]
+    volumes:
+      # Catalogo versionato, in sola lettura: nessuna chiamata a Open Food Facts
+      # a runtime (ADR-003).
+      - ./data/off:/data/off:ro
+    environment:
+      CATALOGO_PATH: /data/off/catalogo.json
+      ALLERGENI_OFF_PATH: /data/off/allergeni_off.json
+    restart: unless-stopped
 
 volumes:
   app-data:
