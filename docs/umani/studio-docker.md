@@ -1,7 +1,7 @@
 ---
 tags: [studio, docker, compose, umani]
 stato: bozza
-aggiornato: 2026-11-30
+aggiornato: 2026-12-10
 ---
 
 # Studio: Docker e Compose (tappa 11)
@@ -58,7 +58,7 @@ Il volume si chiama `<cartella>_app-data`, qui `progetto_finale_traccia4_app-dat
 
 ## 6. `host.docker.internal` e LM Studio
 
-LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che va messo nel servizio `agente` (nel compose è nel blocco commentato dell'agente: l'app non ne ha bisogno). L'app non parla direttamente con LM Studio: lo fa l'agente (ruolo Agente e strumenti), che userà questo nome; l'app parla solo con l'agente (`AGENTE_URL`).
+LM Studio gira **sull'host**, non in Docker (vedi [[architettura]]). Dentro un container `localhost` è il container stesso, quindi per raggiungere l'host si usa il nome speciale `host.docker.internal`. Su Docker Desktop esiste già; su Linux va dichiarato con `extra_hosts: ["host.docker.internal:host-gateway"]`, che sta nel servizio `agente` (e nei servizi RAG, che chiedono gli embedding a LM Studio); l'app non ne ha bisogno. L'app non parla direttamente con LM Studio: lo fa l'agente (ruolo Agente e strumenti); l'app parla solo con l'agente (`AGENTE_URL`).
 
 ## 7. Il file di override per l'agente finto
 
@@ -138,7 +138,34 @@ docker compose logs ingest-linee-guida    # dopo un `docker compose up`: esito d
 docker compose run --rm ingest-linee-guida python -m rag.ingest --reset   # ricostruzione forzata
 ```
 
-## 10. Domande da lavagna
+## 10. L'agente e `mcp-prodotti` nel compose (2026-12-10)
+
+Dal 2026-12-10 il blocco commentato in fondo al compose è diventato due servizi veri, copiati dalla proposta del ruolo Agente (`agente/docker-compose.agente.yml`). Decisioni: [[adr-011-trasporto-mcp-prodotti]], [[adr-003-catalogo-off-versionato]].
+
+| Servizio | Cosa fa | Chi lo chiama |
+|---|---|---|
+| `agente` | grafo LangGraph, servizio HTTP su 8000 (`/health`, `/models`, `/chat`) | l'app (`AGENTE_URL=http://agente:8000`, il default) |
+| `mcp-prodotti` | server MCP con `cerca_prodotto`, `verifica_allergeni`, `confronta_prodotti` su 8001 | l'agente (`MCP_PRODOTTI_URL`) |
+
+La catena completa diventa: **browser → app → agente → (LM Studio, `mcp-prodotti`, `mcp-linee-guida` → `vectordb`)**.
+
+**Due idee da saper spiegare:**
+
+1. **Una immagine, due servizi.** `agente` e `mcp-prodotti` hanno lo stesso `build: ./agente` e lo stesso `image: assistente-agente:locale`: Compose la costruisce una volta. Cambia solo il comando di avvio: `mcp-prodotti` ha `command: ["python", "-m", "mcp_prodotti.server"]`. È lo stesso trucco del nostro `mock-agente`, che usa l'immagine dell'app con un altro binario.
+2. **Il catalogo come volume in sola lettura.** `./data/off:/data/off:ro`: il JSON versionato nel repository entra nel container senza essere copiato nell'immagine, e `:ro` impedisce al server di modificarlo. Nessuna chiamata a Open Food Facts mentre il sistema gira (ADR-003).
+
+**Nessun `depends_on` tra agente e server MCP**, come tra app e agente: se uno strumento non risponde l'agente lo dice nella risposta (COM-06) invece di impedire l'avvio (CONS-06c).
+
+**L'agente ponte non c'è più.** Era un piccolo programma Rust (`ponte.rs`) che inoltrava la chat a LM Studio senza strumenti, per provare l'interfaccia prima dell'agente vero. Era in un commit dedicato, quindi si è tolto con `git revert 46edb2e`: un nuovo commit che fa l'opposto di quello vecchio, senza riscrivere la storia.
+
+**Prova alla lavagna:**
+```
+docker compose config --services     # app, agente, mcp-prodotti, vectordb, ingest-linee-guida, mcp-linee-guida
+docker compose up -d --build
+docker compose ps                     # tutti running, ingest-linee-guida Exited (0) o (1)
+```
+
+## 11. Domande da lavagna
 - Perché tre stadi invece di uno? (dimensione, sicurezza, tempi)
 - Cosa succede ai dati con `down`? E con `down -v`? Perché?
 - Perché l'app non ha `depends_on` sull'agente?
@@ -148,3 +175,6 @@ docker compose run --rm ingest-linee-guida python -m rag.ingest --reset   # rico
 - Che differenza c'è tra `depends_on` semplice e `condition: service_healthy`?
 - Perché `ingest-linee-guida` risulta `Exited (0)` e va bene così? Cosa succede se LM Studio è spento?
 - A cosa serve il blocco `x-rag-comune`?
+- Perché `agente` e `mcp-prodotti` usano la stessa immagine? Cosa cambia tra i due?
+- Perché il catalogo è montato con `:ro`?
+- Come si toglie un commit già pubblicato senza riscrivere la storia?

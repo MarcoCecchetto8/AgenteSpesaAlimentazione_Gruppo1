@@ -1,7 +1,7 @@
 ---
 tags: [brief, ruolo, agente, mcp, open-food-facts, guida]
 stato: proposta
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # Brief e guida passo per passo — Ruolo Agente e strumenti (`agente/`)
@@ -14,7 +14,7 @@ Documento per il ruolo Agente e strumenti **e per l'assistente AI che scrive il 
 - L'**app** (interfaccia React + backend Rust + SQLite) è **completa** e in `main`. Chiama l'agente su `AGENTE_URL` (default `http://agente:8000`) con il formato di [[contratto-app-agente]] (proposta v0.1, già implementata dalla parte dell'app).
 - Due agenti temporanei dell'app servono da **riferimento eseguibile**:
   - agente finto `app/backend/src/mock.rs` (`docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build`): scenari scriptati; mostra la **sequenza di eventi** attesa (i nomi degli strumenti e degli argomenti sono quelli di questa guida, i valori sono finti);
-  - agente ponte `app/backend/src/ponte.rs` (`docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`): inoltra la chat a LM Studio **senza strumenti né fonti**; mostra come leggere davvero lo stream di LM Studio. Sparirà quando arriva il vostro agente.
+  - agente ponte `app/backend/src/ponte.rs` (**tolto il 2026-12-10**, si legge nella storia di git al commit `46edb2e`): inoltra la chat a LM Studio **senza strumenti né fonti**; mostra come leggere davvero lo stream di LM Studio. Sparirà quando arriva il vostro agente.
 - Mancano: catalogo Open Food Facts, server MCP dei prodotti, agente LangGraph, servizio HTTP. **Sono il vostro lavoro.**
 
 ## 1. Requisiti assegnati

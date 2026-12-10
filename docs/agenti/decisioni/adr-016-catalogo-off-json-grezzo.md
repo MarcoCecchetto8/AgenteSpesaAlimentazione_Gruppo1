@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, dati, open-food-facts, catalogo]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-016 — Catalogo Open Food Facts: JSON grezzo versionato, SQLite in memoria, script derivato da `catalogo-off`
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 Conferma per il ruolo Agente [[adr-003-catalogo-off-versionato]] e ne precisa la forma.
 

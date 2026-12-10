@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, metriche, lm-studio]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-013 — Metriche misurate dall'agente; TTFT dalla prima chiamata a modello pronto
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 Risponde a **DA-16** in [[domande-aperte]].
 

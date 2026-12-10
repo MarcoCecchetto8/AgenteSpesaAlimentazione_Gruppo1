@@ -1,7 +1,7 @@
 ---
 tags: [squadra, onboarding, umani]
 stato: proposta
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # Guida per la squadra
@@ -22,14 +22,14 @@ Il percorso completo di una domanda, passo per passo: [[panoramica-progetto]]. T
 | Pezzo | Stato |
 |---|---|
 | **Applicazione** (interfaccia React, backend Rust, database SQLite, Docker) | **finita** e su GitHub. Si prova già con un agente finto o con LM Studio (vedi sotto) |
-| **Agente e strumenti** (`agente/`) | da fare: catalogo OFF, server MCP prodotti, agente LangGraph |
-| **Documenti e retrieval** (`rag/`) | da fare: PDF delle linee guida, chunk, database vettoriale, `cerca_linee_guida` |
+| **Agente e strumenti** (`agente/`) | fatto: catalogo OFF, server MCP prodotti, agente LangGraph; in corso la scelta del modello da consigliare (DA-14) |
+| **Documenti e retrieval** (`rag/`) | fatto: PDF delle linee guida, chunk, Chroma, `cerca_linee_guida` |
 
-L'interfaccia si può già vedere in due modi, senza aspettare gli altri pezzi:
-- **agente finto** (risposte preconfezionate, niente LM Studio): `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build`;
-- **agente ponte** (chat vera con LM Studio, ma senza strumenti né fonti): `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`.
+Dal 2026-12-10 il sistema si prova in due modi:
+- **sistema completo** (serve LM Studio acceso sull'host, con un modello di chat e `text-embedding-bge-m3`): `docker compose up --build`;
+- **agente finto** (risposte preconfezionate, niente LM Studio): `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build app mock-agente`.
 
-Poi si apre `http://localhost:8080`. Il ponte è **temporaneo**: sparirà quando arriva l'agente vero.
+Poi si apre `http://localhost:8080`. L'agente ponte temporaneo non esiste più: è stato tolto quando è arrivato l'agente vero.
 
 ## 3. Chi fa cosa
 | Ruolo | Cartella | La vostra guida passo per passo |

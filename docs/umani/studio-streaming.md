@@ -1,7 +1,7 @@
 ---
 tags: [studio, streaming, sse, rust, umani]
 stato: bozza
-aggiornato: 2026-11-24
+aggiornato: 2026-12-10
 ---
 
 # Studio: lo streaming e il traduttore di eventi (tappa 4)
@@ -158,6 +158,37 @@ if ultimo.ruolo == "utente" && m.ruolo == "utente" {
 Esempio: `utente "sono allergico alle noci"`, `assistente (errore)`, `utente "quale biscotto?"` diventa un solo messaggio `"sono allergico alle noci\n\nquale biscotto?"`.
 
 **Alla lavagna:** "Escludo gli errori perché non sono risposte del modello, e unisco gli utenti consecutivi per mantenere l'alternanza senza perdere informazioni."
+
+### 6.1 Gli strumenti dei turni precedenti (2026-12-10)
+
+**Il problema.** Al primo turno l'agente chiama `cerca_prodotto` e trova il codice a barre di Oro Saiwa. Al secondo turno ("e contiene latte?") l'agente, che non ha memoria, riceveva solo i testi: il codice a barre era sparito, e i modelli piccoli non lo ricopiano bene nel testo. Il ruolo Agente ha proposto ([[adr-014-strumenti-nella-cronologia]]) di rimandare anche una **sintesi** degli strumenti usati; il gruppo l'ha approvata nel [[contratto-app-agente]].
+
+**Dove stanno i dati.** Li avevamo già: ogni strumento è una riga della tabella `passaggi` (tipo `strumento`) con `strumento_nome`, `argomenti_json` ed `esito_json`. Serviva solo rileggerli.
+
+**Tre pezzi di codice:**
+
+1. `modelli_dati.rs`: `MessaggioStorico` riceve `id` e un campo `strumenti` con `#[sqlx(skip)]` (non è una colonna: sqlx lo lascia vuoto, lo riempiamo noi), come già `passaggi` e `fonti` in `Messaggio`.
+2. `db.rs`, `messaggi_per_cronologia`: dopo la query dei messaggi, per ogni risposta **completata** dell'assistente una seconda query legge i suoi passaggi strumento in ordine di `posizione`. Gli altri messaggi si saltano con `continue`: non andrebbero comunque all'agente.
+3. `cronologia.rs`: `strumento_per_agente` traduce una riga in `{nome, argomenti, esito, risultato_sintesi}`:
+   ```rust
+   let nome = s.strumento_nome.clone()?;   // `?` su un Option: se è None esce con None
+   let argomenti = s.argomenti_json.as_deref()
+       .and_then(|testo| serde_json::from_str::<Value>(testo).ok())
+       .filter(|v| v.is_object())
+       .unwrap_or_else(|| Value::Object(serde_json::Map::new()));
+   ```
+   È una **catena di Option**: `as_deref` passa da `Option<String>` a `Option<&str>`; `and_then` prova a leggere il JSON (`.ok()` trasforma l'errore in `None`); `filter` tiene il valore solo se è un oggetto; `unwrap_or_else` mette `{}` in tutti i casi andati male. Niente `unwrap()` che potrebbe far crollare il server per un dato rovinato.
+
+**Campo facoltativo nel JSON.** In `MessaggioAgente`:
+```rust
+#[serde(default, skip_serializing_if = "Vec::is_empty")]
+pub strumenti: Vec<StrumentoAgente>,
+```
+`skip_serializing_if` toglie la chiave quando la lista è vuota: i messaggi dell'utente restano `{"ruolo", "contenuto"}` come prima, e un agente vecchio che non conosce il campo non si accorge di niente. `default` fa il contrario in lettura: un JSON senza la chiave diventa una lista vuota. `risultato_sintesi` è `Option<String>`: `None` diventa `null`, come chiede il contratto.
+
+**Test.** Quattro test unitari in `cronologia.rs` (formato del contratto, dati mancanti o rovinati, chiave assente, `null`) e uno d'integrazione in `tests/generazione.rs` (`cronologia_con_gli_strumenti_dei_turni_precedenti`): due turni con l'agente finto, poi si legge dal mock l'ultima richiesta ricevuta e si controlla il campo `strumenti`.
+
+**Alla lavagna:** "L'agente è stateless, quindi a ogni turno gli rimandiamo la conversazione; da oggi anche la sintesi degli strumenti usati, letta dalla tabella `passaggi` che avevamo già. Il campo è facoltativo: se è vuoto non compare nel JSON."
 
 ## 7. L'agente finto (`mock.rs`)
 

@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, mcp, trasporto, compose]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-011 — Server `mcp-prodotti`: Streamable HTTP sulla porta 8001, stessa immagine dell'agente
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 Risponde a **DA-12** in [[domande-aperte]] per la parte del ruolo Agente e strumenti. La parte `mcp-linee-guida` è in [[adr-022-trasporto-mcp-linee-guida]].
 

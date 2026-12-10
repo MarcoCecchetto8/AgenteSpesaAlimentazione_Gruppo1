@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, allergeni, open-food-facts]
-stato: proposta
-aggiornato: 2026-12-01
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-012 — Allergeni: tabella di normalizzazione per categoria e ricerca negli ingredienti in due passi
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 Risponde a **DA-15** in [[domande-aperte]] (C-T03c).
 

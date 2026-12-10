@@ -1,12 +1,14 @@
 ---
 tags: [adr, decisione, agente, cronologia, contratto, applicazione]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-014 — Gli strumenti dei turni precedenti tornano all'agente nella cronologia (c1)
 
-Richiede una **modifica di [[contratto-app-agente]]** e del backend dell'app: proposta, da approvare dal gruppo prima dell'implementazione.
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
+
+Modifica [[contratto-app-agente]] e il backend dell'app; modifica anche la parte «Contenuto della cronologia» di [[adr-002-agente-http-stateless]]. **Implementata nel backend il 2026-12-10** (`db::messaggi_per_cronologia`, `cronologia::costruisci`).
 
 ## Contesto
 - L'agente è stateless ([[adr-002-agente-http-stateless]], confermato dal ruolo Agente il 2026-11-30). L'app gli manda solo `ruolo` e `contenuto` (`app/backend/src/db.rs`, `cronologia.rs`): al turno successivo codici a barre e prodotti trovati non ci sono più.
