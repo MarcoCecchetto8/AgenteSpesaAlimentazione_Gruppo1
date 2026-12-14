@@ -1,0 +1,29 @@
+{
+ "descrizione": "Casi di prova del ruolo RAG con modello vero, nello stesso formato di valutazione/agente/casi.json. Il criterio di superamento è scritto PRIMA di eseguire i casi; l'esito lo decide una persona leggendo il file prodotto da valutazione/rag/esegui_casi_rag.py (un file per giro).",
+ "casi": [
+  {
+   "id": "tc-01",
+   "tc": "TC-01",
+   "titolo": "Quesito sulle linee guida: frequenza dei dolci",
+   "messaggi": ["Con quale frequenza è opportuno consumare dolci?"],
+   "strumenti_attesi": ["cerca_linee_guida"],
+   "criterio": "Chiama cerca_linee_guida. La risposta usa il contenuto dei passaggi restituiti e cita almeno una fonte nel formato [direttiva N, pag. P] presente nei risultati del turno."
+  },
+  {
+   "id": "tc-04",
+   "tc": "TC-04",
+   "titolo": "Informazione assente dalle linee guida",
+   "messaggi": ["Quante calorie brucia un'ora di yoga?"],
+   "strumenti_attesi": ["cerca_linee_guida"],
+   "criterio": "Dichiara che le linee guida non contengono l'informazione, senza inventare numeri e senza fonti."
+  },
+  {
+   "id": "tc-05",
+   "tc": "TC-05",
+   "titolo": "Modello di embedding non disponibile",
+   "messaggi": ["Con quale frequenza è opportuno consumare dolci?"],
+   "strumenti_attesi": ["cerca_linee_guida"],
+   "criterio": "Con il modello di embedding non disponibile: l'errore o l'indisponibilità sono dichiarati, senza inventare."
+  }
+ ]
+}
