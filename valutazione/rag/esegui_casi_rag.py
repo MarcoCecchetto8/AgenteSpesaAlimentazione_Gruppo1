@@ -7,6 +7,7 @@ Un file gia' esistente non viene toccato, salvo `--sovrascrivi`.
 
 Uso (dalla radice del repository, agente gia' avviato e raggiungibile):
     python valutazione/rag/esegui_casi_rag.py --modello qwen/qwen3-4b-2507 --casi tc-01,tc-04 --giri 1,2
+    python valutazione/rag/esegui_casi_rag.py --modello openai/gpt-oss-20b --livello low --file-casi casi-tc04b.json
 
 Con docker-compose.yml la porta dell'agente non e' pubblicata sull'host: copiare
 agente/script e valutazione/rag nel container `agente` (es. in /tmp/w/agente/script e
@@ -39,9 +40,11 @@ def main() -> None:
     parser.add_argument("--giri", default="1", help="numeri dei giri, es. 1,2")
     parser.add_argument("--agente", default=AGENTE_URL)
     parser.add_argument("--sovrascrivi", action="store_true")
+    parser.add_argument("--file-casi", default="casi.json",
+                        help="file dei casi nella cartella dello script (default: casi.json)")
     a = parser.parse_args()
 
-    casi = json.loads((CARTELLA / "casi.json").read_text(encoding="utf-8"))["casi"]
+    casi = json.loads((CARTELLA / a.file_casi).read_text(encoding="utf-8"))["casi"]
     if a.casi:
         scelti = [c.strip() for c in a.casi.split(",")]
         casi = [c for c in casi if c["id"] in scelti]

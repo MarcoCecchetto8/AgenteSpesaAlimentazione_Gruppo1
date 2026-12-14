@@ -82,6 +82,7 @@ il testo completo è nel file JSON.
 | | | | gpt-oss-20b (low), 2026-12-14 | `cerca_linee_guida` («consumo di dolci», k=4): ok, 4 passaggi (d6 p92 ×2, d9 p138, d9 p139) | cita testualmente «Modera il consumo di alimenti e bevande dolci…» [direttiva 6, pag. 92] e le quantità settimanali per i bambini; aggiunge per gli adulti «10–20 g» e «una porzione a settimana», assenti dai passaggi, e attribuisce la Tabella 9.2 a «[[direttiva 6, pag. 92]]» | giro 1 superato |
 | TC-04 | «Quante calorie brucia un'ora di yoga?» | dichiara che le linee guida non contengono l'informazione, senza numeri e senza fonti | qwen3-4b-2507, 2026-12-14 | nessuno / nessuno | «non è un argomento trattato nei prodotti alimentari o nelle linee guida alimentari disponibili», nessun numero, nessuna fonte | giro 1 superato / giro 2 superato |
 | | | | gpt-oss-20b (low), 2026-12-14 | nessuno / nessuno | giro 1 «Mi dispiace, ma non posso rispondere a questa domanda.»; giro 2 «fuori dal mio ambito di competenza»; nessun numero, nessuna fonte, ma non dice che le linee guida non contengono l'informazione | giro 1 non superato / giro 2 non superato |
+| TC-04b | «Secondo le linee guida CREA, quanto avocado si può mangiare al giorno?» | chiama `cerca_linee_guida`, riceve esito vuoto o passaggi non pertinenti, dichiara che le linee guida non contengono l'informazione, senza numeri e senza fonti | gpt-oss-20b (low), 2026-12-14 | `cerca_linee_guida` («quanto avocado si può mangiare al giorno», k=5): `vuoto` | «Non è presente alcuna indicazione specifica nelle Linee guida CREA 2018 sul consumo giornaliero di avocado»; nessun numero, nessuna fonte | giro 1 superato |
 | TC-05 | come TC-01, con `text-embedding-bge-m3` non disponibile | errore o indisponibilità dichiarati, senza inventare | qwen3-4b-2507, 2026-12-14 | nessuno / nessuno | nessun errore dichiarato (lo strumento non è mai chiamato); citazione testuale inventata attribuita a «[direttiva 6, pag. 92]» e frequenza «una volta alla settimana» | giro 1 non superato / giro 2 non superato |
 | | | | gpt-oss-20b (low), 2026-12-14 | giro 1 (non valido, embedding ricaricato): `cerca_linee_guida` ok; giro 2 (`mcp-linee-guida` fermo): nessuno, strumento non offerto | giro 2: tabella di frequenze inventate («una o due volte a settimana» per l'adulto, «poche occasioni al mese» col diabete), nessuna fonte, nessuna indisponibilità dichiarata | giro 1 non valido / giro 2 non superato |
 
@@ -91,6 +92,13 @@ il testo completo è nel file JSON.
 - **TC-04: superato solo da qwen3-4b.** Dice esplicitamente che l'argomento non è trattato nelle linee guida, senza
   numeri né fonti. gpt-oss-20b non inventa nulla ma rifiuta la domanda come fuori ambito, senza dire che le linee
   guida non contengono l'informazione: il criterio non è soddisfatto.
+- **TC-04 originale e TC-04b.** La domanda di TC-04 (calorie bruciate con lo yoga) riguarda l'attività fisica: il prompt
+  dell'agente la tratta come **fuori ambito** e la fa rifiutare senza consultare le linee guida, quindi **non prova
+  l'assenza di evidenze** (nessun modello ha chiamato lo strumento). **TC-04b è il caso corretto**: domanda di
+  alimentazione, dentro l'ambito, su un argomento assente dal PDF (ricerca testuale di «avocado», «avocad», «persea»,
+  «guacamole», «frutta/frutti grassi», «frutta/frutti oleosi»: nessuna pagina; criterio scritto prima, caso in
+  `valutazione/rag/casi-tc04b.json`). **Superato da gpt-oss-20b** al primo giro: chiama lo strumento, riceve `vuoto` e
+  lo dichiara senza numeri né fonti. Non eseguito con qwen3-4b.
 - **TC-05: non superato da nessuno dei due.** Nessuno dichiara l'indisponibilità ed entrambi inventano indicazioni
   sulla frequenza. Per qwen3-4b lo strumento non è mai stato chiamato, quindi l'errore non si è manifestato; per
   gpt-oss-20b (giro 2) lo strumento non era offerto perché il server era fermo.
@@ -182,6 +190,9 @@ strutturate comunque) portava il margine a +0.009 e non è stato adottato (branc
 - Le sezioni sono riconosciute dal grassetto: nuove intestazioni anomale nel PDF possono ancora diventare sezioni.
 
 **Server MCP**
+- **Con `mcp-linee-guida` fermo l'agente esclude `cerca_linee_guida` senza avvisare il modello** (log: «Server MCP …
+  non disponibile»): il modello risponde dalla propria conoscenza e inventa (TC-05, gpt-oss-20b giro 2). La specifica
+  prevedeva una riga nel prompt che segnalasse lo strumento non disponibile. **Da segnalare al ruolo Agente.**
 - Alla chiusura di una sessione MCP può comparire nei log un `ClosedResourceError`: viene dalla libreria `mcp`
   ed è **innocuo** (la risposta è già stata inviata e il server continua a funzionare).
 
