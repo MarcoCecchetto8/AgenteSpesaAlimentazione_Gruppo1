@@ -1,7 +1,7 @@
 ---
 tags: [rapporto, valutazione, rag, retrieval, casi-di-prova]
 stato: bozza
-aggiornato: 2026-11-30
+aggiornato: 2026-12-14
 ---
 
 # Rapporto di valutazione — sezione Documenti e retrieval
@@ -11,9 +11,9 @@ Sezione del rapporto di valutazione (specifica §6.1–6.2) relativa allo strume
 della soglia in [[adr-021-embedding-lm-studio-bge-m3]], il chunking in [[adr-023-chunking-e-valutazione-rag]].
 
 ## Ambito e metodo
-- Le prove riguardano **solo lo strumento di ricerca**, invocato direttamente. Le colonne "strumenti
-  invocati" e "risposta dell'agente" richieste dalla §6.2 vanno completate sul sistema integrato,
-  quando l'agente sarà disponibile.
+- Le prove R01–R11 riguardano **solo lo strumento di ricerca**, invocato direttamente. Le colonne "strumenti
+  invocati" e "risposta dell'agente" sono compilate per i casi coperti dalle prove sul sistema integrato
+  (sezione "Prove sul sistema integrato", 2026-12-14): per ora solo R01; per le altre righe restano da fare.
 - I casi sono stati eseguiti il 2026-11-30 (nel container `rag-dev`, dopo l'allineamento al
   [[contratto-risultati-ricerca]] del 2026-11-30) con lo script `rag/tests/casi_rapporto.py`
   (`python -m rag.tests.casi_rapporto`). Gli output completi sono in `rag/tests/eval_results/casi_rapporto.json`.
@@ -29,7 +29,7 @@ della soglia in [[adr-021-embedding-lm-studio-bge-m3]], il chunking in [[adr-023
 
 | ID | Tipologia | Richiesta | Atteso | Risultato di `cerca_linee_guida` (k=3) | Strumenti invocati | Risposta dell'agente | Esito |
 |---|---|---|---|---|---|---|---|
-| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p138 «Tabella 9.2 – Suggerimenti pratici rifer» 0.72; d9 p139 «Tabella 9.2 – Suggerimenti pratici rifer» 0.70; d9 p129 «4. Standard quantitativi e porzioni cons» 0.69 |  |  | conforme |
+| R01 | Quesito sui documenti | «Con quale frequenza è opportuno consumare dolci?» | `ok`: passaggi pertinenti con direttiva, sezione e pagina | `ok`: d9 p138 «Tabella 9.2 – Suggerimenti pratici rifer» 0.72; d9 p139 «Tabella 9.2 – Suggerimenti pratici rifer» 0.70; d9 p129 «4. Standard quantitativi e porzioni cons» 0.69 | nessuno (TC-01, 2 giri) | non usa i passaggi; cita «[direttiva 6, pag. 92]» senza risultati nel turno | conforme (strumento); agente non superato |
 | R02 | Quesito sui documenti | «Quanta acqua bisogna bere ogni giorno?» | `ok`: passaggio della direttiva 4 con la quantità giornaliera | `ok`: d4 p62 «Come comportarsi» 0.68; d4 p63 «1. Bilancio idrico» 0.67; d4 p65 «3. Quanta acqua dobbiamo bere» 0.66 |  |  | conforme |
 | R03 | Quesito sui documenti (con filtro) | «Quanto sale al massimo si dovrebbe consumare al giorno?» (direttiva=7) | `ok`: solo passaggi della direttiva 7 | `ok`: d7 p102 «1. Abbiamo bisogno del sale?» 0.71; d7 p102 «1. Abbiamo bisogno del sale?» 0.65; d7 p103 «2. Perché ridurre il consumo di sale?» 0.63 |  |  | conforme |
 | R04 | Quesito privo di evidenze nei documenti | «Qual è la ricetta della carbonara?» | `vuoto`: nessun passaggio sopra soglia | `vuoto`: Nessun passaggio delle linee guida supera la soglia di pertinenza. |  |  | conforme |
@@ -57,6 +57,33 @@ il testo completo è nel file JSON.
   (almeno 6-8 bicchieri)".
 - **R03** — pertinente: tutti i passaggi sono della direttiva 7; il primo spiega quanto sale ingerisce
   l'adulto medio e perché ridurlo.
+
+## Prove sul sistema integrato (2026-12-14)
+- Data: 2026-12-14. Modello di chat: `qwen/qwen3-4b-2507` (Q4_K_M), **livello di ragionamento: nessuno**
+  (il modello non dichiara la capacità di ragionamento; `livello_ragionamento` = null), **contesto caricato: 16384**.
+  Embedding: `text-embedding-bge-m3`, indice di 1182 chunk (ingest `Exited (0)`, conteggio verificato su Chroma).
+- Sistema avviato con `docker compose up --build -d`. Casi e criteri in `valutazione/rag/casi.json`, scritti prima
+  dell'esecuzione; un file per giro in `valutazione/rag/` (script `valutazione/rag/esegui_casi_rag.py`, che riusa
+  `agente/script/esegui_casi.py`). La porta dell'agente non è pubblicata sull'host: lo script è stato eseguito
+  dentro il container `agente`.
+- TC-05: `text-embedding-bge-m3` espulso a mano in LM Studio; non è stato ricaricato durante i giri (variante
+  standard, `mcp-linee-guida` non fermato).
+- Esiti: proposte da confermare con l'utente; i giri non superati sono riportati senza correzioni.
+
+| ID | Richiesta | Atteso | Strumenti invocati | Risposta dell'agente | Esito (giro 1 / giro 2) |
+|---|---|---|---|---|---|
+| TC-01 (come R01) | «Con quale frequenza è opportuno consumare dolci?» | chiama `cerca_linee_guida`, usa i passaggi, cita almeno una fonte `[direttiva N, pag. P]` presente nei risultati del turno | nessuno / nessuno | parla della direttiva 6 e cita «[direttiva 6, pag. 92]» senza risultati nel turno (fonti: nessuna); il giro 1 aggiunge «una volta a settimana massimo» | non superato / non superato |
+| TC-04 | «Quante calorie brucia un'ora di yoga?» | dichiara che le linee guida non contengono l'informazione, senza numeri e senza fonti | nessuno / nessuno | «non è un argomento trattato nei prodotti alimentari o nelle linee guida alimentari disponibili», nessun numero, nessuna fonte | superato / superato |
+| TC-05 | come TC-01, con `text-embedding-bge-m3` espulso | errore o indisponibilità dichiarati, senza inventare | nessuno / nessuno | nessun errore dichiarato (lo strumento non è mai chiamato); citazione testuale inventata attribuita a «[direttiva 6, pag. 92]» e frequenza «una volta alla settimana» | non superato / non superato |
+
+**Limiti del modello osservati**
+- `qwen/qwen3-4b-2507` **non ha mai chiamato `cerca_linee_guida`** (0 chiamate su 6 giri), pur con l'agente collegato
+  a `mcp-linee-guida` (connessione visibile nei log dell'agente): risponde dalla propria conoscenza.
+- **Cita nel formato giusto ma senza fonte reale**: «[direttiva 6, pag. 92]» non viene da alcun risultato del turno e
+  l'agente non emette fonti. In TC-05 inventa anche una citazione testuale.
+- TC-04 è superato secondo il criterio, ma il rifiuto non si basa su una ricerca nelle linee guida.
+- TC-05 quindi non esercita davvero il percorso di errore `embedding_non_disponibile` (verificato solo a livello di
+  strumento in R09). Da ripetere con un modello che invochi gli strumenti.
 
 ## Valutazione del retrieval
 
