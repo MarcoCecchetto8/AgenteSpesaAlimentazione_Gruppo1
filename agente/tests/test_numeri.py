@@ -28,7 +28,14 @@ def test_arrotondamenti_e_virgola():
 
 
 def test_numero_enorme_non_manda_in_errore():
-    assert numeri_senza_fonte("1" + "0" * 40, ["1.5"]) == [D("1" + "0" * 40)]
+    # 1e30 arrotondato a tre decimali supera la precisione del contesto: InvalidOperation = non uguale.
+    assert numeri_senza_fonte("0,001", ["1" + "0" * 30]) == [D("0.001")]
+
+
+def test_fonti_lette_anche_senza_unire_le_migliaia():
+    assert numeri_senza_fonte("1,1 g di sale", ['{"sale_g":1.125}']) == []
+    assert numeri_senza_fonte("250 g", ["Latte 125 250 375"]) == []
+    assert numeri_senza_fonte("circa 8 000–10 000 passi", ["60 minuti"]) == [D(8000), D(10000)]
 
 
 def test_passi_inventati_della_fase_2():

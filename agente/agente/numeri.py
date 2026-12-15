@@ -18,13 +18,18 @@ _VIRGOLA_DECIMALE = re.compile(r"(?<=\d),(?=\d)")
 _NUMERO = re.compile(r"\d+(?:\.\d+)?")
 
 
-def numeri(testo: str) -> list[Decimal]:
-    """I numeri del testo, in ordine, con virgola decimale e separatori delle migliaia normalizzati."""
+def _leggi(testo: str, unisci_migliaia: bool) -> list[Decimal]:
     testo = _CITAZIONI.sub(" ", testo)
     testo = _ELENCHI.sub(" ", testo)
-    testo = _MIGLIAIA.sub(lambda m: re.sub(r"\D", "", m.group()), testo)
+    if unisci_migliaia:
+        testo = _MIGLIAIA.sub(lambda m: re.sub(r"\D", "", m.group()), testo)
     testo = _VIRGOLA_DECIMALE.sub(".", testo)
     return [Decimal(m) for m in _NUMERO.findall(testo)]
+
+
+def numeri(testo: str) -> list[Decimal]:
+    """I numeri del testo, in ordine, con virgola decimale e separatori delle migliaia normalizzati."""
+    return _leggi(testo, unisci_migliaia=True)
 
 
 def _sostenuto(n: Decimal, fonti: set[Decimal]) -> bool:
@@ -43,7 +48,9 @@ def _sostenuto(n: Decimal, fonti: set[Decimal]) -> bool:
 
 def numeri_senza_fonte(risposta: str, fonti: list[str]) -> list[Decimal]:
     """I numeri della risposta che non compaiono (nemmeno arrotondati) in nessuna delle fonti."""
-    dalle_fonti = {n for testo in fonti for n in numeri(testo)}
+    # Le fonti si leggono con e senza unione delle migliaia: «1.125» nei JSON e «125 250» nelle tabelle
+    # sono numeri separati, non migliaia; la risposta invece si legge una sola volta, con l'unione.
+    dalle_fonti = {n for testo in fonti for unisci in (True, False) for n in _leggi(testo, unisci)}
     return [n for n in numeri(risposta) if not _sostenuto(n, dalle_fonti)]
 
 
