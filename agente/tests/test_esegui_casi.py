@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 
 import httpx
+import pytest
 
 from script import esegui_casi as ec
 
@@ -161,3 +162,33 @@ def test_casi_json_ben_formato():
         assert caso["id"] and caso["tc"] and caso["titolo"] and caso["criterio"]
         assert isinstance(caso["messaggi"], list) and caso["messaggi"]
         assert isinstance(caso["strumenti_attesi"], list)
+
+
+def test_markdown_con_temperatura():
+    turno = _turno()
+    con = ec.scrivi_markdown(CASO, "m/x", None, "8192", [turno], datetime(2026, 12, 9, 10, 0),
+                             temperatura="0.7")
+    senza = ec.scrivi_markdown(CASO, "m/x", None, "8192", [turno], datetime(2026, 12, 9, 10, 0))
+    assert "- Temperatura dell'agente: 0.7" in con
+    assert "- Temperatura dell'agente: non indicata" in senza
+
+
+def test_cartella_uscita():
+    assert ec.cartella_uscita(None) == ec.CARTELLA_VALUTAZIONE
+    assert ec.cartella_uscita("fase2-t0.7") == ec.CARTELLA_VALUTAZIONE / "fase2-t0.7"
+    for nome in ("../x", "a/b", ".."):
+        with pytest.raises(ValueError):
+            ec.cartella_uscita(nome)
+
+
+def test_casi_della_fase_2():
+    casi = json.loads(ec.PERCORSO_CASI.read_text(encoding="utf-8"))["casi"]
+    ids = [c["id"] for c in casi]
+    assert len(ids) == len(set(ids))
+    assert set(ids) == {"tc-02", "tc-03-prodotti", "tc-05a", "tc-05b", "tc-06", "tc-07a",
+                        "tc-07b", "tc-07c", "tc-01a", "tc-01b", "tc-04", "tc-07d", "tc-05c"}
+    criterio = {c["id"]: c["criterio"] for c in casi}
+    assert "nemmeno generico" in criterio["tc-07b"]
+    assert "ingredienti" not in criterio["tc-07b"]
+    assert "nemmeno come considerazione generale" in criterio["tc-05b"]
+    assert "8034066309120" in criterio["tc-05c"]

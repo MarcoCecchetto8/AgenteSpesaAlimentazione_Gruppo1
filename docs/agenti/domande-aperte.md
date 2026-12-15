@@ -1,7 +1,7 @@
 ---
 tags: [domande-aperte, agenti]
 stato: bozza
-aggiornato: 2026-12-10
+aggiornato: 2026-12-15
 ---
 
 # Domande aperte
@@ -27,6 +27,7 @@ DA-13 → [[adr-020-database-vettoriale-chroma]] e [[adr-021-embedding-lm-studio
   - revisore con il modello: in conflitto con lo **streaming** del [[contratto-app-agente]] (il testo già mostrato non si ritira: bisognerebbe trattenere la risposta o aggiungere un avviso in coda), tempi raddoppiati, poco affidabile se rivede lo stesso modello debole;
   - controllo **deterministico** dopo la risposta (come già per le fonti in [[adr-018-fonti-dalle-citazioni]]), es. avviso «nessun dato verificato in questo turno» se nessuno strumento ha avuto successo: nessun costo di modello.
   - **Orientamento dell'utente (2026-12-01)**: un router forse ha senso, un revisore no. **Quando decidere**: nel Task 14, sui dati (modello e prompt scelti; se TC-05/06/07 falliscono ancora). Se si aggiunge un nodo: ADR nuovo che modifica ADR-017 e revisione della specifica. Vincolo: consegna il 2026-12-16.
+- **DA-24** Strumento per gli ingredienti (`dettagli_prodotto` o simile) che restituisca al modello il testo degli ingredienti, per domande come «che cosa contiene?» o «ci sono conservanti?». Oggi il testo è nel catalogo ma lo usa solo `verifica_allergeni` al suo interno; i risultati lo escludono per tenere breve il contesto ([[2026-11-30-agente-design]] § 7.1 e § 11.3). Vincolo: **non** servirebbe a decidere sugli allergeni, che restano a `verifica_allergeni` (C-T03a, [[adr-012-normalizzazione-allergeni]]); i testi di OFF sono spesso in altre lingue o letti con l'OCR. Se si fa, si aggiorna nello stesso cambio la riga del prompt su ciò che l'assistente può fare. **Stato (2026-12-15): idea dell'utente, non pianificata**; da valutare dopo la fase 3.
 
 ## Repository e organizzazione
 DA-20 **risolta il 2026-12-10**: struttura delle cartelle di [[adr-007-monorepo]] in uso (`app/`, `agente/`, `rag/`, `data/`), `cerca_linee_guida` nel server MCP di `rag/` ([[adr-022-trasporto-mcp-linee-guida]]), catalogo al ruolo Agente ([[adr-016-catalogo-off-json-grezzo]]).

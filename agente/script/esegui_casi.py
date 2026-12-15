@@ -13,6 +13,7 @@ Uso (dalla cartella agente/):
     python -m script.esegui_casi --modello liquid/lfm2-24b-a2b
     python -m script.esegui_casi --modello qwen/qwen3-4b-2507 --livello off --casi tc-02,tc-06
     python -m script.esegui_casi --modello <id> --agente http://localhost:8100 --sovrascrivi
+    python -m script.esegui_casi --modello <id> --cartella fase2-t0.7 --temperatura 0.7
 """
 
 import argparse
@@ -40,6 +41,15 @@ SENZA_CONTESTO = "non caricato / sconosciuto"
 def slug(modello: str) -> str:
     """Id del modello adatto a un nome di file: minuscolo, solo [a-z0-9.] e trattini."""
     return re.sub(r"[^a-z0-9.]+", "-", modello.lower()).strip("-")
+
+
+def cartella_uscita(nome: str | None) -> Path:
+    """Cartella dei file: quella di base, o una sua sottocartella con un nome semplice."""
+    if nome is None:
+        return CARTELLA_VALUTAZIONE
+    if slug(nome) != nome or nome.startswith("."):
+        raise ValueError(f"nome di cartella non valido: {nome!r} (solo a-z, 0-9, punto e trattino)")
+    return CARTELLA_VALUTAZIONE / nome
 
 
 def leggi_eventi(righe: Iterable[str]) -> Iterator[tuple[str, dict]]:
@@ -136,7 +146,7 @@ def _cella(testo) -> str:
 
 
 def scrivi_markdown(caso: dict, modello: str, livello: str | None, contesto: str,
-                    turni: list[dict], quando: datetime) -> str:
+                    turni: list[dict], quando: datetime, temperatura: str | None = None) -> str:
     """Il file Markdown di un caso, con l'esito ancora da compilare a mano."""
     durata_totale = sum(t["durata_s"] for t in turni)
     attesi = caso["strumenti_attesi"]
@@ -153,6 +163,7 @@ def scrivi_markdown(caso: dict, modello: str, livello: str | None, contesto: str
         f"- Modello: {modello}",
         f"- Livello di ragionamento: {livello or 'predefinito (null)'}",
         f"- Contesto caricato: {contesto}",
+        f"- Temperatura dell'agente: {temperatura or 'non indicata'}",
         f"- Durata totale: {durata_totale:.1f} s",
         "",
         "## Criterio di superamento",
@@ -246,7 +257,16 @@ def main() -> None:
     parser.add_argument("--casi", default=None, help="id separati da virgola (default: tutti)")
     parser.add_argument("--agente", default=AGENTE_URL)
     parser.add_argument("--sovrascrivi", action="store_true")
+    parser.add_argument("--cartella", default=None,
+                        help="sottocartella di valutazione/agente/ per i file (si crea se manca)")
+    parser.add_argument("--temperatura", default=None,
+                        help="temperatura dell'agente, dichiarata da chi esegue (solo etichetta)")
     argomenti = parser.parse_args()
+    try:
+        cartella = cartella_uscita(argomenti.cartella)
+    except ValueError as errore:
+        parser.error(str(errore))
+    cartella.mkdir(parents=True, exist_ok=True)
 
     casi = json.loads(PERCORSO_CASI.read_text(encoding="utf-8"))["casi"]
     if argomenti.casi:
@@ -255,7 +275,7 @@ def main() -> None:
     timeout =httpx.Timeout(TIMEOUT_TURNO_SECONDI, connect=TIMEOUT_CONNESSIONE_SECONDI)
     with httpx.Client(timeout=timeout) as client:
         for caso in casi:
-            percorso = CARTELLA_VALUTAZIONE / f"{caso['id']}-{slug(argomenti.modello)}.md"
+            percorso = cartella / f"{caso['id']}-{slug(argomenti.modello)}.md"
             if percorso.exists() and not argomenti.sovrascrivi:
                 print(f"{caso['id']}: file gia' presente, saltato (usa --sovrascrivi)")
                 continue
@@ -267,8 +287,8 @@ def main() -> None:
             # Dopo il caso: se il modello non era in memoria, ora l'agente l'ha caricato
             contesto = leggi_contesto(argomenti.modello)
             testo = scrivi_markdown(caso, argomenti.modello, argomenti.livello, contesto,
-                                    turni, datetime.now())
-            salva_caso(CARTELLA_VALUTAZIONE, caso, argomenti.modello, testo, True)
+                                    turni, datetime.now(), argomenti.temperatura)
+            salva_caso(cartella, caso, argomenti.modello, testo, True)
             strumenti = [s["nome"] for t in turni for s in t["strumenti"]]
             codici = [t["errore"]["codice"] for t in turni if t["errore"]]
             print(f"{caso['id']}: strumenti={strumenti or 'nessuno'} "

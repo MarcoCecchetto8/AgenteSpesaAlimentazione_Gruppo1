@@ -7,8 +7,10 @@ sollevano mai eccezioni: diventano un `EsitoStrumento` con esito "errore".
 import asyncio
 import json
 import logging
+import re
+import unicodedata
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import AsyncIterator, Literal
 
 from mcp import ClientSession
@@ -36,6 +38,20 @@ class EsitoStrumento:
     passaggi: list[dict] = field(default_factory=list)  # risultati di cerca_linee_guida
 
 
+# Promemoria in fondo ai risultati per il modello (spec § 5.12); l'app non li vede.
+PROMEMORIA_NUMERI = ("Se nella risposta usi numeri, riportali come sono scritti in questi passaggi: "
+                     "non calcolare e non convertire (per esempio minuti in passi). "
+                     "Cita i passaggi che usi con [direttiva N, pag. P].")
+PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, "
+                        "per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.")
+
+# Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
+PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
+                    "ipertensione", "iperteso", "ipertesa", "colesterolo", "pressione alta",
+                    "intestino irritabile", "colon irritabile", "insufficienza renale", "gotta")
+_RE_PATOLOGIE = re.compile(r"\b(?:" + "|".join(PAROLE_PATOLOGIE) + r")\b")
+
+
 def schema_openai(nome: str, descrizione: str, input_schema: dict) -> dict:
     """Strumento MCP nel formato `tools` dell'API compatibile con OpenAI."""
     return {"type": "function",
@@ -49,10 +65,28 @@ def per_modello(nome: str, dati: dict) -> str:
     if nome == "cerca_linee_guida":
         if dati.get("esito") == "vuoto":
             return dati.get("motivo") or "Nessun passaggio pertinente."
-        return "\n".join(
-            f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
-            for r in dati.get("risultati", []))
+        righe = [f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
+                 for r in dati.get("risultati", [])]
+        return "\n".join(righe + [PROMEMORIA_NUMERI])
     return json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+
+
+def _normalizza(testo: str) -> str:
+    """Minuscole e senza accenti («diabètico» -> «diabetico»)."""
+    scomposto = unicodedata.normalize("NFD", testo.lower())
+    return "".join(c for c in scomposto if not unicodedata.combining(c))
+
+
+def nomina_patologia(messaggi: list[dict]) -> bool:
+    """Vero se un messaggio dell'utente (anche di turni precedenti) nomina una patologia dell'elenco."""
+    return any(m.get("role") == "user" and isinstance(m.get("content"), str)
+               and _RE_PATOLOGIE.search(_normalizza(m["content"]))
+               for m in messaggi)
+
+
+def con_promemoria(esito: EsitoStrumento, testo: str) -> EsitoStrumento:
+    """Copia dell'esito con il promemoria in fondo al testo per il modello; il resto resta com'è."""
+    return replace(esito, per_modello=esito.per_modello + "\n" + testo)
 
 
 # --- Sintesi per l'app ------------------------------------------------------
@@ -70,6 +104,11 @@ def sintesi(nome: str, dati: dict, argomenti: dict | None = None) -> str:
     """`risultato_sintesi` (spec § 10.1). `argomenti` serve solo per citare la ricerca nei casi vuoto/troppe."""
     argomenti = argomenti or {}
     esito = dati.get("esito")
+    if nome == "cerca_prodotto" and dati.get("categoria_ignorata"):
+        # Ricerca ripetuta dal server su tutte le categorie: si dice, come per le linee guida.
+        resto = {k: v for k, v in dati.items() if k != "categoria_ignorata"}
+        return _tronca(f"categoria {dati['categoria_ignorata']}: nessun prodotto; "
+                       f"su tutte: {sintesi(nome, resto, argomenti)}")
     if nome == "cerca_prodotto":
         cercato = argomenti.get("nome") or argomenti.get("codice_a_barre") or ""
         if esito == "vuoto":
@@ -90,7 +129,8 @@ def sintesi(nome: str, dati: dict, argomenti: dict | None = None) -> str:
             return "nessun passaggio pertinente"
         risultati = dati["risultati"]
         elenco = ", ".join(f"dir. {r['direttiva']} p. {r['pagina']}" for r in risultati)
-        return _tronca(f"{len(risultati)} passaggi: {elenco}")
+        parola = "passaggio" if len(risultati) == 1 else "passaggi"
+        return _tronca(f"{len(risultati)} {parola}: {elenco}")
     return _tronca("risultato ricevuto")
 
 
@@ -127,6 +167,79 @@ def interpreta(nome: str, testo: str, is_error: bool, argomenti: dict | None = N
                           sintesi(nome, dati, argomenti), None, passaggi)
 
 
+# --- Codici a barre: solo da cerca_prodotto o dall'utente (prompt, COM-06) -------
+
+# Strumento -> argomento con i codici. Un codice che non compare nei messaggi dell'utente,
+# nei risultati degli strumenti o nelle risposte dei turni precedenti è stato inventato
+# dal modello (fase 2 del Task 14): la chiamata non parte e il modello riceve un errore
+# che gli dice come correggersi.
+ARGOMENTO_CODICI = {"verifica_allergeni": "codice_a_barre", "confronta_prodotti": "codici_a_barre"}
+ERRORE_CODICE = "codice a barre non ottenuto da cerca_prodotto né dall'utente"
+
+
+def _cifre(testo: str) -> str:
+    return re.sub(r"\D", "", testo)
+
+
+def codici_visti(messaggi: list[dict]) -> set[str]:
+    """Sequenze di cifre scritte dall'utente, restituite dagli strumenti o nelle risposte già date.
+
+    Escluse le chiamate del modello (assistant con tool_calls, testo compreso) e il prompt.
+    Spazi, trattini e punti tra due cifre si ignorano: «8076 8095 73252» vale «8076809573252».
+    """
+    visti: set[str] = set()
+    for m in messaggi:
+        ruolo = m.get("role")
+        if ruolo not in ("user", "tool", "assistant") or (ruolo == "assistant" and m.get("tool_calls")):
+            continue
+        testo = m.get("content")
+        if isinstance(testo, str):
+            visti.update(re.findall(r"\d+", re.sub(r"(?<=\d)[ \-.](?=\d)", "", testo)))
+    return visti
+
+
+def codici_non_visti(nome: str, argomenti: dict, visti: set[str]) -> list[str]:
+    """Codici degli argomenti che non compaiono tra quelli visti (anche quelli senza cifre).
+
+    Argomenti mancanti o del tipo sbagliato li giudica lo strumento, con i suoi errori.
+    """
+    campo = ARGOMENTO_CODICI.get(nome)
+    valore = argomenti.get(campo) if campo else None
+    if campo == "codice_a_barre":
+        codici = [valore] if isinstance(valore, str) else []
+    else:
+        codici = valore if isinstance(valore, list) else []
+    mancanti = []
+    for codice in codici:
+        cifre = _cifre(str(codice))
+        if not cifre or cifre not in visti:
+            mancanti.append(cifre or str(codice).strip())
+    return mancanti
+
+
+def codice_non_ottenuto(codici: list[str]) -> EsitoStrumento:
+    elenco = ", ".join(codici)
+    return _errore("codice_non_ottenuto",
+                   f"Il codice a barre {elenco} non viene da cerca_prodotto né dall'utente: non inventarlo. "
+                   "Cerca prima il prodotto per nome con cerca_prodotto e usa il codice che restituisce.",
+                   ERRORE_CODICE)
+
+
+ANNUNCIO_RICERCA_ALLARGATA = ("Nessun passaggio pertinente nella direttiva {direttiva}: "
+                              "ricerca ripetuta su tutte le linee guida.")
+
+
+def allarga_ricerca(direttiva: str, seconda: EsitoStrumento) -> EsitoStrumento:
+    """Esito della ricerca ripetuta senza filtro: dice al modello e all'app che il filtro non trovava nulla."""
+    if seconda.esito == "errore":
+        return seconda
+    annuncio = ANNUNCIO_RICERCA_ALLARGATA.format(direttiva=direttiva)
+    return EsitoStrumento(
+        seconda.esito, annuncio + "\n" + seconda.per_modello,
+        _tronca(f"direttiva {direttiva}: nessun passaggio; su tutte: {seconda.sintesi}"),
+        None, seconda.passaggi)
+
+
 # --- Strumenti usati dal grafo -------------------------------------------------
 
 class Strumenti:
@@ -148,6 +261,19 @@ class Strumenti:
         if not isinstance(argomenti, dict):
             return _errore("argomenti_non_validi",
                            "Argomenti non validi: devono essere un oggetto JSON.", "argomenti non validi")
+        esito = await self._chiama(nome, argomenti)
+        if nome == "cerca_linee_guida" and esito.esito == "vuoto" and argomenti.get("direttiva") is not None:
+            # Filtro sbagliato = falso «le linee guida non lo dicono»: si ripete una volta sola senza filtro.
+            direttiva = str(argomenti["direttiva"])
+            senza_filtro = {k: v for k, v in argomenti.items() if k != "direttiva"}
+            seconda = await self._chiama(nome, senza_filtro)
+            log.info("cerca_linee_guida: nessun passaggio con la direttiva %s, "
+                     "ricerca ripetuta senza filtro (esito %s)", direttiva, seconda.esito)
+            return allarga_ricerca(direttiva, seconda)
+        return esito
+
+    async def _chiama(self, nome: str, argomenti: dict) -> EsitoStrumento:
+        """Una chiamata allo strumento sulla sua sessione MCP, con tutti i casi d'errore."""
         sessione = self._sessioni.get(nome)
         if sessione is None:
             return _errore("strumento_non_disponibile",

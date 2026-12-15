@@ -29,13 +29,16 @@ from agente.fonti import scegli_fonti
 from agente.lmstudio import (
     LMStudio,
     RispostaModello,
+    formato_chiamata_testuale,
     leggi_stream,
     sembra_chiamata_testuale,
     traduci_livello,
 )
 from agente.metriche import Metriche
+from agente.numeri import AVVISO_NUMERI, numeri_senza_fonte, testi_delle_fonti
 from agente.prompt import CATEGORIE, prompt_sistema
-from agente.strumenti import Strumenti
+from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_PATOLOGIA, Strumenti, codice_non_ottenuto,
+                              codici_non_visti, codici_visti, con_promemoria, nomina_patologia)
 
 log = logging.getLogger(__name__)
 
@@ -165,6 +168,9 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
         risposta = await chiama(messaggi, stato["inizio"], prima=stato["ultima"] is None)
         if _e_testuale(risposta):
             # Un solo nuovo tentativo con un'istruzione correttiva; non conta come iterazione.
+            # Nel log solo formato e modello, mai il testo della conversazione.
+            log.info("Chiamata a strumento scritta come testo (formato: %s, modello: %s): nuovo tentativo",
+                     formato_chiamata_testuale(risposta.testo), modello)
             messaggi = messaggi + [{"role": "user", "content": CORREZIONE_TESTUALE}]
             risposta = await chiama(messaggi, stato["inizio"], prima=False)
             if _e_testuale(risposta):
@@ -183,11 +189,21 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
             await emetti("tool_start", {"invocazione_id": invocazione_id, "nome": c.nome,
                                         "argomenti": _argomenti(c.argomenti_json)})
 
+        visti = codici_visti(stato["messaggi"])
+        patologia = nomina_patologia(stato["messaggi"])   # una volta per giro (spec § 5.12)
+
         async def esegui_una(invocazione_id, c):
-            esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
+            inventati = codici_non_visti(c.nome, _argomenti(c.argomenti_json), visti)
+            if inventati:
+                # Codice non ottenuto da cerca_prodotto né dall'utente: la chiamata non parte.
+                log.info("%s: %s, chiamata non eseguita", c.nome, ERRORE_CODICE)
+                esito = codice_non_ottenuto(inventati)
+            else:
+                esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
             await emetti("tool_end", {"invocazione_id": invocazione_id, "nome": c.nome, "esito": esito.esito,
                                       "risultato_sintesi": esito.sintesi, "errore": esito.errore})
-            return esito
+            # Il promemoria è solo per il modello: il tool_end per l'app resta com'è.
+            return con_promemoria(esito, PROMEMORIA_PATOLOGIA) if patologia else esito
 
         # TaskGroup: se una chiamata solleva un'eccezione imprevista, le altre vengono annullate
         # (nessun tool_end dopo l'`error`); l'ExceptionGroup diventa `errore_interno_agente`.
@@ -286,6 +302,12 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
         finale = await _prepara_ed_esegui(richiesta, config, lm, apri, emetti, metriche)
         # 4. Fonti citate (§ 12), metriche (§ 13), fine. Nei log solo conteggi, mai testi.
         log.info("Turno concluso: iterazioni %d, chiusura %s", finale["iterazioni"], finale["chiusura"])
+        # Numeri della risposta non presenti in prompt, messaggi dell'utente e risultati degli strumenti (§ 5.12).
+        if finale["testo_finale"]:
+            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"]))
+            if senza_fonte:
+                log.info("Numeri senza fonte nella risposta: %d", len(senza_fonte))
+                await emetti("text_delta", {"testo": AVVISO_NUMERI})
         fonti, non_valide = scegli_fonti(finale["testo_finale"], finale["passaggi_linee_guida"])
         log.info("Fonti: passaggi ricevuti %d, citati %d, citazioni non valide %d",
                  len(finale["passaggi_linee_guida"]), len(fonti), non_valide)

@@ -21,6 +21,7 @@ from agente.lmstudio import (
     SeparatoreThink,
     StatoModello,
     converti_modelli,
+    formato_chiamata_testuale,
     leggi_stream,
     sembra_chiamata_testuale,
     traduci_livello,
@@ -294,6 +295,32 @@ async def test_chiamata_testuale_non_inviata():
 
 async def test_chiamata_testuale_lunga_non_inviata():
     testo = '{"name": "cerca_prodotto", "arguments": {"testo": "' + "a" * 300 + '"}}'
+    risposta, emetti = await leggi([pezzo({"content": testo[:150]}), pezzo({"content": testo[150:]})])
+    assert emetti.eventi == []
+    assert risposta.testo == testo
+    assert risposta.testo_inviato is False
+
+
+def test_formato_chiamata_testuale():
+    assert formato_chiamata_testuale('<tool_call>{"name": "x"}') == "<tool_call>"
+    assert formato_chiamata_testuale('{"name": "x"}') == '{"name"'
+    assert formato_chiamata_testuale("<|python_tag|>x") == "token speciale <|"
+    assert formato_chiamata_testuale("[TOOL_CALLS][{}]") == "[TOOL_CALLS]"
+    assert formato_chiamata_testuale('```json\n{"name": "x"}\n```') == "blocco di codice JSON"
+    assert formato_chiamata_testuale("Ecco i prodotti.") is None
+
+
+def test_sembra_chiamata_testuale_blocco_di_codice():
+    assert sembra_chiamata_testuale('```json\n{"name": "cerca_prodotto", "arguments": {}}\n```')
+    assert sembra_chiamata_testuale('```\n[{"name": "x"}]\n```')
+    assert sembra_chiamata_testuale('  ```JSON\n {"a": 1}')
+    assert not sembra_chiamata_testuale("```python\nprint(1)\n```")
+    assert not sembra_chiamata_testuale('Ecco i dati:\n```json\n{"a": 1}\n```')
+    assert not sembra_chiamata_testuale("```\nnessun json\n```")
+
+
+async def test_chiamata_in_blocco_di_codice_non_inviata():
+    testo = '```json\n{"name": "cerca_prodotto", "arguments": {"testo": "' + "a" * 300 + '"}}\n```'
     risposta, emetti = await leggi([pezzo({"content": testo[:150]}), pezzo({"content": testo[150:]})])
     assert emetti.eventi == []
     assert risposta.testo == testo

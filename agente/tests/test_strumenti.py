@@ -8,8 +8,9 @@ import pytest
 
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
-from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, interpreta,
-                              per_modello, schema_openai, sintesi)
+from agente.strumenti import (PROMEMORIA_NUMERI, EsitoStrumento, Strumenti, apri_strumenti,
+                              codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
+                              interpreta, nomina_patologia, per_modello, schema_openai, sintesi)
 from tests.finti import StrumentiFinti
 
 
@@ -73,6 +74,16 @@ def test_sintesi_cerca_prodotto():
                    {"nome": "biscotti"}) == "14 corrispondenze per «biscotti»: serve precisare"
 
 
+def test_sintesi_cerca_prodotto_categoria_ignorata():
+    ripetuta = dict(PRODOTTI, categoria_ignorata="cereali")
+    assert sintesi("cerca_prodotto", ripetuta) == (
+        "categoria cereali: nessun prodotto; su tutte: 2 prodotti: Oro Saiwa · Saiwa · 8001234567890; "
+        "Pavesini · Pavesi · 8001234567891")
+    vuoto = {"esito": "vuoto", "categoria_ignorata": "biscotti"}
+    assert sintesi("cerca_prodotto", vuoto, {"nome": "kinder"}) == \
+        "categoria biscotti: nessun prodotto; su tutte: nessun prodotto per «kinder»"
+
+
 def test_sintesi_verifica_allergeni():
     dati = {"esito": "ok", "codice_a_barre": "8001234567890", "nome": "Oro Saiwa", "marca": "Saiwa",
             "allergeni": [{"richiesto": "frutta a guscio", "esito": "tracce"},
@@ -101,10 +112,47 @@ def test_sintesi_massimo_300():
 def test_per_modello_linee_guida_ha_etichette():
     righe = per_modello("cerca_linee_guida", LINEE_GUIDA).splitlines()
     assert righe[0] == "[direttiva 6, pag. 92] Come comportarsi — Mangia frutta."
-    assert len(righe) == 3
+    assert len(righe) == 4 and righe[-1] == PROMEMORIA_NUMERI
     assert "punteggio" not in per_modello("cerca_linee_guida", LINEE_GUIDA)
     assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "Nessun passaggio"}) == "Nessun passaggio"
     assert per_modello("cerca_prodotto", {"esito": "ok", "a": "è"}) == '{"esito":"ok","a":"è"}'
+
+
+def test_per_modello_linee_guida_promemoria_numeri():
+    assert per_modello("cerca_linee_guida", LINEE_GUIDA).endswith("\n" + PROMEMORIA_NUMERI)
+    assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "m"}) == "m"
+
+
+def _utente(*testi: str) -> list[dict]:
+    return [{"role": "user", "content": t} for t in testi]
+
+
+@pytest.mark.parametrize("messaggi", [
+    _utente("Ho la GASTRITE: lo Skyr contiene latte?"),
+    _utente("sono diabètico, cosa posso mangiare?"),
+    _utente("Ho il reflusso", "E il formaggio?"),
+])
+def test_nomina_patologia_vero(messaggi):
+    assert nomina_patologia(messaggi) is True
+
+
+@pytest.mark.parametrize("messaggi", [
+    _utente("Sono celiaco"),
+    _utente("Sono intollerante al lattosio"),
+    _utente("la pressione del pneumatico"),
+    [{"role": "system", "content": "gastrite"}],
+    [{"role": "assistant", "content": "gastrite"}],
+])
+def test_nomina_patologia_falso(messaggi):
+    assert nomina_patologia(messaggi) is False
+
+
+def test_con_promemoria():
+    e = EsitoStrumento("ok", "testo", "sintesi", None, [{"p": 1}])
+    c = con_promemoria(e, "Nota")
+    assert c.per_modello == "testo\nNota"
+    assert (c.esito, c.sintesi, c.errore, c.passaggi) == ("ok", "sintesi", None, [{"p": 1}])
+    assert e.per_modello == "testo"
 
 
 def test_interpreta_per_modello_errore():
@@ -188,6 +236,104 @@ class SessioneFinta:
     async def call_tool(self, nome, argomenti):
         await asyncio.sleep(self.ritardo)
         return Risultato(self.risposte[nome])
+
+
+class SessioneLineeGuida:
+    """Sessione finta: registra gli argomenti e risponde in base alla presenza del filtro."""
+    def __init__(self, con_filtro, senza_filtro):   # testi JSON, oppure Risultato(..., errore=True)
+        self.chiamate, self.con_filtro, self.senza_filtro = [], con_filtro, senza_filtro
+
+    async def call_tool(self, nome, argomenti):
+        self.chiamate.append(dict(argomenti))
+        r = self.con_filtro if "direttiva" in argomenti else self.senza_filtro
+        return r if isinstance(r, Risultato) else Risultato(r)
+
+
+VUOTO = j({"esito": "vuoto", "motivo": "Nessun passaggio delle linee guida supera la soglia di pertinenza."})
+ANNUNCIO_3 = "Nessun passaggio pertinente nella direttiva 3: ricerca ripetuta su tutte le linee guida."
+
+
+def strumenti_linee_guida(sessione) -> Strumenti:
+    return Strumenti([], [], {"cerca_linee_guida": sessione})
+
+
+async def test_filtro_vuoto_ripete_senza_filtro():
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3","k":4}')
+    assert sessione.chiamate == [{"query": "q", "direttiva": "3", "k": 4}, {"query": "q", "k": 4}]
+    assert e.esito == "ok"
+    assert e.per_modello.startswith(ANNUNCIO_3 + "\n[direttiva 6, pag. 92]")
+    assert e.sintesi == "direttiva 3: nessun passaggio; su tutte: 3 passaggi: dir. 6 p. 92, dir. 6 p. 93, dir. 9 p. 120"
+    assert e.passaggi == LINEE_GUIDA["risultati"]
+
+
+async def test_filtro_vuoto_e_anche_senza_filtro():
+    sessione = SessioneLineeGuida(VUOTO, VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 2
+    assert e.esito == "vuoto"
+    assert e.sintesi == "direttiva 3: nessun passaggio; su tutte: nessun passaggio pertinente"
+    assert ANNUNCIO_3 in e.per_modello
+    assert "soglia di pertinenza" in e.per_modello
+
+
+async def test_senza_filtro_nessuna_ripetizione():
+    sessione = SessioneLineeGuida(VUOTO, VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui("cerca_linee_guida", '{"query":"q"}')
+    assert sessione.chiamate == [{"query": "q"}]
+    assert e.esito == "vuoto"
+
+
+async def test_filtro_con_risultati_nessuna_ripetizione():
+    sessione = SessioneLineeGuida(j(LINEE_GUIDA), VUOTO)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"6"}')
+    assert len(sessione.chiamate) == 1
+    assert e.esito == "ok"
+
+
+async def test_errore_della_prima_nessuna_ripetizione():
+    errore = Risultato('{"codice":"embedding_non_disponibile","messaggio":"x"}', errore=True)
+    sessione = SessioneLineeGuida(errore, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 1
+    assert e.esito == "errore"
+
+
+async def test_errore_della_seconda():
+    errore = Risultato('{"codice":"embedding_non_disponibile","messaggio":"x"}', errore=True)
+    sessione = SessioneLineeGuida(VUOTO, errore)
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":"3"}')
+    assert len(sessione.chiamate) == 2
+    assert e.esito == "errore"
+    assert e.errore == "x"
+
+
+async def test_direttiva_intera():
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    e = await strumenti_linee_guida(sessione).esegui(
+        "cerca_linee_guida", '{"query":"q","direttiva":9}')
+    assert "Nessun passaggio pertinente nella direttiva 9:" in e.per_modello
+    assert e.sintesi.startswith("direttiva 9: nessun passaggio;")
+
+
+async def test_ripetizione_nel_log_senza_query(caplog):
+    sessione = SessioneLineeGuida(VUOTO, j(LINEE_GUIDA))
+    with caplog.at_level("INFO", logger="agente.strumenti"):
+        await strumenti_linee_guida(sessione).esegui(
+            "cerca_linee_guida", '{"query":"olio per bambini","direttiva":"3"}')
+    messaggi = [r.getMessage() for r in caplog.records]
+    assert any("direttiva 3" in m for m in messaggi)
+    assert not any("olio per bambini" in m for m in messaggi)
+
+
+def test_sintesi_un_passaggio_al_singolare():
+    dati = {"esito": "ok", "risultati": [{"direttiva": "9", "pagina": 138}]}
+    assert sintesi("cerca_linee_guida", dati) == "1 passaggio: dir. 9 p. 138"
 
 
 @pytest.fixture
@@ -287,3 +433,49 @@ async def test_esegui_eccezione_di_rete():
             raise ConnectionError("caduta")
     e = await Strumenti([], [], {"cerca_prodotto": Rotta()}).esegui("cerca_prodotto", "{}")
     assert e.esito == "errore" and e.errore == "lo strumento non è raggiungibile"
+
+
+# --- Codici a barre inventati (fase 2: qwen3-4b in tc-03, tc-05a, tc-05b, tc-05c) ---
+
+
+def test_codici_visti_da_utente_e_strumenti_non_dalle_chiamate():
+    messaggi = [
+        {"role": "system", "content": "prompt 1111111111111"},
+        {"role": "user", "content": "Il codice è 8076 8095 73252, va bene?"},
+        {"role": "assistant", "content": "Prima risposta: Gocciole 8013355999143."},
+        {"role": "assistant", "content": "provo 9999999999999",
+         "tool_calls": [{"id": "c", "type": "function",
+                         "function": {"name": "verifica_allergeni",
+                                      "arguments": '{"codice_a_barre": "8002200000001"}'}}]},
+        {"role": "tool", "tool_call_id": "c", "content": '{"prodotti":[{"codice_a_barre":"3033490004743"}]}'},
+    ]
+    visti = codici_visti(messaggi)
+    for codice in ("8076809573252", "8013355999143", "3033490004743"):
+        assert codice in visti
+    for codice in ("1111111111111", "9999999999999", "8002200000001"):
+        assert codice not in visti
+
+
+def test_codici_non_visti():
+    visti = {"8076809573252"}
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "8076809573252"}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "8002200000001"}, visti) == ["8002200000001"]
+    assert codici_non_visti("confronta_prodotti", {"codici_a_barre": ["8076809573252", "123"]}, visti) == ["123"]
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": " 8076-8095-73252 "}, visti) == []
+    # Un «codice» senza cifre è inventato anche lui (gpt-oss-20b, fase 2: «MILBONA_YOGURT_GRECO»).
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "MILBONA_YOGURT_GRECO"}, visti) == \
+        ["MILBONA_YOGURT_GRECO"]
+    # Strumenti senza codici, argomenti mancanti o di tipo sbagliato: decide lo strumento.
+    assert codici_non_visti("cerca_prodotto", {"codice_a_barre": "123"}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": ["123"]}, visti) == []
+    assert codici_non_visti("confronta_prodotti", {"codici_a_barre": "abc"}, visti) == []
+
+
+def test_codice_non_ottenuto():
+    e = codice_non_ottenuto(["8002200000001"])
+    assert e.esito == "errore"
+    dati = json.loads(e.per_modello)
+    assert dati["errore"] == "codice_non_ottenuto"
+    assert "8002200000001" in dati["messaggio"] and "cerca_prodotto" in dati["messaggio"]
+    assert e.errore == "codice a barre non ottenuto da cerca_prodotto né dall'utente"

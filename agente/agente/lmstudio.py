@@ -330,12 +330,27 @@ class RispostaModello:
 # <tool_call> (Qwen), {"name" (JSON), <| (token speciali: <|tool_call_start|> di LFM2,
 # <|python_tag|> di Llama, ...), [TOOL_CALLS] (Mistral). Una risposta in italiano non
 # inizia mai così. Si guarda solo l'inizio: una chiamata dopo una frase non si vede (limite noto).
-_CHIAMATA_TESTUALE = re.compile(r'^\s*(<tool_call>|\{\s*"name"|<\||\[TOOL_CALLS\])')
+# Il quinto formato è un blocco di codice che si apre con { o [ (lfm2-8b scrive ```json {...}```).
+_FORMATI_TESTUALI = [
+    ("<tool_call>", re.compile(r"\s*<tool_call>")),
+    ('{"name"', re.compile(r'\s*\{\s*"name"')),
+    ("token speciale <|", re.compile(r"\s*<\|")),
+    ("[TOOL_CALLS]", re.compile(r"\s*\[TOOL_CALLS\]")),
+    ("blocco di codice JSON", re.compile(r"\s*```[A-Za-z]*\s*[\{\[]")),
+]
+
+
+def formato_chiamata_testuale(testo: str) -> str | None:
+    """Nome della famiglia di chiamata scritta come testo all'inizio del testo, oppure None."""
+    for nome, modello in _FORMATI_TESTUALI:
+        if modello.match(testo):
+            return nome
+    return None
 
 
 def sembra_chiamata_testuale(testo: str) -> bool:
     """Il modello ha scritto la chiamata a strumento come testo invece di usare `tool_calls`?"""
-    return _CHIAMATA_TESTUALE.match(testo) is not None
+    return formato_chiamata_testuale(testo) is not None
 
 
 class _Lettore:

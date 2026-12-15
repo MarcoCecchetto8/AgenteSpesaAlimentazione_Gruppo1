@@ -7,6 +7,7 @@ che il turno manda all'app.
 import asyncio
 import json
 import logging
+import types
 from dataclasses import replace
 
 import pytest
@@ -16,8 +17,9 @@ from agente.cronologia import OMESSA
 from agente.errori import ErroreAgente
 from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
+from agente.numeri import AVVISO_NUMERI
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
-from agente.strumenti import EsitoStrumento, schema_openai
+from agente.strumenti import PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
@@ -83,6 +85,11 @@ TOOLS = [
     schema_openai("verifica_allergeni", "Verifica gli allergeni", {"type": "object", "properties": {}}),
     schema_openai("cerca_linee_guida", "Cerca nelle linee guida", {"type": "object", "properties": {}}),
 ]
+
+
+# Per i test che non riguardano i codici a barre: il codice lo scrive l'utente,
+# così il controllo dei codici inventati non ferma la chiamata.
+RICHIESTA_CON_CODICE = [{"ruolo": "utente", "contenuto": "Il prodotto 8001234567890 contiene latte?"}]
 
 
 def strumenti_di_base(**risposte) -> StrumentiFinti:
@@ -192,7 +199,7 @@ async def test_ciclo_con_strumenti_e_arresto():
         pezzi_testo(FINALE, pensiero="Il latte è presente."),  # pensiero nella seconda chiamata
     ])
     strumenti = strumenti_di_base()
-    emetti = await esegui(lm, strumenti)
+    emetti = await esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
 
     tipi = emetti.tipi()
     assert tipi[-1] == "done"
@@ -248,10 +255,10 @@ async def test_strumenti_della_stessa_risposta_in_parallelo():
 
     strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": veloce}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([
-        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
+        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8001234567890"})]),
         pezzi_testo(FINALE),
     ])
-    emetti = await asyncio.wait_for(esegui(lm, strumenti), timeout=5)
+    emetti = await asyncio.wait_for(esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE)), timeout=5)
     assert [f["invocazione_id"] for f in emetti.di_tipo("tool_end")] == ["inv-2", "inv-1"]
     # I messaggi tool restano nell'ordine delle chiamate, non in quello di fine.
     assert [m["tool_call_id"] for m in lm.chiamate[1]["messaggi"] if m["role"] == "tool"] == ["call_0", "call_1"]
@@ -372,6 +379,19 @@ async def test_tempo_massimo_chiusura_fallita():
     assert lm.chiamate[-1]["tool_choice"] == "none"
     assert [d["codice"] for d in emetti.di_tipo("error")] == ["tempo_esaurito"]
     assert emetti.tipi()[-1] == "error"
+
+
+@pytest.mark.parametrize("domanda, atteso", [
+    ("Ho la gastrite: lo Skyr Danone contiene latte?", True),
+    ("Lo Skyr Danone contiene latte?", False),
+])
+async def test_promemoria_patologia_nel_turno(domanda, atteso):
+    lm = LMStudioFinto([chiamata_prodotto(), pezzi_testo(FINALE)])
+    await esegui(lm, req=richiesta(messaggi=[{"ruolo": "utente", "contenuto": domanda}]))
+
+    risultato = lm.chiamate[1]["messaggi"][-1]
+    assert risultato["role"] == "tool"
+    assert risultato["content"].endswith(PROMEMORIA_PATOLOGIA) is atteso
 
 
 async def test_strumento_in_errore_non_fatale():
@@ -510,6 +530,50 @@ async def test_fonti_solo_citate(caplog):
     assert "passaggi ricevuti 3, citati 1, citazioni non valide 0" in caplog.text
 
 
+class SessioneLineeGuidaFinta:
+    """Sessione MCP finta: «vuoto» se gli argomenti hanno il filtro `direttiva`, un passaggio senza."""
+
+    async def call_tool(self, nome, argomenti):
+        if "direttiva" in argomenti:
+            testo = json.dumps({"esito": "vuoto", "motivo": "Nessun passaggio supera la soglia."})
+        else:
+            testo = json.dumps({"esito": "ok", "query": argomenti["query"], "direttiva": None, "risultati": [{
+                "chunk_id": "c-92", "documento": "Linee guida CREA 2018", "direttiva": "6",
+                "sezione": "Zuccheri", "pagina": 92, "url": None, "testo": "Limita i dolci.",
+                "punteggio": 0.6}]})
+        return types.SimpleNamespace(content=[types.SimpleNamespace(type="text", text=testo)], isError=False)
+
+
+async def test_turno_con_strumenti_veri_filtro_vuoto_ripetuto_senza_filtro():
+    strumenti = Strumenti(list(TOOLS), [], {"cerca_linee_guida": SessioneLineeGuidaFinta()})
+    strumenti.aperti = strumenti.chiusi = 0  # `apri_con` li conta
+    lm = LMStudioFinto([
+        pezzi_chiamate([("cerca_linee_guida", {"query": "dolci", "direttiva": "3"})]),
+        pezzi_testo("Limita i dolci [direttiva 6, pag. 92]. Verifica sempre l'etichetta."),
+    ])
+    emetti = await esegui(lm, strumenti)
+
+    assert [d["nome"] for d in emetti.di_tipo("tool_start")] == ["cerca_linee_guida"]
+    fine = emetti.di_tipo("tool_end")
+    assert len(fine) == 1 and fine[0]["nome"] == "cerca_linee_guida" and fine[0]["esito"] == "ok"
+    assert fine[0]["risultato_sintesi"].startswith("direttiva 3: nessun passaggio; su tutte:")
+    fonti = emetti.di_tipo("sources")[0]["fonti"]
+    assert [f["pagina"] for f in fonti] == [92]
+    assert fonti[0]["documento"] == "Linee guida CREA 2018"
+
+
+async def test_chiamata_testuale_registrata_nel_log(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    lm = LMStudioFinto([pezzi_testo(TESTUALE), pezzi_testo(FINALE)])
+    await esegui(lm)
+
+    righe = [r.getMessage() for r in caplog.records if "scritta come testo" in r.getMessage()]
+    assert len(righe) == 1
+    assert "formato: <tool_call>" in righe[0]
+    assert MODELLO in righe[0]
+    assert "Oro Saiwa" not in righe[0]
+
+
 async def test_nessuna_fonte_senza_citazioni(caplog):
     caplog.set_level(logging.INFO, logger="agente.grafo")
     lm = LMStudioFinto([
@@ -624,10 +688,10 @@ async def test_errore_imprevisto_annulla_gli_altri_strumenti():
 
     strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": rotto}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([
-        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
+        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8001234567890"})]),
         pezzi_testo(FINALE),
     ])
-    emetti = await esegui(lm, strumenti)
+    emetti = await esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
     await asyncio.sleep(0.4)   # se lo strumento lento fosse ancora vivo, qui manderebbe il suo tool_end
 
     assert emetti.di_tipo("error") == [{"codice": "errore_interno_agente", "messaggio": "Errore interno dell'agente."}]
@@ -725,3 +789,85 @@ async def test_eventi_tutti_con_ts_ms_e_fine_garantita(nome):
     assert strumenti.aperti == strumenti.chiusi
     # Ogni stream di LM Studio aperto è stato chiuso.
     assert lm.flussi_chiusi == lm.flussi_aperti
+
+
+# ---------------------------------------------------------------------------
+# Codici a barre inventati (fase 2 del Task 14): la chiamata non parte
+# ---------------------------------------------------------------------------
+
+
+async def test_codice_inventato_non_esegue_lo_strumento(caplog):
+    caplog.set_level(logging.INFO, logger="agente")
+    lm = LMStudioFinto([
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8002200000001", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base()
+    emetti = await esegui(lm, strumenti)
+
+    assert strumenti.chiamate == []
+    fine = emetti.di_tipo("tool_end")[0]
+    assert fine["esito"] == "errore"
+    assert fine["errore"] == "codice a barre non ottenuto da cerca_prodotto né dall'utente"
+    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "codice_non_ottenuto"
+    assert emetti.tipi()[-1] == "done"
+    righe = [r.getMessage() for r in caplog.records if "non ottenuto" in r.getMessage()]
+    assert righe == ["verifica_allergeni: codice a barre non ottenuto da cerca_prodotto né dall'utente, "
+                     "chiamata non eseguita"]
+
+
+async def test_codice_dal_risultato_di_cerca_prodotto():
+    trovato = EsitoStrumento("ok", '{"esito":"ok","prodotti":[{"codice_a_barre":"8001234567890"}]}',
+                             "1 prodotti: Oro Saiwa · Saiwa · 8001234567890", None, [])
+    lm = LMStudioFinto([
+        chiamata_prodotto(),
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8001234567890", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base(cerca_prodotto=trovato)
+    await esegui(lm, strumenti)
+    assert [n for n, _ in strumenti.chiamate] == ["cerca_prodotto", "verifica_allergeni"]
+
+
+async def test_codice_scritto_dall_utente():
+    lm = LMStudioFinto([
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8001234567890", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base()
+    req = richiesta(messaggi=[{"ruolo": "utente", "contenuto": "Il prodotto 8001234567890 contiene latte?"}])
+    await esegui(lm, strumenti, req=req)
+    assert [n for n, _ in strumenti.chiamate] == ["verifica_allergeni"]
+
+
+async def test_avviso_in_coda(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    lm = LMStudioFinto([pezzi_testo("Servono 10.000 passi.")])
+    emetti = await esegui(lm)
+
+    testi = emetti.di_tipo("text_delta")
+    assert testi[-1] == {"testo": AVVISO_NUMERI}
+    tipi = emetti.tipi()
+    assert tipi[-3:] == ["text_delta", "metrics", "done"]
+    righe = [r.getMessage() for r in caplog.records if "Numeri senza fonte" in r.getMessage()]
+    assert righe == ["Numeri senza fonte nella risposta: 1"]
+    assert "10.000" not in caplog.text  # nei log solo il conteggio
+
+
+async def test_nessun_avviso_se_il_numero_e_nel_messaggio_dell_utente():
+    lm = LMStudioFinto([pezzi_testo("Il prodotto 8001234567890 non contiene latte.")])
+    emetti = await esegui(lm, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
+    assert {"testo": AVVISO_NUMERI} not in emetti.di_tipo("text_delta")
+
+
+async def test_nessun_avviso_senza_numeri(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    emetti = await esegui(LMStudioFinto([pezzi_testo(FINALE)]))
+    assert emetti.di_tipo("text_delta") == [{"testo": FINALE}]
+    assert "Numeri senza fonte" not in caplog.text
+
+
+async def test_nessun_avviso_senza_testo():
+    lm = LMStudioFinto([], errore_stato=ErroreAgente("lm_studio_non_raggiungibile"))
+    emetti = await esegui(lm)
+    assert emetti.tipi() == ["error"]

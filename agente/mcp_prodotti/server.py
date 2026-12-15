@@ -67,16 +67,19 @@ _CATEGORIE = ", ".join(CATEGORIE_AMMESSE)
 
 DESCRIZIONE_CERCA = f"""Cerca prodotti alimentari confezionati nel catalogo locale.
 Parametri: indica ESATTAMENTE uno tra nome (anche parziale, con marca) e codice_a_barre;
-categoria (facoltativa) tra: {_CATEGORIE}.
+categoria (facoltativa) tra: {_CATEGORIE}; se nella categoria non c'è niente, la ricerca
+si ripete su tutte le categorie e il risultato lo dice con categoria_ignorata e nota.
 Risultato JSON: esito "ok" con prodotti (codice_a_barre, nome, marca, categoria, nutriscore,
 valori_100g), oppure "vuoto", oppure "troppe_corrispondenze" (precisa marca o nome).
 Errori: parametri_non_validi, catalogo_non_disponibile."""
 
 DESCRIZIONE_ALLERGENI = """Verifica se un prodotto contiene o può contenere allergeni.
 Usalo per ogni domanda su allergeni, intolleranze e tracce: non rispondere a memoria.
-Parametri: codice_a_barre del prodotto; allergeni, lista di nomi in italiano (es. ["latte", "nocciole"]).
-Risultato JSON: per ogni allergene un esito con motivo; "non verificabile" significa dati
-mancanti o incoerenti: non dire mai che l'allergene è assente e riporta il motivo all'utente.
+Parametri: codice_a_barre del prodotto; allergeni, lista dei nomi in italiano come li ha scritti l'utente
+(es. ["nocciole"]; per l'intolleranza al lattosio «lattosio», non «latte»: sono esiti diversi).
+Risultato JSON: per ogni allergene esito, motivo (se serve) e spiegazione: riporta la spiegazione
+all'utente senza cambiarne il senso. "non verificabile" significa dati mancanti o incoerenti:
+non dire mai che l'allergene è presente o assente.
 Errori: parametri_non_validi, prodotto_non_trovato, catalogo_non_disponibile."""
 
 DESCRIZIONE_CONFRONTA = """Confronta da 2 a 5 prodotti. Usalo per OGNI confronto tra prodotti:

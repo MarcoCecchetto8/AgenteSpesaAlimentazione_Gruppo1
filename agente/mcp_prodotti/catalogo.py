@@ -143,6 +143,9 @@ def come_risultato(riga: dict) -> dict:
     }
 
 
+NOTA_CATEGORIA = "Nessun prodotto nella categoria «{categoria}»: ricerca ripetuta su tutte le categorie."
+
+
 def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria: str | None) -> dict:
     nome = (nome or "").strip()
     codice = (codice_a_barre or "").strip()
@@ -173,19 +176,32 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
             condizioni.append("testo_ricerca LIKE ?")
             parametri.append(f"%{parola}%")
         cercato = nome
-    if categoria_norm:
-        condizioni.append("categoria = ?")
-        parametri.append(categoria_norm)
 
-    righe = [dict(r) for r in conn.execute(
-        "SELECT * FROM prodotti WHERE " + " AND ".join(condizioni) + " ORDER BY nome", parametri
-    )]
+    def trova(con_categoria: bool) -> list[dict]:
+        dove, valori = list(condizioni), list(parametri)
+        if con_categoria:
+            dove.append("categoria = ?")
+            valori.append(categoria_norm)
+        return [dict(r) for r in conn.execute(
+            "SELECT * FROM prodotti WHERE " + " AND ".join(dove) + " ORDER BY nome", valori
+        )]
+
+    righe = trova(con_categoria=bool(categoria_norm))
+    extra = {}
+    if not righe and categoria_norm:
+        # Categoria sbagliata = falso «non è nel catalogo» (fase 2: «Fiocchi di Latte» cercati
+        # tra i cereali): si ripete una volta sola su tutte le categorie, e lo si dice.
+        righe = trova(con_categoria=False)
+        extra = {"categoria_ignorata": categoria_norm, "nota": NOTA_CATEGORIA.format(categoria=categoria_norm)}
     if not righe:
-        return {"esito": "vuoto",
-                "motivo": f"Nessun prodotto del catalogo locale corrisponde a «{cercato}»"}
+        vuoto = {"esito": "vuoto", "motivo": f"Nessun prodotto del catalogo locale corrisponde a «{cercato}»"}
+        if extra:
+            vuoto["motivo"] += ", in nessuna categoria"
+            vuoto["categoria_ignorata"] = categoria_norm
+        return vuoto
     if len(righe) > MAX_RISULTATI:
         return {"esito": "troppe_corrispondenze", "numero": len(righe),
                 "esempi": [r["nome"] + (f" · {r['marca']}" if r["marca"] else "")
                            for r in righe[:MAX_RISULTATI]],
-                "motivo": "Precisa marca o nome"}
-    return {"esito": "ok", "prodotti": [come_risultato(r) for r in righe]}
+                "motivo": "Precisa marca o nome", **extra}
+    return {"esito": "ok", "prodotti": [come_risultato(r) for r in righe], **extra}

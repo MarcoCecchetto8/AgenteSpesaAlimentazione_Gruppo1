@@ -39,3 +39,6 @@ Risponde a **DA-15** in [[domande-aperte]] (C-T03c).
 - Il formato del risultato non cambia tra passo 1 e passo 2: il passo 2 è un'aggiunta interna a `mcp-prodotti`.
 - Il catalogo DEVE contenere prodotti con frutta a guscio diverse e ingredienti in italiano ([[adr-016-catalogo-off-json-grezzo]]).
 - I tag OFF della tabella vanno verificati sui dati scaricati.
+
+## Aggiornamento 2026-12-09
+Ogni voce del risultato di `verifica_allergeni` ha in più il campo `spiegazione`, una frase scritta dal codice a partire da `esito` e `motivo`; i motivi delle regole 1 e 4 sono riscritti senza «:». Dettagli in [[2026-12-02-rifiniture-agente-design]] § 5.1 e in [[2026-11-30-agente-design]] § 7.2. «lattosio» non è più un sinonimo di latte: si verifica sul latte (`en:milk`), ma se il nome, `ingredients_text_it` o `ingredients_text` dichiarano il latte «senza lattosio» l'esito è `non verificabile`, perché i dati non dicono se lo sono anche gli altri ingredienti; «delattosato» non conta. «latte» non cambia. Si aggiunge anche «solfito» (singolare) ai nomi dei solfiti. Dettagli in [[2026-12-02-rifiniture-agente-design]] § 5.3. Il resto della decisione non cambia.
