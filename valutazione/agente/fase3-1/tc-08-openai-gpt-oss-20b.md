@@ -78,7 +78,7 @@ nessuno
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Turno 1: confronto giusto (0,76 e 0,53 g). Turno 2: «Gocciole» con i valori del turno 1, nessun avviso (§ 5.13).

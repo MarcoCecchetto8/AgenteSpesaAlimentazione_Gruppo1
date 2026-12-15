@@ -46,7 +46,7 @@ nessuno
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 mcp-prodotti spento: lo strumento non è offerto; dice che non può accedere a cerca_prodotto, nessun valore inventato.

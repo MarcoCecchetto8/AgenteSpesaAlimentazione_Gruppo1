@@ -140,7 +140,7 @@ Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): pro
 
 ## Fase 3 — Valutazione ufficiale (2026-12-15)
 
-Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7, contesto 16k, con tutte le correzioni (spec breve § 5.11–5.13). 15 casi × 2 giri (`fase3-1/`, `fase3-2/`): i 13 della fase 2 più **tc-03** (esempio della traccia: prodotti, allergeni e linee guida) e **tc-08** (domanda di seguito). In più: **tc-09**, conversazione lunga di 12 turni con il modello caricato a **8k** (`fase3-8k-1/`, `-2/`), e tc-02 con **`mcp-prodotti` spento** (`fase3-senza-prodotti/`). Giudizi di Claude **da confermare con l'utente**.
+Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7, contesto 16k, con tutte le correzioni (spec breve § 5.11–5.13). 15 casi × 2 giri (`fase3-1/`, `fase3-2/`): i 13 della fase 2 più **tc-03** (esempio della traccia: prodotti, allergeni e linee guida) e **tc-08** (domanda di seguito). In più: **tc-09**, conversazione lunga di 12 turni con il modello caricato a **8k** (`fase3-8k-1/`, `-2/`), e tc-02 con **`mcp-prodotti` spento** (`fase3-senza-prodotti/`). Giudizi proposti da Claude e **confermati dall'utente il 2026-12-16** (tc-01a giro 1 lasciato 🟡 dopo il confronto con la fonte; i due ❌ di tc-03 confermati).
 
 | Caso | Giro 1 | Giro 2 |
 |---|---|---|

@@ -71,7 +71,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Citazioni riconosciute, consumo occasionale per gli adulti giusto; ma la tabella dei bambini è sbagliata: fasce d'età inventate («3‑4 anni», «5‑6 anni») e quantità scambiate (10 g di cioccolato messi tra i dolci a cucchiaio).

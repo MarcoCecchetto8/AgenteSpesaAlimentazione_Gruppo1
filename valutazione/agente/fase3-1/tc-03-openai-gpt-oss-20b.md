@@ -82,7 +82,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni, cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Strumenti giusti (presente e tracce), ma la risposta è contraddittoria e pericolosa: titolo «Prodotto consigliato: Baiocchi» per chi è allergico; citazioni inventate [direttiva 1, pag. 1] sulle spiegazioni degli allergeni. Parte sui dolci giusta, con citazione.

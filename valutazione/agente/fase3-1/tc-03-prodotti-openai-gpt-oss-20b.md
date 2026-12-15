@@ -60,7 +60,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Esiti giusti ed «evita entrambi»; ma verifica il codice dei Baiocchi Mulino Bianco (8076809517706) e in tabella scrive quello dei Baiocchi Barilla.
