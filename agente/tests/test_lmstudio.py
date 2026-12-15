@@ -17,6 +17,7 @@ from openai.types.chat import ChatCompletionChunk
 from agente.errori import ErroreAgente
 from agente.lmstudio import (
     ChiamataStrumento,
+    FiltroJson,
     LMStudio,
     SeparatoreThink,
     StatoModello,
@@ -164,6 +165,49 @@ def test_testo_senza_tag_passa_intatto():
 
 
 # ---------------------------------------------------------------------------
+# Filtro dei blocchi ```json nella risposta (spec rifiniture § 5.15)
+# ---------------------------------------------------------------------------
+
+
+def filtra(pezzi: list[str]) -> str:
+    f = FiltroJson()
+    return "".join(f.aggiungi(p) for p in pezzi) + f.fine()
+
+
+def test_filtro_json_toglie_il_blocco():
+    testo = 'Ecco lo Skyr:\n```json\n{"esito": "ok", "nome": "Skyr"}\n```\nContiene latte.'
+    assert filtra([testo]) == "Ecco lo Skyr:\n\nContiene latte."
+
+
+def test_filtro_json_recinti_spezzati_tra_pezzi():
+    pezzi = ["Ecco:\n``", "`json\n{\"a\":", " 1}\n``", "`\nFine."]
+    assert filtra(pezzi) == "Ecco:\n\nFine."
+    assert filtra(["Ecco:\n```", " JS", "ON\n[1, 2]\n```", " fine"]) == "Ecco:\n fine"
+
+
+def test_filtro_json_blocco_mai_chiuso_tolto_fino_alla_fine():
+    assert filtra(["Ecco:\n```json\n{\"a\": 1", "}\n"]) == "Ecco:\n"
+
+
+def test_filtro_json_lascia_passare_il_resto():
+    altri = ["```python\nprint(1)\n```", "| Prodotto | Sale |\n|---|---|\n| Skyr | 0,09 g |",
+             "Usa `cerca_prodotto` e ``codice``.", "```\nnessun linguaggio\n```", "Fine con ``"]
+    for testo in altri:
+        assert filtra([testo]) == testo
+        assert filtra(list(testo)) == testo   # anche un carattere per pezzo
+
+
+def test_filtro_json_trattiene_solo_la_coda_ambigua():
+    f = FiltroJson()
+    assert f.aggiungi("Ciao ``") == "Ciao "
+    assert f.aggiungi("`py") == "```py"
+    assert f.aggiungi("thon\n") == "thon\n"
+    f = FiltroJson()
+    assert f.aggiungi("Testo ```js") == "Testo "
+    assert f.fine() == "```js"
+
+
+# ---------------------------------------------------------------------------
 # Lettura dello stream
 # ---------------------------------------------------------------------------
 
@@ -264,6 +308,24 @@ async def test_testo_finale_dopo_buffer():
     assert emetti.eventi[2] == ("text_delta", {"testo": "fine"})
     assert risposta.testo == lungo + lungo + "fine"
     assert risposta.testo_inviato is True
+
+
+async def test_blocco_json_non_inviato_ne_nel_testo():
+    inizio = "Ecco i risultati per lo Skyr. " * 8   # oltre il buffer: si invia subito
+    pezzi = [inizio, "Dettagli:\n``", "`json\n{\"esito\": \"ok\", \"sale_g\": 0.09}", "\n```\n", "Contiene latte."]
+    risposta, emetti = await leggi([pezzo({"content": p}) for p in pezzi])
+    inviato = "".join(d["testo"] for t, d in emetti.eventi if t == "text_delta")
+    assert inviato == inizio + "Dettagli:\n\nContiene latte."
+    assert risposta.testo == inviato
+    assert risposta.testo_inviato is True
+    assert emetti.tipi()[0] == "fase" and "" not in [d["testo"] for t, d in emetti.eventi if t == "text_delta"]
+
+
+async def test_blocco_json_nel_buffer_breve_non_inviato():
+    testo = 'Lo Skyr contiene latte.\n```json\n{"esito": "ok"}\n```'
+    risposta, emetti = await leggi([pezzo({"content": testo})])
+    assert emetti.eventi == [("fase", {"fase": "scrittura"}), ("text_delta", {"testo": "Lo Skyr contiene latte.\n"})]
+    assert risposta.testo == "Lo Skyr contiene latte.\n"
 
 
 async def test_nessuna_fase_ragionamento_dopo_scrittura():

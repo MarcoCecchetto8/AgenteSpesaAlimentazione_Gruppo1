@@ -854,6 +854,14 @@ async def test_avviso_in_coda(caplog):
     assert "10.000" not in caplog.text  # nei log solo il conteggio
 
 
+async def test_blocco_json_fuori_dal_testo_finale():
+    # I numeri del blocco tolto non arrivano all'utente: non fanno scattare l'avviso (§ 5.15).
+    lm = LMStudioFinto([pezzi_testo(FINALE + '\n```json\n{"sale_g": 0.37}\n```')])
+    emetti = await esegui(lm)
+    assert "".join(d["testo"] for d in emetti.di_tipo("text_delta")) == FINALE + "\n"
+    assert emetti.tipi()[-1] == "done"
+
+
 async def test_nessun_avviso_se_il_numero_e_nel_messaggio_dell_utente():
     lm = LMStudioFinto([pezzi_testo("Il prodotto 8001234567890 non contiene latte.")])
     emetti = await esegui(lm, req=richiesta(messaggi=RICHIESTA_CON_CODICE))

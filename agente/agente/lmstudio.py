@@ -152,6 +152,55 @@ class SeparatoreThink:
             usciti.append(("pensiero" if self.dentro else "testo", testo))
 
 
+# Apertura di un blocco JSON (```json, ``` JSON, ...) e coda che potrebbe esserne l'inizio.
+_APERTURA_JSON = re.compile(r"```[ \t]*json", re.IGNORECASE)
+_INIZIO_APERTURA = re.compile(r"(?:`{1,2}|```[ \t]*(?:j|js|jso)?)\Z", re.IGNORECASE)
+
+
+class FiltroJson:
+    """Toglie dalla risposta i blocchi ```json … ``` (spec rifiniture § 5.15).
+
+    gpt-oss-20b a volte incolla nella risposta un risultato come blocco JSON: non deve
+    arrivare all'utente. Gli altri blocchi di codice e le tabelle passano. Come per
+    <think>, i recinti possono arrivare spezzati ("``" + "`json"): si tiene da parte
+    solo la coda che potrebbe essere l'inizio di un'apertura. Un blocco mai chiuso
+    si toglie fino alla fine.
+    """
+
+    def __init__(self):
+        self.dentro = False
+        self.resto = ""
+
+    def aggiungi(self, pezzo: str) -> str:
+        """Il testo che si può già mandare all'utente."""
+        self.resto += pezzo
+        uscita = ""
+        while True:
+            if self.dentro:
+                pos = self.resto.find("```")
+                if pos < 0:
+                    self.resto = self.resto[-2:]   # basta per una chiusura spezzata
+                    return uscita
+                self.resto = self.resto[pos + 3:]
+                self.dentro = False
+                continue
+            apertura = _APERTURA_JSON.search(self.resto)
+            if apertura is None:
+                coda = _INIZIO_APERTURA.search(self.resto)
+                taglio = coda.start() if coda else len(self.resto)
+                uscita += self.resto[:taglio]
+                self.resto = self.resto[taglio:]
+                return uscita
+            uscita += self.resto[:apertura.start()]
+            self.resto = self.resto[apertura.end():]
+            self.dentro = True
+
+    def fine(self) -> str:
+        """A fine risposta: la coda tenuta da parte non era un'apertura (se il blocco è aperto, si toglie)."""
+        resto, self.resto = self.resto, ""
+        return "" if self.dentro else resto
+
+
 # ---------------------------------------------------------------------------
 # Client di LM Studio
 # ---------------------------------------------------------------------------
@@ -317,7 +366,7 @@ class ChiamataStrumento:
 
 @dataclass
 class RispostaModello:
-    testo: str                          # tutto il testo fuori da <think> della chiamata
+    testo: str                          # testo fuori da <think>; se inviato, quello inviato (senza ```json)
     chiamate: list[ChiamataStrumento]
     token_generati: int | None          # da `usage`, se LM Studio lo manda
     pezzi: int                          # pezzi con pensiero, testo o chiamate
@@ -362,6 +411,8 @@ class _Lettore:
         self.testo_inviato = False   # dopo `fase: scrittura` il testo va diretto all'app
         self.buffer = ""             # testo di cui non si sa ancora se è risposta o intermedio
         self.testo = ""
+        self.filtro = FiltroJson()   # i blocchi ```json non arrivano all'utente (§ 5.15)
+        self.risposta = ""           # il testo davvero inviato all'app, senza quei blocchi
         self.chiamate: dict[int, dict] = {}  # indice → pezzi della chiamata
 
     async def pensiero(self, testo: str) -> None:
@@ -374,7 +425,7 @@ class _Lettore:
     async def testo_normale(self, testo: str) -> None:
         self.testo += testo
         if self.testo_inviato:
-            await self.emetti("text_delta", {"testo": testo})
+            await self.invia(testo)
         elif self.chiamate:
             await self.pensiero(testo)  # testo dopo una chiamata: è intermedio
         else:
@@ -386,8 +437,17 @@ class _Lettore:
         """Il buffer era la risposta finale: `fase: scrittura` e poi il testo."""
         self.testo_inviato = True
         await self.emetti("fase", {"fase": "scrittura"})
-        await self.emetti("text_delta", {"testo": self.buffer})
+        await self.invia(self.buffer)
         self.buffer = ""
+
+    async def invia(self, testo: str) -> None:
+        """Testo della risposta verso l'app, passato dal filtro dei blocchi JSON."""
+        await self._manda(self.filtro.aggiungi(testo))
+
+    async def _manda(self, testo: str) -> None:
+        if testo:
+            self.risposta += testo
+            await self.emetti("text_delta", {"testo": testo})
 
     async def chiamata(self, tc) -> None:
         # Arriva una chiamata: il testo in attesa era intermedio → pensiero.
@@ -412,6 +472,8 @@ class _Lettore:
         if self.buffer.strip() and not sembra_chiamata_testuale(self.buffer):
             await self.invia_risposta()
         # Chiamata scritta come testo o solo spazi: non si invia; decide il chiamante.
+        if self.testo_inviato:
+            await self._manda(self.filtro.fine())   # la coda tenuta da parte dal filtro
 
     def elenco_chiamate(self) -> list[ChiamataStrumento]:
         return [
@@ -431,7 +493,8 @@ async def leggi_stream(
     - pensiero (`reasoning_content`, `reasoning` o `<think>`) → `fase: ragionamento`
       (se non già aperta) e `thinking_delta`;
     - testo → buffer: chiamata a strumento → era intermedio (`thinking_delta`);
-      fine dello stream o più di 200 caratteri → `fase: scrittura` e `text_delta`;
+      fine dello stream o più di 200 caratteri → `fase: scrittura` e `text_delta`
+      (senza i blocchi ```json, tolti da `FiltroJson`);
     - `tool_calls` a pezzi → ricomposte in `ChiamataStrumento`;
     - eccezione a metà stream → `ErroreAgente("lm_studio_interrotto")`.
 
@@ -514,7 +577,8 @@ async def _leggi(pezzi, emetti, ragionamento_aperto, orologio) -> RispostaModell
     await lettore.fine()
 
     return RispostaModello(
-        testo=lettore.testo,
+        # Testo inviato: quello filtrato, così fonti, numeri e cronologia vedono ciò che vede l'utente.
+        testo=lettore.risposta if lettore.testo_inviato else lettore.testo,
         chiamate=lettore.elenco_chiamate(),
         token_generati=token_generati,
         pezzi=conteggio,
