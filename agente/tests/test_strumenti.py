@@ -8,9 +8,9 @@ import pytest
 
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
-from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, codice_non_ottenuto,
-                              codici_non_visti, codici_visti, interpreta, per_modello,
-                              schema_openai, sintesi)
+from agente.strumenti import (PROMEMORIA_NUMERI, EsitoStrumento, Strumenti, apri_strumenti,
+                              codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
+                              interpreta, nomina_patologia, per_modello, schema_openai, sintesi)
 from tests.finti import StrumentiFinti
 
 
@@ -112,10 +112,47 @@ def test_sintesi_massimo_300():
 def test_per_modello_linee_guida_ha_etichette():
     righe = per_modello("cerca_linee_guida", LINEE_GUIDA).splitlines()
     assert righe[0] == "[direttiva 6, pag. 92] Come comportarsi — Mangia frutta."
-    assert len(righe) == 3
+    assert len(righe) == 4 and righe[-1] == PROMEMORIA_NUMERI
     assert "punteggio" not in per_modello("cerca_linee_guida", LINEE_GUIDA)
     assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "Nessun passaggio"}) == "Nessun passaggio"
     assert per_modello("cerca_prodotto", {"esito": "ok", "a": "è"}) == '{"esito":"ok","a":"è"}'
+
+
+def test_per_modello_linee_guida_promemoria_numeri():
+    assert per_modello("cerca_linee_guida", LINEE_GUIDA).endswith("\n" + PROMEMORIA_NUMERI)
+    assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "m"}) == "m"
+
+
+def _utente(*testi: str) -> list[dict]:
+    return [{"role": "user", "content": t} for t in testi]
+
+
+@pytest.mark.parametrize("messaggi", [
+    _utente("Ho la GASTRITE: lo Skyr contiene latte?"),
+    _utente("sono diabètico, cosa posso mangiare?"),
+    _utente("Ho il reflusso", "E il formaggio?"),
+])
+def test_nomina_patologia_vero(messaggi):
+    assert nomina_patologia(messaggi) is True
+
+
+@pytest.mark.parametrize("messaggi", [
+    _utente("Sono celiaco"),
+    _utente("Sono intollerante al lattosio"),
+    _utente("la pressione del pneumatico"),
+    [{"role": "system", "content": "gastrite"}],
+    [{"role": "assistant", "content": "gastrite"}],
+])
+def test_nomina_patologia_falso(messaggi):
+    assert nomina_patologia(messaggi) is False
+
+
+def test_con_promemoria():
+    e = EsitoStrumento("ok", "testo", "sintesi", None, [{"p": 1}])
+    c = con_promemoria(e, "Nota")
+    assert c.per_modello == "testo\nNota"
+    assert (c.esito, c.sintesi, c.errore, c.passaggi) == ("ok", "sintesi", None, [{"p": 1}])
+    assert e.per_modello == "testo"
 
 
 def test_interpreta_per_modello_errore():

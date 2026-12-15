@@ -8,8 +8,9 @@ import asyncio
 import json
 import logging
 import re
+import unicodedata
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import AsyncIterator, Literal
 
 from mcp import ClientSession
@@ -37,6 +38,18 @@ class EsitoStrumento:
     passaggi: list[dict] = field(default_factory=list)  # risultati di cerca_linee_guida
 
 
+# Promemoria in fondo ai risultati per il modello (spec § 5.12); l'app non li vede.
+PROMEMORIA_NUMERI = "Riporta solo i numeri scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi)."
+PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, "
+                        "per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.")
+
+# Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
+PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
+                    "ipertensione", "iperteso", "ipertesa", "colesterolo", "pressione alta",
+                    "intestino irritabile", "colon irritabile", "insufficienza renale", "gotta")
+_RE_PATOLOGIE = re.compile(r"\b(?:" + "|".join(PAROLE_PATOLOGIE) + r")\b")
+
+
 def schema_openai(nome: str, descrizione: str, input_schema: dict) -> dict:
     """Strumento MCP nel formato `tools` dell'API compatibile con OpenAI."""
     return {"type": "function",
@@ -50,10 +63,28 @@ def per_modello(nome: str, dati: dict) -> str:
     if nome == "cerca_linee_guida":
         if dati.get("esito") == "vuoto":
             return dati.get("motivo") or "Nessun passaggio pertinente."
-        return "\n".join(
-            f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
-            for r in dati.get("risultati", []))
+        righe = [f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
+                 for r in dati.get("risultati", [])]
+        return "\n".join(righe + [PROMEMORIA_NUMERI])
     return json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+
+
+def _normalizza(testo: str) -> str:
+    """Minuscole e senza accenti («diabètico» -> «diabetico»)."""
+    scomposto = unicodedata.normalize("NFD", testo.lower())
+    return "".join(c for c in scomposto if not unicodedata.combining(c))
+
+
+def nomina_patologia(messaggi: list[dict]) -> bool:
+    """Vero se un messaggio dell'utente (anche di turni precedenti) nomina una patologia dell'elenco."""
+    return any(m.get("role") == "user" and isinstance(m.get("content"), str)
+               and _RE_PATOLOGIE.search(_normalizza(m["content"]))
+               for m in messaggi)
+
+
+def con_promemoria(esito: EsitoStrumento, testo: str) -> EsitoStrumento:
+    """Copia dell'esito con il promemoria in fondo al testo per il modello; il resto resta com'è."""
+    return replace(esito, per_modello=esito.per_modello + "\n" + testo)
 
 
 # --- Sintesi per l'app ------------------------------------------------------

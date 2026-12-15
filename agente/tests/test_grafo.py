@@ -18,7 +18,7 @@ from agente.errori import ErroreAgente
 from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
-from agente.strumenti import EsitoStrumento, Strumenti, schema_openai
+from agente.strumenti import PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
@@ -378,6 +378,19 @@ async def test_tempo_massimo_chiusura_fallita():
     assert lm.chiamate[-1]["tool_choice"] == "none"
     assert [d["codice"] for d in emetti.di_tipo("error")] == ["tempo_esaurito"]
     assert emetti.tipi()[-1] == "error"
+
+
+@pytest.mark.parametrize("domanda, atteso", [
+    ("Ho la gastrite: lo Skyr Danone contiene latte?", True),
+    ("Lo Skyr Danone contiene latte?", False),
+])
+async def test_promemoria_patologia_nel_turno(domanda, atteso):
+    lm = LMStudioFinto([chiamata_prodotto(), pezzi_testo(FINALE)])
+    await esegui(lm, req=richiesta(messaggi=[{"ruolo": "utente", "contenuto": domanda}]))
+
+    risultato = lm.chiamate[1]["messaggi"][-1]
+    assert risultato["role"] == "tool"
+    assert risultato["content"].endswith(PROMEMORIA_PATOLOGIA) is atteso
 
 
 async def test_strumento_in_errore_non_fatale():
