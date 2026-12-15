@@ -188,9 +188,9 @@ Risultati degli strumenti dei prodotti al modello come righe di testo in italian
 | | Fase 3 (stessi 5 casi, 2 giri) | Dopo il § 5.15 (3 giri) |
 |---|---|---|
 | ✅/🟡/❌ | 3/6/1 su 10 | **9/6/0 su 15** |
-| Risposte con un blocco JSON | 5 su 10 | **0 su 15** |
+| Risposte con un blocco JSON | 3 su 10 (e 2 su 2 nel caso neutro di tc-07c) | **0 su 15** |
 | Risposte con inglese | 2 su 10 («I verifica», «I've trovato») | 3 su 15 («I ho cercato», «I trovato», «I'm intollerante») |
-| Durata media | 49 s | 44 s |
+| Durata media | 58 s | 44 s |
 
 **Si tiene**: il JSON è sparito e nessun esito di contenuto è peggiorato (nessun non superato). L'inglese **non è diminuito**: è quasi sempre una sola parola all'inizio («I» prima di un verbo italiano). Una volta la spiegazione del lattosio è stata riformulata cambiandone il senso (tc-05c, giro 1).
 
