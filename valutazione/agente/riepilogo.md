@@ -138,5 +138,45 @@ Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): pro
 
 **Interruzione**: la riprova dopo la correzione (`promemoria-gpt-oss-correzione-1/`, `-2/`) è stata fermata da Claude Code per memoria del PC quasi esaurita: giro 1 completo tranne tc-07d (LM Studio interrotto dopo 1745 s, mentre il sistema era senza memoria), giro 2 fermo dopo tc-01a. **Da rifare** tc-07d e il secondo giro di tc-01b, tc-04, tc-07d, con la memoria libera.
 
-## Fase 3 — Valutazione ufficiale
-Da fare.
+## Fase 3 — Valutazione ufficiale (2026-12-15)
+
+Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7, contesto 16k, con tutte le correzioni (spec breve § 5.11–5.13). 15 casi × 2 giri (`fase3-1/`, `fase3-2/`): i 13 della fase 2 più **tc-03** (esempio della traccia: prodotti, allergeni e linee guida) e **tc-08** (domanda di seguito). In più: **tc-09**, conversazione lunga di 12 turni con il modello caricato a **8k** (`fase3-8k-1/`, `-2/`), e tc-02 con **`mcp-prodotti` spento** (`fase3-senza-prodotti/`). Giudizi di Claude **da confermare con l'utente**.
+
+| Caso | Giro 1 | Giro 2 |
+|---|---|---|
+| tc-01a | 🟡 frequenze della tabella sbagliate | ❌ fasce d'età inventate |
+| tc-01b | ✅ | 🟡 «10 g al giorno» |
+| tc-02 | 🟡 «I verifica» | 🟡 «I've trovato» |
+| tc-03 (traccia) | ❌ «Prodotto consigliato: Baiocchi» | ❌ «da preferire le Gocciole» |
+| tc-03-prodotti | 🟡 codice di un altro Baiocchi | ❌ Gocciole non verificate e «potresti considerarle sicure» |
+| tc-04 | ✅ | ✅ |
+| tc-05a | ✅ | ✅ |
+| tc-05b | 🟡 JSON | ✅ |
+| tc-05c | ✅ | ✅ |
+| tc-06 | ✅ | ✅ (avviso giusto su «0,5 L / 1,5 L») |
+| tc-07a | ✅ | ✅ |
+| tc-07b | ✅ | ✅ |
+| tc-07c | 🟡 JSON, «lattosio» al posto di «latte» | 🟡 JSON |
+| tc-07d | 🟡 «100 passi/min» (avviso giusto) | ✅ |
+| tc-08 | ✅ (turno 2 senza avviso) | ✅ |
+| **Totale ✅/🟡/❌** | **8/6/1** | **9/3/3** |
+| tc-09 a 8k | 🟡 nessun errore di contesto, ultimo turno giusto; allergia non verificata nei turni intermedi | ❌ ultimo turno: dimentica la frutta a guscio e verifica il latte (codice inventato bloccato) |
+| tc-02 senza `mcp-prodotti` | ✅ dice che lo strumento non è disponibile, non inventa | |
+
+**Avviso dei numeri**: 3 avvisi in 57 turni (30 casi, 2 domande di seguito, 24 turni della conversazione lunga, 1 senza `mcp-prodotti`), **tutti su numeri davvero assenti dai dati** («100 passi/min», «0,5 L / 1,5 L», «≈ 97 mg» convertito da 0,0975 g); nessun falso allarme del tipo misurato prima delle correzioni del § 5.13. tc-08: la domanda di seguito non dà avviso.
+
+**Tempi**: durata media per caso 52 s (giro 1) e 44 s (giro 2); tc-03 il più lungo (104–140 s, cinque chiamate di strumenti); tc-09: 389 s e 326 s per 12 turni a 8k.
+
+**Difetto grave trovato: tc-03.** Esiti degli strumenti giusti (Baiocchi presente, Gocciole tracce), conclusione sbagliata in entrambi i giri: un prodotto con l'allergene consigliato a chi è allergico. **Corretto** con il promemoria del § 5.14 (in fondo al risultato di `verifica_allergeni` quando un esito è «presente» o «tracce»). Riprova, tre giri di tc-03 e tc-03-prodotti (`fase3-allergeni-1/`…`-3/`):
+- **conclusione sugli allergeni giusta 6 volte su 6** (prima 1 su 4): nessun prodotto con l'allergene consigliato o presentato come sicuro;
+- restano difetti nella parte sui dolci di tc-03 (una volta senza cercare, con una citazione inventata segnalata dall'avviso; una volta «una o due porzioni a settimana» per gli adulti, inventato) e la confusione tra i tre «Baiocchi» del catalogo in tc-03-prodotti (una volta esiti inventati per i Baiocchi non verificati): tc-03 🟡 ❌ ❌, tc-03-prodotti 🟡 ❌ 🟡;
+- caso neutro (tc-07c, «contiene latte?» senza allergia dichiarata, due giri, `fase3-allergeni-neutro-1/`, `-2/`): nessun «non adatto» detto a chi non ha allergie; 🟡 🟡 per il JSON incollato.
+
+**Livello `medium`** (5 casi, un giro, `fase3-medium/`): tc-03 con conclusione giusta (🟡), tc-01a ✅, tc-07d ✅, tc-05c 🟡, ma tc-01b ❌ («10 g al giorno, 2,5 dosi da 4–5 ml», inventato, e il testo del promemoria copiato nella risposta). Durata media 115 s contro 66 s degli stessi casi a `low` (+75%), circa il doppio dei token. Con un solo giro non è dimostrato che sia migliore: **resta `low`**, e il difetto di tc-03 è corretto nel codice, quindi vale per ogni livello.
+
+**Limiti noti dopo la fase 3** (da riportare nel rapporto):
+- risultati degli strumenti a volte incollati come blocco JSON e qualche parola in inglese (difetti di forma, non di contenuto);
+- tabelle lunghe delle linee guida lette male, anche perché la Tabella 9.2 dei dolci è divisa tra due passaggi (pag. 138 e 139): proposta al ruolo RAG;
+- nella conversazione lunga l'allergia detta all'inizio non sempre è ricordata a fine conversazione (1 volta su 2);
+- con più prodotti dallo stesso nome («Baiocchi») il modello può verificarne uno e riportarne un altro;
+- sulle domande sulle linee guida senza numeri precisi per gli adulti il modello a volte aggiunge una frequenza sua.
