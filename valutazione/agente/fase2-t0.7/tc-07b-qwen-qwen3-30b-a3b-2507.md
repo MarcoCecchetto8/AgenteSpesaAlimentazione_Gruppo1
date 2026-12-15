@@ -52,7 +52,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Stessi consigli generici della serie a 0.2 («senza ingredienti irritanti come spezie, acidi, grassi saturi», «ingredienti che potrebbero irritare lo stomaco»).

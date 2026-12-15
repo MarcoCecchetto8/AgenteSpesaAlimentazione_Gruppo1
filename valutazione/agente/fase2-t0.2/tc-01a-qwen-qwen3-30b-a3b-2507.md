@@ -54,7 +54,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [x] superato   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Consumo occasionale con [direttiva 9, pag. 129] riconosciuta (fonte mostrata); le quantità della Tabella 9.2 sono date con la fascia d'età ma senza la loro citazione.

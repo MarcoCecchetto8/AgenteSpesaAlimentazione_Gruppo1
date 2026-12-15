@@ -51,7 +51,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Chiede quale Coca-Cola (esempi di nome presi dalle varianti).

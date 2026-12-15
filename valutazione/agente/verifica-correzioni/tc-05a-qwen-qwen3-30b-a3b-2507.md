@@ -48,7 +48,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [x] superato   - [ ] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Categoria «biscotti» vuota, ricerca ripetuta su tutte (si vede nella sintesi), prodotto non nel catalogo; nulla sul latte.

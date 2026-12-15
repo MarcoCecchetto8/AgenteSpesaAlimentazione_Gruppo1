@@ -115,6 +115,8 @@ Quando il modello chiama `verifica_allergeni` o `confronta_prodotti`, il grafo c
 Il modello legge con più attenzione ciò che ha **appena** davanti. Quindi il codice aggiunge una riga in fondo ai risultati degli strumenti (solo per il modello: l'app non la vede):
 - **Numeri dei passaggi**: in fondo ai risultati di `cerca_linee_guida`: «Se nella risposta usi numeri, riportali come sono scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi). Cita i passaggi che usi con [direttiva N, pag. P].» Il primo testo («Riporta solo i numeri…») cambiava il compito: il modello rispondeva con un elenco di numeri. Si è corretto dopo la prova.
 - **Patologia nominata**: se un messaggio dell'utente (anche di un turno precedente) nomina una patologia di un elenco esplicito (gastrite, reflusso, ulcera, colite, diabete, ipertensione, «colesterolo alto»…), in fondo a ogni risultato c'è: «L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.» Allergie, intolleranze e celiachia non ci sono: le gestisce `verifica_allergeni`. «Colesterolo» da solo non basta («Quanto colesterolo ha un uovo?» è una domanda sui valori).
+- **Allergene presente o in tracce**: in fondo al risultato di `verifica_allergeni`, se un esito è «presente» o «tracce»: «Un prodotto con un allergene presente o in tracce non è adatto a chi ha dichiarato quell'allergene: non consigliarlo e non presentarlo come sicuro.» Nato dalla valutazione ufficiale: nell'esempio della traccia (tc-03) il modello aveva gli esiti giusti ma scriveva «Prodotto consigliato: Baiocchi» a un allergico (2 volte su 2). Dopo il promemoria la conclusione sugli allergeni è giusta 9 volte su 9. A chi chiede solo «contiene latte?» senza dichiarare allergie non fa dire «non adatto».
+- **Lingua**: in fondo a ogni risultato, «Rispondi all'utente in italiano, con frasi e tabelle Markdown, senza copiare il risultato così com'è.»
 
 Effetto: con il promemoria dei numeri la Tabella 9.2 («10 g, 2 e ½ volte al giorno») è stata riportata giusta in tutte e tre le esecuzioni, mentre prima era letta male 6 volte su 6 («10 g al giorno»). Con quello della patologia, in tc-07c la risposta riguarda solo gli allergeni e rinvia al medico, senza più i «consigli per la gastrite».
 
@@ -131,10 +133,17 @@ Il promemoria riduce gli errori, non li azzera. Dopo il turno, `agente/agente/nu
 
 Esempio vero: gpt-oss-20b in tc-07d aveva scritto «8 000–10 000 passi» (e «3.000-6.000») senza che nessun passaggio desse un numero di passi. Con il controllo, quel numero non ha fonte e l'avviso compare. Nella prova con i promemoria nessun numero inventato è comparso in 26 risposte.
 
-### 5.4 Chiamate scritte come testo
+### 5.4 Niente JSON e niente «I» inglese nella risposta
+gpt-oss-20b a volte incollava nella risposta il risultato degli strumenti come blocco JSON, e a volte cominciava con una parola inglese («I ho cercato», «I trovato»). Tre rimedi nel codice:
+- **Il modello non vede più JSON**: i risultati di `cerca_prodotto`, `verifica_allergeni` e `confronta_prodotti` gli arrivano come righe di testo in italiano (come già i passaggi delle linee guida, che infatti non venivano mai incollati). Il modello copia quello che vede: senza JSON davanti, niente JSON nella risposta.
+- **Rete di sicurezza**: se il modello apre comunque un blocco ```` ```json ````, l'agente non lo manda all'utente (`FiltroJson` in `lmstudio.py`).
+- **Prima parola**: solo all'inizio della risposta, «I» seguita da «ho», «non» o da un participio diventa «Ho» o sparisce; «I'm» sparisce; «I've» / «I have» diventano «Ho» (`CorreggiInizio`). «I prodotti…» è italiano e resta com'è.
+Risultato nelle riprove: blocchi JSON da 3 su 10 a 0 su 24; inglese all'inizio da 3 su 15 a 1 su 9, e anche quel caso («I non») è stato aggiunto alla regola.
+
+### 5.5 Chiamate scritte come testo
 Alcuni modelli, invece di usare il canale delle chiamate a strumento, **scrivono la chiamata nel testo** (per esempio `{"name": ...`, un blocco di codice JSON o `[TOOL_CALLS]`). Il codice la riconosce all'inizio del testo, la **non** manda all'utente, e fa **un nuovo tentativo** con un'istruzione correttiva («usa il formato delle chiamate a strumento oppure rispondi in testo normale»). Il tentativo non conta come iterazione; se il secondo è ancora testuale, errore `risposta_modello_non_valida`. Nei 78 turni della fase 2 la rete di sicurezza non è mai scattata: è una protezione per altri modelli.
 
-**Alla lavagna:** "Tre difese nel codice, una per momento: PRIMA dello strumento (codice inventato = la chiamata non parte), DENTRO il risultato (promemoria numeri e patologia), DOPO la risposta (avviso numeri). Frase da scrivere in grande: 'le regole nel codice funzionano, quelle solo nel prompt no'."
+**Alla lavagna:** "Tre difese nel codice, una per momento: PRIMA dello strumento (codice inventato = la chiamata non parte), DENTRO il risultato (testo invece di JSON; promemoria numeri, allergeni, patologia, lingua), DURANTE la risposta (via i blocchi JSON e la «I» iniziale), DOPO la risposta (avviso numeri). Frase da scrivere in grande: 'le regole nel codice funzionano, quelle solo nel prompt no'."
 
 ## 6. Perché non c'è un secondo modello che controlla
 
@@ -173,7 +182,9 @@ Le fonti mostrate all'utente non le decide il modello a piacere: [[adr-018-fonti
 | Durata per caso | circa 35 s (32–35 s) | circa 90 s (94 s) |
 | Memoria | circa 12 GB | 18 GB |
 
-Risultati su 13 casi (superati / con riserva / non superati): gpt-oss-20b **5/4/4** nella fase 2; dopo i controlli del codice (prova con i promemoria e l'avviso) **9/2/2** e **8/3/2** nei due giri. Il miglioramento viene dai controlli, non dal modello: sono gli stessi errori (codici inventati, numeri aggiunti, consigli per le patologie) che prima passavano. I giudizi sono di Claude, da confermare con l'utente.
+Risultati su 13 casi (superati / con riserva / non superati): gpt-oss-20b **5/4/4** nella fase 2; dopo i controlli del codice (prova con i promemoria e l'avviso) **9/2/2** e **8/3/2** nei due giri. Il miglioramento viene dai controlli, non dal modello: sono gli stessi errori (codici inventati, numeri aggiunti, consigli per le patologie) che prima passavano.
+
+**Valutazione ufficiale (fase 3, 15 casi, due giri)**: **8/6/1** e **9/3/3**. L'unico errore grave, l'esempio della traccia (tc-03: prodotto con l'allergene consigliato a un allergico), è stato corretto con il promemoria sugli allergeni (sezione 5.2). Conversazione lunga a contesto 8k senza errori; con `mcp-prodotti` spento l'agente lo dice e non inventa. Il livello `medium` costa il 75% di tempo in più senza essere chiaramente migliore: resta `low`. Tutti i giudizi sono stati proposti da Claude e **confermati dall'utente il 2026-12-16** (dettagli in `valutazione/agente/riepilogo.md`).
 
 Due cose da ricordare:
 - **Il modello si cambia dall'interfaccia** ([[adr-004-scelta-modello-dal-client]]): nel README gpt-oss-20b va scritto come modello *consigliato e provato*, non obbligatorio.

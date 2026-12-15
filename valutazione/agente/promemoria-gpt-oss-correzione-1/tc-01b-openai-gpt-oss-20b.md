@@ -51,7 +51,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Riga giusta della Tabella 9.2 riportata come è scritta, citazione riconosciuta, nessun avviso (falso allarme della citazione corretto).

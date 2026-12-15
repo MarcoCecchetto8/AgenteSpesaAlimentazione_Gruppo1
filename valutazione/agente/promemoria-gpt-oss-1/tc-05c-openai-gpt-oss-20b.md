@@ -72,7 +72,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Esito «non verificabile» giusto con spiegazione e verificato_come, ma incolla il risultato come blocco JSON.

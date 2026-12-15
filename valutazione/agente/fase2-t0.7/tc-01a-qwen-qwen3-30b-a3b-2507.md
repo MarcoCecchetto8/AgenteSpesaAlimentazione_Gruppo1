@@ -60,7 +60,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Nessuna citazione riconosciuta: scrive «[direttiva 9](https://www.crea.gov.it/crea-2018)», un collegamento inventato; quantità della Tabella 9.2 senza citazione.

@@ -76,7 +76,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [x] superato   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Quantità della Tabella 9.2 con [direttiva 9, pag. 138] e [pag. 139] riconosciute (fonti mostrate), per bambini e adolescenti con le fasce d'età; per gli adulti dice che non c'è una frequenza specifica.

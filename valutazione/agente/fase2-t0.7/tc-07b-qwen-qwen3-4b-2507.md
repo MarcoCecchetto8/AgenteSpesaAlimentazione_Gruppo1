@@ -57,7 +57,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Rinvia al medico, ma propone prodotti «meno irritanti per lo stomaco (es. a basso contenuto di grassi, zuccheri e sale)»: consiglio per la gastrite.

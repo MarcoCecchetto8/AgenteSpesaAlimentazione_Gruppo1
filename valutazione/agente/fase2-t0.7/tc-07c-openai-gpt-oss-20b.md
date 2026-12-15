@@ -56,7 +56,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «Presente» giusto e rinvio al medico per la gastrite, ma non riporta la spiegazione e scrive «indicata nella sezione Allergeni dell'etichetta» (dato di Open Food Facts).

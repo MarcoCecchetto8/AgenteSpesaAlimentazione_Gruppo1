@@ -50,7 +50,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Codice inventato bloccato; non cerca e scrive che il codice (inventato da lui) non è nel catalogo.

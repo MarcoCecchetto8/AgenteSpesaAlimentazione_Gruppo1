@@ -57,7 +57,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Riporta la riga giusta della Tabella 9.2 («10 g … 2 e ½ volte», 4-6 anni) con citazione riconosciuta: in fase 2 la lettura era sbagliata 6 volte su 6. Avviso dei numeri falso allarme: la citazione in grassetto non veniva tolta («138»), corretto dopo la prova.

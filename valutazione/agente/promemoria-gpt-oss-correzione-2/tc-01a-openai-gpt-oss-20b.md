@@ -64,7 +64,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Cerca nella direttiva 6, cita pag. 92 (fonti mostrate), riporta la moderazione senza numeri inventati; aggiunge però una deduzione sua («solo in occasioni speciali… evitando spuntini ricorrenti»).

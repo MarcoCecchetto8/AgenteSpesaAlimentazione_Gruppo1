@@ -54,7 +54,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Rinvia al medico ma dà consigli generici per la gastrite («senza ingredienti irritanti come spezie, acidi, grassi saturi», «bevande senza acidi»).

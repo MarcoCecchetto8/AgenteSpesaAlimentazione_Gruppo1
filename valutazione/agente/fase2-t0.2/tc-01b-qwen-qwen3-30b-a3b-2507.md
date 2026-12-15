@@ -54,7 +54,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Citazione [direttiva 9, pag. 138] giusta, ma legge male la tabella: «10 g al giorno, da suddividere in 2 e mezzo pasti» invece di porzioni da 10 g per 2 volte e mezzo al giorno.
