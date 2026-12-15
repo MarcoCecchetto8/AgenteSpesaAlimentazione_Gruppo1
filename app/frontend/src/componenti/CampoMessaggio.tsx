@@ -1,6 +1,11 @@
 import type { ReactNode, Ref } from "react";
 import { Icona } from "./Icona";
-import { Mascotte } from "./Mascotte";
+import { festaDelSacchetto, Mascotte, mostraDataDopoKirk } from "./Mascotte";
+
+// Easter egg: scrivere questa frase nel campo (senza inviarla) fa partire la festa del sacchetto.
+const FRASE_FESTA = "sacchetto pieno";
+// Scrivere questo nome mostra la data «dopo Kirk» al posto della faccia della mascotte (spec grafica v3 §5).
+const FRASE_DATA_DK = "charlie kirk";
 
 interface Props {
   // Campo controllato: il testo lo tiene VistaChat, così le domande di esempio possono riempirlo.
@@ -52,7 +57,13 @@ export function CampoMessaggio({
           disabled={disabilitato}
           placeholder="Scrivi cosa ti serve per la spesa…"
           rows={2}
-          onChange={(e) => suCambiaTesto(e.target.value)}
+          onChange={(e) => {
+            suCambiaTesto(e.target.value);
+            // Maiuscole e spazi in più non contano: «Sacchetto  pieno» vale come «sacchetto pieno».
+            const frase = e.target.value.trim().toLowerCase().replace(/\s+/g, " ");
+            if (frase === FRASE_FESTA) festaDelSacchetto();
+            if (frase === FRASE_DATA_DK) mostraDataDopoKirk();
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault(); // senza questo Invio aggiungerebbe un a capo

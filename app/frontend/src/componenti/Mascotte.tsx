@@ -19,6 +19,8 @@
 // dietro, bocca del sacchetto, PRODOTTI, manico davanti, soffietto, facciata con la faccia.
 // Così i prodotti sembrano davvero dentro: la facciata li copre dalla bocca in giù.
 
+import { useEffect, useState } from "react";
+
 export type StatoMascotte = "saluta" | "attesa" | "ferma";
 
 // Quanti prodotti al massimo stanno nel sacchetto: oltre, il sacchetto resta pieno.
@@ -88,12 +90,79 @@ interface Props {
   className?: string;
 }
 
+// Festa del sacchetto (easter egg): chiunque chiami festaDelSacchetto() manda un evento alla
+// finestra; ogni mascotte visibile lo ascolta e per DURATA_FESTA_MS si riempie di tutta la spesa,
+// salta e fa gli occhi felici, poi torna al suo stato. Un evento della finestra evita di passare
+// props attraverso mezza app: chi la scatena (campo di testo, benvenuto) non sa dove sono le mascotte.
+export const EVENTO_FESTA = "festa-del-sacchetto";
+export const DURATA_FESTA_MS = 2600;
+export function festaDelSacchetto() {
+  window.dispatchEvent(new Event(EVENTO_FESTA));
+}
+
+// Data «dopo Kirk» (richiesta dell'utente, spec grafica v3 §5): scrivendo «charlie kirk» nel campo,
+// per DURATA_DATA_MS al posto della faccia della mascotte compare il tempo passato dalla morte di
+// Charlie Kirk (10 settembre 2025) nella forma giorni.mesi.anni seguita da «D.K.» (dopo Kirk).
+export const EVENTO_DATA_DK = "data-dopo-kirk";
+export const DURATA_DATA_MS = 4000;
+const GIORNO_ZERO = { anno: 2025, mese: 9, giorno: 10 };
+export function mostraDataDopoKirk() {
+  window.dispatchEvent(new Event(EVENTO_DATA_DK));
+}
+// Differenza tra due date in anni, mesi e giorni, come si fa a mano: si sottrae campo per campo e,
+// se un campo va sotto zero, si «prende in prestito» dal campo più grande (un mese = i giorni del
+// mese precedente, un anno = 12 mesi). Esempio: dal 10/09/2025 al 15/12/2026 → 5.3.1 D.K.
+export function dataDopoKirk(oggi: Date): string {
+  let anni = oggi.getFullYear() - GIORNO_ZERO.anno;
+  let mesi = oggi.getMonth() + 1 - GIORNO_ZERO.mese;
+  let giorni = oggi.getDate() - GIORNO_ZERO.giorno;
+  if (giorni < 0) {
+    mesi -= 1;
+    giorni += new Date(oggi.getFullYear(), oggi.getMonth(), 0).getDate(); // giorni del mese precedente
+  }
+  if (mesi < 0) {
+    anni -= 1;
+    mesi += 12;
+  }
+  return `${giorni}.${mesi}.${anni} D.K.`;
+}
+
 export function Mascotte({ stato, pieni = 0, className }: Props) {
-  // In attesa entrano i prodotti dei passaggi conclusi; negli altri stati il sacchetto è vuoto.
-  const quanti = stato === "attesa" ? Math.max(0, Math.min(pieni, MASSIMO_PRODOTTI)) : 0;
+  const [festa, setFesta] = useState(false);
+  const [dataDK, setDataDK] = useState<string | null>(null);
+  useEffect(() => {
+    let timer: number | undefined;
+    function suData() {
+      setDataDK(dataDopoKirk(new Date()));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setDataDK(null), DURATA_DATA_MS);
+    }
+    window.addEventListener(EVENTO_DATA_DK, suData);
+    return () => {
+      window.removeEventListener(EVENTO_DATA_DK, suData);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  useEffect(() => {
+    let timer: number | undefined;
+    function suFesta() {
+      setFesta(true);
+      window.clearTimeout(timer); // una seconda festa durante la prima la allunga, non la spezza
+      timer = window.setTimeout(() => setFesta(false), DURATA_FESTA_MS);
+    }
+    window.addEventListener(EVENTO_FESTA, suFesta);
+    return () => {
+      window.removeEventListener(EVENTO_FESTA, suFesta);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // In festa il sacchetto è pieno; in attesa entrano i prodotti dei passaggi conclusi;
+  // negli altri stati è vuoto.
+  const quanti = festa ? MASSIMO_PRODOTTI : stato === "attesa" ? Math.max(0, Math.min(pieni, MASSIMO_PRODOTTI)) : 0;
   return (
     <svg
-      className={`mascotte mascotte-${stato}${className ? ` ${className}` : ""}`}
+      className={`mascotte mascotte-${festa ? "festa" : stato}${className ? ` ${className}` : ""}`}
       viewBox="0 0 64 72"
       aria-hidden="true"
       focusable="false"
@@ -115,17 +184,35 @@ export function Mascotte({ stato, pieni = 0, className }: Props) {
         {/* Facciata con il bordo seghettato e la piega del fondo. */}
         <path d={FACCIATA} fill="var(--sacchetto)" stroke="var(--sacchetto-tratto)" strokeWidth="1.9" strokeLinejoin="round" />
         <path d="M11.6 61.5H43.7" stroke="var(--sacchetto-ombra)" strokeWidth="1.1" />
+        {/* Al posto della faccia, la data «dopo Kirk» su due righe (vedi dataDopoKirk). */}
+        {dataDK !== null && (
+          <text className="data-dk" x="27.5" y="42" textAnchor="middle">
+            <tspan x="27.5">{dataDK.replace(" D.K.", "")}</tspan>
+            <tspan x="27.5" dy="7.5">D.K.</tspan>
+          </text>
+        )}
         {/* Faccia: guance rosate, occhi con il riflesso (sbattono, vedi CSS) e sorriso. */}
-        <ellipse cx="18.6" cy="46.2" rx="2.7" ry="1.7" fill="#ec9b83" opacity="0.75" />
-        <ellipse cx="36" cy="46.2" rx="2.7" ry="1.7" fill="#ec9b83" opacity="0.75" />
+        {dataDK === null && (
+          <>
+            <ellipse cx="18.6" cy="46.2" rx="2.7" ry="1.7" fill="#ec9b83" opacity="0.75" />
+            <ellipse cx="36" cy="46.2" rx="2.7" ry="1.7" fill="#ec9b83" opacity="0.75" />
+          </>
+        )}
         {/* I riflessi stanno nel gruppo degli occhi: quando gli occhi si chiudono, si chiudono anche loro. */}
-        <g className="occhi">
-          <ellipse cx="22.6" cy="40.6" rx="2.25" ry="2.85" fill="var(--sacchetto-tratto)" />
-          <ellipse cx="32" cy="40.6" rx="2.25" ry="2.85" fill="var(--sacchetto-tratto)" />
-          <circle cx="23.3" cy="39.6" r="0.85" fill="#ffffff" />
-          <circle cx="32.7" cy="39.6" r="0.85" fill="#ffffff" />
-        </g>
-        <path d="M24.8 45.6Q27.3 49.2 29.8 45.6" fill="none" stroke="var(--sacchetto-tratto)" strokeWidth="1.8" strokeLinecap="round" />
+        {dataDK !== null ? null : festa ? (
+          // In festa gli occhi sono due archetti all'insù: il sacchetto «ride».
+          <path className="occhi-felici" d="M20.4 41.6Q22.6 38.6 24.8 41.6M29.8 41.6Q32 38.6 34.2 41.6" fill="none" stroke="var(--sacchetto-tratto)" strokeWidth="1.8" strokeLinecap="round" />
+        ) : (
+          <g className="occhi">
+            <ellipse cx="22.6" cy="40.6" rx="2.25" ry="2.85" fill="var(--sacchetto-tratto)" />
+            <ellipse cx="32" cy="40.6" rx="2.25" ry="2.85" fill="var(--sacchetto-tratto)" />
+            <circle cx="23.3" cy="39.6" r="0.85" fill="#ffffff" />
+            <circle cx="32.7" cy="39.6" r="0.85" fill="#ffffff" />
+          </g>
+        )}
+        {dataDK === null && (
+          <path d="M24.8 45.6Q27.3 49.2 29.8 45.6" fill="none" stroke="var(--sacchetto-tratto)" strokeWidth="1.8" strokeLinecap="round" />
+        )}
         {/* Timbrino della bottega: un cerchio con un rametto, nel verde del timbro. */}
         <circle cx="37.3" cy="56" r="3.4" fill="none" stroke="var(--timbro)" strokeWidth="1.1" />
         <path d="M37.3 58.2v-3.6M37.3 55.6q-1.9-.3-2-2q1.8 0 2 2M37.3 55.6q1.9-.3 2-2q-1.8 0-2 2" fill="none" stroke="var(--timbro)" strokeWidth="0.9" strokeLinecap="round" />
