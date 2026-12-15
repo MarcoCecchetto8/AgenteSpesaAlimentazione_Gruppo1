@@ -211,6 +211,16 @@ La fase 2 ha mostrato due difetti che si ripetono tra i modelli e che il codice 
 3. **Promemoria della lingua**: in fondo a ogni risultato di strumento il modello legge «Rispondi all'utente in italiano, con frasi e tabelle Markdown, senza copiare il risultato così com'è.» (prima dell'eventuale promemoria della patologia).
 **Verifica**: test senza modello; poi tc-02, tc-03-prodotti, tc-05b, tc-05c, tc-07c tre giri ciascuno con gpt-oss-20b `low`, confrontati con la fase 3. Si tiene se il JSON sparisce, l'inglese diminuisce e gli esiti di contenuto non peggiorano; altrimenti si torna indietro.
 
+### 5.16 La prima parola in inglese [utente, 2026-12-15: «va bene»]
+**Perché**: dopo il § 5.15 l'inglese resta in 3 risposte su 15 ed è sempre lo stesso schema: la risposta comincia con «I», «I'm», «I've» o «I have» seguiti da italiano («I ho cercato», «I trovato», «I'm intollerante», prima ancora «I have cercato», «I **verifica**»). Il promemoria della lingua non è bastato.
+**Design**: nel lettore dello stream (`agente/lmstudio.py`, accanto al filtro dei blocchi JSON), **solo all'inizio del testo della risposta** di una chiamata al modello (dopo eventuali spazi, «>» e «**» iniziali):
+- «I'm» / «I’m» → tolto;
+- «I've» / «I’ve» / «I have» → «Ho»;
+- «I» da solo seguito da una parola: se la parola è «ho» si toglie «I»; se finisce in «-ato», «-uto», «-ito» (participio: «I trovato») «I» diventa «Ho»; altrimenti il testo resta com'è, perché «I prodotti…» è italiano;
+- dopo aver tolto «I» la prima lettera rimasta diventa maiuscola. La correzione agisce sul testo già filtrato dai blocchi JSON; la rete di sicurezza delle chiamate scritte legge il testo grezzo.
+Nient'altro del testo cambia; una risposta che comincia con una parola diversa passa intatta (anche «Il», «In», «Io», «Ieri»: «I» deve essere una parola a sé). Testo mandato all'app e testo finale coincidono. Riga di log a livello DEBUG, mai a INFO con il testo.
+**Verifica**: test senza modello (anche con l'inizio spezzato tra più pezzi dello stream); poi tc-02, tc-03-prodotti, tc-05c tre giri con gpt-oss-20b `low`.
+
 ## 6. Effetti sul prompt della fase 2
 Il testo completo si mostra all'utente **prima** del codice. Un solo prompt per tutti i modelli, sotto i 2500 caratteri. Contenuto:
 - le righe della bozza del 2026-12-02: sempre in italiano; rifiuto motivato con una frase sull'ambito, ma **solo** per i temi chiaramente estranei (la riga attuale «anche per temi vicini: rifiuta» spinge al rifiuto senza cercare, § 5.8); solo ciò che dicono gli strumenti del turno; codici a barre solo da `cerca_prodotto` o dall'utente; tutti i prodotti nominati cercati e verificati; «non verificabile» riportato con il motivo, mai trasformato;

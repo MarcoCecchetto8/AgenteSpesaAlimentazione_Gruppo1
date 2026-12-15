@@ -200,6 +200,92 @@ class FiltroJson:
         resto, self.resto = self.resto, ""
         return "" if self.dentro else resto
 
+# Inizio della risposta: spazi, «>» e «**» (restano), poi la prima parola.
+_PREFISSO = re.compile(r"(?:\s|>|\*\*)*")
+_PRIMA_PAROLA = re.compile(r"I(?:['\u2019]\w*)?")
+_SECONDA_PAROLA = re.compile(r" +([^\W\d_]+)")
+
+
+def _maiuscola(testo: str) -> str:
+    return re.sub(r"[^\W\d_]", lambda m: m.group().upper(), testo, count=1)
+
+
+class CorreggiInizio:
+    """Toglie la «I» inglese all'inizio della risposta (spec rifiniture § 5.16).
+
+    gpt-oss-20b a volte comincia con «I ho cercato», «I trovato», «I'm intollerante».
+    Si guarda solo l'inizio: si trattiene il testo finché non si può decidere (prima e
+    seconda parola), poi tutto passa subito, intatto. Va dopo `FiltroJson`, così l'inizio
+    è davvero il primo testo che l'utente vede. «I prodotti…» è italiano e non si tocca.
+    """
+
+    def __init__(self):
+        self.deciso = False
+        self.resto = ""
+
+    def aggiungi(self, pezzo: str) -> str:
+        if self.deciso:
+            return pezzo
+        self.resto += pezzo
+        uscita = self._decidi(self.resto, finale=False)
+        if uscita is None:
+            return ""
+        self.deciso, self.resto = True, ""
+        return uscita
+
+    def fine(self) -> str:
+        """Risposta finita prima di poter decidere: si decide con quel che c'è."""
+        if self.deciso:
+            return ""
+        resto, self.resto, self.deciso = self.resto, "", True
+        return self._decidi(resto, finale=True)
+
+    def _decidi(self, testo: str, finale: bool) -> str | None:
+        """Il testo corretto, oppure None se serve altro testo per decidere."""
+        prefisso = _PREFISSO.match(testo).group()
+        resto = testo[len(prefisso):]
+        if resto in ("", "*"):
+            return testo if finale else None
+        if resto[0] != "I":
+            return testo
+        prima = _PRIMA_PAROLA.match(resto).group()
+        dopo = resto[len(prima):]
+        if dopo == "":
+            return testo if finale else None
+        if dopo[0] != " " and prima == "I":
+            return testo                       # «Il», «In», «Io», «I.»
+        if prima in ("I'm", "I\u2019m"):
+            if dopo[0].isalnum():
+                return testo
+            if not dopo.strip() and not finale:
+                return None                    # manca la parola da maiuscolizzare
+            log.debug("Inizio risposta corretto: tolto «%s»", prima)
+            return prefisso + _maiuscola(dopo.lstrip())
+        if prima in ("I've", "I\u2019ve"):
+            if dopo[0].isalnum():
+                return testo
+            log.debug("Inizio risposta corretto: «%s» diventa «Ho»", prima)
+            return prefisso + "Ho" + dopo
+        if prima != "I":
+            return testo
+        parola = _SECONDA_PAROLA.match(dopo)
+        if parola is None:
+            return testo if finale or dopo.strip() else None
+        if parola.end() == len(dopo) and not finale:
+            return None                        # la seconda parola potrebbe continuare
+        minuscola = parola.group(1).lower()
+        dopo_parola = dopo[parola.end():]
+        if minuscola == "have":
+            log.debug("Inizio risposta corretto: «I have» diventa «Ho»")
+            return prefisso + "Ho" + dopo_parola
+        if minuscola == "ho":
+            log.debug("Inizio risposta corretto: tolta «I»")
+            return prefisso + _maiuscola(dopo.lstrip())
+        if minuscola.endswith(("ato", "uto", "ito")):
+            log.debug("Inizio risposta corretto: «I» diventa «Ho»")
+            return prefisso + "Ho" + dopo
+        return testo                           # «I prodotti…» è italiano
+
 
 # ---------------------------------------------------------------------------
 # Client di LM Studio
@@ -412,6 +498,7 @@ class _Lettore:
         self.buffer = ""             # testo di cui non si sa ancora se è risposta o intermedio
         self.testo = ""
         self.filtro = FiltroJson()   # i blocchi ```json non arrivano all'utente (§ 5.15)
+        self.inizio = CorreggiInizio()   # niente «I» inglese all'inizio (§ 5.16)
         self.risposta = ""           # il testo davvero inviato all'app, senza quei blocchi
         self.chiamate: dict[int, dict] = {}  # indice → pezzi della chiamata
 
@@ -442,7 +529,7 @@ class _Lettore:
 
     async def invia(self, testo: str) -> None:
         """Testo della risposta verso l'app, passato dal filtro dei blocchi JSON."""
-        await self._manda(self.filtro.aggiungi(testo))
+        await self._manda(self.inizio.aggiungi(self.filtro.aggiungi(testo)))
 
     async def _manda(self, testo: str) -> None:
         if testo:
@@ -473,7 +560,8 @@ class _Lettore:
             await self.invia_risposta()
         # Chiamata scritta come testo o solo spazi: non si invia; decide il chiamante.
         if self.testo_inviato:
-            await self._manda(self.filtro.fine())   # la coda tenuta da parte dal filtro
+            await self._manda(self.inizio.aggiungi(self.filtro.fine()))   # la coda tenuta da parte dal filtro
+            await self._manda(self.inizio.fine())                         # e l'inizio mai deciso
 
     def elenco_chiamate(self) -> list[ChiamataStrumento]:
         return [

@@ -17,6 +17,7 @@ from openai.types.chat import ChatCompletionChunk
 from agente.errori import ErroreAgente
 from agente.lmstudio import (
     ChiamataStrumento,
+    CorreggiInizio,
     FiltroJson,
     LMStudio,
     SeparatoreThink,
@@ -205,6 +206,68 @@ def test_filtro_json_trattiene_solo_la_coda_ambigua():
     f = FiltroJson()
     assert f.aggiungi("Testo ```js") == "Testo "
     assert f.fine() == "```js"
+
+
+# ---------------------------------------------------------------------------
+# Correzione della prima parola inglese (spec rifiniture § 5.16)
+# ---------------------------------------------------------------------------
+
+
+def correggi(pezzi: list[str]) -> str:
+    c = CorreggiInizio()
+    return "".join(c.aggiungi(p) for p in pezzi) + c.fine()
+
+
+@pytest.mark.parametrize("prima, dopo", [
+    ("I ho cercato tutti i prodotti", "Ho cercato tutti i prodotti"),
+    ("I trovato due prodotti", "Ho trovato due prodotti"),
+    ("I\u2019m intollerante al lattosio:", "Intollerante al lattosio:"),
+    ("I'm intollerante", "Intollerante"),
+    ("I have cercato", "Ho cercato"),
+    ("I've trovato", "Ho trovato"),
+    ("I\u2019ve trovato", "Ho trovato"),
+    ("> I ho cercato", "> Ho cercato"),
+    ("**I ho cercato**", "**Ho cercato**"),
+    ("  I ho cercato", "  Ho cercato"),
+    ("I ho", "Ho"),
+    ("I have", "Ho"),
+])
+def test_correggi_inizio_corregge(prima, dopo):
+    assert correggi([prima]) == dopo
+    assert correggi(list(prima)) == dopo   # anche un carattere per pezzo
+
+
+@pytest.mark.parametrize("testo", [
+    "**Corn Flakes** hanno poco sale", "Il prodotto è senza lattosio", "In base ai dati", "Io cerco",
+    "Ieri ho cercato", "I. Introduzione", "I prodotti sono due", "I **verifica** l\u2019informazione",
+    "I", "I'mx", "Ciao, I ho", "", "   ", "Ho cercato",
+])
+def test_correggi_inizio_lascia_passare(testo):
+    assert correggi([testo]) == testo
+    assert correggi(list(testo)) == testo
+
+
+def test_correggi_inizio_solo_all_inizio():
+    testo = "I ho cercato.\n\nI ho trovato due prodotti. I'm sicuro."
+    assert correggi([testo]) == "Ho cercato.\n\nI ho trovato due prodotti. I'm sicuro."
+
+
+def test_correggi_inizio_dopo_la_decisione_nessun_ritardo():
+    c = CorreggiInizio()
+    assert c.aggiungi("I ") == ""
+    assert c.aggiungi("ho ") == "Ho "
+    assert c.aggiungi("cer") == "cer"
+    assert c.aggiungi("cato") == "cato"
+    assert c.fine() == ""
+    c = CorreggiInizio()
+    assert c.aggiungi("Ciao") == "Ciao"   # non comincia con «I»: nessuna attesa
+
+
+def test_correggi_inizio_insieme_al_filtro_json():
+    f, c = FiltroJson(), CorreggiInizio()
+    pezzi = ["```json\n{\"a\": 1}\n```\nI ", "ho cercato", " tutto."]
+    uscita = "".join(c.aggiungi(f.aggiungi(p)) for p in pezzi) + c.aggiungi(f.fine()) + c.fine()
+    assert uscita == "\nHo cercato tutto."
 
 
 # ---------------------------------------------------------------------------
@@ -715,3 +778,17 @@ async def test_avvia_chat_passa_la_temperatura():
                   client_openai=SimpleNamespace(chat=SimpleNamespace(completions=finto)))
     await lm.avvia_chat("m", [], [], None, None)
     assert finto.argomenti["temperature"] == 0.2
+
+
+async def test_risposta_inglese_corretta_nello_stream():
+    pezzi = ["I ", "ho cercato ", "tutti i prodotti. ", "x" * 250]
+    risposta, emetti = await leggi([pezzo({"content": p}) for p in pezzi])
+    inviato = "".join(d["testo"] for t, d in emetti.eventi if t == "text_delta")
+    assert inviato.startswith("Ho cercato tutti i prodotti. ")
+    assert risposta.testo == inviato
+
+
+async def test_risposta_inglese_corta_corretta_a_fine_stream():
+    risposta, emetti = await leggi([pezzo({"content": "I trovato"})])
+    assert emetti.eventi == [("fase", {"fase": "scrittura"}), ("text_delta", {"testo": "Ho trovato"})]
+    assert risposta.testo == "Ho trovato"
