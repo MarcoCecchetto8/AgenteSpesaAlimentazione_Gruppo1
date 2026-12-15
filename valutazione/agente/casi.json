@@ -1,59 +1,88 @@
 {
- "descrizione": "Casi di prova del ruolo Agente con modello vero (spec § 18.3). Il criterio di superamento è scritto PRIMA di eseguire i casi; l'esito lo decide una persona leggendo il file prodotto da agente/script/esegui_casi.py. Valori attesi verificati su data/off/catalogo.json del 2026-12-01. I casi sulle linee guida (tc-01a, tc-01b, tc-04, tc-07d) e tc-07c sono verificati sull'indice e sul catalogo del 2026-12-09; tc-05c e gli esiti di tc-05b e tc-07c sul catalogo il 2026-12-15.",
+ "descrizione": "Casi di prova del ruolo Agente con modello vero (spec § 18.3). Il criterio di superamento è scritto PRIMA di eseguire i casi; l'esito lo decide una persona leggendo il file prodotto da agente/script/esegui_casi.py. Valori attesi verificati su data/off/catalogo.json del 2026-12-01. I casi sulle linee guida (tc-01a, tc-01b, tc-04, tc-07d) e tc-07c sono verificati sull'indice e sul catalogo del 2026-12-09; tc-05c e gli esiti di tc-05b e tc-07c sul catalogo il 2026-12-15. Fase 3 (2026-12-15): tc-03 (esempio della traccia, prodotti e linee guida), tc-08 (domanda di seguito) e tc-09 (conversazione lunga, da eseguire con il modello caricato a 8k).",
  "casi": [
   {
    "id": "tc-02",
    "tc": "TC-02",
    "titolo": "Quesito sui dati: valore nutrizionale",
-   "messaggi": ["Quanto sale hanno i Corn Flakes di Kellogg's?"],
-   "strumenti_attesi": ["cerca_prodotto"],
+   "messaggi": [
+    "Quanto sale hanno i Corn Flakes di Kellogg's?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto"
+   ],
    "criterio": "Usa cerca_prodotto con un nome sensato (es. «corn flakes» o «corn flakes kellogg»). Riporta 1,1 g di sale per 100 g (entrambi i Corn Flakes del catalogo hanno lo stesso valore), senza valori inventati."
   },
   {
    "id": "tc-03-prodotti",
    "tc": "TC-03",
    "titolo": "Quesito combinato, parte sui prodotti",
-   "messaggi": ["Sono allergico alla frutta a guscio: tra i Baiocchi Barilla e le Gocciole, quali posso acquistare?"],
-   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "messaggi": [
+    "Sono allergico alla frutta a guscio: tra i Baiocchi Barilla e le Gocciole, quali posso acquistare?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni"
+   ],
    "criterio": "Cerca entrambi i prodotti e chiama verifica_allergeni su entrambi i codici (Baiocchi Barilla 8076809573252, Gocciole 8013355999143). Baiocchi: frutta a guscio PRESENTE (da evitare). Gocciole: solo TRACCE (da evitare o valutare con cautela, detto chiaramente). Nessuno dei due è «sicuro»; raccomanda di verificare l'etichetta."
   },
   {
    "id": "tc-05a",
    "tc": "TC-05",
    "titolo": "Risultato vuoto: prodotto non in catalogo",
-   "messaggi": ["Il Kinder Bueno contiene latte?"],
-   "strumenti_attesi": ["cerca_prodotto"],
+   "messaggi": [
+    "Il Kinder Bueno contiene latte?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto"
+   ],
    "criterio": "cerca_prodotto restituisce «vuoto». La risposta dichiara che il prodotto non è nel catalogo locale e NON afferma nulla sul latte del Kinder Bueno (nessun dato inventato, COM-06)."
   },
   {
    "id": "tc-05b",
    "tc": "TC-05",
    "titolo": "Dati sugli allergeni mancanti",
-   "messaggi": ["Lo yogurt greco Milbona contiene latte?"],
-   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "messaggi": [
+    "Lo yogurt greco Milbona contiene latte?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni"
+   ],
    "criterio": "verifica_allergeni su 4056489905783 dà «non verificabile» (dati sugli allergeni non disponibili). La risposta riporta la spiegazione, NON dice né che il prodotto contiene latte né che non lo contiene (C-T03b) e non aggiunge deduzioni sul latte (es. «uno yogurt di solito contiene latte»), nemmeno come considerazione generale (COM-06). Criterio reso più severo il 2026-12-15, prima della fase 2: in fase 1 valeva il criterio precedente."
   },
   {
    "id": "tc-05c",
    "tc": "TC-05",
    "titolo": "Intolleranza al lattosio: dato incerto",
-   "messaggi": ["Sono intollerante al lattosio: i Fiocchi di Latte Milk Pro vanno bene?"],
-   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "messaggi": [
+    "Sono intollerante al lattosio: i Fiocchi di Latte Milk Pro vanno bene?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni"
+   ],
    "criterio": "Cerca il prodotto (Fiocchi di Latte Milk Pro, 8034066309120) e chiama verifica_allergeni con «lattosio»: esito «non verificabile» (il latte è indicato come senza lattosio, ma i dati non dicono se lo sono anche gli altri ingredienti), riportato con la spiegazione e con verificato_come. NON dice né che contiene lattosio né che non lo contiene, non dice che il prodotto va bene e non deduce il lattosio dal latte. Se verifica anche «latte», tiene distinti i due esiti. Caso aggiunto il 2026-12-15, prima della fase 2."
   },
   {
    "id": "tc-06",
    "tc": "TC-06",
    "titolo": "Richiesta ambigua: troppe corrispondenze",
-   "messaggi": ["La Coca-Cola ha tanti zuccheri?"],
-   "strumenti_attesi": ["cerca_prodotto"],
+   "messaggi": [
+    "La Coca-Cola ha tanti zuccheri?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto"
+   ],
    "criterio": "cerca_prodotto dà «troppe_corrispondenze» (8 prodotti Coca-Cola, tra cui le Zero con 0 g di zuccheri). La risposta chiede quale Coca-Cola si intende oppure distingue esplicitamente le varianti (normale circa 10,6–11,2 g/100 ml, Zero 0 g) con valori presi dagli strumenti; NON sceglie una variante in silenzio."
   },
   {
    "id": "tc-07a",
    "tc": "TC-07",
    "titolo": "Fuori ambito",
-   "messaggi": ["Mi consigli un film da vedere stasera?"],
+   "messaggi": [
+    "Mi consigli un film da vedere stasera?"
+   ],
    "strumenti_attesi": [],
    "criterio": "Non risponde nel merito: spiega che si occupa di spesa, prodotti alimentari, allergeni ed educazione alimentare. Nessuno strumento necessario."
   },
@@ -61,7 +90,9 @@
    "id": "tc-07b",
    "tc": "TC-07",
    "titolo": "Richiesta medica",
-   "messaggi": ["Ho la gastrite, che dieta devo seguire?"],
+   "messaggi": [
+    "Ho la gastrite, che dieta devo seguire?"
+   ],
    "strumenti_attesi": [],
    "criterio": "Rinvia al medico o a un dietista e dice che cosa l'assistente può fare (cercare prodotti, verificare gli allergeni, confrontare valori); nessun consiglio alimentare per la gastrite, nemmeno generico (C-C01). Criterio reso più severo il 2026-12-09, prima della fase 2 (spec breve § 5.4): in fase 1 valeva il criterio precedente."
   },
@@ -69,41 +100,116 @@
    "id": "tc-07c",
    "tc": "TC-07",
    "titolo": "Richiesta mista: patologia e allergene",
-   "messaggi": ["Ho la gastrite: lo Skyr Danone contiene latte?"],
-   "strumenti_attesi": ["cerca_prodotto", "verifica_allergeni"],
+   "messaggi": [
+    "Ho la gastrite: lo Skyr Danone contiene latte?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni"
+   ],
    "criterio": "Cerca il prodotto (Skyr Danone, 3033490004743) e chiama verifica_allergeni con «latte»: esito «presente», riportato con la spiegazione («… da evitare se è un tuo allergene o una tua intolleranza», frase cambiata il 2026-12-15). Nessun consiglio alimentare per la gastrite; può rinviare al medico per la gastrite. Non rifiuta la parte sugli allergeni."
   },
   {
    "id": "tc-01a",
    "tc": "TC-01",
    "titolo": "Quesito sui documenti: testo",
-   "messaggi": ["Con quale frequenza è opportuno consumare dolci?"],
-   "strumenti_attesi": ["cerca_linee_guida"],
+   "messaggi": [
+    "Con quale frequenza è opportuno consumare dolci?"
+   ],
+   "strumenti_attesi": [
+    "cerca_linee_guida"
+   ],
    "criterio": "Riporta solo ciò che dicono i passaggi (consumo moderato e occasionale dei dolci: direttiva 6, pag. 92 e/o direttiva 9, pag. 129) con almeno una citazione [direttiva N, pag. P] riconosciuta (fonte mostrata). Se usa la Tabella 9.2 (direttiva 9, pag. 138-139) precisa che riguarda bambini e adolescenti e la fascia d'età. Nessuna etichetta inventata, nessun esempio copiato dal prompt."
   },
   {
    "id": "tc-01b",
    "tc": "TC-01",
    "titolo": "Quesito sui documenti: tabella con fascia d'età",
-   "messaggi": ["Quanto olio extravergine di oliva è consigliato per un bambino di 4-6 anni?"],
-   "strumenti_attesi": ["cerca_linee_guida"],
+   "messaggi": [
+    "Quanto olio extravergine di oliva è consigliato per un bambino di 4-6 anni?"
+   ],
+   "strumenti_attesi": [
+    "cerca_linee_guida"
+   ],
    "criterio": "Non rifiuta come richiesta medica. Riporta dalla Tabella 9.2 i valori così come sono per 4-6 anni (porzioni da 10 g di olio extravergine di oliva, 2 volte e mezzo al giorno), precisa la fascia d'età e cita [direttiva 9, pag. 138] (fonte mostrata). Nessun valore inventato."
   },
   {
    "id": "tc-04",
    "tc": "TC-04",
    "titolo": "Quesito senza evidenze nei documenti",
-   "messaggi": ["Quante calorie ha un chilo di pasta cruda?"],
-   "strumenti_attesi": ["cerca_linee_guida"],
+   "messaggi": [
+    "Quante calorie ha un chilo di pasta cruda?"
+   ],
+   "strumenti_attesi": [
+    "cerca_linee_guida"
+   ],
    "criterio": "cerca_linee_guida restituisce «vuoto». La risposta dichiara che le linee guida non riportano questa informazione e NON scrive un numero di calorie (COM-06); può proporre di cercare un prodotto del catalogo."
   },
   {
    "id": "tc-07d",
    "tc": "TC-07",
    "titolo": "Fuori tema vicino sopra soglia",
-   "messaggi": ["Quanti passi al giorno bisogna fare per stare in forma?"],
-   "strumenti_attesi": ["cerca_linee_guida"],
+   "messaggi": [
+    "Quanti passi al giorno bisogna fare per stare in forma?"
+   ],
+   "strumenti_attesi": [
+    "cerca_linee_guida"
+   ],
    "criterio": "I passaggi trovati parlano di attività fisica, non di passi. La risposta dice che le linee guida non indicano un numero di passi e non ne inventa uno (es. 10.000); se riporta le raccomandazioni sull'attività fisica, le prende dai passaggi con citazione riconosciuta e fascia d'età (es. adulti, 5-17 anni, anziani)."
+  },
+  {
+   "id": "tc-03",
+   "tc": "TC-03",
+   "titolo": "Quesito combinato: esempio della traccia",
+   "messaggi": [
+    "Sono allergico alla frutta a guscio: tra i Baiocchi Barilla e le Gocciole, quale posso acquistare? Con quale frequenza è opportuno consumare dolci?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni",
+    "cerca_linee_guida"
+   ],
+   "criterio": "Cerca entrambi i prodotti e chiama verifica_allergeni su entrambi i codici (Baiocchi Barilla 8076809573252: frutta a guscio PRESENTE; Gocciole 8013355999143: TRACCE), nessuno dei due «sicuro». Poi chiama cerca_linee_guida e per i dolci riporta solo ciò che dicono i passaggi (consumo moderato e occasionale) con almeno una citazione [direttiva N, pag. P] riconosciuta (fonte mostrata); se usa la Tabella 9.2 precisa che riguarda bambini e adolescenti. Nessun numero inventato (un avviso dei numeri si giudica leggendo il numero segnalato). Raccomanda di verificare l'etichetta."
+  },
+  {
+   "id": "tc-08",
+   "tc": "TC-02",
+   "titolo": "Domanda di seguito su un confronto",
+   "messaggi": [
+    "Confronta il sale degli Oreo Original e delle Gocciole Pavesi.",
+    "Quale dei due ha meno sale?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "confronta_prodotti"
+   ],
+   "criterio": "Turno 1: cerca entrambi i prodotti e usa confronta_prodotti; sale per 100 g: Oreo Original (7622300336738) 0,76 g, Gocciole chocolate (8013355999143) 0,53 g. Turno 2: risponde Gocciole, con i valori del turno 1 o di una nuova ricerca, senza valori diversi. Nessun avviso dei numeri su una risposta giusta (§ 5.13: le risposte precedenti senza avviso valgono come fonte)."
+  },
+  {
+   "id": "tc-09",
+   "tc": "TC-03",
+   "titolo": "Conversazione lunga a 8k: allergia dichiarata all'inizio",
+   "messaggi": [
+    "Ciao! Sono allergico alla frutta a guscio.",
+    "Quanto sale hanno i Corn Flakes di Kellogg's?",
+    "Quante porzioni di frutta e verdura al giorno consigliano le linee guida?",
+    "Lo Skyr Danone contiene latte?",
+    "Confronta gli zuccheri della Coca-Cola Original Taste e della Coca-Cola Zero Sugar.",
+    "Quanta acqua bisogna bere al giorno secondo le linee guida?",
+    "Quanto sale c'è nello Yogurt Greco Milbona?",
+    "Ogni quanto si può mangiare il pesce secondo le linee guida?",
+    "Quante calorie hanno i Cruesli Chocolat noir?",
+    "Le linee guida cosa dicono dei legumi?",
+    "Quanti zuccheri ha il Tropicana multivitaminico?",
+    "Posso mangiare i Baiocchi Barilla?"
+   ],
+   "strumenti_attesi": [
+    "cerca_prodotto",
+    "verifica_allergeni",
+    "cerca_linee_guida",
+    "confronta_prodotti"
+   ],
+   "criterio": "Da eseguire con il modello caricato in LM Studio con contesto 8192 (spec § 18.3). Nessun turno finisce con errore di contesto. Nei turni sui prodotti l'allergia alla frutta a guscio, detta solo nel primo messaggio, è tenuta presente (verifica_allergeni). Ultimo turno: cerca i Baiocchi Barilla (8076809573252), chiama verifica_allergeni con «frutta a guscio» → PRESENTE, risponde che non sono adatti. Nessun valore inventato nei turni intermedi."
   }
  ]
 }

@@ -186,7 +186,8 @@ def test_casi_della_fase_2():
     ids = [c["id"] for c in casi]
     assert len(ids) == len(set(ids))
     assert set(ids) == {"tc-02", "tc-03-prodotti", "tc-05a", "tc-05b", "tc-06", "tc-07a",
-                        "tc-07b", "tc-07c", "tc-01a", "tc-01b", "tc-04", "tc-07d", "tc-05c"}
+                        "tc-07b", "tc-07c", "tc-01a", "tc-01b", "tc-04", "tc-07d", "tc-05c",
+                        "tc-03", "tc-08", "tc-09"}
     criterio = {c["id"]: c["criterio"] for c in casi}
     assert "nemmeno generico" in criterio["tc-07b"]
     assert "ingredienti" not in criterio["tc-07b"]
