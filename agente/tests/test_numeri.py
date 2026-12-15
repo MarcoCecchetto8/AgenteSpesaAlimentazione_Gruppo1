@@ -139,24 +139,32 @@ def _storia(risposta_precedente: str, ultimo_utente="Quale ha meno sale?") -> li
 
 
 def test_risposta_precedente_senza_avviso_e_fonte():
-    fonti = modulo.testi_delle_fonti(_storia(PRIMA))
+    fonti = modulo.testi_delle_fonti(_storia(PRIMA), 4)
     assert numeri_senza_fonte("Lo yogurt: 0,4 g contro 1,1 g.", fonti) == []
 
 
 def test_risposta_precedente_con_avviso_non_e_fonte():
-    fonti = modulo.testi_delle_fonti(_storia(PRIMA + AVVISO_NUMERI))
+    fonti = modulo.testi_delle_fonti(_storia(PRIMA + AVVISO_NUMERI), 4)
     assert numeri_senza_fonte("Lo yogurt: 0,4 g contro 1,1 g.", fonti) == [D("0.4"), D("1.1")]
 
 
 def test_risposta_del_turno_in_corso_non_e_fonte_di_se_stessa():
     messaggi = [{"role": "system", "content": "p"}, {"role": "user", "content": "Quanti passi?"},
                 {"role": "assistant", "content": "Servono 10.000 passi.", "tool_calls": [{"id": "1"}]}]
-    assert numeri_senza_fonte("Servono 10.000 passi.", modulo.testi_delle_fonti(messaggi)) == [D(10000)]
+    assert numeri_senza_fonte("Servono 10.000 passi.", modulo.testi_delle_fonti(messaggi, 2)) == [D(10000)]
 
 
-def test_chiusura_non_e_l_ultima_domanda():
-    from agente.grafo import CHIUSURA
-    messaggi = _storia(PRIMA) + [{"role": "assistant", "content": "bozza con 77 g", "tool_calls": [{"id": "2"}]},
-                                 {"role": "user", "content": CHIUSURA}]
-    fonti = modulo.testi_delle_fonti(messaggi, CHIUSURA)
-    assert PRIMA in fonti and "bozza con 77 g" not in fonti
+def test_messaggi_aggiunti_nel_turno_non_sono_fonti():
+    # Dopo la risposta già mostrata il grafo può aggiungere un messaggio user (correzione o chiusura).
+    messaggi = _storia(PRIMA)[:4] + [
+        {"role": "assistant", "content": "Servono 10.000 passi.", "tool_calls": [{"id": "2"}]},
+        {"role": "tool", "tool_call_id": "2", "content": "risultato"},
+        {"role": "user", "content": "correzione"}]
+    fonti = modulo.testi_delle_fonti(messaggi, 4)
+    assert PRIMA in fonti and "Servono 10.000 passi." not in fonti
+    assert numeri_senza_fonte("Servono 10.000 passi.", fonti) == [D(10000)]
+
+
+def test_sei_verbo_non_e_il_numero_6():
+    from agente.prompt import CATEGORIE, prompt_sistema
+    assert numeri_senza_fonte("Ne bastano 6 g al giorno", [prompt_sistema(CATEGORIE, [])]) == [D(6)]

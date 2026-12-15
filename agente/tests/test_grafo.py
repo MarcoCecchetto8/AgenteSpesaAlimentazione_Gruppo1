@@ -871,3 +871,11 @@ async def test_nessun_avviso_senza_testo():
     lm = LMStudioFinto([], errore_stato=ErroreAgente("lm_studio_non_raggiungibile"))
     emetti = await esegui(lm)
     assert emetti.tipi() == ["error"]
+
+
+async def test_avviso_anche_dopo_correzione_testuale():
+    # Il messaggio user della correzione resta nello stato: non deve rendere fonte la risposta (§ 5.13).
+    lm = LMStudioFinto([pezzi_testo(TESTUALE), pezzi_testo("Servono 10.000 passi.")])
+    emetti = await esegui(lm)
+    assert lm.chiamate[1]["messaggi"][-1] == {"role": "user", "content": CORREZIONE_TESTUALE}
+    assert emetti.di_tipo("text_delta")[-1] == {"testo": AVVISO_NUMERI}

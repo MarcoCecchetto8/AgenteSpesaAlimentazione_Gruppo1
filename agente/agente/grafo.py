@@ -58,6 +58,7 @@ class StatoTurno(TypedDict):
     testo_finale: str                  # testo mandato all'utente come risposta
     ultima: RispostaModello | None     # ultima risposta del modello (None prima della prima chiamata)
     chiusura: bool                     # la risposta finale viene dalla chiamata di chiusura
+    n_iniziali: int                    # quanti messaggi c'erano a inizio turno (sistema, cronologia, domanda)
 
 
 # ---------------------------------------------------------------------------
@@ -284,6 +285,7 @@ async def _prepara_ed_esegui(richiesta: dict, config: Config, lm: LMStudio,
         iniziale: StatoTurno = {
             "messaggi": messaggi, "iterazioni": 0, "inizio": metriche.t_turno,
             "passaggi_linee_guida": [], "testo_finale": "", "ultima": None, "chiusura": False,
+            "n_iniziali": len(messaggi),
         }
         return await grafo.ainvoke(iniziale)
 
@@ -302,9 +304,10 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
         finale = await _prepara_ed_esegui(richiesta, config, lm, apri, emetti, metriche)
         # 4. Fonti citate (§ 12), metriche (§ 13), fine. Nei log solo conteggi, mai testi.
         log.info("Turno concluso: iterazioni %d, chiusura %s", finale["iterazioni"], finale["chiusura"])
-        # Numeri della risposta non presenti in prompt, messaggi dell'utente e risultati degli strumenti (§ 5.12).
+        # Numeri della risposta non presenti in prompt, messaggi dell'utente, risultati degli strumenti
+        # e risposte dei turni precedenti senza avviso (§ 5.12, § 5.13).
         if finale["testo_finale"]:
-            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"], CHIUSURA))
+            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"], finale["n_iniziali"]))
             if senza_fonte:
                 log.info("Numeri senza fonte nella risposta: %d", len(senza_fonte))
                 await emetti("text_delta", {"testo": AVVISO_NUMERI})
