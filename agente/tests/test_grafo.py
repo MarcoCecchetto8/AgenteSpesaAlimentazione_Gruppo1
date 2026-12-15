@@ -17,6 +17,7 @@ from agente.cronologia import OMESSA
 from agente.errori import ErroreAgente
 from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
+from agente.numeri import AVVISO_NUMERI
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
 from agente.strumenti import PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
@@ -837,3 +838,36 @@ async def test_codice_scritto_dall_utente():
     req = richiesta(messaggi=[{"ruolo": "utente", "contenuto": "Il prodotto 8001234567890 contiene latte?"}])
     await esegui(lm, strumenti, req=req)
     assert [n for n, _ in strumenti.chiamate] == ["verifica_allergeni"]
+
+
+async def test_avviso_in_coda(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    lm = LMStudioFinto([pezzi_testo("Servono 10.000 passi.")])
+    emetti = await esegui(lm)
+
+    testi = emetti.di_tipo("text_delta")
+    assert testi[-1] == {"testo": AVVISO_NUMERI}
+    tipi = emetti.tipi()
+    assert tipi[-3:] == ["text_delta", "metrics", "done"]
+    righe = [r.getMessage() for r in caplog.records if "Numeri senza fonte" in r.getMessage()]
+    assert righe == ["Numeri senza fonte nella risposta: 1"]
+    assert "10.000" not in caplog.text  # nei log solo il conteggio
+
+
+async def test_nessun_avviso_se_il_numero_e_nel_messaggio_dell_utente():
+    lm = LMStudioFinto([pezzi_testo("Il prodotto 8001234567890 non contiene latte.")])
+    emetti = await esegui(lm, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
+    assert {"testo": AVVISO_NUMERI} not in emetti.di_tipo("text_delta")
+
+
+async def test_nessun_avviso_senza_numeri(caplog):
+    caplog.set_level(logging.INFO, logger="agente.grafo")
+    emetti = await esegui(LMStudioFinto([pezzi_testo(FINALE)]))
+    assert emetti.di_tipo("text_delta") == [{"testo": FINALE}]
+    assert "Numeri senza fonte" not in caplog.text
+
+
+async def test_nessun_avviso_senza_testo():
+    lm = LMStudioFinto([], errore_stato=ErroreAgente("lm_studio_non_raggiungibile"))
+    emetti = await esegui(lm)
+    assert emetti.tipi() == ["error"]

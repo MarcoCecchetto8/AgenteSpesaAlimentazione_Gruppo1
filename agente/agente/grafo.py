@@ -35,6 +35,7 @@ from agente.lmstudio import (
     traduci_livello,
 )
 from agente.metriche import Metriche
+from agente.numeri import AVVISO_NUMERI, numeri_senza_fonte, testi_delle_fonti
 from agente.prompt import CATEGORIE, prompt_sistema
 from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_PATOLOGIA, Strumenti, codice_non_ottenuto,
                               codici_non_visti, codici_visti, con_promemoria, nomina_patologia)
@@ -301,6 +302,12 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
         finale = await _prepara_ed_esegui(richiesta, config, lm, apri, emetti, metriche)
         # 4. Fonti citate (§ 12), metriche (§ 13), fine. Nei log solo conteggi, mai testi.
         log.info("Turno concluso: iterazioni %d, chiusura %s", finale["iterazioni"], finale["chiusura"])
+        # Numeri della risposta non presenti in prompt, messaggi dell'utente e risultati degli strumenti (§ 5.12).
+        if finale["testo_finale"]:
+            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"]))
+            if senza_fonte:
+                log.info("Numeri senza fonte nella risposta: %d", len(senza_fonte))
+                await emetti("text_delta", {"testo": AVVISO_NUMERI})
         fonti, non_valide = scegli_fonti(finale["testo_finale"], finale["passaggi_linee_guida"])
         log.info("Fonti: passaggi ricevuti %d, citati %d, citazioni non valide %d",
                  len(finale["passaggi_linee_guida"]), len(fonti), non_valide)
