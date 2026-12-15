@@ -23,6 +23,7 @@ Il codice della parte Applicazione è stato costruito in 12 tappe ([[2026-11-24-
 - [[studio-streaming]] — come la risposta arriva a pezzi dall'agente al browser (SSE).
 - [[studio-frontend]] — l'interfaccia React, la grafica, la presentazione, le azioni nella barra, le domande di esempio.
 - [[studio-docker]] — immagini, volumi e `docker compose`.
+- [[studio-agente]] — l'agente: ciclo del grafo, strumenti MCP, allergeni, controlli nel codice contro gli errori del modello, fonti, scelta del modello.
 
 ## Le parti dei compagni
 Le guide passo per passo (scritte anche per le loro AI) sono [[brief-ruolo-agente]] e [[brief-ruolo-rag]]; come usarle è spiegato in [[guida-squadra]] § 4. Il materiale di studio delle loro parti lo scriveranno i compagni mentre costruiscono.
