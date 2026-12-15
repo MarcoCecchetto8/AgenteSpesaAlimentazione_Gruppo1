@@ -1,12 +1,14 @@
 ---
 tags: [piano, agente, prompt, valutazione]
-stato: proposta
+stato: accettata
 aggiornato: 2026-12-15
 ---
 
 # Promemoria mirati e controllo dei numeri — Piano di implementazione
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+> **Stato (2026-12-15)**: Task 1 (`86cf2c4`), Task 2 (`da1cefa`, `ec2e7c4`) e correzione dopo la prova (`1d26faf`) fatti e revisionati; Task 3: prova fatta, riprova dopo la correzione interrotta per memoria (da rifare tc-07d e il secondo giro). Risultati in `valutazione/agente/riepilogo.md` («Promemoria e controllo dei numeri con gpt-oss-20b»).
 
 **Goal:** Ridurre le aggiunte inventate di gpt-oss-20b (numeri non scritti nei passaggi, consigli per una patologia) con promemoria nei risultati degli strumenti, e segnalare all'utente i numeri senza fonte con un avviso in coda alla risposta.
 

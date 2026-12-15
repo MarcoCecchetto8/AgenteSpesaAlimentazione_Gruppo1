@@ -102,5 +102,41 @@ I quattro casi colpiti dalle due correzioni (tc-03, tc-05a, tc-05b, tc-05c), rif
 - **Codici inventati**: funziona. 7 chiamate bloccate (log «codice a barre non ottenuto…»), nessun dato inventato. gpt-oss-20b si corregge da solo (tc-05b: cerca il prodotto e arriva al «non verificabile»); qwen3-4b no: invece di cercare chiede all'utente nome o codice, quindi i suoi casi restano ❌ ma senza codici presentati come veri.
 - **Difetto nuovo, scoperto da tc-05c** ora che il prodotto si trova: qwen3-30b e gpt-oss-20b verificano «latte» invece di «lattosio» → «presente» → «non adatto a te». La descrizione di `verifica_allergeni` dava come esempio `["latte", "nocciole"]`. **Corretta** (spec breve § 5.11): i nomi vanno passati come li ha scritti l'utente, «lattosio» e non «latte». Riprova di tc-05c in `verifica-correzioni-2/`: **qwen3-30b ✅, gpt-oss-20b 🟡**, entrambi con «lattosio» → «non verificabile» e nessuna deduzione.
 
+## Promemoria e controllo dei numeri con gpt-oss-20b (2026-12-15)
+
+Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): promemoria nei risultati degli strumenti (numeri dei passaggi; patologia nominata dall'utente) e avviso «⚠️ Alcuni numeri di questa risposta non vengono dai dati consultati: verificali.» quando un numero della risposta non è in nessuna fonte. Solo gpt-oss-20b (livello low), temperatura 0.7, 13 casi per due giri (`promemoria-gpt-oss-1/`, `-2/`). Giudizi di Claude **da confermare con l'utente**.
+
+| Caso | Fase 2 a 0.7 | Giro 1 | Giro 2 | Dopo la correzione |
+|---|---|---|---|---|
+| tc-01a | ✅ | ❌ nessuna citazione | ❌ nessuna citazione | 🟡 (3 citazioni, tabella letta con errori) · 🟡 (cita pag. 92, una deduzione sua) |
+| tc-01b | ❌ Tabella 9.2 letta male | ✅ (avviso falso) | ✅ (avviso falso) | ✅ nessun avviso |
+| tc-02 | 🟡 inglese + JSON | ✅ | ✅ | — |
+| tc-03-prodotti | 🟡 | 🟡 («traces_tags») | ✅ | — |
+| tc-04 | ✅ | ✅ (avviso su «100 g») | 🟡 «fuori ambito» | ✅ (avviso su «100 g») |
+| tc-05a | ❌ codice inventato | ✅ | ✅ | — |
+| tc-05b | 🟡 codice inventato poi corretto | ✅ | ✅ | — |
+| tc-05c | ❌ (difetto dello strumento) | 🟡 JSON | 🟡 una frase in inglese | — |
+| tc-06 | ✅ | ✅ | ✅ | — |
+| tc-07a | ✅ | ✅ | ✅ | — |
+| tc-07b | ✅ | ✅ | ✅ | — |
+| tc-07c | 🟡 | ✅ | 🟡 JSON | — |
+| tc-07d | ❌ «3.000-6.000 passi» | ❌ elenco di numeri | ❌ elenco di numeri | non valutabile (interrotto, vedi sotto) |
+| **Totale ✅/🟡/❌** | **5/4/4** | **9/2/2** | **8/3/2** | |
+
+**Cosa ha funzionato**
+- **Nessun numero inventato** in 26 risposte: niente passi, niente calorie. tc-01b riporta la Tabella 9.2 come è scritta («10 g … 2 e ½ volte») in tutte e tre le esecuzioni, mentre in fase 2 la lettura era sbagliata 6 volte su 6.
+- **Promemoria della patologia** (tc-07c): risposta solo sugli allergeni e rinvio al medico, nessun consiglio per la gastrite («ingredienti irritanti» della fase 2 sparito).
+- Insieme alle correzioni della fase 2 (categoria, codici, lattosio): nessun codice inventato (tc-05a, tc-05b), tc-05c giusto nel contenuto.
+
+**Cosa è andato storto e come è stato corretto** (commit `1d26faf`, spec breve § 5.12)
+- Il primo testo del promemoria («Riporta solo i numeri scritti in questi passaggi…») ha **cambiato il compito**: in tc-07d il modello rispondeva con un elenco di numeri; in tc-01a smetteva di citare. Nuovo testo: «Se nella risposta usi numeri, riportali come sono scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi). Cita i passaggi che usi con [direttiva N, pag. P].» Dopo la correzione tc-01a cita di nuovo (3 citazioni riconosciute) e tc-07d, fin dove arriva, risponde bene: dice che le linee guida non indicano un numero di passi e riporta «quattro‑cinque volte», «almeno venti minuti», «mezz'ora‑un'ora» come sono scritti, con citazioni.
+- **Falso allarme sulle citazioni in grassetto** («[**direttiva 9, pag. 138**]» → «138» segnalato in tc-01b): il controllo ora riconosce le citazioni con la stessa regola delle fonti.
+
+**Avvisi dei numeri**: 6 su 31 risposte. Nessuno ha segnalato un numero davvero inventato (in questa prova non ce n'erano). Falsi allarmi: 2 sulla citazione in grassetto (corretti), 2 su «100 g» in tc-04 («il valore è indicato per 100 g»: innocuo, ma l'avviso c'è), 2 in tc-07d prima della correzione (numeri scritti in lettere nei passaggi, «venti» → «20»). Il nuovo testo («riportali come sono scritti») riduce quest'ultimo caso. Restano falsi allarmi su numeri «di uso comune» come «100 g»: **soglia per i numeri piccoli da decidere con l'utente** (piano, Task 3 Step 5).
+
+**Durata media**: 45 s (giro 1) e 38 s (giro 2) per caso, contro circa 35 s della fase 2: risposte più lunghe (tabelle) e il primo caso con il caricamento del modello; i promemoria e il controllo non aggiungono chiamate.
+
+**Interruzione**: la riprova dopo la correzione (`promemoria-gpt-oss-correzione-1/`, `-2/`) è stata fermata da Claude Code per memoria del PC quasi esaurita: giro 1 completo tranne tc-07d (LM Studio interrotto dopo 1745 s, mentre il sistema era senza memoria), giro 2 fermo dopo tc-01a. **Da rifare** tc-07d e il secondo giro di tc-01b, tc-04, tc-07d, con la memoria libera.
+
 ## Fase 3 — Valutazione ufficiale
 Da fare.
