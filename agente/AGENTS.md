@@ -10,8 +10,29 @@ Questo file riguarda solo il lavoro del ruolo Agente e strumenti.
 
 ## Struttura e comandi
 
-> Da completare quando la specifica è approvata e i file esistono:
-> elencare i moduli con una riga sul ruolo di ciascuno e solo comandi verificati.
+Moduli di `agente/agente/` (servizio HTTP e grafo):
+- `server.py`: servizio FastAPI con `/health`, `/models`, `/chat` in SSE.
+- `grafo.py`: grafo LangGraph (modello, strumenti, chiusura), instradamento, turno completo.
+- `lmstudio.py`: client di LM Studio, lettura dello stream, chiamate scritte come testo.
+- `strumenti.py`: client MCP, esiti, sintesi, promemoria, controllo dei codici a barre.
+- `numeri.py`: controllo dei numeri della risposta e avviso in coda.
+- `fonti.py`: fonti dalle citazioni `[direttiva N, pag. P]` (ADR-018).
+- `cronologia.py`: cronologia in formato OpenAI e troncamento.
+- `prompt.py`: prompt di sistema.
+- `metriche.py`: TTFT, token al secondo, durata.
+- `eventi.py`: formato degli eventi SSE e ping.
+- `errori.py`: codici e messaggi degli errori fatali.
+- `config.py`: configurazione da variabili d'ambiente.
+
+Moduli di `agente/mcp_prodotti/` (server MCP `mcp-prodotti`):
+- `server.py`: i tre strumenti e le loro descrizioni (porta 8001).
+- `catalogo.py`: catalogo Open Food Facts in SQLite in memoria, `cerca_prodotto`.
+- `allergeni.py`: `verifica_allergeni`, regole deterministiche.
+- `confronto.py`: `confronta_prodotti`.
+- `errori.py`: errore tecnico degli strumenti.
+- `testo.py`: normalizzazione del testo di ricerca.
+
+Altro: `script/` (catalogo, `esegui_casi.py`), `tests/`. Studio per la lavagna: `docs/umani/studio-agente.md`.
 
 - Codice dell'agente, dei server MCP del ruolo, script e test: in `agente/`.
 - Catalogo Open Food Facts versionato: `data/off/`.
@@ -21,8 +42,8 @@ Questo file riguarda solo il lavoro del ruolo Agente e strumenti.
 - Comandi in PowerShell, dalla cartella `agente/`:
   - ambiente: `py -3.12 -m venv .venv`, `.\.venv\Scripts\Activate.ps1`,
     `pip install -r requirements-dev.txt`
-  - test: `python -m pytest` (esclude i test marcati `integrazione`;
-    configurazione in `pytest.ini`)
+  - test: `python -m pytest -q` (esclude i test marcati `integrazione`;
+    configurazione in `pytest.ini`; verificato il 2026-12-15: 470 passati, 1 deselezionato)
   - verifiche delle API delle librerie e di LM Studio:
     `docs/agenti/piani/2026-11-30-agente-verifiche.md`
   - catalogo Open Food Facts (rete, **solo a mano**, mai da Docker):

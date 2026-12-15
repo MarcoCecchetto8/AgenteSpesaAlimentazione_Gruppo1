@@ -16,6 +16,7 @@ Specifiche tecniche, requisiti con ID, contratti tra componenti, decisioni (ADR)
 
 ## Per noi umani → [[_umani-indice]]
 Spiegazioni, glossario, perché abbiamo scelto cosa. Materiale di studio per la presentazione.
+- Studio dell'agente (grafo, strumenti, controlli nel codice): [[studio-agente]].
 
 ## Stato attuale → dettagli e istruzioni di ripresa in [[stato-avanzamento]]
 - **Applicazione**: completa (interfaccia React, backend Rust, SQLite, Docker, agente finto per le prove). Il 2026-12-10 il `docker-compose.yml` avvia l'intero sistema; l'agente ponte temporaneo è stato tolto.
