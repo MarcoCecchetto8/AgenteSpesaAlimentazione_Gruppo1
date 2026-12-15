@@ -874,6 +874,8 @@ mod test {
             timeout_inattivita: Duration::from_secs(1),
             timeout_totale: Duration::from_secs(1),
             cartella_statica: std::path::PathBuf::from("."),
+            lm_studio_url: "http://127.0.0.1:9".to_string(),
+            modello_embedding: "text-embedding-bge-m3".to_string(),
         };
         let richiesta = RichiestaChat::new("m".into(), None, vec![]);
         let e = match avvia_chat(&http, &config, &richiesta).await {

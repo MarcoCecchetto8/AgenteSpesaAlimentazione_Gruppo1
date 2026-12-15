@@ -14,13 +14,18 @@ interface Props {
   // Controlli mostrati a sinistra del pulsante di invio (la pillola del modello, spec §7).
   // ReactNode: il campo non sa cosa siano, li mette solo al loro posto.
   strumenti?: ReactNode;
+  // Se c'è, durante l'attesa il pulsante rotondo diventa «Ferma» e chiama questa funzione.
+  onFerma?: () => void;
 }
 
 // Campo di inserimento (UI-07): Invio invia, Maiusc+Invio va a capo.
 // Una scheda con il testo in alto e, sotto a destra, gli strumenti e l'invio rotondo.
 export function CampoMessaggio({
-  testo, suCambiaTesto, campoRef, onInvia, disabilitato = false, motivo, inAttesa = false, strumenti,
+  testo, suCambiaTesto, campoRef, onInvia, disabilitato = false, motivo, inAttesa = false, strumenti, onFerma,
 }: Props) {
+  // Risposta in corso e qualcuno sa fermarla: al posto di «Invia» compare «Ferma».
+  const mostraFerma = inAttesa && onFerma !== undefined;
+
   function invia() {
     const pulito = testo.trim();
     if (disabilitato || pulito === "") return;
@@ -54,10 +59,18 @@ export function CampoMessaggio({
         />
         <div className="campo-azioni">
           {strumenti}
-          {/* Pulsante a icona: il nome per screen reader sta in aria-label, la freccia è decorativa. */}
-          <button type="button" className="pulsante-invia" onClick={invia} disabled={disabilitato} aria-label="Invia">
-            <Icona nome="invio" />
-          </button>
+          {/* Pulsante a icona: il nome per screen reader sta in aria-label, l'icona è decorativa.
+              Durante la risposta lo stesso posto ospita «Ferma», sempre attivo anche se il
+              campo è spento: è l'unico modo per fermare un messaggio inviato per sbaglio. */}
+          {mostraFerma ? (
+            <button type="button" className="pulsante-invia pulsante-ferma" onClick={onFerma} aria-label="Ferma la risposta" title="Ferma la risposta">
+              <Icona nome="ferma" />
+            </button>
+          ) : (
+            <button type="button" className="pulsante-invia" onClick={invia} disabled={disabilitato} aria-label="Invia">
+              <Icona nome="invio" />
+            </button>
+          )}
         </div>
       </div>
     </div>

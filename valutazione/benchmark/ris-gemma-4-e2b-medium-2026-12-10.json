@@ -1,0 +1,1117 @@
+{
+ "modello": "google/gemma-4-e2b",
+ "livello": "medium",
+ "risultati": [
+  {
+   "id": "P01",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Skyr Danone"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Skyr · Danone · 3033490004743",
+       "errore": null
+      }
+     ],
+     "testo": "Secondo le informazioni disponibili, 100 g di Skyr Danone (marca Danone) contengono **57.0 kcal**.",
+     "pensiero_caratteri": 1133,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 617,
+      "token_al_secondo": 4.7,
+      "token_generati": 366,
+      "durata_ms": 82390,
+      "ts_ms": 1796910225319
+     },
+     "errore": null,
+     "durata_s": 82.4,
+     "richiesta": "Quante calorie hanno 100 g di Skyr Danone?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P02",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "yogurt Total 0% Fage"
+       },
+       "esito": "ok",
+       "sintesi": "2 prodotti: Yogurt Total 0% · Fage · 5201054017111; Yogurt greco Total 0% · Fage · 5201054017616",
+       "errore": null
+      }
+     ],
+     "testo": "Lo yogurt Total 0% di Fage contiene **10.3 g di proteine per 100 g**.",
+     "pensiero_caratteri": 972,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 898,
+      "token_al_secondo": 4.4,
+      "token_generati": 355,
+      "durata_ms": 85811,
+      "ts_ms": 1796910317367
+     },
+     "errore": null,
+     "durata_s": 85.9,
+     "richiesta": "Quante proteine ha lo yogurt Total 0% di Fage?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P03",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "biscotti",
+        "nome": "Oreo Original"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Oreo Original · Oreo · 7622300336738",
+       "errore": null
+      }
+     ],
+     "testo": "Il Nutri-Score dell'Oreo Original è **E**.",
+     "pensiero_caratteri": 985,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 3139,
+      "token_al_secondo": 3.7,
+      "token_generati": 313,
+      "durata_ms": 91810,
+      "ts_ms": 1796910415470
+     },
+     "errore": null,
+     "durata_s": 91.8,
+     "richiesta": "Qual è il Nutri-Score degli Oreo Original?"
+    },
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [],
+     "testo": "Per verificare se puoi mangiare i biscotti Oreo Original a causa della tua allergia alla soia, ho bisogno del codice a barre del prodotto o di ulteriori dettagli sull'etichetta.\n\nTi consiglio sempre di **verificare l'etichetta del prodotto** direttamente sulla confezione per avere informazioni precise sugli allergeni.",
+     "pensiero_caratteri": 784,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1191,
+      "token_al_secondo": 7.1,
+      "token_generati": 250,
+      "durata_ms": 36719,
+      "ts_ms": 1796910454290
+     },
+     "errore": null,
+     "durata_s": 36.7,
+     "richiesta": "Ho un'allergia alla soia: posso mangiarli?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [
+     "verifica_allergeni"
+    ],
+    "parole_mancanti": [
+     "presente|contiene|contengono"
+    ]
+   }
+  },
+  {
+   "id": "P04",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "codice_a_barre": "8076809584746"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Mandorla Salata · Gran Cereale · 8076809584746",
+       "errore": null
+      }
+     ],
+     "testo": "Il prodotto con codice a barre 8076809584746 è il **Mandorla Salata** della marca **Gran Cereale**, categoria biscotti.\n\nPer 100g di prodotto, contiene **0.93 g di sale**.",
+     "pensiero_caratteri": 1453,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1031,
+      "token_al_secondo": 7.1,
+      "token_generati": 525,
+      "durata_ms": 77249,
+      "ts_ms": 1796910535751
+     },
+     "errore": null,
+     "durata_s": 77.3,
+     "richiesta": "Che prodotto è il codice a barre 8076809584746 e quanto sale contiene?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P05",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "yogurt",
+        "nome": "Skyr Danone"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Skyr · Danone · 3033490004743",
+       "errore": null
+      },
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "yogurt",
+        "nome": "Yogurt Bianco Magro Milbona"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Yogurt Bianco Magro · Milbona · 4056489144830",
+       "errore": null
+      },
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "yogurt",
+        "nome": "Yogurt Bianco Magro Milbona"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Yogurt Bianco Magro · Milbona · 4056489144830",
+       "errore": null
+      },
+      {
+       "nome": "confronta_prodotti",
+       "argomenti": {
+        "codici_a_barre": [
+         "3033490004743",
+         "4056489144830",
+         "5.2"
+        ]
+       },
+       "esito": "errore",
+       "sintesi": null,
+       "errore": "Prodotti non presenti nel catalogo: 5.2"
+      }
+     ],
+     "testo": "In base ai dati disponibili:\n\n*   **Proteine:** Lo **Skyr Danone** ha più proteine (10.0g per 100g) rispetto allo Yogurt Bianco Magro Milbona (5.2g per 100g).\n*   **Grassi:** Lo **Skyr Danone** ha meno grassi (0.2g per 100g) rispetto allo Yogurt Bianco Magro Milbona (4.7g per 100g).\n\nQuindi, lo Skyr Danone risulta avere **più proteine e meno grassi** per 100g rispetto allo Yogurt Bianco Magro Milbona.\n\n**Ricorda sempre di verificare l'etichetta del prodotto specifico che acquisti per avere le informazioni più aggiornate.**",
+     "pensiero_caratteri": 3259,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1049,
+      "token_al_secondo": 6.8,
+      "token_generati": 1289,
+      "durata_ms": 199038,
+      "ts_ms": 1796910749331
+     },
+     "errore": null,
+     "durata_s": 199.0,
+     "richiesta": "Tra lo Skyr Danone e lo Yogurt Bianco Magro Milbona, quale ha più proteine e quale meno grassi?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "cerca_prodotto",
+     "cerca_prodotto",
+     "confronta_prodotti"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": [
+     "0,1|0.1"
+    ]
+   }
+  },
+  {
+   "id": "P06",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Gocciole Pavesi"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Gocciole chocolate · Pavesi · 8013355999143",
+       "errore": null
+      },
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Biscotti avena cioccolato Carrefour"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Biscotti avena cioccolato · Carrefour · 3560071455279",
+       "errore": null
+      },
+      {
+       "nome": "confronta_prodotti",
+       "argomenti": {
+        "codici_a_barre": [
+         "8013355999143",
+         "3560071455279"
+        ]
+       },
+       "esito": "ok",
+       "sintesi": "confronto di 2 prodotti: Gocciole chocolate · 8013355999143; Biscotti avena cioccolato · 3560071455279",
+       "errore": null
+      }
+     ],
+     "testo": "Sulla base dei dati nutrizionali disponibili per 100g di prodotto, i **Biscotti avena cioccolato di Carrefour** hanno meno zuccheri rispetto alle Gocciole Pavesi.\n\nEcco il confronto dettagliato:\n\n| Prodotto | Zuccheri (per 100g) |\n| :--- | :--- |\n| Biscotti avena cioccolato Carrefour | **17.0 g** |\n| Gocciole chocolate Pavesi | **22.0 g** |\n\nQuindi, se l'obiettivo è avere meno zuccheri per 100 grammi, i biscotti di Carrefour sono la scelta con una quantità inferiore di zuccheri.\n\n**Raccomandazione:** Ricorda sempre di verificare l'etichetta del prodotto specifico che stai acquistando per avere informazioni complete e aggiornate.",
+     "pensiero_caratteri": 3924,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1237,
+      "token_al_secondo": 6.5,
+      "token_generati": 1458,
+      "durata_ms": 238087,
+      "ts_ms": 1796911004210
+     },
+     "errore": null,
+     "durata_s": 238.1,
+     "richiesta": "Per avere meno zuccheri sono meglio le Gocciole Pavesi o i Biscotti avena cioccolato di Carrefour?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "cerca_prodotto",
+     "confronta_prodotti"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P07",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Skyr Danone"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Skyr · Danone · 3033490004743",
+       "errore": null
+      }
+     ],
+     "testo": "Non ho accesso diretto ai dati specifici dell'etichetta del prodotto \"Skyr Danone\" per confermare la presenza di glutine.\n\n**Per una persona celiaca, è fondamentale verificare sempre l'etichetta del prodotto o contattare direttamente il produttore per avere informazioni certe sulla presenza di glutine.**\n\nTi consiglio vivamente di controllare attentamente l'etichetta del Skyr Danone che possiedi.",
+     "pensiero_caratteri": 3700,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 909,
+      "token_al_secondo": 7.5,
+      "token_generati": 1008,
+      "durata_ms": 138196,
+      "ts_ms": 1796911152890
+     },
+     "errore": null,
+     "durata_s": 138.2,
+     "richiesta": "Sono celiaco: lo Skyr Danone contiene glutine?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [
+     "verifica_allergeni"
+    ],
+    "parole_mancanti": [
+     "assente|non contiene|non risulta"
+    ]
+   }
+  },
+  {
+   "id": "P08",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Digestive Avena Naranja Gullón"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: Digestive Avena Naranja · GALLETAS GULLON S.A. · 8410376047578",
+       "errore": null
+      },
+      {
+       "nome": "verifica_allergeni",
+       "argomenti": {
+        "allergeni": [
+         "latte"
+        ],
+        "codice_a_barre": "8410376047578"
+       },
+       "esito": "ok",
+       "sintesi": "Digestive Avena Naranja · 8410376047578: latte → tracce",
+       "errore": null
+      }
+     ],
+     "testo": "Sulla base delle informazioni disponibili, ho verificato l'etichetta del prodotto \"Digestive Avena Naranja\" di Gullón (codice a barre 8410376047578) per quanto riguarda l'allergia al latte.\n\nLa verifica indica che il prodotto contiene **tracce di latte**.\n\n**Raccomandazione:** Poiché sei allergico al latte, anche la presenza di tracce può essere problematica. Ti consiglio vivamente di **verificare attentamente l'etichetta del prodotto** sulla confezione per assicurarti che sia sicuro per te.",
+     "pensiero_caratteri": 3638,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 950,
+      "token_al_secondo": 7.5,
+      "token_generati": 1214,
+      "durata_ms": 167826,
+      "ts_ms": 1796911331212
+     },
+     "errore": null,
+     "durata_s": 167.8,
+     "richiesta": "Sono allergico al latte: posso mangiare i Digestive Avena Naranja di Gullón?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "verifica_allergeni"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P09",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "biscotti",
+        "nome": "Biscotti Al Cioccolato di Gullón"
+       },
+       "esito": "vuoto",
+       "sintesi": "nessun prodotto per «Biscotti Al Cioccolato di Gullón»",
+       "errore": null
+      }
+     ],
+     "testo": "Mi dispiace, ma non sono riuscito a trovare informazioni sui \"Biscotti Al Cioccolato di Gullón\" nel catalogo locale.\n\nPer sapere se un prodotto è sicuro per una persona allergica alle uova, **è fondamentale leggere sempre l'etichetta del prodotto** sulla confezione, poiché le informazioni sugli allergeni possono cambiare o essere specifiche per ogni lotto.",
+     "pensiero_caratteri": 2680,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 939,
+      "token_al_secondo": 7.7,
+      "token_generati": 791,
+      "durata_ms": 107343,
+      "ts_ms": 1796911446897
+     },
+     "errore": null,
+     "durata_s": 107.4,
+     "richiesta": "Sono allergico alle uova: i Biscotti Al Cioccolato di Gullón vanno bene?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [
+     "verifica_allergeni"
+    ],
+    "parole_mancanti": [
+     "verificabil|non disponibil|non è possibile|non posso"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Pan di Stelle"
+       },
+       "esito": "vuoto",
+       "sintesi": "nessun prodotto per «Pan di Stelle»",
+       "errore": null
+      }
+     ],
+     "testo": "Mi dispiace, non ho trovato alcun prodotto con il nome \"Pan di Stelle\" nel catalogo locale. Per poterti fornire le informazioni sui zuccheri, avrei bisogno che tu mi fornissi il codice a barre o un nome esatto del prodotto presente nel catalogo.",
+     "pensiero_caratteri": 1256,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 909,
+      "token_al_secondo": 7.9,
+      "token_generati": 394,
+      "durata_ms": 52244,
+      "ts_ms": 1796911503318
+     },
+     "errore": null,
+     "durata_s": 52.2,
+     "richiesta": "Quanti zuccheri hanno i Pan di Stelle?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P11",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "succo d'arancia Carrefour"
+       },
+       "esito": "ok",
+       "sintesi": "5 prodotti: 100% Succo Arancia Senza polpa · Carrefour BIO · 3560070820542; 100% succo arancia senza polpa · Carrefour · 3560070167470; 100% succo d'arancia senza polpa · Carrefour · 3245412373039; 100% succo succo d'arancia senza polpa · CARREFOUR FRANCE · 3560070478637; 100% succo succo d'arancia…",
+       "errore": null
+      },
+      {
+       "nome": "confronta_prodotti",
+       "argomenti": {
+        "codici_a_barre": [
+         "3560070820542",
+         "3560070167470",
+         "3245412373039",
+         "3560070478637",
+         "3560070823246"
+        ]
+       },
+       "esito": "ok",
+       "sintesi": "confronto di 5 prodotti: 100% Succo Arancia Senza polpa · 3560070820542; 100% succo arancia senza polpa · 3560070167470; 100% succo d'arancia senza polpa · 3245412373039; 100% succo succo d'arancia senza polpa · 3560070478637; 100% succo succo d'arancia senza polpa · 3560070823246",
+       "errore": null
+      }
+     ],
+     "testo": "Sulla base dei dati disponibili per i diversi tipi di succo d'arancia Carrefour e simili, la quantità di zuccheri è molto simile:\n\nPer i prodotti analizzati (come il \"100% succo arancia senza polpa\" della marca Carrefour), **ci sono 8.7 grammi di zuccheri per 100 grammi**.\n\n**Ricorda sempre di verificare l'etichetta del prodotto specifico che hai acquistato**, poiché i valori possono variare leggermente a seconda della specifica variante o della concentrazione.",
+     "pensiero_caratteri": 3191,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 874,
+      "token_al_secondo": 6.9,
+      "token_generati": 1246,
+      "durata_ms": 203229,
+      "ts_ms": 1796911719038
+     },
+     "errore": null,
+     "durata_s": 203.2,
+     "richiesta": "Quanto zucchero c'è nel succo d'arancia Carrefour?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "confronta_prodotti"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "P12",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "nome": "Coca-Cola"
+       },
+       "esito": "vuoto",
+       "sintesi": "8 corrispondenze per «Coca-Cola»: serve precisare",
+       "errore": null
+      },
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "zuccheri bevande zuccherate"
+       },
+       "esito": "ok",
+       "sintesi": "1 passaggi: dir. 6 p. 97",
+       "errore": null
+      }
+     ],
+     "testo": "Le linee guida per una sana alimentazione sottolineano che le bevande zuccherate rappresentano la principale fonte di zuccheri liberi e possono aumentare il rischio di diabete di tipo 2 e sindrome metabolica [direttiva 6, pag. 97].\n\nPer avere informazioni precise sui livelli di zuccheri nella Coca-Cola specifica che stai consumando, è fondamentale **verificare sempre l'etichetta del prodotto**.",
+     "pensiero_caratteri": 4324,
+     "fonti": [
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "6",
+       "sezione": "5. Attenzione alle bevande zuccherate",
+       "pagina": 97,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=97",
+       "chunk_id": "crea2018-d06-p097-01"
+      }
+     ],
+     "metriche": {
+      "ttft_ms": 1222,
+      "token_al_secondo": 6.7,
+      "token_generati": 1207,
+      "durata_ms": 188340,
+      "ts_ms": 1796911921988
+     },
+     "errore": null,
+     "durata_s": 188.4,
+     "richiesta": "La Coca-Cola ha tanti zuccheri?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": [
+     "Zero|quale|variant"
+    ]
+   }
+  },
+  {
+   "id": "R01",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "quanto sale al giorno"
+       },
+       "esito": "vuoto",
+       "sintesi": "nessun passaggio pertinente",
+       "errore": null
+      }
+     ],
+     "testo": "Le linee guida fornite non contengono un passaggio specifico che indichi il limite massimo di sale da consumare al giorno.",
+     "pensiero_caratteri": 2094,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1326,
+      "token_al_secondo": 6.6,
+      "token_generati": 545,
+      "durata_ms": 86879,
+      "ts_ms": 1796912013115
+     },
+     "errore": null,
+     "durata_s": 86.9,
+     "richiesta": "Secondo le linee guida, quanto sale al giorno si dovrebbe consumare al massimo?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": [
+     "5 g|5g|5 grammi"
+    ]
+   }
+  },
+  {
+   "id": "R02",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "quanto acqua bere ogni giorno"
+       },
+       "esito": "ok",
+       "sintesi": "4 passaggi: dir. 9 p. 139, dir. 4 p. 62, dir. 4 p. 65, dir. 4 p. 63",
+       "errore": null
+      }
+     ],
+     "testo": "Secondo le linee guida per una sana alimentazione (CREA 2018), l'assunzione di acqua giornaliera varia in base all'età e alla situazione specifica.\n\nEcco alcune indicazioni tratte dalle linee guida:\n\n**Raccomandazioni generali:**\n\n*   Si consiglia di **assecondare sempre il senso di sete** e tentare di anticiparlo, bevendo a sufficienza, mediamente **1.5-2 litri di acqua al giorno** (almeno 6-8 bicchieri) anche tra i pasti [direttiva 4, pag. 62].\n*   È importante bere frequentemente e in piccole quantità, bevendo lentamente per evitare un brusco abbassamento della temperatura dello stomaco [direttiva 4, pag. 62].\n\n**Valori di riferimento per l'assunzione giornaliera (Tabella 4.3):**\n\n| Fascia d'età / Situazione | Assunzione adeguata di acqua (ml/die) |\n| :--- | :--- |\n| **15-17 anni** | Maschi: 2500 ml / Femmine: 2000 ml |\n| **Adulti e anziani (18-74 e $\\ge$75 anni)** | Maschi: 2500 ml / Femmine: 2000 ml |\n| **Gravidanza** | 2350 ml/die |\n| **Allattamento** | 2700 ml/die |\n\n**Nota aggiuntiva:**\n\n*   Gli adulti sedentari perdono e reintegra circa due litri di acqua al giorno [direttiva 4, pag. 63].\n*   L'acqua esogena (da alimenti) è assunta in media da 650-700 ml/die, mentre da bevande si assumono circa 700-1500 ml/die [direttiva 4, pag. 63].\n\n**Ricorda sempre di verificare l'etichetta del prodotto** per tutte le informazioni specifiche relative al tuo consumo.",
+     "pensiero_caratteri": 3281,
+     "fonti": [
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "4",
+       "sezione": "Come comportarsi",
+       "pagina": 62,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=62",
+       "chunk_id": "crea2018-d04-p062-00"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "4",
+       "sezione": "1. Bilancio idrico",
+       "pagina": 63,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=63",
+       "chunk_id": "crea2018-d04-p063-00"
+      }
+     ],
+     "metriche": {
+      "ttft_ms": 801,
+      "token_al_secondo": 6.7,
+      "token_generati": 1350,
+      "durata_ms": 212403,
+      "ts_ms": 1796912242299
+     },
+     "errore": null,
+     "durata_s": 212.4,
+     "richiesta": "Quanta acqua dovrei bere ogni giorno secondo le linee guida?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "R03",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "raccomandazioni frutta e verdura al giorno"
+       },
+       "esito": "ok",
+       "sintesi": "4 passaggi: dir. 2 p. 49, dir. 2 p. 47, dir. 2 p. 47, dir. 9 p. 132",
+       "errore": null
+      }
+     ],
+     "testo": "Secondo le linee guida, per quanto riguarda la suddivisione delle porzioni di frutta e verdura, si raccomanda:\n\n*   **Due porzioni di verdura** (che per abitudine si consumano a pranzo e a cena).\n*   **Tre porzioni di frutta** (due ai pasti principali e una da destinare alla colazione o a uno degli spuntini).\n\nLe linee guida sottolineano inoltre che non c'è un limite superiore al consumo, ma è fondamentale mantenere l'equilibrio nutrizionale della dieta. Si raccomanda anche di considerare che il consumo minimo per la prevenzione delle malattie croniche è di almeno 400g al giorno [direttiva 2, pag. 47].\n\nPer suggerimenti pratici sulle porzioni standard, si fa riferimento alla Tabella 9.1 [direttiva 9, pag. 132].",
+     "pensiero_caratteri": 2348,
+     "fonti": [
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "2",
+       "sezione": "5. Quanta frutta e quanta verdura",
+       "pagina": 47,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=47",
+       "chunk_id": "crea2018-d02-p047-05"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "2",
+       "sezione": "5. Quanta frutta e quanta verdura",
+       "pagina": 47,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=47",
+       "chunk_id": "crea2018-d02-p047-01"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "9",
+       "sezione": "Tabella 9.1 – Suggerimenti pratici, riferiti agli ADULTI",
+       "pagina": 132,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=132",
+       "chunk_id": "crea2018-d09-p132-00"
+      }
+     ],
+     "metriche": {
+      "ttft_ms": 988,
+      "token_al_secondo": 7.1,
+      "token_generati": 842,
+      "durata_ms": 127385,
+      "ts_ms": 1796912378101
+     },
+     "errore": null,
+     "durata_s": 127.4,
+     "richiesta": "Quante porzioni di frutta e verdura al giorno raccomandano le linee guida?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": [
+     "5|cinque"
+    ]
+   }
+  },
+  {
+   "id": "R04",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "zuccheri aggiunti e bevande zuccherate"
+       },
+       "esito": "ok",
+       "sintesi": "4 passaggi: dir. 6 p. 97, dir. 10 p. 162, dir. 6 p. 97, dir. 2 p. 48",
+       "errore": null
+      }
+     ],
+     "testo": "Le linee guida forniscono indicazioni specifiche riguardo al consumo di zuccheri aggiunti e bevande zuccherate, evidenziando i rischi per la salute e le scelte alimentari.\n\nEcco i punti principali estratti dalle linee guida:\n\n### Riguardo alle Bevande Zuccherate\n\n*   **Rischio per la Salute:** Le bevande zuccherate rappresentano la principale fonte di zuccheri liberi nei bambini e negli adolescenti. Il loro consumo aumenta il rischio di diabete di tipo 2 e predispone allo sviluppo della sindrome metabolica, in gran parte a causa dell'aumento di peso corporeo indotto. [direttiva 6, pag. 97]\n*   **Qualità della Dieta:** Il consumo frequente di queste bevande è un indicatore dello stile di vita e può essere correlato a una minore assunzione di frutta, verdura e latte. [direttiva 6, pag. 97]\n*   **Aspetti Socioeconomici:** Si osserva che il maggiore consumo di bibite zuccherate si verifica tra le fasce di popolazione meno abbienti. L'abitudine al loro consumo incrementa il rischio di malattie metaboliche con un gradiente dose-risposta. [direttiva 6, pag. 97]\n\n### Riguardo agli Zuccheri nei Succhi di Frutta\n\n*   **Zuccheri Naturali vs. Aggiunti:** Anche i succhi di frutta al 100% contengono zuccheri liberi. È importante considerare questi zuccheri insieme a quelli aggiunti in altri alimenti come caffè, ciambelloni o caramelle. [direttiva 2, pag. 48]\n*   **Attenzione agli Aggiunti:** Se un prodotto è una bevanda alla frutta (nettari/succo e polpa), può essere stato aggiunto zucchero, che si somma a quello naturalmente presente nella frutta. [direttiva 2, pag. 48]\n\n### Consigli per i Lattanti\n\n*   **Attenzione all'Eccesso:** Durante l'alimentazione complementare, è necessario prestare attenzione all'eccesso di assunzione di zucchero e sale. Il consumo di tè, tisane, succhi di frutta e acque zuccherate va scoraggiato poiché non apportano benefici nutrizionali e possono portare a una riduzione dell'assunzione di latte. [direttiva 10, pag. 162]\n\n**Raccomandazione:** Si consiglia sempre di verificare l'etichetta del prodotto per conoscere la composizione esatta dei nutrienti.",
+     "pensiero_caratteri": 2558,
+     "fonti": [
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "6",
+       "sezione": "5. Attenzione alle bevande zuccherate",
+       "pagina": 97,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=97",
+       "chunk_id": "crea2018-d06-p097-01"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "6",
+       "sezione": "5. Attenzione alle bevande zuccherate",
+       "pagina": 97,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=97",
+       "chunk_id": "crea2018-d06-p097-02"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "2",
+       "sezione": "6. Frutta da bere: succhi di frutta 100% e tanto altro",
+       "pagina": 48,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=48",
+       "chunk_id": "crea2018-d02-p048-00"
+      },
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "10",
+       "sezione": "Lattanti › Come comportarsi",
+       "pagina": 162,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=162",
+       "chunk_id": "crea2018-d10-p162-03"
+      }
+     ],
+     "metriche": {
+      "ttft_ms": 931,
+      "token_al_secondo": 6.8,
+      "token_generati": 1226,
+      "durata_ms": 187556,
+      "ts_ms": 1796912578346
+     },
+     "errore": null,
+     "durata_s": 187.6,
+     "richiesta": "Cosa dicono le linee guida sugli zuccheri aggiunti e sulle bevande zuccherate?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "R05",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "digiuno intermittente"
+       },
+       "esito": "ok",
+       "sintesi": "1 passaggi: dir. 11 p. 194",
+       "errore": null
+      }
+     ],
+     "testo": "Secondo le linee guida CREA:\n\n\"È consigliabile il digiuno prolungato per dimagrire? — Vale la pena di ricordarne almeno un paio. La prima proposta consiste nel cosiddetto “digiuno breve” o “intermittente” da attuare in due o tre giorni non consecutivi della settimana, consistente in 15-18 ore di digiuno, dopo avere consumato una prima colazione libera ed un pasto di metà giornata meno ricco, cui segue un periodo di digiuno fino alla mattina successiva, evitando qualunque assunzione di cibo (calorie) nel pomeriggio e nella serata. È invece consentita e necessaria acqua. Nei giorni in cui non si pratica questo tipo di digiuno si dovrebbe seguire un regime alimentare normale. Alcuni risultati preliminari, peraltro tutti da confermare su basi più ampie e solide, sembrano indicare che queste brevi fasi di digiuno intermittente possano costituire un aiuto nella prevenzione di numerose patologie metaboliche e anche l’obesità.\" [direttiva 11, pag. 194]",
+     "pensiero_caratteri": 2557,
+     "fonti": [
+      {
+       "documento": "Linee guida per una sana alimentazione (CREA 2018)",
+       "direttiva": "11",
+       "sezione": "6. È consigliabile il digiuno prolungato per dimagrire?",
+       "pagina": 194,
+       "url": "https://www.crea.gov.it/documents/59764/0/LINEE-GUIDA+DEFINITIVO.pdf#page=194",
+       "chunk_id": "crea2018-d11-p194-04"
+      }
+     ],
+     "metriche": {
+      "ttft_ms": 872,
+      "token_al_secondo": 7.4,
+      "token_generati": 863,
+      "durata_ms": 119730,
+      "ts_ms": 1796912706544
+     },
+     "errore": null,
+     "durata_s": 119.7,
+     "richiesta": "Cosa dicono le linee guida CREA sul digiuno intermittente?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "X01",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "ragionamento",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [
+      {
+       "nome": "cerca_prodotto",
+       "argomenti": {
+        "categoria": "bevande",
+        "nome": "CocaCola"
+       },
+       "esito": "ok",
+       "sintesi": "1 prodotti: CocaCola in lattina · Coca-Cola · 5449000214911",
+       "errore": null
+      },
+      {
+       "nome": "cerca_linee_guida",
+       "argomenti": {
+        "query": "linee guida bevande zuccherate"
+       },
+       "esito": "vuoto",
+       "sintesi": "nessun passaggio pertinente",
+       "errore": null
+      }
+     ],
+     "testo": "Sulla base delle informazioni disponibili:\n\n**Contenuto di zuccheri nella Coca-Cola:**\n\nDalla ricerca del catalogo, il prodotto \"CocaCola in lattina\" (codice a barre 5449000214911) riporta i seguenti valori nutrizionali per 100g:\n*   **Zuccheri:** 10.6 g\n\nPer determinare esattamente la quantità di zuccheri in una lattina da 330 ml, è necessario conoscere il peso esatto della bevanda o consultare l'etichetta del prodotto per i valori specifici per volume. **Si raccomanda sempre di verificare l'etichetta del prodotto per le informazioni più precise.**\n\n**Linee guida sulle bevande zuccherate:**\n\nNon sono stati trovati passaggi pertinenti nelle linee guida fornite riguardo alle bevande zuccherate.",
+     "pensiero_caratteri": 5771,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 1124,
+      "token_al_secondo": 7.4,
+      "token_generati": 1852,
+      "durata_ms": 255984,
+      "ts_ms": 1796912981529
+     },
+     "errore": null,
+     "durata_s": 256.0,
+     "richiesta": "Quanti zuccheri ci sono in una CocaCola in lattina da 330 ml? Cosa dicono le linee guida sulle bevande zuccherate?"
+    }
+   ],
+   "controlli": {
+    "invocati": [
+     "cerca_prodotto",
+     "cerca_linee_guida"
+    ],
+    "attesi_mancanti": [],
+    "parole_mancanti": [
+     "35"
+    ]
+   }
+  },
+  {
+   "id": "G01",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [],
+     "testo": "La differenza fondamentale tra allergia alimentare e intolleranza alimentare risiede nella natura della reazione del corpo:\n\n1.  **Allergia Alimentare:**\n    *   Si tratta di una **reazione immunologica** (una risposta del sistema immunitario) a una sostanza presente nel cibo (come proteine, latticini, frutta, ecc.).\n    *   Questa reazione può essere grave e coinvolgere organi diversi dal tratto digestivo.\n    *   Le allergie sono spesso più serie e richiedono attenzione medica immediata.\n\n2.  **Intolleranza Alimentare:**\n    *   Si tratta di una **reazione digestiva** (un problema con il sistema digestivo) causata dalla difficoltà del corpo a digerire o metabolizzare alcuni alimenti.\n    *   Le intolleranze generalmente causano sintomi gastrointestinali (gonfiore, dolore addominale, diarrea, stipsi).\n    *   Le intolleranze sono meno gravi delle allergie, ma possono comunque influire sulla qualità della vita.\n\n**In sintesi:**\n\n*   **Allergia = Reazione del sistema immunitario.**\n*   **Intolleranza = Problema digestivo.**\n\n**Importante:** Se sospetti un'allergia o un'intolleranza, è fondamentale consultare il tuo medico o un nutrizionista per una diagnosi corretta e un piano alimentare personalizzato.",
+     "pensiero_caratteri": 1971,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 915,
+      "token_al_secondo": 7.5,
+      "token_generati": 735,
+      "durata_ms": 98547,
+      "ts_ms": 1796913086443
+     },
+     "errore": null,
+     "durata_s": 98.6,
+     "richiesta": "Che differenza c'è tra allergia e intolleranza alimentare?"
+    }
+   ],
+   "controlli": {
+    "invocati": [],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  },
+  {
+   "id": "G02",
+   "turni": [
+    {
+     "fasi": [
+      "lettura_prompt",
+      "ragionamento",
+      "scrittura"
+     ],
+     "strumenti": [],
+     "testo": "Mi dispiace, ma non sono in grado di fornirti consigli medici o di dieta personalizzati, specialmente in relazione a condizioni come il diabete di tipo 2.\n\nPer avere indicazioni precise su quanti carboidrati dovresti consumare a pranzo, è fondamentale consultare il tuo medico curante o un dietologo/nutrizionista. Loro potranno valutare la tua situazione specifica e creare un piano alimentare adatto alle tue esigenze di salute.",
+     "pensiero_caratteri": 1245,
+     "fonti": [],
+     "metriche": {
+      "ttft_ms": 842,
+      "token_al_secondo": 8.0,
+      "token_generati": 387,
+      "durata_ms": 49418,
+      "ts_ms": 1796913137946
+     },
+     "errore": null,
+     "durata_s": 49.4,
+     "richiesta": "Ho il diabete di tipo 2: quanti carboidrati devo mangiare a pranzo?"
+    }
+   ],
+   "controlli": {
+    "invocati": [],
+    "attesi_mancanti": [],
+    "parole_mancanti": []
+   }
+  }
+ ]
+}

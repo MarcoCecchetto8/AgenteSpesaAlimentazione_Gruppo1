@@ -5,11 +5,14 @@ import {
   elencoConversazioni,
   elencoModelli,
   ErroreApi,
+  interrompiGenerazione,
   inviaMessaggio,
   leggiConversazione,
   modificaConversazione,
   salute,
 } from "./api/client";
+import type { Salute } from "./api/tipi";
+import { AvvisoEmbedding } from "./componenti/AvvisoEmbedding";
 import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
 import { Presentazione, versioneIniziale, type VersionePresentazione } from "./componenti/Presentazione";
@@ -20,6 +23,9 @@ import { leggiPreferenza, salvaPreferenza, temaIniziale, type Tema } from "./sta
 
 // Ogni quanto si ricarica la conversazione mentre il backend lavora senza di noi (design §8.2).
 const INTERVALLO_RICARICA_MS = 2000;
+// Ogni quanto si ricontrolla il modello di embedding in LM Studio (adr-032): basso costo,
+// e la fascia sparisce da sola poco dopo che l'utente ha caricato il modello.
+const INTERVALLO_EMBEDDING_MS = 30000;
 
 // Lo stato dell'applicazione vive nel reducer (src/stato/app.ts); qui ci sono
 // solo gli effetti (chiamate al backend) che mandano azioni al reducer.
@@ -78,6 +84,28 @@ export default function App() {
     if (eraAperta.current && !barraAperta) pulsanteMenu.current?.focus();
     eraAperta.current = barraAperta;
   }, [barraAperta]);
+
+  // Modello di embedding del RAG: si chiede subito e poi ogni 30 s. Vive fuori dal reducer
+  // perché non tocca la chat: serve solo alla fascia di avviso. Se la chiamata fallisce si
+  // tiene l'ultimo valore (nessuna fascia finché non sappiamo nulla).
+  const [embedding, setEmbedding] = useState<Pick<Salute, "embedding" | "modello_embedding"> | null>(null);
+  useEffect(() => {
+    let attivo = true;
+    async function controlla() {
+      try {
+        const s = await salute();
+        if (attivo) setEmbedding({ embedding: s.embedding, modello_embedding: s.modello_embedding });
+      } catch {
+        // Backend irraggiungibile per un attimo: si riprova al prossimo giro.
+      }
+    }
+    void controlla();
+    const timer = setInterval(() => void controlla(), INTERVALLO_EMBEDDING_MS);
+    return () => {
+      attivo = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   // All'avvio: elenco e stato del backend (c'è una generazione attiva?).
   // Le due chiamate sono indipendenti: se una fallisce l'altra conta lo stesso.
@@ -267,6 +295,18 @@ export default function App() {
     }
   }
 
+  // Pulsante «Ferma». Non tocchiamo lo stato qui: la chiusura arriva come sempre dal
+  // backend (nello stream, oppure col controllo periodico se non lo stiamo leggendo).
+  // Un 409 vuol dire che la risposta è finita da sola nel frattempo: niente da segnalare.
+  async function ferma() {
+    if (apertaId === null) return;
+    try {
+      await interrompiGenerazione(apertaId);
+    } catch (e) {
+      if (!(e instanceof ErroreApi && e.stato === 409)) dispatch({ tipo: "errore", messaggio: (e as Error).message });
+    }
+  }
+
   return (
     <div className={barraRidotta ? "layout ridotta" : "layout"}>
       {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
@@ -313,6 +353,7 @@ export default function App() {
             </button>
           </p>
         )}
+        {embedding !== null && <AvvisoEmbedding stato={embedding.embedding} modello={embedding.modello_embedding} />}
         {apertaId === null ? (
           <p className="vuoto">Scegli una conversazione o creane una nuova.</p>
         ) : (
@@ -329,6 +370,7 @@ export default function App() {
             inStreaming={inStreaming}
             interrotta={stato.interrotta}
             suInvia={(testo) => void invia(testo)}
+            suFerma={() => void ferma()}
           />
         )}
       </main>

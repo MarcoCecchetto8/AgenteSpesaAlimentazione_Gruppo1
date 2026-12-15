@@ -1,7 +1,7 @@
 ---
 tags: [adr, decisione, agente, integrazione]
 stato: proposta
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # ADR-002 — Agente come servizio HTTP stateless
@@ -23,4 +23,4 @@ Confermato dall'utente: l'agente è scritto in **Python + LangGraph** ed è espo
 ## Conseguenze
 - Il formato della cronologia inviata DEVE essere definito in [[contratto-app-agente]].
 - Con conversazioni lunghe la cronologia può superare il contesto del modello locale: serve una politica di troncamento **[DA DEFINIRE]** (vedi [[domande-aperte]]).
-- Contenuto della cronologia: la proposta v0.1 di [[contratto-app-agente]], già implementata dall'app (`app/backend/src/cronologia.rs`), invia **solo i testi** utente/assistente, senza ragionamento né risultati degli strumenti dei turni precedenti. Conseguenza: nei turni successivi l'agente richiama gli strumenti per avere di nuovo codici a barre e valori. Da confermare con il ruolo Agente insieme al contratto (DA-10).
+- Contenuto della cronologia: **modificato da [[adr-014-strumenti-nella-cronologia]]** (2026-12-10). L'app invia i testi utente/assistente, senza ragionamento, e per ogni risposta dell'assistente la sintesi degli strumenti usati (campo facoltativo `strumenti` di [[contratto-app-agente]]: nome, argomenti, esito, `risultato_sintesi`). Per avere di nuovo i valori completi l'agente richiama gli strumenti.

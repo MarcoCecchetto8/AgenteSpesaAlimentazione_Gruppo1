@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, fonti, rag]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-018 — Fonti mostrate: solo quelle citate dal modello e presenti nei risultati del turno
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 ## Contesto
 - COM-05: ogni informazione tratta dai documenti va accompagnata dalla fonte; le fonti devono essere nei risultati di `cerca_linee_guida`.

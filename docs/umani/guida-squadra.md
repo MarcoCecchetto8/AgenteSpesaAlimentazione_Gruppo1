@@ -1,7 +1,7 @@
 ---
 tags: [squadra, onboarding, umani]
 stato: proposta
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # Guida per la squadra
@@ -22,14 +22,14 @@ Il percorso completo di una domanda, passo per passo: [[panoramica-progetto]]. T
 | Pezzo | Stato |
 |---|---|
 | **Applicazione** (interfaccia React, backend Rust, database SQLite, Docker) | **finita** e su GitHub. Si prova già con un agente finto o con LM Studio (vedi sotto) |
-| **Agente e strumenti** (`agente/`) | da fare: catalogo OFF, server MCP prodotti, agente LangGraph |
-| **Documenti e retrieval** (`rag/`) | da fare: PDF delle linee guida, chunk, database vettoriale, `cerca_linee_guida` |
+| **Agente e strumenti** (`agente/`) | fatto: catalogo OFF, server MCP prodotti, agente LangGraph; in corso la scelta del modello da consigliare (DA-14) |
+| **Documenti e retrieval** (`rag/`) | fatto: PDF delle linee guida, chunk, Chroma, `cerca_linee_guida` |
 
-L'interfaccia si può già vedere in due modi, senza aspettare gli altri pezzi:
-- **agente finto** (risposte preconfezionate, niente LM Studio): `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build`;
-- **agente ponte** (chat vera con LM Studio, ma senza strumenti né fonti): `docker compose -f docker-compose.yml -f docker-compose.lmstudio.yml up --build`.
+Dal 2026-12-10 il sistema si prova in due modi:
+- **sistema completo** (serve LM Studio acceso sull'host, con un modello di chat e `text-embedding-bge-m3`): `docker compose up --build`;
+- **agente finto** (risposte preconfezionate, niente LM Studio): `docker compose -f docker-compose.yml -f docker-compose.mock.yml up --build app mock-agente`.
 
-Poi si apre `http://localhost:8080`. Il ponte è **temporaneo**: sparirà quando arriva l'agente vero.
+Poi si apre `http://localhost:8080`. L'agente ponte temporaneo non esiste più: è stato tolto quando è arrivato l'agente vero.
 
 ## 3. Chi fa cosa
 | Ruolo | Cartella | La vostra guida passo per passo |
@@ -80,7 +80,7 @@ Browser ──▶ app (Rust) ──HTTP + SSE──▶ agente (Python) ──MCP
 ```
 - **App ↔ agente**: [[contratto-app-agente]]. È già implementato dalla parte dell'app; la sezione «Come l'app legge davvero lo stream» dice esattamente cosa l'agente deve mandare.
 - **Agente ↔ RAG**: [[contratto-risultati-ricerca]], lo strumento `cerca_linee_guida`.
-- **Solo l'agente parla con LM Studio.** L'app parla solo con l'agente.
+- **Solo l'agente parla con LM Studio per la chat.** L'app parla con l'agente; unica eccezione, in sola lettura, l'elenco dei modelli per avvisare se manca il modello di embedding ([[adr-032-avviso-modello-embedding]]).
 
 ## 6. Come è organizzata la documentazione
 - Aprite **`docs/` come vault in Obsidian** (non la root del repository).
@@ -96,6 +96,7 @@ Browser ──▶ app (Rust) ──HTTP + SSE──▶ agente (Python) ──MCP
 5. **Nei commit citate i requisiti** (es. `feat(rag): filtro per direttiva (C-D04)`).
 6. **`docker-compose.yml` è condiviso**: ognuno propone nella sua pull request il blocco del proprio servizio (gli esempi sono nelle guide: Agente § 11, RAG § 8); il ruolo Applicazione lo integra.
 7. **Mai chiamare Open Food Facts mentre l'app gira**: il catalogo si scarica una volta e si salva nel repository.
+8. **Dopo una modifica all'agente si rifà il benchmark** ([[benchmark-agente]]). Sono 20 domande fisse (prodotti, linee guida, conoscenza generale) con un punteggio su 100. Il 10 dicembre gemma-4-e2b ha preso 81 con il ragionamento acceso e 51 spento: è la *linea di base*. Quando Marco finisce il lavoro sull'agente si ripete la stessa prova, con lo stesso modello, e si confrontano i numeri. Così si vede se le modifiche hanno davvero migliorato l'agente, invece di basarsi su un'impressione.
 
 ## 8. Cosa è già deciso
 Spiegazione semplice di ogni decisione: [[decisioni-spiegate]]. In breve:
@@ -113,5 +114,6 @@ Spiegazione semplice di ogni decisione: [[decisioni-spiegate]]. In breve:
 | 3 dicembre | checkpoint backend Rust — **già superato** |
 | 6 dicembre | catalogo OFF, `mcp-prodotti`, ingestion e `cerca_linee_guida` funzionanti da soli |
 | 10 dicembre | sistema integrato con `docker compose up`; casi di prova TC-01..TC-07 eseguiti |
+| dopo il lavoro di Marco | secondo benchmark dell'agente e confronto con la linea di base ([[benchmark-agente]]) |
 | 14 dicembre | rapporto di valutazione (casi di prova e limiti noti) e README di consegna |
 | 16 dicembre | consegna e presentazione |

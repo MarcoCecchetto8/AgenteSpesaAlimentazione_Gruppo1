@@ -1,7 +1,7 @@
 ---
 tags: [studio, streaming, sse, rust, umani]
 stato: bozza
-aggiornato: 2026-11-24
+aggiornato: 2026-12-10
 ---
 
 # Studio: lo streaming e il traduttore di eventi (tappa 4)
@@ -159,6 +159,37 @@ Esempio: `utente "sono allergico alle noci"`, `assistente (errore)`, `utente "qu
 
 **Alla lavagna:** "Escludo gli errori perché non sono risposte del modello, e unisco gli utenti consecutivi per mantenere l'alternanza senza perdere informazioni."
 
+### 6.1 Gli strumenti dei turni precedenti (2026-12-10)
+
+**Il problema.** Al primo turno l'agente chiama `cerca_prodotto` e trova il codice a barre di Oro Saiwa. Al secondo turno ("e contiene latte?") l'agente, che non ha memoria, riceveva solo i testi: il codice a barre era sparito, e i modelli piccoli non lo ricopiano bene nel testo. Il ruolo Agente ha proposto ([[adr-014-strumenti-nella-cronologia]]) di rimandare anche una **sintesi** degli strumenti usati; il gruppo l'ha approvata nel [[contratto-app-agente]].
+
+**Dove stanno i dati.** Li avevamo già: ogni strumento è una riga della tabella `passaggi` (tipo `strumento`) con `strumento_nome`, `argomenti_json` ed `esito_json`. Serviva solo rileggerli.
+
+**Tre pezzi di codice:**
+
+1. `modelli_dati.rs`: `MessaggioStorico` riceve `id` e un campo `strumenti` con `#[sqlx(skip)]` (non è una colonna: sqlx lo lascia vuoto, lo riempiamo noi), come già `passaggi` e `fonti` in `Messaggio`.
+2. `db.rs`, `messaggi_per_cronologia`: dopo la query dei messaggi, per ogni risposta **completata** dell'assistente una seconda query legge i suoi passaggi strumento in ordine di `posizione`. Gli altri messaggi si saltano con `continue`: non andrebbero comunque all'agente.
+3. `cronologia.rs`: `strumento_per_agente` traduce una riga in `{nome, argomenti, esito, risultato_sintesi}`:
+   ```rust
+   let nome = s.strumento_nome.clone()?;   // `?` su un Option: se è None esce con None
+   let argomenti = s.argomenti_json.as_deref()
+       .and_then(|testo| serde_json::from_str::<Value>(testo).ok())
+       .filter(|v| v.is_object())
+       .unwrap_or_else(|| Value::Object(serde_json::Map::new()));
+   ```
+   È una **catena di Option**: `as_deref` passa da `Option<String>` a `Option<&str>`; `and_then` prova a leggere il JSON (`.ok()` trasforma l'errore in `None`); `filter` tiene il valore solo se è un oggetto; `unwrap_or_else` mette `{}` in tutti i casi andati male. Niente `unwrap()` che potrebbe far crollare il server per un dato rovinato.
+
+**Campo facoltativo nel JSON.** In `MessaggioAgente`:
+```rust
+#[serde(default, skip_serializing_if = "Vec::is_empty")]
+pub strumenti: Vec<StrumentoAgente>,
+```
+`skip_serializing_if` toglie la chiave quando la lista è vuota: i messaggi dell'utente restano `{"ruolo", "contenuto"}` come prima, e un agente vecchio che non conosce il campo non si accorge di niente. `default` fa il contrario in lettura: un JSON senza la chiave diventa una lista vuota. `risultato_sintesi` è `Option<String>`: `None` diventa `null`, come chiede il contratto.
+
+**Test.** Quattro test unitari in `cronologia.rs` (formato del contratto, dati mancanti o rovinati, chiave assente, `null`) e uno d'integrazione in `tests/generazione.rs` (`cronologia_con_gli_strumenti_dei_turni_precedenti`): due turni con l'agente finto, poi si legge dal mock l'ultima richiesta ricevuta e si controlla il campo `strumenti`.
+
+**Alla lavagna:** "L'agente è stateless, quindi a ogni turno gli rimandiamo la conversazione; da oggi anche la sintesi degli strumenti usati, letta dalla tabella `passaggi` che avevamo già. Il campo è facoltativo: se è vuoto non compare nel JSON."
+
 ## 7. L'agente finto (`mock.rs`)
 
 **A cosa serve.** L'agente vero (Python + LangGraph) richiede LM Studio acceso e un modello caricato. Per sviluppare l'interfaccia e per scrivere test ripetibili non possiamo dipendere da lui: sarebbe lento e non potremmo *far fallire* il modello a comando. Il **mock** è un piccolo server (`app/backend/src/mock.rs`) che parla lo stesso formato ([[contratto-app-agente]], proposta v0.1) e recita scenari decisi da noi.
@@ -274,6 +305,58 @@ data: {"passaggio_id":"2ecfcc0d-...-p1","testo":"Devo controllare "}
 - `Stream` = "valori che arrivano nel tempo"; `ReceiverStream` = "il mio canale visto come flusso".
 - Errori di validazione = JSON con codice 4xx *prima* dello stream, perché dopo il `200` il codice non si cambia.
 - Keep-alive = "un battito ogni 15 s perché nessuno chiuda la linea mentre il modello pensa".
+
+## 9.1 Il pulsante «Ferma» (2026-12-10)
+
+**Il problema.** La generazione è un task in background che continua anche se il browser smette di leggere (§8). Per fermarla davvero serve un modo di **parlare al task da fuori**: l'endpoint `POST /api/conversazioni/{id}/interrompi` gira in un altro handler, su un'altra richiesta HTTP. Decisione: [[adr-031-pulsante-ferma]].
+
+**Il campanello: `tokio::sync::Notify`.** Lo slot della generazione in corso (`stato.rs`) ora contiene una struct invece del solo id:
+```rust
+pub struct GenerazioneAttiva {
+    pub conversazione_id: String,
+    pub ferma: Arc<Notify>,   // il campanello, condiviso tra endpoint e task
+}
+```
+`Arc` perché lo tengono in mano due parti diverse (lo slot e il task). L'endpoint chiama `ferma.notify_one()`; il task aspetta con `ferma.notified().await`. Dettaglio importante: se nessuno sta aspettando quando si suona, `notify_one` lascia un **gettone** e la prossima `notified()` lo trova subito. Così un clic che arriva mentre il task sta scrivendo nel database non va perso. Il campanello è nuovo per ogni turno: un clic arrivato tardi non può fermare il turno dopo.
+
+**Aspettare due cose insieme: `tokio::select!`.**
+```rust
+let prossimo = tokio::select! {
+    _ = ferma.notified() => None,
+    esito = timeout_at(scadenza_attesa, flusso.next()) => Some(esito),
+};
+```
+`select!` avvia entrambe le attese e prende **la prima che finisce**, abbandonando l'altra. Se vince il campanello, il Traduttore chiude i passaggi aperti ed emette `errore` (codice `interrotto`) + `fine`, esattamente come per un timeout: il Registratore salva il testo arrivato fin lì. Uscendo dal ciclo `flusso` viene distrutto, la connessione HTTP con l'agente si chiude e l'agente smette di lavorare.
+
+**Perché non bastava l'`AbortController` del browser.** Quello interrompe solo la *lettura*: il backend andrebbe avanti fino alla fine e lo slot resterebbe occupato (nessun altro messaggio possibile).
+
+**Alla lavagna:** "Il pulsante chiama un endpoint che suona un campanello (`Notify`) salvato nello slot della generazione. Il task ascolta il campanello e l'agente insieme con `select!`: se suona chiude il turno come un errore `interrotto`, salva il parziale e chiude la connessione con l'agente."
+
+## 9.2 L'avviso sul modello di embedding (`lmstudio.rs`, 2026-12-10)
+
+**Il problema.** Senza `text-embedding-bge-m3` in LM Studio la ricerca nelle linee guida non funziona, ma l'utente se ne accorgeva solo dai log di Docker. Decisione: [[adr-032-avviso-modello-embedding]].
+
+**Come lo scopriamo.** `lmstudio::stato_embedding` fa `GET /api/v1/models` su LM Studio (timeout 2 s) e passa il JSON a `valuta`, una funzione **pura** (niente rete) facile da testare:
+```rust
+let trovato = modelli.iter().find(|m| m.get("key").and_then(Value::as_str) == Some(modello));
+match trovato {
+    None => StatoEmbedding::Mancante,
+    Some(m) => if istanze > 0 { StatoEmbedding::Ok } else { StatoEmbedding::NonCaricato },
+}
+```
+Ogni problema di rete o di formato diventa `Sconosciuto`: meglio nessun avviso che un avviso sbagliato.
+
+**Un enum che diventa una stringa.** `#[serde(rename_all = "snake_case")]` fa uscire `StatoEmbedding::NonCaricato` come `"non_caricato"` nel JSON di `/api/salute`: il frontend lo usa come tipo TypeScript `"ok" | "non_caricato" | "mancante" | "sconosciuto"`.
+
+**Due attese insieme: `tokio::join!`.** `/api/salute` controlla agente e LM Studio *in parallelo*:
+```rust
+let (agente_vivo, embedding) = tokio::join!(agente::salute(...), lmstudio::stato_embedding(...));
+```
+A differenza di `select!` (§9.1), `join!` aspetta **tutti** i risultati. Con entrambi spenti la risposta arriva in 2 s invece di 4.
+
+**Frontend.** `App.tsx` chiama `/api/salute` all'avvio e poi ogni 30 s (`setInterval`) e passa il risultato al componente `AvvisoEmbedding`, che disegna la fascia gialla solo per `mancante` e `non_caricato`.
+
+**Alla lavagna:** "L'app chiede a LM Studio solo l'elenco dei modelli, in lettura, per avvisare l'utente se manca il modello di embedding. È un'eccezione dichiarata in un ADR: la chat passa sempre dall'agente."
 
 ## 10. L'ordine delle chiavi JSON (`preserve_order`)
 

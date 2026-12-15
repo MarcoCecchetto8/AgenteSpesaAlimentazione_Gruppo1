@@ -115,7 +115,7 @@ pub async fn elimina(
 ) -> Result<StatusCode, ErroreApp> {
     // Copiamo il valore e rilasciamo subito il lock: un MutexGuard non va tenuto
     // attraverso un `.await` (bloccherebbe gli altri handler e il compilatore protesta).
-    let in_generazione = stato.generazione_attiva.lock().unwrap().clone();
+    let in_generazione = stato.conversazione_in_generazione();
     if in_generazione.as_deref() == Some(id.as_str()) {
         return Err(ErroreApp::Conflitto(
             "Risposta in corso: attendi la fine prima di eliminare la conversazione".to_string(),

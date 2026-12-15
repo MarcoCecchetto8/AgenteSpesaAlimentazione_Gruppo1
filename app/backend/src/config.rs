@@ -11,6 +11,11 @@ pub struct Config {
     pub timeout_inattivita: Duration,
     pub timeout_totale: Duration,
     pub cartella_statica: PathBuf,
+    /// LM Studio sull'host, SENZA /v1. Serve solo a controllare che il modello di
+    /// embedding del RAG ci sia, per avvisare l'utente (adr-032-avviso-modello-embedding).
+    pub lm_studio_url: String,
+    /// Il modello di embedding che il RAG si aspetta (stessa variabile del RAG).
+    pub modello_embedding: String,
 }
 
 /// Legge una variabile testuale; se manca usa il default.
@@ -43,6 +48,8 @@ impl Config {
             timeout_inattivita: Duration::from_secs(numero("TIMEOUT_INATTIVITA_S", 120)?),
             timeout_totale: Duration::from_secs(numero("TIMEOUT_TOTALE_S", 600)?),
             cartella_statica: PathBuf::from(testo("APP_CARTELLA_STATICA", "./static")),
+            lm_studio_url: testo("LM_STUDIO_URL", "http://host.docker.internal:1234"),
+            modello_embedding: testo("EMBEDDING_MODEL", "text-embedding-bge-m3"),
         })
     }
 }

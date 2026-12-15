@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, contesto, cronologia, lm-studio]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-015 — Contesto consigliato ≥ 16k e una sola regola di troncamento della cronologia
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 Risponde a **DA-11** in [[domande-aperte]] (assegnata al ruolo Agente dal design dell'app § 14).
 

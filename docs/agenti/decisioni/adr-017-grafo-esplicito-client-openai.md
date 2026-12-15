@@ -1,10 +1,12 @@
 ---
 tags: [adr, decisione, agente, langgraph, lm-studio, streaming]
-stato: proposta
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # ADR-017 — Grafo LangGraph esplicito, client `openai` e SDK `mcp`, limiti di iterazioni e di tempo nel codice
+
+**Accettata dal gruppo il 2026-12-10** (comunicato dall'utente del ruolo Applicazione).
 
 ## Contesto
 - COM-02: ciclo modello ↔ strumenti con condizione di arresto e massimo di iterazioni espliciti nel codice. ORG-01: codice spiegabile da tutti.

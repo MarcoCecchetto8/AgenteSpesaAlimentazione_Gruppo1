@@ -27,6 +27,8 @@
   --su-utente: #fbeff4;                      /* testo del messaggio utente (>7:1 su prugna) */
   --errore: #c62d3b;                         /* solo errori (~5,3:1 su fondo) */
   --su-errore: #ffffff;                      /* testo sul fondo --errore (5,5:1) */
+  --avviso: #c98a00;                         /* bordo della fascia di avviso (giallo scuro) */
+  --fondo-avviso: #fff4d6;                   /* fondo della fascia: testo normale ~13:1 */
   --macchia-1: rgba(242, 159, 61, 0.35);     /* mango */
   --macchia-2: rgba(232, 69, 90, 0.22);      /* corallo */
   --macchia-3: rgba(246, 199, 68, 0.3);      /* giallo */
@@ -65,6 +67,8 @@
   --su-utente: #fbeff4;                      /* resta chiaro: il fondo utente è prugna anche nel tema scuro */
   --errore: #f2737f;                         /* ~6:1 su fondo scuro */
   --su-errore: #1c1726;                      /* testo sul fondo --errore (6,3:1) */
+  --avviso: #f6c744;
+  --fondo-avviso: #3a3020;                   /* giallo scurito: testo chiaro ~11:1 */
   --macchia-1: rgba(242, 159, 61, 0.22);
   --macchia-2: rgba(232, 69, 90, 0.2);
   --macchia-3: rgba(107, 44, 90, 0.45);      /* prugna */
@@ -145,6 +149,14 @@ input, textarea { caret-color: var(--testo); }
 .errore-globale { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 6px 6px 6px 12px; border-radius: 6px; margin: 0 0 12px; }
 .errore-globale button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; color: inherit; border: 0; border-radius: 6px; cursor: pointer; }
 
+/* Avviso globale (giallo): qualcosa limita il sistema ma l'app funziona (adr-032).
+   Bordo e fondo tenui del colore --avviso, testo normale: leggibile in entrambi i temi. */
+.avviso-globale { color: var(--testo); background: var(--fondo-avviso); border: 1px solid var(--avviso); border-left-width: 4px; padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; line-height: 1.45; }
+/* Il nome del modello è una "parola" lunghissima: senza overflow-wrap su telefono non andrebbe
+   a capo e allargherebbe tutta la pagina. min-width: 0 permette alla fascia di stringersi. */
+.avviso-globale { min-width: 0; overflow-wrap: anywhere; }
+.avviso-globale code { font-size: 0.92em; padding: 0 3px; border-radius: 3px; background: var(--superficie-piena); }
+
 /* Stato vuoto: centrato nello spazio della colonna di destra. */
 .vuoto { color: var(--testo-tenue); max-width: var(--colonna-lettura); margin: auto; text-align: center; padding: 16px; }
 
@@ -166,7 +178,7 @@ input, textarea { caret-color: var(--testo); }
      velo (10) e il pannello (20). */
   .pulsante-menu { display: inline-flex; position: fixed; top: 8px; left: 16px; z-index: 5; margin: 0; }
   /* L'errore globale sta in alto, dove c'è il pulsante menu: si sposta a destra di esso. */
-  .errore-globale { margin-left: 56px; }
+  .errore-globale, .avviso-globale { margin-left: 56px; }
   /* Bersaglio tattile di almeno 44px per chiudere l'errore col dito. */
   .errore-globale button { width: 44px; height: 44px; }
 }
@@ -495,7 +507,8 @@ div.riga-passaggio { display: inline-flex; align-items: center; gap: 6px; paddin
 /* Con il banner di errore globale (reso in App PRIMA della chat) la testata non è più in cima:
    il margine negativo in alto la tirerebbe sopra il banner, coprendolo. "+" = la chat che
    segue subito il banner: lì si annulla solo il margine in alto, i lati restano a tutta larghezza. */
-.errore-globale + .vista-chat .intestazione { margin-top: 0; }
+.errore-globale + .vista-chat .intestazione,
+.avviso-globale + .vista-chat .intestazione { margin-top: 0; }
 
 @media (max-width: 900px) {
   /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di

@@ -1,12 +1,12 @@
 ---
 tags: [contratto, integrazione, applicazione, agente]
-stato: bozza
-aggiornato: 2026-11-30
+stato: accettata
+aggiornato: 2026-12-10
 ---
 
 # Contratto backend app ↔ agente
 
-**Stato `bozza`: NON implementare come definitivo.** Va concordato con il ruolo Agente e strumenti e poi documentato nel README (COM-10).
+**Stato `accettata` (2026-12-10)**: v0.1 con la proposta del ruolo Agente (sezione «Proposta del ruolo Agente e strumenti»), approvata dal gruppo e implementata da app e agente. Ogni modifica passa da una nuova proposta (COM-10).
 
 ## Vincoli già fissati
 - Trasporto: HTTP, JSON ([[adr-002-agente-http-stateless]]).
@@ -58,7 +58,7 @@ Richiesta:
 {"versione": "0.1", "modello": "qwen3-8b", "livello_ragionamento": "medium",
  "messaggi": [{"ruolo": "utente", "contenuto": "Sono allergico alla frutta a guscio…"}]}
 ```
-- `messaggi`: cronologia della sola conversazione, ruoli `utente` | `assistente` **alternati** (l'app unisce messaggi utente consecutivi), senza ragionamento né risultati di strumenti.
+- `messaggi`: cronologia della sola conversazione, ruoli `utente` | `assistente` **alternati** (l'app unisce messaggi utente consecutivi), senza ragionamento. I messaggi `assistente` possono avere il campo facoltativo `strumenti` (punto 3 della proposta del ruolo Agente, più sotto).
 - `livello_ragionamento`: `null` se il modello non ragiona; altrimenti uno di `off | low | medium | high` ([[adr-010-quattro-livelli-pensiero]]). L'agente traduce `off` in `reasoning_effort: "none"` per LM Studio. **Da confermare con il ruolo Agente.**
 
 Risposta: `text/event-stream`. Nome dell'evento SSE = tipo; `data` = JSON con sempre `ts_ms`: **numero intero** (millisecondi dall'epoca Unix), **obbligatorio in ogni evento**. L'agente DEVE convertirlo in intero (Python: `int(time.time() * 1000)`). Per robustezza l'app accetta anche un decimale (lo tronca) e, se `ts_ms` manca, usa l'istante di ricezione.
@@ -112,14 +112,14 @@ Regole ricavate da `app/backend/src/agente.rs`, `generazione.rs`, `cronologia.rs
 | `TIMEOUT_TOTALE_S` | 600 | durata massima dell'intero turno |
 Ogni timeout chiude il turno con l'errore `timeout_agente`. Attenzione: i 180 s valgono **solo fino al primo evento**; da lì in poi ogni attesa (caricamento del modello, elaborazione della domanda, primo token, strumenti lenti) ha al massimo **120 s**. Conseguenza per l'agente: mandare subito la prima `fase` e poi un `ping` ogni 15–30 s durante ogni attesa lunga.
 
-**Codici d'errore prodotti dall'app** (oltre a quelli che invia l'agente, mostrati così come sono): `agente_non_raggiungibile`, `timeout_agente`, `stream_interrotto`, `nessun_modello`, `errore_interno`, `interrotto`. Proposta per i codici dell'agente (DA-18): `lm_studio_non_raggiungibile`, `lm_studio_errore`, `lm_studio_interrotto` (già usati dall'agente ponte), `modello_non_trovato`, `richiesta_non_valida`, `limite_iterazioni`, `errore_interno_agente`.
+**Codici d'errore prodotti dall'app** (oltre a quelli che invia l'agente, mostrati così come sono): `agente_non_raggiungibile`, `timeout_agente`, `stream_interrotto`, `nessun_modello`, `errore_interno`, `interrotto`. Prima proposta per i codici dell'agente (DA-18), superata dall'elenco definitivo al punto 2 della proposta del ruolo Agente: `lm_studio_non_raggiungibile`, `lm_studio_errore`, `lm_studio_interrotto`, `modello_non_trovato`, `richiesta_non_valida`, `limite_iterazioni`, `errore_interno_agente`.
 
-**Cronologia senza strumenti**: i risultati degli strumenti dei turni precedenti non vengono reinviati (solo i testi). Nei turni successivi l'agente DEVE richiamare gli strumenti per avere di nuovo codici a barre e valori.
+**Cronologia con la sintesi degli strumenti**: dei turni precedenti l'app reinvia, oltre ai testi, il campo `strumenti` (nome, argomenti, esito, `risultato_sintesi`), non i risultati completi. Se servono di nuovo i valori dettagliati, l'agente DEVE richiamare gli strumenti.
 
-**Riferimenti eseguibili**: l'agente finto `app/backend/src/mock.rs` (scenari normale, `[errore]`, `[strumento-ko]`, `[tronca]`, `[silenzio]`) e l'agente ponte `app/backend/src/ponte.rs` (lettura reale dello stream di LM Studio, separazione del thinking, metriche).
+**Riferimenti eseguibili**: l'agente finto `app/backend/src/mock.rs` (scenari normale, `[errore]`, `[strumento-ko]`, `[tronca]`, `[silenzio]`); l'agente vero in `agente/` (servizio `agente` del `docker-compose.yml`). L'agente ponte temporaneo `ponte.rs` è stato tolto il 2026-12-10 (revert di `46edb2e`).
 
-## Proposta del ruolo Agente e strumenti (2026-11-30) — da approvare dal gruppo
-Risposta del ruolo Agente a DA-10 e DA-18. Dettagli in [[2026-11-30-agente-design]]; decisioni in [[adr-014-strumenti-nella-cronologia]] e [[adr-015-troncamento-cronologia]]. Finché il gruppo non approva, il contratto resta `bozza`.
+## Proposta del ruolo Agente e strumenti (2026-11-30) — approvata dal gruppo
+Risposta del ruolo Agente a DA-10 e DA-18. Dettagli in [[2026-11-30-agente-design]]; decisioni in [[adr-014-strumenti-nella-cronologia]] e [[adr-015-troncamento-cronologia]]. Approvata dal gruppo (comunicato dall'utente del ruolo Applicazione il 2026-12-10); punto 3 implementato nel backend dell'app (`db::messaggi_per_cronologia`, `cronologia::costruisci`, test `cronologia_con_gli_strumenti_dei_turni_precedenti`).
 
 1. **Formato v0.1 confermato senza modifiche** dal ruolo Agente: endpoint, eventi, campi, tipi, `ts_ms` intero, regole di «Come l'app legge davvero lo stream», traduzione di `livello_ragionamento` ([[adr-010-quattro-livelli-pensiero]]: `off` → `reasoning_effort: "none"`, `low|medium|high` invariati, `null`/`"on"` → campo omesso). L'agente usa `event: ping` durante le attese lunghe.
 2. **Codici d'errore definitivi dell'agente** (evento `error`): `richiesta_non_valida`, `lm_studio_non_raggiungibile`, `modello_non_trovato`, `caricamento_modello_fallito`, `contesto_superato`, `lm_studio_errore`, `lm_studio_interrotto`, `risposta_vuota`, `risposta_modello_non_valida`, `limite_iterazioni`, `tempo_esaurito`, `errore_interno_agente`. Quando si usa ciascuno e il messaggio per l'utente: design § 15. L'app non deve cambiare nulla (tratta il codice come stringa libera). L'agente finto può continuare a usare `lm_studio_non_raggiungibile`, che è nell'elenco.
@@ -136,7 +136,7 @@ Risposta del ruolo Agente a DA-10 e DA-18. Dettagli in [[2026-11-30-agente-desig
 4. **Garanzia dell'agente su `risultato_sintesi`**: stringa breve (≤ 300 caratteri) leggibile da una persona; per gli strumenti dei prodotti contiene nome, marca e codice a barre dei prodotti; per `cerca_linee_guida` le etichette «dir. N p. P» dei passaggi trovati. Esempi: design § 10.1.
 5. **Configurazione**: se le misure con il modello consigliato lo richiedono, il ruolo Agente proporrà di alzare `TIMEOUT_TOTALE_S` nel `.env.example`; il limite interno dell'agente (`TEMPO_MASSIMO_TURNO_S`) resta sempre inferiore.
 
-## Da definire
-- Conferma della v0.1 da parte del ruolo Agente e strumenti (DA-10, DA-18) → stato `accettata`. **Data dal ruolo Agente il 2026-11-30** con la proposta della sezione precedente; manca l'approvazione del gruppo.
-- Troncamento della cronologia (DA-11): l'app continua a inviare tutta la cronologia; il troncamento lo fa l'agente per la sola richiesta corrente (proposta in [[adr-015-troncamento-cronologia]]).
-- Codici d'errore definitivi dell'agente (DA-18): proposti nella sezione precedente.
+## Decisioni chiuse (2026-12-10)
+- Conferma della v0.1 (DA-10, DA-18): data dal ruolo Agente il 2026-11-30 e approvata dal gruppo → contratto `accettata`.
+- Troncamento della cronologia (DA-11): l'app continua a inviare tutta la cronologia; il troncamento lo fa l'agente per la sola richiesta corrente ([[adr-015-troncamento-cronologia]]).
+- Codici d'errore definitivi dell'agente (DA-18): punto 2 della proposta del ruolo Agente.

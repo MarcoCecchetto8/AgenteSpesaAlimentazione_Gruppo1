@@ -6,6 +6,7 @@ use crate::generazione;
 use crate::stato::StatoApp;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use futures_util::Stream;
 use serde::Deserialize;
@@ -49,4 +50,15 @@ pub async fn invia(
     // ignora ma che tiene viva la connessione: proxy e browser non la chiudono
     // durante un lungo ragionamento del modello.
     Ok(Sse::new(flusso).keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
+}
+
+/// POST /api/conversazioni/{id}/interrompi: pulsante «Ferma» dell'interfaccia.
+/// 204 = richiesta accolta: lo stream della risposta si chiude da solo poco dopo
+/// con `errore` (codice `interrotto`) e `fine`. 409 se non c'è niente da fermare.
+pub async fn interrompi(
+    State(stato): State<StatoApp>,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ErroreApp> {
+    generazione::interrompi(&stato, &id)?;
+    Ok(StatusCode::NO_CONTENT)
 }

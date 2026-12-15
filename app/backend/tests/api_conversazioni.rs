@@ -2,6 +2,7 @@ mod comune;
 
 use app::db;
 use app::modelli_dati::{FonteDati, ModificaConversazione, PassaggioDaSalvare};
+use app::stato::GenerazioneAttiva;
 use axum::http::StatusCode;
 use comune::get;
 
@@ -12,6 +13,45 @@ async fn salute_risponde_ok() {
     assert_eq!(codice, StatusCode::OK);
     assert_eq!(corpo["backend"], "ok");
     assert!(corpo["generazione_attiva"].is_null());
+    // LM Studio spento: non sappiamo nulla del modello di embedding.
+    assert_eq!(corpo["embedding"], "sconosciuto");
+    assert_eq!(corpo["modello_embedding"], "text-embedding-bge-m3");
+}
+
+/// Un LM Studio finto che risponde a `/api/v1/models` con l'elenco dato.
+async fn lm_studio_finto(elenco: serde_json::Value) -> String {
+    let router = axum::Router::new().route(
+        "/api/v1/models",
+        axum::routing::get(move || async move { axum::Json(elenco) }),
+    );
+    let ascolto = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let indirizzo = ascolto.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(ascolto, router).await.unwrap() });
+    format!("http://{indirizzo}")
+}
+
+#[tokio::test]
+async fn salute_avvisa_se_manca_il_modello_di_embedding() {
+    // Come sulla macchina dell'utente il 2026-12-10: c'è solo nomic, non bge-m3.
+    let lm = lm_studio_finto(serde_json::json!({"models": [
+        {"key": "liquid/lfm2-24b-a2b", "type": "llm", "loaded_instances": [{"id": "x"}]},
+        {"key": "text-embedding-nomic-embed-text-v1.5", "type": "embedding", "loaded_instances": []}
+    ]}))
+    .await;
+    let (stato, _dir) = comune::stato_di_test_con_lm_studio("http://127.0.0.1:9", &lm).await;
+    let (_, corpo) = comune::chiama(app::router(stato), get("/api/salute")).await;
+    assert_eq!(corpo["embedding"], "mancante");
+}
+
+#[tokio::test]
+async fn salute_embedding_ok_se_caricato() {
+    let lm = lm_studio_finto(serde_json::json!({"models": [
+        {"key": "text-embedding-bge-m3", "type": "embedding", "loaded_instances": [{"id": "text-embedding-bge-m3"}]}
+    ]}))
+    .await;
+    let (stato, _dir) = comune::stato_di_test_con_lm_studio("http://127.0.0.1:9", &lm).await;
+    let (_, corpo) = comune::chiama(app::router(stato), get("/api/salute")).await;
+    assert_eq!(corpo["embedding"], "ok");
 }
 
 #[tokio::test]
@@ -309,7 +349,7 @@ async fn delete_204_poi_404() {
 async fn delete_in_generazione_409() {
     let (stato, _dir) = comune::stato_di_test("http://127.0.0.1:9").await;
     let c = db::crea_conversazione(&stato.db, None, None).await.unwrap();
-    *stato.generazione_attiva.lock().unwrap() = Some(c.id.clone());
+    *stato.generazione_attiva.lock().unwrap() = Some(GenerazioneAttiva::new(&c.id));
     let router = app::router(stato.clone());
 
     let percorso = format!("/api/conversazioni/{}", c.id);

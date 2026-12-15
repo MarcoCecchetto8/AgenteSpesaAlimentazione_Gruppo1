@@ -16,7 +16,8 @@ export type NomeIcona =
   | "luna" // tema scuro
   | "pannello" // riquadro con colonna a sinistra: riduci/espandi la barra
   | "lente" // campo di ricerca
-  | "copia"; // due fogli sovrapposti: copia la risposta
+  | "copia" // due fogli sovrapposti: copia la risposta
+  | "ferma"; // quadrato pieno: ferma la risposta in corso
 
 // Perché SVG e non caratteri come ✓ ▾ ⋯: un carattere si disegna con il font del sistema,
 // quindi cambia forma e spessore da un computer all'altro (e a volte diventa un'emoji).
@@ -69,6 +70,8 @@ const DISEGNI: Record<NomeIcona, ReactNode> = {
       <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" />
     </>
   ),
+  // Ferma: il quadrato dei lettori multimediali, pieno (fill) perché si legga anche piccolo.
+  ferma: <rect x="6" y="6" width="8" height="8" rx="1.5" fill="currentColor" />,
 };
 
 // Icona decorativa: aria-hidden la nasconde agli screen reader (il nome lo dà il pulsante

@@ -1,7 +1,7 @@
 ---
 tags: [studio, frontend, react, sse, umani]
 stato: bozza
-aggiornato: 2026-11-28
+aggiornato: 2026-12-10
 ---
 
 # Studio: il frontend React (tappe 8, 9 e 10)
@@ -485,3 +485,17 @@ Nella colonna della barra (`display: flex; flex-direction: column`) ogni element
 1. **Perché il testo del campo sta in `VistaChat` e non in `CampoMessaggio`?** Perché anche le domande di esempio, che stanno fuori dal campo, devono poterlo cambiare: lo stato si solleva al genitore comune e il campo diventa controllato.
 2. **Come fa «perche» a trovare «Perché»?** `normalize("NFD")` separa la lettera dall'accento, una regex toglie gli accenti e `toLowerCase()` le maiuscole, sia sul titolo sia sul testo cercato.
 3. **Perché c'è un ripiego per la copia?** `navigator.clipboard` esiste solo in un contesto sicuro (https o localhost); aprendo l'app da un altro dispositivo in http serve il vecchio `execCommand("copy")` su una textarea temporanea.
+
+## Il pulsante «Ferma» (2026-12-10)
+
+Decisione: [[adr-031-pulsante-ferma]]; lato backend: [[studio-streaming]] § 9.1.
+
+- **Dove compare.** In `CampoMessaggio` c'è una variabile `mostraFerma = inAttesa && onFerma !== undefined`: quando la conversazione aperta sta generando (`inAttesa`, cioè `qui` in `VistaChat`), al posto della freccia «Invia» si disegna un pulsante con l'icona quadrata e `aria-label="Ferma la risposta"`. Non ha `disabled`: è proprio il pulsante che deve funzionare mentre il campo è spento.
+- **Cosa fa il clic.** `App.ferma()` chiama `interrompiGenerazione(id)` (`POST …/interrompi`) e **non cambia lo stato da solo**. La fine arriva come sempre dal backend: nello stream (`errore` + `fine`) se lo stiamo leggendo, altrimenti con il controllo ogni 2 secondi. Una sola strada per chiudere una risposta = meno casi da gestire.
+- **Il 409 si ignora.** Se la risposta finisce da sola un attimo prima del clic, il backend risponde 409 «niente da fermare»: non è un errore per l'utente, quindi non mostriamo nulla.
+- **Icona.** Un `<rect>` pieno (`fill="currentColor"`) nello stesso sistema SVG delle altre icone (`Icona.tsx`).
+
+### Domande da lavagna
+1. **Perché il pulsante Ferma non è disabilitato come il campo?** Perché serve proprio mentre la risposta è in corso, cioè quando il campo è spento.
+2. **Perché `ferma()` non aggiorna lo stato dell'interfaccia?** Perché la chiusura vera la decide il backend e arriva con gli stessi eventi di un errore: così c'è un solo percorso.
+3. **Cosa vede l'utente dopo?** Il testo scritto fino a quel momento e sotto il riquadro «Risposta interrotta.»; la risposta non viene mandata all'agente nei turni dopo.

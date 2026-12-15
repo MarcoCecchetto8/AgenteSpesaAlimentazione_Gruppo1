@@ -90,10 +90,15 @@ export interface ModelloAgente {
   ragionamento: RagionamentoModello | null;
 }
 
+// Modello di embedding del RAG in LM Studio (adr-032): "sconosciuto" = LM Studio non risponde.
+export type StatoEmbedding = "ok" | "non_caricato" | "mancante" | "sconosciuto";
+
 export interface Salute {
   backend: string;
   agente: "ok" | "irraggiungibile";
   generazione_attiva: string | null;
+  embedding: StatoEmbedding;
+  modello_embedding: string;
 }
 
 // Una fonte come arriva nell'evento `fonti` (senza id e posizione).

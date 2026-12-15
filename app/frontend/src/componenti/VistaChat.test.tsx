@@ -12,13 +12,18 @@ function conversazione(id: string): Conversazione {
 }
 
 // Stesse props per tutte le prove: cambia solo la conversazione aperta.
-function elemento(id: string, suInvia: (testo: string) => void = vi.fn()) {
+function elemento(
+  id: string,
+  suInvia: (testo: string) => void = vi.fn(),
+  generazioneAttiva: string | null = null,
+  suFerma: () => void = vi.fn(),
+) {
   return (
     <VistaChat
       conversazioneId={id} titolo={id} conversazione={conversazione(id)} modelli={null}
       agenteRaggiungibile={true} onCambiaModello={vi.fn()} onCambiaLivello={vi.fn()}
-      messaggi={[]} generazioneAttiva={null} inStreaming={false} interrotta={false}
-      suInvia={suInvia}
+      messaggi={[]} generazioneAttiva={generazioneAttiva} inStreaming={false} interrotta={false}
+      suInvia={suInvia} suFerma={suFerma}
     />
   );
 }
@@ -49,5 +54,20 @@ describe("VistaChat: bozza del messaggio per conversazione", () => {
 
     rerender(elemento("a", suInvia));
     expect(screen.getByRole("textbox")).toHaveValue("resto qui");
+  });
+});
+
+describe("VistaChat: pulsante Ferma", () => {
+  it("con una risposta in corso in questa chat c'è Ferma e chiama suFerma", async () => {
+    const suFerma = vi.fn();
+    render(elemento("a", vi.fn(), "a", suFerma));
+    await userEvent.click(screen.getByRole("button", { name: "Ferma la risposta" }));
+    expect(suFerma).toHaveBeenCalledTimes(1);
+  });
+
+  it("con la risposta in corso in un'altra chat non si può fermare da qui", () => {
+    render(elemento("a", vi.fn(), "b"));
+    expect(screen.queryByRole("button", { name: "Ferma la risposta" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Invia" })).toBeDisabled();
   });
 });

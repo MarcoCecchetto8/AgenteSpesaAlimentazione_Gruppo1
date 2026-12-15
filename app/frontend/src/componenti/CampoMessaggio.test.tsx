@@ -81,4 +81,21 @@ describe("CampoMessaggio", () => {
     await userEvent.type(screen.getByRole("textbox"), "   {Enter}");
     expect(inviati).toEqual([]);
   });
+
+  it("risposta in corso: al posto di Invia c'è Ferma, cliccabile anche col campo spento", async () => {
+    let fermate = 0;
+    render(<CampoConStato onInvia={() => {}} disabilitato inAttesa onFerma={() => fermate++} />);
+    expect(screen.queryByRole("button", { name: "Invia" })).toBeNull();
+    const ferma = screen.getByRole("button", { name: "Ferma la risposta" });
+    expect(ferma).toBeEnabled();
+    expect(ferma.querySelector("svg.icona-ferma")).not.toBeNull();
+    await userEvent.click(ferma);
+    expect(fermate).toBe(1);
+  });
+
+  it("senza onFerma resta il pulsante Invia anche in attesa", () => {
+    render(<CampoConStato onInvia={() => {}} disabilitato inAttesa />);
+    expect(screen.getByRole("button", { name: "Invia" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Ferma la risposta" })).toBeNull();
+  });
 });

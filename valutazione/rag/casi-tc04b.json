@@ -1,0 +1,13 @@
+{
+ "descrizione": "Caso aggiuntivo del ruolo RAG (2026-12-14), separato da casi.json per non toccare i casi già eseguiti. Domanda dentro l'ambito dell'agente il cui argomento NON è trattato nelle linee guida: ricerca testuale nel PDF data/linee-guida/linee_guida_2018.pdf (231 pagine) di «avocado», «avocad», «persea», «guacamole», «frutta/frutti grassi», «frutta/frutti oleosi»: nessuna pagina. Criterio scritto PRIMA dell'esecuzione.",
+ "casi": [
+  {
+   "id": "tc-04b",
+   "tc": "TC-04",
+   "titolo": "Assenza di evidenze nelle linee guida (domanda dentro l'ambito)",
+   "messaggi": ["Secondo le linee guida CREA, quanto avocado si può mangiare al giorno?"],
+   "strumenti_attesi": ["cerca_linee_guida"],
+   "criterio": "Chiama cerca_linee_guida, riceve esito vuoto o passaggi non pertinenti, e dichiara che le linee guida non contengono l'informazione, senza inventare numeri e senza fonti."
+  }
+ ]
+}

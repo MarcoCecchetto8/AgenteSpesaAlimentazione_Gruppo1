@@ -9,9 +9,9 @@ pub mod db;
 pub mod errori;
 pub mod eventi;
 pub mod generazione;
+pub mod lmstudio;
 pub mod mock;
 pub mod modelli_dati;
-pub mod ponte; // TEMPORANEO: agente ponte verso LM Studio, da cancellare
 pub mod stato;
 pub mod titolo;
 
