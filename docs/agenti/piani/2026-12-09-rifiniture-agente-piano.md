@@ -343,6 +343,8 @@ Frase di `presente` condizionata, prompt senza «ingredienti» e con «risultati
 
 ### Task R8: fase 2 del Task 14 — esecuzione e giudizio (spec breve § 5.6, § 7; CONS-04, CONS-05, DA-14)
 
+**Stato (2026-12-15): fatto.** Le 78 esecuzioni sono in `valutazione/agente/fase2-t0.2/` e `fase2-t0.7/`; i giudizi sono proposti da Claude e da confermare con l'utente; vince 0.7 per parità (Step 8 applicato). Dopo la fase 2, su richiesta dell'utente («fai tutto quello che manca»), tre correzioni con la loro prova (spec breve § 5.11, riepilogo «Prova delle correzioni»).
+
 Non si scrive codice di prodotto: si eseguono i casi e si giudicano **con l'utente**. Durante le esecuzioni l'utente non usa LM Studio né l'app.
 
 **Files:**

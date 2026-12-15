@@ -75,7 +75,8 @@ Errori: parametri_non_validi, catalogo_non_disponibile."""
 
 DESCRIZIONE_ALLERGENI = """Verifica se un prodotto contiene o può contenere allergeni.
 Usalo per ogni domanda su allergeni, intolleranze e tracce: non rispondere a memoria.
-Parametri: codice_a_barre del prodotto; allergeni, lista di nomi in italiano (es. ["latte", "nocciole"]).
+Parametri: codice_a_barre del prodotto; allergeni, lista dei nomi in italiano come li ha scritti l'utente
+(es. ["nocciole"]; per l'intolleranza al lattosio «lattosio», non «latte»: sono esiti diversi).
 Risultato JSON: per ogni allergene esito, motivo (se serve) e spiegazione: riporta la spiegazione
 all'utente senza cambiarne il senso. "non verificabile" significa dati mancanti o incoerenti:
 non dire mai che l'allergene è presente o assente.

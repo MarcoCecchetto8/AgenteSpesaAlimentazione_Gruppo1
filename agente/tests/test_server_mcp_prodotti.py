@@ -98,3 +98,10 @@ def test_server_dizionario_mancante_avvisa_e_continua(tmp_path, caplog):
 def test_descrizione_allergeni_cita_la_spiegazione():
     assert "spiegazione" in server.DESCRIZIONE_ALLERGENI
     assert "presente o assente" in server.DESCRIZIONE_ALLERGENI
+
+
+def test_descrizione_allergeni_nomi_dell_utente():
+    """Fase 2, tc-05c: i modelli trasformavano «lattosio» in «latte» → «presente» invece di «non verificabile»."""
+    assert "come li ha scritti l'utente" in server.DESCRIZIONE_ALLERGENI
+    assert "«lattosio»" in server.DESCRIZIONE_ALLERGENI
+    assert '["latte", "nocciole"]' not in server.DESCRIZIONE_ALLERGENI

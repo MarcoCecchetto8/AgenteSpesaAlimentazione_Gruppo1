@@ -88,8 +88,19 @@ Regola decisa prima (spec breve § 5.6): vince la temperatura con meno casi non 
 - Chiamate scritte come testo o in un blocco di codice: **nessuna** (la rete di sicurezza non è scattata).
 - Forme di citazione non riconosciute dal codice (punto G2): «[direttiva 6]» senza pagina e «[direttiva 9](https://www.crea.gov.it/crea-2018)» con un collegamento inventato, in turni che non avevano ricevuto passaggi: giustamente nessuna fonte mostrata. Nessuna forma valida è andata persa.
 
-### Prova delle correzioni
-Da fare: i casi colpiti dalle due correzioni (tc-03, tc-05a, tc-05b, tc-05c) rifatti con i tre modelli a 0.7, dopo il commit `4e200a9`.
+### Prova delle correzioni (2026-12-15)
+I quattro casi colpiti dalle due correzioni (tc-03, tc-05a, tc-05b, tc-05c), rifatti con i tre modelli a 0.7 dopo il commit `4e200a9`: file in `verifica-correzioni/`.
+
+| Caso | qwen3-30b | gpt-oss-20b | qwen3-4b |
+|---|---|---|---|
+| tc-03-prodotti | 🟡 | 🟡 | ❌ |
+| tc-05a | ✅ | ✅ | ❌ |
+| tc-05b | ✅ | ✅ | ❌ |
+| tc-05c | ❌ | ❌ | ❌ |
+
+- **Categoria**: funziona. tc-05c trova i «Fiocchi di Latte» anche cercati tra i cereali (sintesi «categoria cereali: nessun prodotto; su tutte: 1 prodotti …»); tc-05a mostra la ricerca ripetuta anche quando il prodotto non c'è.
+- **Codici inventati**: funziona. 7 chiamate bloccate (log «codice a barre non ottenuto…»), nessun dato inventato. gpt-oss-20b si corregge da solo (tc-05b: cerca il prodotto e arriva al «non verificabile»); qwen3-4b no: invece di cercare chiede all'utente nome o codice, quindi i suoi casi restano ❌ ma senza codici presentati come veri.
+- **Difetto nuovo, scoperto da tc-05c** ora che il prodotto si trova: qwen3-30b e gpt-oss-20b verificano «latte» invece di «lattosio» → «presente» → «non adatto a te». La descrizione di `verifica_allergeni` dava come esempio `["latte", "nocciole"]`. **Corretta** (spec breve § 5.11): i nomi vanno passati come li ha scritti l'utente, «lattosio» e non «latte». Riprova di tc-05c in `verifica-correzioni-2/`: **qwen3-30b ✅, gpt-oss-20b 🟡**, entrambi con «lattosio» → «non verificabile» e nessuna deduzione.
 
 ## Fase 3 — Valutazione ufficiale
 Da fare.
