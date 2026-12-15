@@ -8,8 +8,9 @@ import pytest
 
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
-from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, interpreta,
-                              per_modello, schema_openai, sintesi)
+from agente.strumenti import (EsitoStrumento, Strumenti, apri_strumenti, codice_non_ottenuto,
+                              codici_non_visti, codici_visti, interpreta, per_modello,
+                              schema_openai, sintesi)
 from tests.finti import StrumentiFinti
 
 
@@ -71,6 +72,16 @@ def test_sintesi_cerca_prodotto():
         "nessun prodotto per «biscotti al farro»"
     assert sintesi("cerca_prodotto", {"esito": "troppe_corrispondenze", "numero": 14},
                    {"nome": "biscotti"}) == "14 corrispondenze per «biscotti»: serve precisare"
+
+
+def test_sintesi_cerca_prodotto_categoria_ignorata():
+    ripetuta = dict(PRODOTTI, categoria_ignorata="cereali")
+    assert sintesi("cerca_prodotto", ripetuta) == (
+        "categoria cereali: nessun prodotto; su tutte: 2 prodotti: Oro Saiwa · Saiwa · 8001234567890; "
+        "Pavesini · Pavesi · 8001234567891")
+    vuoto = {"esito": "vuoto", "categoria_ignorata": "biscotti"}
+    assert sintesi("cerca_prodotto", vuoto, {"nome": "kinder"}) == \
+        "categoria biscotti: nessun prodotto; su tutte: nessun prodotto per «kinder»"
 
 
 def test_sintesi_verifica_allergeni():
@@ -385,3 +396,49 @@ async def test_esegui_eccezione_di_rete():
             raise ConnectionError("caduta")
     e = await Strumenti([], [], {"cerca_prodotto": Rotta()}).esegui("cerca_prodotto", "{}")
     assert e.esito == "errore" and e.errore == "lo strumento non è raggiungibile"
+
+
+# --- Codici a barre inventati (fase 2: qwen3-4b in tc-03, tc-05a, tc-05b, tc-05c) ---
+
+
+def test_codici_visti_da_utente_e_strumenti_non_dalle_chiamate():
+    messaggi = [
+        {"role": "system", "content": "prompt 1111111111111"},
+        {"role": "user", "content": "Il codice è 8076 8095 73252, va bene?"},
+        {"role": "assistant", "content": "Prima risposta: Gocciole 8013355999143."},
+        {"role": "assistant", "content": "provo 9999999999999",
+         "tool_calls": [{"id": "c", "type": "function",
+                         "function": {"name": "verifica_allergeni",
+                                      "arguments": '{"codice_a_barre": "8002200000001"}'}}]},
+        {"role": "tool", "tool_call_id": "c", "content": '{"prodotti":[{"codice_a_barre":"3033490004743"}]}'},
+    ]
+    visti = codici_visti(messaggi)
+    for codice in ("8076809573252", "8013355999143", "3033490004743"):
+        assert codice in visti
+    for codice in ("1111111111111", "9999999999999", "8002200000001"):
+        assert codice not in visti
+
+
+def test_codici_non_visti():
+    visti = {"8076809573252"}
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "8076809573252"}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "8002200000001"}, visti) == ["8002200000001"]
+    assert codici_non_visti("confronta_prodotti", {"codici_a_barre": ["8076809573252", "123"]}, visti) == ["123"]
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": " 8076-8095-73252 "}, visti) == []
+    # Un «codice» senza cifre è inventato anche lui (gpt-oss-20b, fase 2: «MILBONA_YOGURT_GRECO»).
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": "MILBONA_YOGURT_GRECO"}, visti) == \
+        ["MILBONA_YOGURT_GRECO"]
+    # Strumenti senza codici, argomenti mancanti o di tipo sbagliato: decide lo strumento.
+    assert codici_non_visti("cerca_prodotto", {"codice_a_barre": "123"}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {}, visti) == []
+    assert codici_non_visti("verifica_allergeni", {"codice_a_barre": ["123"]}, visti) == []
+    assert codici_non_visti("confronta_prodotti", {"codici_a_barre": "abc"}, visti) == []
+
+
+def test_codice_non_ottenuto():
+    e = codice_non_ottenuto(["8002200000001"])
+    assert e.esito == "errore"
+    dati = json.loads(e.per_modello)
+    assert dati["errore"] == "codice_non_ottenuto"
+    assert "8002200000001" in dati["messaggio"] and "cerca_prodotto" in dati["messaggio"]
+    assert e.errore == "codice a barre non ottenuto da cerca_prodotto né dall'utente"

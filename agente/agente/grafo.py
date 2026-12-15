@@ -36,7 +36,7 @@ from agente.lmstudio import (
 )
 from agente.metriche import Metriche
 from agente.prompt import CATEGORIE, prompt_sistema
-from agente.strumenti import Strumenti
+from agente.strumenti import ERRORE_CODICE, Strumenti, codice_non_ottenuto, codici_non_visti, codici_visti
 
 log = logging.getLogger(__name__)
 
@@ -187,8 +187,16 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
             await emetti("tool_start", {"invocazione_id": invocazione_id, "nome": c.nome,
                                         "argomenti": _argomenti(c.argomenti_json)})
 
+        visti = codici_visti(stato["messaggi"])
+
         async def esegui_una(invocazione_id, c):
-            esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
+            inventati = codici_non_visti(c.nome, _argomenti(c.argomenti_json), visti)
+            if inventati:
+                # Codice non ottenuto da cerca_prodotto né dall'utente: la chiamata non parte.
+                log.info("%s: %s, chiamata non eseguita", c.nome, ERRORE_CODICE)
+                esito = codice_non_ottenuto(inventati)
+            else:
+                esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
             await emetti("tool_end", {"invocazione_id": invocazione_id, "nome": c.nome, "esito": esito.esito,
                                       "risultato_sintesi": esito.sintesi, "errore": esito.errore})
             return esito

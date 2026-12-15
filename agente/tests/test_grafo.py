@@ -86,6 +86,11 @@ TOOLS = [
 ]
 
 
+# Per i test che non riguardano i codici a barre: il codice lo scrive l'utente,
+# così il controllo dei codici inventati non ferma la chiamata.
+RICHIESTA_CON_CODICE = [{"ruolo": "utente", "contenuto": "Il prodotto 8001234567890 contiene latte?"}]
+
+
 def strumenti_di_base(**risposte) -> StrumentiFinti:
     tutte = {"cerca_prodotto": esito_ok(), "verifica_allergeni": esito_ok("Oro Saiwa · 800: latte → presente")}
     tutte.update(risposte)
@@ -193,7 +198,7 @@ async def test_ciclo_con_strumenti_e_arresto():
         pezzi_testo(FINALE, pensiero="Il latte è presente."),  # pensiero nella seconda chiamata
     ])
     strumenti = strumenti_di_base()
-    emetti = await esegui(lm, strumenti)
+    emetti = await esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
 
     tipi = emetti.tipi()
     assert tipi[-1] == "done"
@@ -249,10 +254,10 @@ async def test_strumenti_della_stessa_risposta_in_parallelo():
 
     strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": veloce}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([
-        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
+        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8001234567890"})]),
         pezzi_testo(FINALE),
     ])
-    emetti = await asyncio.wait_for(esegui(lm, strumenti), timeout=5)
+    emetti = await asyncio.wait_for(esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE)), timeout=5)
     assert [f["invocazione_id"] for f in emetti.di_tipo("tool_end")] == ["inv-2", "inv-1"]
     # I messaggi tool restano nell'ordine delle chiamate, non in quello di fine.
     assert [m["tool_call_id"] for m in lm.chiamate[1]["messaggi"] if m["role"] == "tool"] == ["call_0", "call_1"]
@@ -669,10 +674,10 @@ async def test_errore_imprevisto_annulla_gli_altri_strumenti():
 
     strumenti = StrumentiAsincroni({"cerca_prodotto": lento, "verifica_allergeni": rotto}, tools_openai=list(TOOLS))
     lm = LMStudioFinto([
-        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8"})]),
+        pezzi_chiamate([("cerca_prodotto", {"nome": "Oro Saiwa"}), ("verifica_allergeni", {"codice_a_barre": "8001234567890"})]),
         pezzi_testo(FINALE),
     ])
-    emetti = await esegui(lm, strumenti)
+    emetti = await esegui(lm, strumenti, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
     await asyncio.sleep(0.4)   # se lo strumento lento fosse ancora vivo, qui manderebbe il suo tool_end
 
     assert emetti.di_tipo("error") == [{"codice": "errore_interno_agente", "messaggio": "Errore interno dell'agente."}]
@@ -770,3 +775,52 @@ async def test_eventi_tutti_con_ts_ms_e_fine_garantita(nome):
     assert strumenti.aperti == strumenti.chiusi
     # Ogni stream di LM Studio aperto è stato chiuso.
     assert lm.flussi_chiusi == lm.flussi_aperti
+
+
+# ---------------------------------------------------------------------------
+# Codici a barre inventati (fase 2 del Task 14): la chiamata non parte
+# ---------------------------------------------------------------------------
+
+
+async def test_codice_inventato_non_esegue_lo_strumento(caplog):
+    caplog.set_level(logging.INFO, logger="agente")
+    lm = LMStudioFinto([
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8002200000001", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base()
+    emetti = await esegui(lm, strumenti)
+
+    assert strumenti.chiamate == []
+    fine = emetti.di_tipo("tool_end")[0]
+    assert fine["esito"] == "errore"
+    assert fine["errore"] == "codice a barre non ottenuto da cerca_prodotto né dall'utente"
+    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "codice_non_ottenuto"
+    assert emetti.tipi()[-1] == "done"
+    righe = [r.getMessage() for r in caplog.records if "non ottenuto" in r.getMessage()]
+    assert righe == ["verifica_allergeni: codice a barre non ottenuto da cerca_prodotto né dall'utente, "
+                     "chiamata non eseguita"]
+
+
+async def test_codice_dal_risultato_di_cerca_prodotto():
+    trovato = EsitoStrumento("ok", '{"esito":"ok","prodotti":[{"codice_a_barre":"8001234567890"}]}',
+                             "1 prodotti: Oro Saiwa · Saiwa · 8001234567890", None, [])
+    lm = LMStudioFinto([
+        chiamata_prodotto(),
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8001234567890", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base(cerca_prodotto=trovato)
+    await esegui(lm, strumenti)
+    assert [n for n, _ in strumenti.chiamate] == ["cerca_prodotto", "verifica_allergeni"]
+
+
+async def test_codice_scritto_dall_utente():
+    lm = LMStudioFinto([
+        pezzi_chiamate([("verifica_allergeni", {"codice_a_barre": "8001234567890", "allergeni": ["latte"]})]),
+        pezzi_testo(FINALE),
+    ])
+    strumenti = strumenti_di_base()
+    req = richiesta(messaggi=[{"ruolo": "utente", "contenuto": "Il prodotto 8001234567890 contiene latte?"}])
+    await esegui(lm, strumenti, req=req)
+    assert [n for n, _ in strumenti.chiamate] == ["verifica_allergeni"]

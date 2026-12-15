@@ -7,6 +7,7 @@ sollevano mai eccezioni: diventano un `EsitoStrumento` con esito "errore".
 import asyncio
 import json
 import logging
+import re
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import AsyncIterator, Literal
@@ -70,6 +71,11 @@ def sintesi(nome: str, dati: dict, argomenti: dict | None = None) -> str:
     """`risultato_sintesi` (spec § 10.1). `argomenti` serve solo per citare la ricerca nei casi vuoto/troppe."""
     argomenti = argomenti or {}
     esito = dati.get("esito")
+    if nome == "cerca_prodotto" and dati.get("categoria_ignorata"):
+        # Ricerca ripetuta dal server su tutte le categorie: si dice, come per le linee guida.
+        resto = {k: v for k, v in dati.items() if k != "categoria_ignorata"}
+        return _tronca(f"categoria {dati['categoria_ignorata']}: nessun prodotto; "
+                       f"su tutte: {sintesi(nome, resto, argomenti)}")
     if nome == "cerca_prodotto":
         cercato = argomenti.get("nome") or argomenti.get("codice_a_barre") or ""
         if esito == "vuoto":
@@ -126,6 +132,64 @@ def interpreta(nome: str, testo: str, is_error: bool, argomenti: dict | None = N
     passaggi = dati.get("risultati", []) if nome == "cerca_linee_guida" and esito == "ok" else []
     return EsitoStrumento("ok" if esito == "ok" else "vuoto", per_modello(nome, dati),
                           sintesi(nome, dati, argomenti), None, passaggi)
+
+
+# --- Codici a barre: solo da cerca_prodotto o dall'utente (prompt, COM-06) -------
+
+# Strumento -> argomento con i codici. Un codice che non compare nei messaggi dell'utente,
+# nei risultati degli strumenti o nelle risposte dei turni precedenti è stato inventato
+# dal modello (fase 2 del Task 14): la chiamata non parte e il modello riceve un errore
+# che gli dice come correggersi.
+ARGOMENTO_CODICI = {"verifica_allergeni": "codice_a_barre", "confronta_prodotti": "codici_a_barre"}
+ERRORE_CODICE = "codice a barre non ottenuto da cerca_prodotto né dall'utente"
+
+
+def _cifre(testo: str) -> str:
+    return re.sub(r"\D", "", testo)
+
+
+def codici_visti(messaggi: list[dict]) -> set[str]:
+    """Sequenze di cifre scritte dall'utente, restituite dagli strumenti o nelle risposte già date.
+
+    Escluse le chiamate del modello (assistant con tool_calls, testo compreso) e il prompt.
+    Spazi, trattini e punti tra due cifre si ignorano: «8076 8095 73252» vale «8076809573252».
+    """
+    visti: set[str] = set()
+    for m in messaggi:
+        ruolo = m.get("role")
+        if ruolo not in ("user", "tool", "assistant") or (ruolo == "assistant" and m.get("tool_calls")):
+            continue
+        testo = m.get("content")
+        if isinstance(testo, str):
+            visti.update(re.findall(r"\d+", re.sub(r"(?<=\d)[ \-.](?=\d)", "", testo)))
+    return visti
+
+
+def codici_non_visti(nome: str, argomenti: dict, visti: set[str]) -> list[str]:
+    """Codici degli argomenti che non compaiono tra quelli visti (anche quelli senza cifre).
+
+    Argomenti mancanti o del tipo sbagliato li giudica lo strumento, con i suoi errori.
+    """
+    campo = ARGOMENTO_CODICI.get(nome)
+    valore = argomenti.get(campo) if campo else None
+    if campo == "codice_a_barre":
+        codici = [valore] if isinstance(valore, str) else []
+    else:
+        codici = valore if isinstance(valore, list) else []
+    mancanti = []
+    for codice in codici:
+        cifre = _cifre(str(codice))
+        if not cifre or cifre not in visti:
+            mancanti.append(cifre or str(codice).strip())
+    return mancanti
+
+
+def codice_non_ottenuto(codici: list[str]) -> EsitoStrumento:
+    elenco = ", ".join(codici)
+    return _errore("codice_non_ottenuto",
+                   f"Il codice a barre {elenco} non viene da cerca_prodotto né dall'utente: non inventarlo. "
+                   "Cerca prima il prodotto per nome con cerca_prodotto e usa il codice che restituisce.",
+                   ERRORE_CODICE)
 
 
 ANNUNCIO_RICERCA_ALLARGATA = ("Nessun passaggio pertinente nella direttiva {direttiva}: "

@@ -82,8 +82,12 @@ def test_cerca_per_nome_ignora_accenti_e_maiuscole(conn):
     assert a == b
 
 
-def test_categoria_filtra(conn):
-    assert cerca_prodotto(conn, "oro saiwa", None, "cereali")["esito"] == "vuoto"
+def test_categoria_filtra(tmp_path):
+    c = _con_prodotti(tmp_path, [("1", "Fiocchi di avena", "A", "cereali"),
+                                 ("2", "Fiocchi di latte", "B", "yogurt")])
+    r = cerca_prodotto(c, "fiocchi", None, "cereali")
+    assert [p["codice_a_barre"] for p in r["prodotti"]] == ["1"]
+    assert "categoria_ignorata" not in r and "nota" not in r
 
 
 def test_esattamente_uno_tra_nome_e_codice(conn):
@@ -268,3 +272,41 @@ def test_carica_catalogo_senza_dizionario_comportamento_precedente(tmp_path):
     conn = carica_catalogo(_catalogo_con_tracce_francesi(tmp_path))
     voce = verifica_su_prodotto(prodotto(conn, "1"), ["frutta a guscio"])[0]
     assert voce["esito"] == "assente"
+
+
+# --- Categoria sbagliata: ricerca ripetuta su tutte le categorie (fase 2, tc-05c) ---
+
+def test_categoria_sbagliata_ripete_su_tutte(tmp_path):
+    """Due modelli su tre cercavano i «Fiocchi di Latte» tra i cereali: falso «non è nel catalogo»."""
+    c = _con_prodotti(tmp_path, [("1", "Fiocchi di Latte Milk Pro", "milk PRO", "yogurt")])
+    r = cerca_prodotto(c, "Fiocchi di Latte Milk Pro", None, "cereali")
+    assert r["esito"] == "ok"
+    assert [p["codice_a_barre"] for p in r["prodotti"]] == ["1"]
+    assert r["categoria_ignorata"] == "cereali"
+    assert r["nota"] == "Nessun prodotto nella categoria «cereali»: ricerca ripetuta su tutte le categorie."
+
+
+def test_categoria_sbagliata_e_nessun_prodotto(tmp_path):
+    c = _con_prodotti(tmp_path, [("1", "Oro Saiwa", "Saiwa", "biscotti")])
+    r = cerca_prodotto(c, "kinder bueno", None, "biscotti")
+    assert r["esito"] == "vuoto"
+    assert r["categoria_ignorata"] == "biscotti"
+    assert "in nessuna categoria" in r["motivo"]
+
+
+def test_categoria_sbagliata_e_troppe_corrispondenze(tmp_path):
+    prodotti = [(str(i), f"Biscotto {i}", "M", "biscotti") for i in range(7)]
+    r = cerca_prodotto(_con_prodotti(tmp_path, prodotti), "biscotto", None, "yogurt")
+    assert r["esito"] == "troppe_corrispondenze"
+    assert r["categoria_ignorata"] == "yogurt"
+
+
+def test_categoria_sbagliata_con_il_codice(tmp_path):
+    c = _con_prodotti(tmp_path, [("8034066309120", "Fiocchi di Latte Milk Pro", "milk PRO", "yogurt")])
+    r = cerca_prodotto(c, None, "8034066309120", "cereali")
+    assert r["esito"] == "ok" and r["categoria_ignorata"] == "cereali"
+
+
+def test_senza_categoria_nessuna_nota(conn):
+    r = cerca_prodotto(conn, "kinder bueno", None, None)
+    assert r["esito"] == "vuoto" and "categoria_ignorata" not in r
