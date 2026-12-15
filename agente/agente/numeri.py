@@ -8,9 +8,10 @@ I numeri scritti in lettere non si leggono (falso allarme accettato).
 import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 
+from agente.fonti import CITAZIONE
+
 AVVISO_NUMERI = "\n\n⚠️ Alcuni numeri di questa risposta non vengono dai dati consultati: verificali."
 
-_CITAZIONI = re.compile(r"\[direttiva \d+, pag\. \d+\]")
 _ELENCHI = re.compile(r"^[ \t]*\d+[.)]\s", re.MULTILINE)
 # Migliaia con punto, spazio o spazio unificato; non dentro altri numeri (0.125, 376.666...).
 _MIGLIAIA = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:[ .  ]\d{3})+(?!\d|,\d)")
@@ -19,7 +20,7 @@ _NUMERO = re.compile(r"\d+(?:\.\d+)?")
 
 
 def _leggi(testo: str, unisci_migliaia: bool) -> list[Decimal]:
-    testo = _CITAZIONI.sub(" ", testo)
+    testo = CITAZIONE.sub(" ", testo)
     testo = _ELENCHI.sub(" ", testo)
     if unisci_migliaia:
         testo = _MIGLIAIA.sub(lambda m: re.sub(r"\D", "", m.group()), testo)

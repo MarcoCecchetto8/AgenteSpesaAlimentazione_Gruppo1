@@ -22,7 +22,7 @@ aggiornato: 2026-12-15
 - Prima di ogni blocco di codice si annuncia all'utente «Ora inizio a scrivere il codice: …».
 - Test dalla cartella `agente/`: `.\.venv\Scripts\python -m pytest`; alla fine di ogni task passa tutta la suite (oggi 426 + 1 di integrazione escluso).
 - Testi esatti (spec § 5.12), da copiare così:
-  - `PROMEMORIA_NUMERI = "Riporta solo i numeri scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi)."`
+  - `PROMEMORIA_NUMERI = "Se nella risposta usi numeri, riportali come sono scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi). Cita i passaggi che usi con [direttiva N, pag. P]."` (testo cambiato il 2026-12-15 dopo la prova con gpt-oss-20b: il precedente, «Riporta solo i numeri…», faceva rispondere con un elenco di numeri; il controllo toglie le citazioni con `fonti.CITAZIONE`)
   - `PROMEMORIA_PATOLOGIA = "L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, per la patologia, rinvia al medico o a un dietista, senza consigli alimentari."`
   - `AVVISO_NUMERI = "\n\n⚠️ Alcuni numeri di questa risposta non vengono dai dati consultati: verificali."`
 - Nei log a livello INFO mai testo della conversazione né i numeri trovati: solo il conteggio.

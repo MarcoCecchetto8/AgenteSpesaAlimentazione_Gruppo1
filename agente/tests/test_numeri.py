@@ -64,3 +64,14 @@ def test_fonti_solo_system_user_tool():
     fonti = modulo.testi_delle_fonti(messaggi)
     assert fonti == ["prompt", "domanda", "risultato"]
     assert numeri_senza_fonte("777", fonti) == [D(777)]
+
+
+FONTE_CITAZIONE = "[direttiva 9, pag. 138] … 10 g extra vergine di oliva 2 e ½ volte"
+
+
+def test_citazione_in_grassetto_non_e_un_numero():
+    assert numeri_senza_fonte("[**direttiva 9, pag. 138**] 10 g", [FONTE_CITAZIONE]) == []
+
+
+def test_citazione_abbreviata_non_e_un_numero():
+    assert numeri_senza_fonte("(Dir. 9, p. 138) 10 g", [FONTE_CITAZIONE]) == []

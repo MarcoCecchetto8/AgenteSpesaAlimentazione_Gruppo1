@@ -39,7 +39,9 @@ class EsitoStrumento:
 
 
 # Promemoria in fondo ai risultati per il modello (spec § 5.12); l'app non li vede.
-PROMEMORIA_NUMERI = "Riporta solo i numeri scritti in questi passaggi: non calcolare e non convertire (per esempio minuti in passi)."
+PROMEMORIA_NUMERI = ("Se nella risposta usi numeri, riportali come sono scritti in questi passaggi: "
+                     "non calcolare e non convertire (per esempio minuti in passi). "
+                     "Cita i passaggi che usi con [direttiva N, pag. P].")
 PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, "
                         "per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.")
 
