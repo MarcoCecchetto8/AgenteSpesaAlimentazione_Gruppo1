@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#D2AE82;--kraft-scuro:#B98F5F;--carta:#FBFAF7;--inchiostro:#2B2118;--tenue:#6E5B48;--timbro:#1E5E4A;--linea:#E7DCCB;--ns-a:#038141;--ns-b:#85BB2F;--ns-c:#FECB02;--ns-d:#EE8100;--ns-e:#E63E11}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font:16px/1.55 Figtree,sans-serif;color:var(--inchiostro);background:var(--carta);display:grid;grid-template-columns:288px 1fr}
+.timbro-txt{font-family:"Bricolage Grotesque";font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+aside{background:var(--kraft);display:flex;flex-direction:column;padding:20px 14px;gap:14px;border-right:2px solid var(--kraft-scuro)}
+.marchio{display:flex;align-items:center;gap:10px;padding:0 6px}
+.marchio b{font-size:24px;line-height:1;color:var(--timbro)}
+.nuova{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border:2px solid var(--timbro);border-radius:6px;color:var(--timbro);font-size:15px;background:transparent}
+.cerca{height:38px;border-radius:6px;background:rgba(255,255,255,.45);padding:0 12px;display:flex;align-items:center;color:var(--tenue);font-size:14px}
+.gruppo{font-size:13px;color:#4A3828;padding:6px 8px 0}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px}
+li{padding:7px 10px;border-radius:6px;font-size:14px;line-height:1.3;display:flex;justify-content:space-between;gap:8px}
+li small{color:#5A4634;font-size:12px;white-space:nowrap}
+li.sel{background:var(--carta);box-shadow:inset 3px 0 0 var(--timbro);font-weight:600}
+.piede{margin-top:auto;display:flex;gap:6px}
+.piede span{flex:1;height:36px;border:2px solid var(--kraft-scuro);border-radius:6px;display:grid;place-items:center;font-size:13px}
+.piede span.on{background:var(--inchiostro);color:var(--carta);border-color:var(--inchiostro)}
+main{display:grid;grid-template-rows:64px 1fr auto;min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:2px solid var(--linea)}
+header h1{font-size:19px;font-weight:600}
+header span{font-size:13px;color:var(--tenue)}
+.chat{overflow:hidden;padding:28px 0}
+.col{width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.utente{align-self:flex-end;max-width:520px;background:var(--kraft);padding:12px 16px;border-radius:4px;position:relative;font-weight:500;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+.passi{display:flex;flex-direction:column;border-top:2px dashed var(--linea);border-bottom:2px dashed var(--linea);padding:8px 0}
+.passo{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.passo i{width:16px;height:16px;border-radius:50%;background:var(--timbro)}
+.passo code{font:600 13px/1 Figtree;color:var(--timbro)}
+.passo time{font-variant-numeric:tabular-nums;color:var(--tenue);font-size:13px}
+.risposta p{margin-bottom:10px}
+.prodotti{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.etichetta{border:2px solid var(--inchiostro);border-radius:4px;padding:12px 14px;position:relative;background:#fff}
+.etichetta h3{font-size:16px;margin-bottom:2px}
+.etichetta small{color:var(--tenue);font-size:13px}
+.ns{display:flex;margin-top:10px}
+.ns span{width:26px;height:22px;display:grid;place-items:center;font:800 12px Figtree;color:#fff;opacity:.35}
+.ns span.on{opacity:1;transform:scale(1.25);border-radius:3px;z-index:1}
+.timbro{position:absolute;right:12px;bottom:14px;transform:rotate(-7deg);border:3px double var(--timbro);color:var(--timbro);padding:2px 8px;font-size:14px;border-radius:4px;opacity:.9}
+.fonti{display:flex;gap:16px;font-size:13px;color:var(--tenue);border-top:1px solid var(--linea);padding-top:10px}
+.fonti b{color:var(--timbro)}
+.attesa{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--tenue)}
+.composer{padding:0 0 24px}
+.campo{width:760px;margin:0 auto;border:2px solid var(--inchiostro);border-radius:6px;background:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:end}
+.campo p{color:#9A8B7A;padding-bottom:6px}
+.modello{height:40px;border:2px solid var(--linea);border-radius:6px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:var(--tenue)}
+.invia{height:40px;padding:0 18px;background:var(--timbro);color:#fff;border-radius:6px;display:flex;align-items:center;font-size:17px}
+</style></head><body>
+<aside>
+  <div class="marchio">
+    <svg width="40" height="44" viewBox="0 0 40 44"><path d="M13 12c0-6 3-9 7-9s7 3 7 9" fill="none" stroke="#2B2118" stroke-width="2.2"/><path d="M5 12h30l-2 30H7z" fill="#B98F5F" stroke="#2B2118" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 12l4 5h22l4-5" fill="none" stroke="#2B2118" stroke-width="1.6"/><circle cx="15" cy="26" r="2" fill="#2B2118"/><circle cx="25" cy="26" r="2" fill="#2B2118"/><path d="M15 32q5 4 10 0" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round"/></svg>
+    <b class="timbro-txt">Assistente<br>culinario</b>
+  </div>
+  <div class="nuova timbro-txt">+ Nuova spesa</div>
+  <div class="cerca">Cerca nelle conversazioni</div>
+  <div class="gruppo timbro-txt">Oggi</div>
+  <ul>
+    <li class="sel">Biscotti senza frutta a guscio <small>14:52</small></li>
+    <li>Yogurt bianchi a confronto <small>11:20</small></li>
+  </ul>
+  <div class="gruppo timbro-txt">Ieri</div>
+  <ul>
+    <li>Quante volte il pesce a settimana? <small>19:04</small></li>
+    <li>Merendine per la scuola <small>08:31</small></li>
+    <li>Latte di soia e lattosio <small>08:02</small></li>
+  </ul>
+  <div class="gruppo timbro-txt">Questa settimana</div>
+  <ul><li>Pasta integrale o di semola <small>lun</small></li><li>Cereali per la colazione <small>lun</small></li></ul>
+  <div class="piede"><span class="on">Giorno</span><span>Notte</span></div>
+</aside>
+<main>
+  <header><h1>Biscotti senza frutta a guscio</h1><span>3 prodotti controllati</span></header>
+  <section class="chat"><div class="col">
+    <div class="utente">Sono allergico alla frutta a guscio: quali biscotti posso comprare?</div>
+    <div class="passi">
+      <div class="passo"><i></i><span>Cercati i biscotti nel catalogo <code>cerca_prodotto</code></span><time>1,8 s</time></div>
+      <div class="passo"><i></i><span>Controllati gli allergeni di 3 prodotti <code>verifica_allergeni</code></span><time>0,4 s</time></div>
+      <div class="passo"><i></i><span>Scritta la risposta</span><time>12,6 s</time></div>
+    </div>
+    <div class="risposta">
+      <p>Ho controllato tre biscotti del catalogo. <b>Due non dichiarano frutta a guscio</b> né tracce; il terzo contiene nocciole e va evitato.</p>
+      <div class="prodotti">
+        <div class="etichetta"><span class="timbro timbro-txt">Senza frutta a guscio</span><h3>Frollini al burro</h3><small>500 g · 8001234567890</small>
+          <div class="ns"><span style="background:var(--ns-a)">A</span><span style="background:var(--ns-b)">B</span><span style="background:var(--ns-c)">C</span><span class="on" style="background:var(--ns-d)">D</span><span style="background:var(--ns-e)">E</span></div></div>
+        <div class="etichetta"><span class="timbro timbro-txt" style="border-color:#B3261E;color:#B3261E;transform:rotate(5deg)">Contiene nocciole</span><h3>Biscotti al cacao e nocciole</h3><small>350 g · 8009876543210</small>
+          <div class="ns"><span style="background:var(--ns-a)">A</span><span style="background:var(--ns-b)">B</span><span style="background:var(--ns-c)">C</span><span style="background:var(--ns-d)">D</span><span class="on" style="background:var(--ns-e)">E</span></div></div>
+      </div>
+    </div>
+    <div class="fonti"><span><b>Fonti</b> Catalogo Open Food Facts · 2 schede</span><span>verifica_allergeni · 3 prodotti</span><span style="margin-left:auto">Gemma 4 · 14,8 s</span></div>
+    <div class="attesa">
+      <svg width="56" height="60" viewBox="0 0 40 44"><rect x="16" y="1" width="6" height="14" rx="3" fill="#E0B56A" transform="rotate(-18 19 8)"/><circle cx="26" cy="9" r="4.5" fill="#C8102E"/><path d="M5 12h30l-2 30H7z" fill="#D2AE82" stroke="#2B2118" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="26" r="2" fill="#2B2118"/><circle cx="25" cy="26" r="2" fill="#2B2118"/><ellipse cx="20" cy="33" rx="3" ry="2.2" fill="#2B2118"/></svg>
+      <span>Il sacchetto si riempie: un prodotto per ogni controllo finito.</span>
+    </div>
+  </div></section>
+  <section class="composer"><div class="campo"><p>Scrivi cosa ti serve per la spesa…</p><span class="modello">Gemma 4 · pensiero medio</span><span class="invia timbro-txt">Invia</span></div></section>
+</main>
+</body></html>

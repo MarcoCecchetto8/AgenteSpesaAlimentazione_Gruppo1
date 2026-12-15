@@ -1,10 +1,12 @@
 ---
 tags: [design, applicazione, interfaccia, grafica]
-stato: accettata
-aggiornato: 2026-11-27
+stato: superata
+aggiornato: 2026-12-15
 ---
 
 # Design — grafica v2 «Assistente culinario»
+
+> **Superata il 2026-12-15** da [[2026-12-15-grafica-v3-design]] («Il sacchetto della bottega»): colori, caratteri, forme dei componenti e benvenuto di questo documento non valgono più. Restano valide le funzioni descritte qui (barra riducibile, pillola del modello nel campo, dettagli della risposta), che la v3 mantiene.
 
 **Approvato dall'utente il 2026-11-27** sulla bozza cliccabile `.impeccable/reference/bozza-v2.html` (versionata nel repository: è il riferimento visivo vincolante di questo documento). Branch: `feat/grafica`. Riguarda `app/frontend/` (ruolo Applicazione).
 
