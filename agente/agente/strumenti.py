@@ -45,6 +45,9 @@ PROMEMORIA_NUMERI = ("Se nella risposta usi numeri, riportali come sono scritti 
 PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, "
                         "per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.")
 
+PROMEMORIA_ALLERGENE = ("Un prodotto con un allergene presente o in tracce non è adatto a chi ha "
+                        "dichiarato quell'allergene: non consigliarlo e non presentarlo come sicuro.")
+
 # Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
 PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
                     "ipertensione", "iperteso", "ipertesa", "colesterolo alto", "ipercolesterolemia",
@@ -69,6 +72,9 @@ def per_modello(nome: str, dati: dict) -> str:
         righe = [f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
                  for r in dati.get("risultati", [])]
         return "\n".join(righe + [PROMEMORIA_NUMERI])
+    if nome == "verifica_allergeni" and dati.get("esito") == "ok" and any(
+            a.get("esito") in ("presente", "tracce") for a in dati.get("allergeni", [])):
+        return json.dumps(dati, ensure_ascii=False, separators=(",", ":")) + "\n" + PROMEMORIA_ALLERGENE
     return json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
 
 

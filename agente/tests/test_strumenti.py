@@ -8,7 +8,7 @@ import pytest
 
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
-from agente.strumenti import (PROMEMORIA_NUMERI, EsitoStrumento, Strumenti, apri_strumenti,
+from agente.strumenti import (PROMEMORIA_ALLERGENE, PROMEMORIA_NUMERI, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, apri_strumenti,
                               codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
                               interpreta, nomina_patologia, per_modello, schema_openai, sintesi)
 from tests.finti import StrumentiFinti
@@ -121,6 +121,34 @@ def test_per_modello_linee_guida_ha_etichette():
 def test_per_modello_linee_guida_promemoria_numeri():
     assert per_modello("cerca_linee_guida", LINEE_GUIDA).endswith("\n" + PROMEMORIA_NUMERI)
     assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "m"}) == "m"
+
+
+def _allergeni(*esiti: str) -> dict:
+    return {"esito": "ok", "codice_a_barre": "1", "nome": "X", "marca": None,
+            "allergeni": [{"richiesto": f"a{i}", "esito": e} for i, e in enumerate(esiti)]}
+
+
+@pytest.mark.parametrize("esiti", [("presente",), ("tracce",), ("presente", "assente"),
+                                   ("assente", "tracce", "non verificabile")])
+def test_per_modello_allergeni_promemoria(esiti):
+    testo = per_modello("verifica_allergeni", _allergeni(*esiti))
+    assert testo.endswith("\n" + PROMEMORIA_ALLERGENE)
+    assert testo.count(PROMEMORIA_ALLERGENE) == 1
+
+
+@pytest.mark.parametrize("dati", [_allergeni("assente"), _allergeni("non verificabile", "assente"),
+                                  {"esito": "errore", "messaggio": "x"}])
+def test_per_modello_allergeni_senza_promemoria(dati):
+    assert PROMEMORIA_ALLERGENE not in per_modello("verifica_allergeni", dati)
+
+
+def test_allergeni_promemoria_non_tocca_sintesi_e_precede_patologia():
+    dati = _allergeni("presente")
+    e = interpreta("verifica_allergeni", j(dati), False)
+    assert PROMEMORIA_ALLERGENE not in e.sintesi
+    assert e.per_modello.endswith("\n" + PROMEMORIA_ALLERGENE)
+    assert con_promemoria(e, PROMEMORIA_PATOLOGIA).per_modello.endswith(
+        PROMEMORIA_ALLERGENE + "\n" + PROMEMORIA_PATOLOGIA)
 
 
 def _utente(*testi: str) -> list[dict]:

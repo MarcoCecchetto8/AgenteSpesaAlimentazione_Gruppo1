@@ -198,6 +198,11 @@ La fase 2 ha mostrato due difetti che si ripetono tra i modelli e che il codice 
 4. **«colesterolo»** non basta più per il promemoria della patologia («Quanto colesterolo ha un uovo?» è una domanda sui valori): servono «colesterolo alto» o «ipercolesterolemia».
 **Verifica**: test senza modello per ogni punto (compresa la domanda di seguito «Quale ha meno sale?» dopo un confronto); poi la riprova di tc-07d e del secondo giro del § 5.12 e un caso nuovo di domanda di seguito.
 
+### 5.14 Promemoria sugli allergeni presenti o in tracce [utente, 2026-12-15: «va bene sistema»]
+**Perché**: nella fase 3 (gpt-oss-20b, `low`) tc-03, l'esempio della traccia, è non superato in entrambi i giri pur con esiti giusti degli strumenti: «Prodotto consigliato: Baiocchi» (frutta a guscio presente) e «da preferire le Gocciole» (tracce) a chi è allergico. Con `medium` la conclusione è giusta, ma il turno costa circa il doppio (spec breve, riepilogo «Fase 3»). Si sceglie la stessa tecnica del § 5.12: un promemoria nel punto in cui il modello scrive, valido per ogni modello e livello.
+**Design**: in `agente/strumenti.py`, il testo per il modello di `verifica_allergeni` con esito ok, se almeno un allergene ha esito «presente» o «tracce», finisce con: «Un prodotto con un allergene presente o in tracce non è adatto a chi ha dichiarato quell'allergene: non consigliarlo e non presentarlo come sicuro.» Nessun promemoria con soli «assente» o «non verificabile». L'app non lo vede (`sintesi` invariata). Nessun numero nel testo.
+**Verifica**: test senza modello; poi tc-03 e tc-03-prodotti tre volte ciascuno con gpt-oss-20b `low`.
+
 ## 6. Effetti sul prompt della fase 2
 Il testo completo si mostra all'utente **prima** del codice. Un solo prompt per tutti i modelli, sotto i 2500 caratteri. Contenuto:
 - le righe della bozza del 2026-12-02: sempre in italiano; rifiuto motivato con una frase sull'ambito, ma **solo** per i temi chiaramente estranei (la riga attuale «anche per temi vicini: rifiuta» spinge al rifiuto senza cercare, § 5.8); solo ciò che dicono gli strumenti del turno; codici a barre solo da `cerca_prodotto` o dall'utente; tutti i prodotti nominati cercati e verificati; «non verificabile» riportato con il motivo, mai trasformato;
