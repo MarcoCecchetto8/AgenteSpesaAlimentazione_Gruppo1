@@ -1,4 +1,5 @@
 """Controllo dei numeri della risposta contro le fonti del turno (spec § 5.12 punto 2, COM-06)."""
+import pytest
 from decimal import Decimal
 
 import agente.numeri as modulo
@@ -75,3 +76,22 @@ def test_citazione_in_grassetto_non_e_un_numero():
 
 def test_citazione_abbreviata_non_e_un_numero():
     assert numeri_senza_fonte("(Dir. 9, p. 138) 10 g", [FONTE_CITAZIONE]) == []
+
+
+FONTE_TABELLA = ("[direttiva 9, pag. 138] Tabella 9.2 … 4-6 ANNI Quantità e frequenza giorno: "
+                 "10 g extra vergine di oliva 2 e ½ volte")
+
+
+@pytest.mark.parametrize("risposta", [
+    "Secondo la direttiva 9 (pag. 138): 10 g",
+    "direttiva 9 a pagina 138: 10 g",
+    "La direttiva 9 consiglia 10 g",
+    "(Direttiva 9 – pag. 138) 10 g",
+])
+def test_numeri_della_citazione_della_fonte_valgono_come_fonte(risposta):
+    assert numeri_senza_fonte(risposta, [FONTE_TABELLA]) == []
+
+
+def test_citazione_della_risposta_si_ignora_anche_se_non_e_nella_fonte():
+    # La coerenza della citazione la controlla scegli_fonti, non il controllo dei numeri.
+    assert numeri_senza_fonte("direttiva 7, pag. 99: 10 g", [FONTE_TABELLA]) == []
