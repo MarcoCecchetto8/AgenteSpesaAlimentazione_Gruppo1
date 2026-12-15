@@ -47,7 +47,8 @@ PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i
 
 # Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
 PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
-                    "ipertensione", "iperteso", "ipertesa", "colesterolo", "pressione alta",
+                    "ipertensione", "iperteso", "ipertesa", "colesterolo alto", "ipercolesterolemia",
+                    "pressione alta",
                     "intestino irritabile", "colon irritabile", "insufficienza renale", "gotta")
 _RE_PATOLOGIE = re.compile(r"\b(?:" + "|".join(PAROLE_PATOLOGIE) + r")\b")
 

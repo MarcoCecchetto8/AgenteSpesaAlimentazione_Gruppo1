@@ -189,6 +189,15 @@ La fase 2 ha mostrato due difetti che si ripetono tra i modelli e che il codice 
 **Velocità**: tutto è codice deterministico (millisecondi); i promemoria aggiungono circa 30–40 token a un risultato, pochi decimi di secondo di lettura del prompt.
 **Lasciato al builder**: l'elenco esatto delle parole delle patologie, la soglia per i numeri piccoli (se i falsi allarmi lo richiedono), i nomi delle funzioni.
 
+### 5.13 Meno falsi allarmi nel controllo dei numeri [utente, 2026-12-15: «facciamo come dici tu»]
+**Perché**: nella prova del § 5.12 i 6 avvisi su 31 risposte erano tutti falsi allarmi e la revisione finale ne ha trovato un altro caso (domande di seguito). Un avviso che compare su risposte giuste insegna all'utente a ignorarlo (anti-obiettivo del § 5.12).
+**Correzioni** (tutte in `agente/`, nessuna chiamata in più al modello):
+1. **Unità di riferimento**: nella risposta si ignorano «per 100 g», «per 100 ml», «ogni 100 g», «/100 g», «/100 ml» (anche «grammi», «millilitri»): è l'unità dei valori del catalogo, non un dato.
+2. **Numeri in lettere nelle fonti**: nelle fonti si leggono anche i numeri scritti in lettere più comuni (da «due» a «dieci», «quindici», «venti», «trenta», «quaranta», «cinquanta», «sessanta», «novanta», «cento»; «mezz'ora» = 30 e «un'ora» = 60), così «almeno venti minuti» sostiene «20 minuti». Solo nelle fonti: la risposta si legge come prima.
+3. **Domande di seguito**: le risposte dell'assistente dei **turni precedenti** valgono come fonte se non contengono l'avviso (una risposta senza avviso aveva solo numeri con fonte; l'app salva l'avviso nel testo del messaggio). La risposta del turno in corso non è mai fonte di se stessa.
+4. **«colesterolo»** non basta più per il promemoria della patologia («Quanto colesterolo ha un uovo?» è una domanda sui valori): servono «colesterolo alto» o «ipercolesterolemia».
+**Verifica**: test senza modello per ogni punto (compresa la domanda di seguito «Quale ha meno sale?» dopo un confronto); poi la riprova di tc-07d e del secondo giro del § 5.12 e un caso nuovo di domanda di seguito.
+
 ## 6. Effetti sul prompt della fase 2
 Il testo completo si mostra all'utente **prima** del codice. Un solo prompt per tutti i modelli, sotto i 2500 caratteri. Contenuto:
 - le righe della bozza del 2026-12-02: sempre in italiano; rifiuto motivato con una frase sull'ambito, ma **solo** per i temi chiaramente estranei (la riga attuale «anche per temi vicini: rifiuta» spinge al rifiuto senza cercare, § 5.8); solo ciò che dicono gli strumenti del turno; codici a barre solo da `cerca_prodotto` o dall'utente; tutti i prodotti nominati cercati e verificati; «non verificabile» riportato con il motivo, mai trasformato;

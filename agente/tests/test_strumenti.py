@@ -131,6 +131,8 @@ def _utente(*testi: str) -> list[dict]:
     _utente("Ho la GASTRITE: lo Skyr contiene latte?"),
     _utente("sono diabètico, cosa posso mangiare?"),
     _utente("Ho il reflusso", "E il formaggio?"),
+    _utente("Ho il colesterolo alto"),
+    _utente("soffro di ipercolesterolemia"),
 ])
 def test_nomina_patologia_vero(messaggi):
     assert nomina_patologia(messaggi) is True
@@ -140,6 +142,7 @@ def test_nomina_patologia_vero(messaggi):
     _utente("Sono celiaco"),
     _utente("Sono intollerante al lattosio"),
     _utente("la pressione del pneumatico"),
+    _utente("Quanto colesterolo ha un uovo?"),
     [{"role": "system", "content": "gastrite"}],
     [{"role": "assistant", "content": "gastrite"}],
 ])

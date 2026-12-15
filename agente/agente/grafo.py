@@ -304,7 +304,7 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
         log.info("Turno concluso: iterazioni %d, chiusura %s", finale["iterazioni"], finale["chiusura"])
         # Numeri della risposta non presenti in prompt, messaggi dell'utente e risultati degli strumenti (§ 5.12).
         if finale["testo_finale"]:
-            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"]))
+            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"], CHIUSURA))
             if senza_fonte:
                 log.info("Numeri senza fonte nella risposta: %d", len(senza_fonte))
                 await emetti("text_delta", {"testo": AVVISO_NUMERI})
