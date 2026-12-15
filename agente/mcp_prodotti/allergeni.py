@@ -197,7 +197,8 @@ def _verifica_uno(record: dict, richiesto: str, voce_tabella) -> dict:
 # Frase scritta dal codice per ogni voce: il modello la riporta senza cambiarne il senso.
 # Prudente sì, rassicurante mai. Il motivo segue un «:», perciò non ne contiene.
 SPIEGAZIONI = {
-    "presente": "Dichiarato tra gli allergeni del prodotto: da evitare.",
+    "presente": ("Dichiarato tra gli allergeni del prodotto: da evitare se è un tuo allergene "
+                 "o una tua intolleranza."),
     "tracce": ("Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; "
                "se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai."),
     "assente": ("Non risulta dai dati di Open Food Facts, inseriti da volontari: "

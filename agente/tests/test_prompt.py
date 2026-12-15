@@ -25,6 +25,15 @@ def test_prompt_senza_stringhe_da_copiare():
     assert "<frase" not in p
 
 
+def test_prompt_promette_solo_cio_che_fanno_gli_strumenti():
+    """Nessuno strumento restituisce gli ingredienti; i consigli per lo sport sono in ambito."""
+    p = prompt_sistema(["biscotti"], [])
+    assert "verificarne gli allergeni" in p
+    assert "verificarne ingredienti" not in p
+    assert "risultati sportivi" in p
+    assert "sport agonistico" not in p
+
+
 def test_prompt_strumento_mancante():
     p = prompt_sistema(["biscotti"], ["cerca_linee_guida"])
     assert "Lo strumento cerca_linee_guida non è disponibile in questo momento" in p

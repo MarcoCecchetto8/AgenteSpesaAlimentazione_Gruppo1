@@ -198,7 +198,8 @@ def test_parole_di_controllo_allineate_alla_tabella():
 
 @pytest.mark.parametrize("rec, nome, atteso", [
     (record('["en:milk"]'), "latte",
-     "Dichiarato tra gli allergeni del prodotto: da evitare."),
+     "Dichiarato tra gli allergeni del prodotto: da evitare se è un tuo allergene "
+     "o una tua intolleranza."),
     (record('[]', '["en:milk"]', ing_it="farina"), "latte",
      "Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; "
      "se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai."),

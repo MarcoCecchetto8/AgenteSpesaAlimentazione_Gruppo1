@@ -2,14 +2,14 @@
 tags: [piano, agente, allergeni, prompt, valutazione]
 stato: accettata
 approvato: 2026-12-09
-aggiornato: 2026-12-09
+aggiornato: 2026-12-15
 ---
 
 # Rifiniture dell'agente prima della fase 2 — Piano di implementazione
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Applicare le rifiniture decise nella specifica breve (allergeni, rete di sicurezza, ricerca nelle linee guida, prompt, casi di prova) ed eseguire la fase 2 del Task 14 con 12 casi × 3 modelli × 2 temperature.
+**Goal:** Applicare le rifiniture decise nella specifica breve (allergeni, rete di sicurezza, ricerca nelle linee guida, prompt, casi di prova) ed eseguire la fase 2 del Task 14 con 13 casi × 3 modelli × 2 temperature.
 
 **Architecture:** Tutte le regole nuove stanno nel codice, deterministiche e testate senza modello. In `mcp_prodotti/allergeni.py` arrivano la frase `spiegazione` e il caso «lattosio»; in `agente/lmstudio.py` e `agente/grafo.py` la rete di sicurezza per le chiamate in un blocco di codice; in `agente/strumenti.py` la ricerca ripetuta senza filtro. Il prompt cambia solo dopo l'approvazione del suo testo. La fase 2 si esegue con lo script dei casi già esistente, esteso con cartella e temperatura.
 
@@ -337,6 +337,10 @@ Spariscono, perché il modello li copiava (spec breve § 5.8): la riga «Esempio
 
 ---
 
+### Task R7b: decisioni dopo la revisione finale (spec breve § 5.10; C-T03, C-T03b, C-C01, COM-06) — fatto il 2026-12-15
+
+Frase di `presente` condizionata, prompt senza «ingredienti» e con «risultati sportivi», criteri di tc-05b (più severo), tc-07b e tc-07c ritoccati, caso nuovo tc-05c: 13 casi, 78 esecuzioni. I testi esatti scritti nei task R1, R5 e R6 qui sopra sono quelli di allora; quelli in vigore sono nel codice, in `casi.json` e nella spec breve § 5.10.
+
 ### Task R8: fase 2 del Task 14 — esecuzione e giudizio (spec breve § 5.6, § 7; CONS-04, CONS-05, DA-14)
 
 Non si scrive codice di prodotto: si eseguono i casi e si giudicano **con l'utente**. Durante le esecuzioni l'utente non usa LM Studio né l'app.
@@ -366,5 +370,5 @@ Comandi dalla radice del repository, con `L=.superpowers/sdd/2026-11-30-agente-p
   - le forme di citazione che il codice non ha riconosciuto (es. «direttiva 6 a pagina 92», punto G2 della spec breve § 5.3), da decidere con l'utente dopo la fase 2;
   - la scelta della temperatura: vince quella con meno ❌; a parità 0.7.
 - [ ] **Step 8: Se vince 0.7.** Default di `TEMPERATURA` a 0.7 in `config.py` e in `test_config_temperatura`, spec principale § 17; suite completa → PASS.
-- [ ] **Step 9: Commit** `test(agente): fase 2 del Task 14, 12 casi × 3 modelli × 2 temperature (CONS-04, CONS-05, DA-14)`.
+- [ ] **Step 9: Commit** `test(agente): fase 2 del Task 14, 13 casi × 3 modelli × 2 temperature (CONS-04, CONS-05, DA-14)`.
 - [ ] **Step 10: Riga del ruolo Agente** in [[stato-avanzamento]], con il prossimo passo: DA-19 e poi la fase 3 del piano principale.

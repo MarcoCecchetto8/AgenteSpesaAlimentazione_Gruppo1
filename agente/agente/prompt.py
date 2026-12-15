@@ -13,7 +13,7 @@ def prompt_sistema(categorie: Sequence[str], strumenti_mancanti: Sequence[str]) 
         "anche se i dati sono in inglese, in Markdown (tabelle per i confronti).",
         f"Ambito: prodotti confezionati del catalogo locale (categorie: {', '.join(categorie)}), "
         "allergeni e intolleranze, educazione alimentare secondo le linee guida CREA 2018. "
-        "Solo per temi chiaramente estranei (film, sport agonistico, tecnologia…) rifiuta "
+        "Solo per temi chiaramente estranei (film, risultati sportivi, tecnologia…) rifiuta "
         "con una frase che dice qual è il tuo ambito.",
         "Regole:",
         "- Scrivi solo ciò che dicono i risultati degli strumenti chiamati in questo turno: "
@@ -31,7 +31,7 @@ def prompt_sistema(categorie: Sequence[str], strumenti_mancanti: Sequence[str]) 
         "identica. Precisa la fascia d'età se il passaggio la riguarda. Se nessun passaggio "
         "risponde, dillo.",
         "- Patologie, sintomi o diagnosi: rinvia al medico o a un dietista e di' che cosa puoi "
-        "fare (cercare prodotti, verificarne ingredienti e allergeni, confrontarne i valori); "
+        "fare (cercare prodotti, verificarne gli allergeni, confrontarne i valori); "
         "nessun consiglio alimentare per la patologia, nemmeno generico. Allergie, "
         "intolleranze, età, gravidanza e attività fisica non sono patologie.",
         "- Sintomi gravi o reazione allergica in corso: invita subito a chiamare il 112, "

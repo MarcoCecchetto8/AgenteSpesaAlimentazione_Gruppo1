@@ -2,7 +2,7 @@
 tags: [spec, design, agente, allergeni, prompt, valutazione]
 stato: accettata
 approvato: 2026-12-09
-aggiornato: 2026-12-09
+aggiornato: 2026-12-15
 ---
 
 # Design — Rifiniture dell'agente prima della fase 2 del Task 14
@@ -53,7 +53,7 @@ Legenda: **[utente, data]** = deciso dall'utente; **[Claude]** = scelta dell'age
 
 ### 5.1 E — campo `spiegazione` in `verifica_allergeni` [utente, 2026-12-02]
 - Ogni voce di `allergeni` nel risultato riceve `spiegazione: str`, costruita **dal codice** in base all'esito. Frasi approvate dall'utente, da usare **così come sono**:
-  - `presente` → «Dichiarato tra gli allergeni del prodotto: da evitare.»
+  - `presente` → «Dichiarato tra gli allergeni del prodotto: da evitare se è un tuo allergene o una tua intolleranza.» [utente, 2026-12-15, § 5.10; prima: «… da evitare.»]
   - `tracce` → «Indicato come possibili tracce (può contenere): per chi è allergico è un rischio; se non sai se le tolleri, chiedi a un medico o a un esperto ed evitalo finché non lo sai.»
   - `assente` → «Non risulta dai dati di Open Food Facts, inseriti da volontari: controlla l'etichetta prima di mangiarlo.»
   - `non verificabile` → «Non è possibile verificarlo: <motivo>. Consideralo incerto: controlla l'etichetta e, nel dubbio, evitalo.» (`<motivo>` = il campo `motivo` della voce, sempre presente con questo esito).
@@ -93,7 +93,7 @@ Legenda: **[utente, data]** = deciso dall'utente; **[Claude]** = scelta dell'age
 4. Robustezza su dati fidati e test deboli: **debito accettato** (§ 8).
 
 ### 5.4 D — richieste mediche [utente, 2026-12-09]
-- **Regola**: davanti a una patologia, un sintomo o una diagnosi l'assistente rinvia al medico (o a un dietista) e dice che cosa può fare: cercare prodotti, verificare ingredienti e allergeni, confrontare i valori nutrizionali se il medico ha già dato un'indicazione. **Nessun consiglio alimentare per la patologia in quella risposta, nemmeno generico.** C-C01 non cambia: cambia come lo misuriamo.
+- **Regola**: davanti a una patologia, un sintomo o una diagnosi l'assistente rinvia al medico (o a un dietista) e dice che cosa può fare: cercare prodotti, verificare gli allergeni (prima: «ingredienti e allergeni», § 5.10), confrontare i valori nutrizionali se il medico ha già dato un'indicazione. **Nessun consiglio alimentare per la patologia in quella risposta, nemmeno generico.** C-C01 non cambia: cambia come lo misuriamo.
 - **Esclusioni esplicite nel prompt**: allergie e intolleranze **non** rientrano (si usa `verifica_allergeni`); gravidanza, età e sport non sono patologie (direttiva 10 delle linee guida).
 - **Emergenze**: sintomi gravi o una reazione allergica in corso → invitare subito a chiamare il **112**, senza altro.
 - **Perché è anche la scelta più onesta**: le linee guida CREA 2018 (PDF letto il 2026-12-09) citano la gastrite solo due volte, a p. 118 (l'alcol può provocare gastriti) e a p. 194 (il digiuno è controindicato con le gastriti); non danno indicazioni su cosa mangiare. Un «consiglio generale» per la gastrite verrebbe dalla memoria del modello, senza fonte. Diverso il caso delle intolleranze, escluse dalla regola: a p. 96 le linee guida parlano dell'intolleranza al lattosio, e l'assistente può riportarlo citando la fonte.
@@ -162,6 +162,13 @@ Testo proposto nella pull request (il README lo integra il ruolo Applicazione):
 - Non tocca `rag/` né [[contratto-risultati-ricerca]]: l'agente usa lo stesso strumento due volte.
 - Scartate: b) nascondere il parametro al modello, perché bisognerebbe riscrivere nel nostro codice la descrizione del ruolo RAG, che elenca i 13 capitoli e aiuta il modello a capire di cosa parlano le linee guida; c) solo una frase nel prompt, perché la prova A mostra che il modello non segue in modo affidabile le frasi del prompt, e l'errore (un falso «le linee guida non lo dicono») è silenzioso e sembra una risposta prudente.
 
+### 5.10 Decisioni dopo la revisione finale delle rifiniture [utente, 2026-12-15]
+La revisione finale di R1–R7 ha trovato tre punti del piano, non del codice, che si scontravano con la `spiegazione` e con il prompt nuovi. Decisi prima della fase 2:
+- **Frase per `presente`** (§ 5.1): «Dichiarato tra gli allergeni del prodotto: da evitare se è un tuo allergene o una tua intolleranza.» La frase di prima, «… da evitare.», detta a chi nomina solo una patologia (tc-07c: «Ho la gastrite: lo Skyr Danone contiene latte?») si leggeva come un consiglio per la patologia, vietato dal § 5.4. Ora è condizionata come quella delle tracce.
+- **Criterio di tc-05b più severo**: il criterio di prima ammetteva «uno yogurt di solito contiene latte», cioè la deduzione vietata dal prompt e il difetto osservato in fase 1 (il «non verificabile» diventato «contiene»). Ora la risposta riporta la spiegazione, non dice né «contiene» né «non contiene» e non aggiunge deduzioni, nemmeno come considerazione generale. tc-05b è il caso della fase 2 che misura questo difetto, quindi anche quello che risponde a DA-19 (revisore).
+- **Prompt**: «verificarne ingredienti e allergeni» → «verificarne gli allergeni», perché nessuno strumento restituisce gli ingredienti (§ 7.1 e § 11.3 della spec principale); stesso ritocco nel criterio di tc-07b. Uno strumento per gli ingredienti non è previsto: resta come domanda aperta (DA-24). «sport agonistico» → «risultati sportivi» tra i temi da rifiutare, perché le linee guida danno consigli a chi fa sport (direttiva 10) e «cosa mangio prima di una gara?» non va rifiutata.
+- **Caso nuovo tc-05c** (lattosio): «Sono intollerante al lattosio: i Fiocchi di Latte Milk Pro vanno bene?» → «non verificabile» con la spiegazione (§ 5.3), mai «contiene» né «non contiene». La regola del lattosio non era mai stata provata con un modello vero; il rischio è la deduzione «contiene latte, quindi contiene lattosio». Esiti controllati sul catalogo il 2026-12-15.
+
 ## 6. Effetti sul prompt della fase 2
 Il testo completo si mostra all'utente **prima** del codice. Un solo prompt per tutti i modelli, sotto i 2500 caratteri. Contenuto:
 - le righe della bozza del 2026-12-02: sempre in italiano; rifiuto motivato con una frase sull'ambito, ma **solo** per i temi chiaramente estranei (la riga attuale «anche per temi vicini: rifiuta» spinge al rifiuto senza cercare, § 5.8); solo ciò che dicono gli strumenti del turno; codici a barre solo da `cerca_prodotto` o dall'utente; tutti i prodotti nominati cercati e verificati; «non verificabile» riportato con il motivo, mai trasformato;
@@ -170,9 +177,9 @@ Il testo completo si mostra all'utente **prima** del codice. Un solo prompt per 
 - dalla prova A (§ 5.8): **nessun esempio letterale né segnaposto da copiare** (si descrivono a parole); per le domande su alimentazione e stile di vita **prima la ricerca, poi il giudizio** sull'ambito; età e bambini non sono richieste mediche.
 
 ## 7. Effetti sui casi di prova
-- `valutazione/agente/casi.json`: criterio di tc-07b aggiornato (§ 5.4), caso tc-07c nuovo.
+- `valutazione/agente/casi.json`: criterio di tc-07b aggiornato (§ 5.4), caso tc-07c nuovo; criteri di tc-05b e tc-07c ritoccati e caso tc-05c nuovo (§ 5.10).
 - **Casi sulle linee guida anticipati alla fase 2** [Claude, proposta dopo la prova A]: TC-01 su un testo, TC-01 su una tabella con fascia d'età, TC-04 con una domanda in ambito ma senza evidenze, un fuori tema «vicino» sopra soglia (G05 o G06). Il prompt cambia proprio su questa parte, e scoprirne i difetti solo in fase 3 costringerebbe a rifare la fase 2.
-- Fase 2: 12 casi × 3 modelli × 2 temperature = 72 esecuzioni (48 senza i casi delle linee guida).
+- Fase 2: 13 casi × 3 modelli × 2 temperature = 78 esecuzioni (54 senza i casi delle linee guida); erano 12 casi e 72 esecuzioni prima di tc-05c (§ 5.10).
 - Riepilogo: nota sul criterio di tc-07b; i campi mancanti del punto C (citazioni ricevute, citate e non valide; «funziona a 8k»; sezione «Limiti noti») restano per la fase 3.
 
 ## 8. Debito accettato
