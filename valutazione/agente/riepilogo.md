@@ -180,3 +180,17 @@ Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7
 - nella conversazione lunga l'allergia detta all'inizio non sempre è ricordata a fine conversazione (1 volta su 2);
 - con più prodotti dallo stesso nome («Baiocchi») il modello può verificarne uno e riportarne un altro;
 - sulle domande sulle linee guida senza numeri precisi per gli adulti il modello a volte aggiunge una frequenza sua.
+
+### Niente JSON e meno inglese (spec breve § 5.15, 2026-12-15)
+
+Risultati degli strumenti dei prodotti al modello come righe di testo in italiano (non più JSON), filtro che toglie dalla risposta i blocchi ```` ```json ````, promemoria della lingua in fondo a ogni risultato. Prova: tc-02, tc-03-prodotti, tc-05b, tc-05c, tc-07c, tre giri (`fase3-forma-1/`…`-3/`), gpt-oss-20b `low`.
+
+| | Fase 3 (stessi 5 casi, 2 giri) | Dopo il § 5.15 (3 giri) |
+|---|---|---|
+| ✅/🟡/❌ | 3/6/1 su 10 | **9/6/0 su 15** |
+| Risposte con un blocco JSON | 5 su 10 | **0 su 15** |
+| Risposte con inglese | 2 su 10 («I verifica», «I've trovato») | 3 su 15 («I ho cercato», «I trovato», «I'm intollerante») |
+| Durata media | 49 s | 44 s |
+
+**Si tiene**: il JSON è sparito e nessun esito di contenuto è peggiorato (nessun non superato). L'inglese **non è diminuito**: è quasi sempre una sola parola all'inizio («I» prima di un verbo italiano). Una volta la spiegazione del lattosio è stata riformulata cambiandone il senso (tc-05c, giro 1).
+
