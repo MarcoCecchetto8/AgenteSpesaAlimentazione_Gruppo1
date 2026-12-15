@@ -91,10 +91,30 @@ def test_categoria_filtra(tmp_path):
 
 
 def test_esattamente_uno_tra_nome_e_codice(conn):
-    for nome, codice in (("oro", "8000000000001"), (None, None), ("  ", "")):
+    # Nome e codice insieme non vanno mai; senza nessuno dei due serve almeno la categoria.
+    for nome, codice, categoria in (("oro", "8000000000001", None), ("oro", "8000000000001", "biscotti"),
+                                    (None, None, None), ("  ", "", None), (None, None, "  ")):
         with pytest.raises(ErroreStrumento) as e:
-            cerca_prodotto(conn, nome, codice, None)
+            cerca_prodotto(conn, nome, codice, categoria)
         assert e.value.codice == "parametri_non_validi"
+
+
+def test_solo_categoria_elenca_i_prodotti_della_categoria(conn):
+    # 2026-12-15: i modelli piccoli chiamano lo strumento con la sola categoria
+    # ({"categoria": "biscotti"}); invece di un errore si risponde con i prodotti di quella categoria.
+    r = cerca_prodotto(conn, None, None, "Biscotti")
+    assert r["esito"] in ("ok", "troppe_corrispondenze")
+    if r["esito"] == "ok":
+        assert r["prodotti"] and all(p["categoria"] == "biscotti" for p in r["prodotti"])
+    else:
+        assert r["numero"] > 5 and len(r["esempi"]) == 5
+
+
+def test_solo_categoria_sconosciuta(conn):
+    with pytest.raises(ErroreStrumento) as e:
+        cerca_prodotto(conn, None, None, "pizze")
+    assert e.value.codice == "parametri_non_validi"
+    assert "biscotti" in e.value.messaggio
 
 
 def test_categoria_sconosciuta(conn):
@@ -171,6 +191,14 @@ def _con_prodotti(tmp_path, prodotti):
     f = tmp_path / "catalogo.json"
     f.write_text(json.dumps(dati, ensure_ascii=False), encoding="utf-8")
     return carica_catalogo(f)
+
+
+def test_solo_categoria_vuota_non_ripete_su_tutte(tmp_path):
+    # Con la sola categoria non c'è niente da cercare altrove: esito vuoto, nessuna query senza condizioni.
+    conn = _con_prodotti(tmp_path, [("1", "Frollini", "Marca", "biscotti")])
+    r = cerca_prodotto(conn, None, None, "yogurt")
+    assert r["esito"] == "vuoto"
+    assert "categoria_ignorata" not in r
 
 
 def test_apostrofo_nella_marca_cercata(tmp_path):

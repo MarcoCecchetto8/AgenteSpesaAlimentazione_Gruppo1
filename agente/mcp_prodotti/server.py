@@ -66,9 +66,10 @@ def _esegui(funzione) -> CallToolResult:
 _CATEGORIE = ", ".join(CATEGORIE_AMMESSE)
 
 DESCRIZIONE_CERCA = f"""Cerca prodotti alimentari confezionati nel catalogo locale.
-Parametri: indica ESATTAMENTE uno tra nome (anche parziale, con marca) e codice_a_barre;
-categoria (facoltativa) tra: {_CATEGORIE}; se nella categoria non c'è niente, la ricerca
-si ripete su tutte le categorie e il risultato lo dice con categoria_ignorata e nota.
+Parametri: indica uno tra nome (anche parziale, con marca) e codice_a_barre, mai entrambi;
+categoria (facoltativa) tra: {_CATEGORIE}. Con la sola categoria ottieni i prodotti di quella categoria;
+con nome e categoria, se nella categoria non c'è niente, la ricerca si ripete su tutte le
+categorie e il risultato lo dice con categoria_ignorata e nota.
 Risultato JSON: esito "ok" con prodotti (codice_a_barre, nome, marca, categoria, nutriscore,
 valori_100g), oppure "vuoto", oppure "troppe_corrispondenze" (precisa marca o nome).
 Errori: parametri_non_validi, catalogo_non_disponibile."""

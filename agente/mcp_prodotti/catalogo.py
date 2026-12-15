@@ -149,11 +149,15 @@ NOTA_CATEGORIA = "Nessun prodotto nella categoria «{categoria}»: ricerca ripet
 def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria: str | None) -> dict:
     nome = (nome or "").strip()
     codice = (codice_a_barre or "").strip()
-    if bool(nome) == bool(codice):
-        raise ErroreStrumento(
-            "parametri_non_validi", "Indica esattamente uno tra nome e codice_a_barre."
-        )
     categoria_norm = normalizza(categoria) if categoria and categoria.strip() else None
+    # Nome e codice insieme non vanno mai. Senza nessuno dei due basta la categoria
+    # (2026-12-15): i modelli piccoli chiamano lo strumento con {"categoria": "biscotti"} e,
+    # con l'errore, rinunciavano a cercare; ora ricevono i prodotti di quella categoria.
+    if (nome and codice) or (not nome and not codice and not categoria_norm):
+        raise ErroreStrumento(
+            "parametri_non_validi",
+            "Indica uno tra nome e codice_a_barre, oppure solo la categoria.",
+        )
     if categoria_norm and categoria_norm not in CATEGORIE_AMMESSE:
         raise ErroreStrumento(
             "parametri_non_validi",
@@ -165,6 +169,9 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
         condizioni.append("codice_a_barre = ?")
         parametri.append(codice)
         cercato = codice
+    elif not nome:
+        # Solo la categoria: la condizione sulla categoria la aggiunge il blocco più sotto.
+        cercato = f"categoria {categoria_norm}"
     else:
         # Solo lettere e cifre: la punteggiatura fa da separatore. I dati di OFF scrivono
         # la stessa marca in modi diversi («Kellogg's», «KELLOGG S», «Kelloggs») e gli
@@ -188,7 +195,9 @@ def cerca_prodotto(conn, nome: str | None, codice_a_barre: str | None, categoria
 
     righe = trova(con_categoria=bool(categoria_norm))
     extra = {}
-    if not righe and categoria_norm:
+    # Il ripiego vale solo se c'è un nome o un codice (condizioni non vuote): con la sola
+    # categoria, «ripetere su tutte le categorie» vorrebbe dire una query senza condizioni.
+    if not righe and categoria_norm and condizioni:
         # Categoria sbagliata = falso «non è nel catalogo» (fase 2: «Fiocchi di Latte» cercati
         # tra i cereali): si ripete una volta sola su tutte le categorie, e lo si dice.
         righe = trova(con_categoria=False)
