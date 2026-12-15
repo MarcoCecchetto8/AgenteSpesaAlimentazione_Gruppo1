@@ -1,6 +1,9 @@
 /* Stile in un unico file, senza librerie né preprocessori.
-   Direzione grafica "Assistente culinario": prugna, mango e giallo su fondo caldo,
-   in due temi (chiaro e scuro) scelti con l'attributo data-tema su <html>.
+   Direzione grafica v3 «Il sacchetto della bottega» (docs/agenti/specs/2026-12-15-grafica-v3-design.md):
+   barra color carta kraft, fondo bianco da banco, un solo inchiostro per tutto il testo,
+   verde da tampone per azioni, spunte e timbri. Niente sfumature, niente vetro, niente macchie:
+   bordi netti da 2px, angoli quasi dritti, linee tratteggiate come strappi della carta.
+   Due temi (chiaro e scuro) scelti con l'attributo data-tema su <html>.
 
    Regola d'ordine valida per tutto il file: in ogni sezione prima le regole base,
    POI il blocco @media del telefono. Una media query non aggiunge specificità:
@@ -8,32 +11,45 @@
    @media messa prima della regola base verrebbe annullata senza avvisi. */
 
 /* Token: ogni colore del sito vive qui. Il tema scuro ridefinisce gli stessi nomi,
-   quindi le regole sotto non sanno quale tema è attivo (spec §3.1). */
+   quindi le regole sotto non sanno quale tema è attivo. Ogni colore ha UN compito:
+   inchiostro = testo, verde = azione/fatto, kraft = struttura, rosso = errore,
+   Nutri-Score = solo dati nutrizionali. */
 :root {
-  --fondo: #fbf7f2;                          /* area conversazione */
-  --superficie: rgba(255, 255, 255, 0.72);   /* superfici sfocate: testata, campo, menu */
-  --superficie-piena: #ffffff;               /* tabelle, pillole, riquadri */
-  --testo: #2a1b26;
-  --testo-tenue: #6a5662;                    /* ~6:1 su fondo: AA */
-  --filetto: rgba(74, 29, 63, 0.12);         /* separatori */
-  --filetto-forte: rgba(74, 29, 63, 0.55);   /* bordi dei controlli: ~3,4:1 su bianco, ~3,2:1 sul fondo (WCAG 1.4.11 chiede 3:1) */
-  --barra: #f4e6ed;                          /* fondo della barra laterale */
-  --su-barra: #4a1d3f;                       /* testo e icone sulla barra */
-  --selezione: #f29f3d;                      /* conversazione aperta, tema attivo, livello scelto */
-  --su-selezione: #2a1b26;
-  --accento: #4a1d3f;                        /* invio, capolettera */
-  --accento-utente: #4a1d3f;                 /* fondo del messaggio utente */
-  --su-accento: #fbeff4;
-  --su-utente: #fbeff4;                      /* testo del messaggio utente (>7:1 su prugna) */
-  --errore: #c62d3b;                         /* solo errori (~5,3:1 su fondo) */
-  --su-errore: #ffffff;                      /* testo sul fondo --errore (5,5:1) */
-  --avviso: #c98a00;                         /* bordo della fascia di avviso (giallo scuro) */
-  --fondo-avviso: #fff4d6;                   /* fondo della fascia: testo normale ~13:1 */
-  --macchia-1: rgba(242, 159, 61, 0.35);     /* mango */
-  --macchia-2: rgba(232, 69, 90, 0.22);      /* corallo */
-  --macchia-3: rgba(246, 199, 68, 0.3);      /* giallo */
-  --ombra: rgba(42, 27, 38, 0.16);
-  --velo: rgba(42, 27, 38, 0.4);
+  --fondo: #fbfaf7;                 /* carta bianca da banco: area della conversazione */
+  --superficie-piena: #ffffff;      /* campo, tabelle, menu, riquadri */
+  --testo: #2b2118;                 /* l'inchiostro: tutto il testo (15:1 sul fondo) */
+  --testo-tenue: #6b5847;           /* dettagli e note: 6,3:1 sul fondo */
+  --filetto: #e7dccb;               /* separatori e linee di strappo (decorative) */
+  --filetto-forte: #8c7660;         /* bordi dei controlli: 4,2:1 sul bianco (WCAG 1.4.11 chiede 3:1) */
+  --bordo: #2b2118;                 /* bordi da 2px dei riquadri che contano (campo, tabelle, menu) */
+  --barra: #d2ae82;                 /* carta kraft */
+  --barra-piega: #b48a5a;           /* bordo e pieghe della carta kraft */
+  --su-barra: #2b2118;              /* testo sulla barra: 7,7:1 sul kraft */
+  --su-barra-tenue: #4e3b2a;        /* giorni e orari sulla barra: 5,1:1 */
+  --timbro: #1e5e4a;                /* verde da tampone: invio, spunte, timbri (7,5:1 sul bianco) */
+  --su-timbro: #ffffff;
+  --timbro-barra: #174a3a;          /* lo stesso verde, più scuro dove sta sul kraft (4,9:1) */
+  --selezione: #2b2118;             /* scelta attiva nei gruppi di pulsanti (tema, livello) */
+  --su-selezione: #fbfaf7;
+  --voce-aperta: #fbfaf7;           /* conversazione aperta: un foglio bianco appoggiato sul kraft */
+  --utente: #e6cfae;                /* biglietto del messaggio utente: kraft chiaro */
+  --su-utente: #2b2118;             /* 10:1 sul biglietto */
+  --piega-utente: #c9a77a;          /* angolo piegato del biglietto */
+  --evidenzia: #f0dcbc;             /* testo selezionato, parti trovate, opzione scelta */
+  --errore: #b3261e;                /* solo errori (7,3:1 sul bianco) */
+  --errore-barra: #7f1812;          /* errore scritto sul kraft (5:1) */
+  --su-errore: #ffffff;
+  --avviso: #a86b00;                /* bordo della fascia di avviso */
+  --fondo-avviso: #fff3d9;
+  --ombra: rgba(43, 33, 24, 0.16);
+  --velo: rgba(43, 33, 24, 0.45);
+  /* Mascotte: il sacchetto è di carta kraft in entrambi i temi (vedi Mascotte.tsx). */
+  --sacchetto: #d9b88c;             /* facciata */
+  --sacchetto-ombra: #b48a5a;       /* soffietto laterale e pieghe */
+  --sacchetto-interno: #9a7246;       /* interno visto dalla bocca */
+  --sacchetto-tratto: #2b2118;      /* contorno e faccia */
+  --sacchetto-manico: #2b2118;      /* manico: d'inchiostro sul bianco, di carta chiara di sera */
+  --sacchetto-torsione: #ecd5b2;    /* il tratteggio che fa sembrare il manico di carta ritorta */
 
   /* Nutri-Score: riservati ai dati nutrizionali, mai alla decorazione. */
   --nutri-a: #038141;
@@ -42,38 +58,50 @@
   --nutri-d: #ee8100;
   --nutri-e: #e63e11;
 
+  /* La voce del timbro: Bricolage Grotesque stretto, in maiuscolo (vedi .timbro-voce sotto). */
+  --carattere-timbro: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
   --larghezza-barra: 288px;
-  --colonna-lettura: 760px;     /* righe di testo né troppo lunghe né troppo corte */
-  color-scheme: light;          /* anche barre di scorrimento e campi del browser seguono il tema */
+  --colonna-lettura: 760px;         /* righe di testo né troppo lunghe né troppo corte */
+  color-scheme: light;              /* anche barre di scorrimento e campi del browser seguono il tema */
 }
 
-/* Tema scuro: stessi nomi, valori della spec. Il giallo come selezione e il mango come
-   accento hanno contrasto alto sul viola scuro (> 9:1). */
+/* Tema scuro, «la bottega di sera»: fondo bruno quasi nero, barra di kraft scuro,
+   inchiostro chiaro, verde schiarito perché resti leggibile (9:1). */
 [data-tema="scuro"] {
-  --fondo: #1c1726;
-  --superficie: rgba(43, 34, 56, 0.62);
-  --superficie-piena: #2b2238;
-  --testo: #f6eff3;
-  --testo-tenue: #c2b2be;                    /* ~8:1 su fondo */
-  --filetto: rgba(255, 255, 255, 0.12);
-  --filetto-forte: rgba(255, 255, 255, 0.5);
-  --barra: #2e1229;
-  --su-barra: #fbeff4;
-  --selezione: #f6c744;
-  --su-selezione: #1c1726;
-  --accento: #f29f3d;
-  --accento-utente: #6b2c5a;                 /* prugna più chiara: il mango come fondo sarebbe troppo squillante */
-  --su-accento: #1c1726;
-  --su-utente: #fbeff4;                      /* resta chiaro: il fondo utente è prugna anche nel tema scuro */
-  --errore: #f2737f;                         /* ~6:1 su fondo scuro */
-  --su-errore: #1c1726;                      /* testo sul fondo --errore (6,3:1) */
-  --avviso: #f6c744;
-  --fondo-avviso: #3a3020;                   /* giallo scurito: testo chiaro ~11:1 */
-  --macchia-1: rgba(242, 159, 61, 0.22);
-  --macchia-2: rgba(232, 69, 90, 0.2);
-  --macchia-3: rgba(107, 44, 90, 0.45);      /* prugna */
-  --ombra: rgba(0, 0, 0, 0.45);
-  --velo: rgba(0, 0, 0, 0.55);
+  --fondo: #1d1813;
+  --superficie-piena: #28211b;
+  --testo: #f3ebe0;                 /* 15:1 sul fondo */
+  --testo-tenue: #c9b8a3;           /* 9:1 sul fondo */
+  --filetto: #3d3229;
+  --filetto-forte: #9c8770;         /* 4,5:1 sulla superficie */
+  --bordo: #cdbba5;
+  --barra: #3a2b1f;
+  --barra-piega: #5a4532;
+  --su-barra: #f3ebe0;
+  --su-barra-tenue: #cdb9a0;        /* 6,8:1 sulla barra */
+  --timbro: #86d0ab;
+  --su-timbro: #10261c;             /* 8,9:1 sul verde chiaro */
+  --timbro-barra: #86d0ab;          /* 7,5:1 sulla barra scura */
+  --selezione: #f3ebe0;
+  --su-selezione: #1d1813;
+  --voce-aperta: #1d1813;
+  --utente: #4a3828;
+  --su-utente: #f3ebe0;             /* 9:1 sul biglietto */
+  --piega-utente: #6b5440;
+  --evidenzia: #574430;
+  --errore: #ff8f85;                /* 7,5:1 sul fondo */
+  --errore-barra: #ffa79f;
+  --su-errore: #1d1813;
+  --avviso: #e0a52a;
+  --fondo-avviso: #3a2e17;
+  --ombra: rgba(0, 0, 0, 0.5);
+  --velo: rgba(0, 0, 0, 0.6);
+  --sacchetto: #c99c66;
+  --sacchetto-ombra: #946c40;
+  --sacchetto-interno: #7a5632;
+  --sacchetto-tratto: #1d1813;
+  --sacchetto-manico: #e3c89f;      /* sul fondo scuro un manico scuro sparirebbe */
+  --sacchetto-torsione: #8a6438;
   color-scheme: dark;
 }
 
@@ -81,7 +109,7 @@
 
 body {
   margin: 0;
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Figtree", system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.6;
   background: var(--fondo);
@@ -92,11 +120,21 @@ body {
 /* Gli elementi di modulo non ereditano il carattere da soli. */
 button, input, select, textarea { font-family: inherit; }
 
+/* La voce del timbro: stretta al 75%, nerissima, in maiuscolo con un filo di spaziatura.
+   La usano il nome del prodotto, i pulsanti principali, i titoli dei giorni e dei menu. */
+.marchio strong, .pulsante-nuova, .gruppi h3, .pulsante-invia, .menu-titolo, .tema-scritta,
+.benvenuto h2, .markdown th {
+  font-family: var(--carattere-timbro);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* Anche le parti che disegna il browser prendono i colori della palette. */
-::selection { background: var(--selezione); color: var(--su-selezione); }
+::selection { background: var(--evidenzia); color: var(--testo); }
 /* opacity: 1 perché Firefox schiarisce il segnaposto da solo, portandolo sotto AA. */
 ::placeholder { color: var(--testo-tenue); opacity: 1; }
-input, textarea { caret-color: var(--testo); }
+input, textarea { caret-color: var(--timbro); }
 
 /* Focus ben visibile per chi usa la tastiera: contorno del colore del testo su ogni controllo. */
 :focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
@@ -104,8 +142,7 @@ input, textarea { caret-color: var(--testo); }
 .barra-laterale :focus-visible { outline-color: var(--su-barra); }
 /* Dove sulla barra c'è un fondo pieno diverso (campo di rinomina, pulsanti della conferma,
    riga di azioni sulla voce aperta) il contorno torna al colore del testo normale. */
-.voce-rinomina :focus-visible, .voce-conferma :focus-visible { outline-color: var(--testo); }
-.voce-aperta .voce-azioni :focus-visible { outline-color: var(--su-selezione); }
+.voce-rinomina :focus-visible, .voce-conferma :focus-visible, .voce-aperta .voce-azioni :focus-visible { outline-color: var(--testo); }
 
 /* Icone SVG (Icona.tsx): non si restringono dentro i contenitori flex e, fuori da essi,
    stanno centrate sulla riga di testo invece che appoggiate sulla linea di base. */
@@ -116,49 +153,41 @@ input, textarea { caret-color: var(--testo); }
 /* Due aree: barra fissa a sinistra, il resto a destra.
    100dvh evita che la barra del browser su telefono tagli il fondo. */
 .layout { display: grid; grid-template-columns: var(--larghezza-barra) 1fr; height: 100vh; height: 100dvh; }
-.barra-laterale { background: var(--barra); color: var(--su-barra); transition: background 0.3s, color 0.3s; display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
+.barra-laterale { background: var(--barra); color: var(--su-barra); border-right: 2px solid var(--barra-piega); transition: background 0.3s, color 0.3s; display: flex; flex-direction: column; padding: 16px 14px 14px; gap: 12px; min-height: 0; }
 /* Barra ridotta: solo sopra i 900px (sotto, il pannello a scomparsa è sempre espanso).
    Basta ridefinire la variabile: la colonna della griglia la legge. */
 @media (min-width: 901px) {
-  .layout { transition: grid-template-columns 0.25s ease; }
+  .layout { transition: grid-template-columns 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
   .layout.ridotta { --larghezza-barra: 72px; }
-  .layout.ridotta .barra-laterale { align-items: center; padding: 12px 0; }
+  .layout.ridotta .barra-laterale { align-items: center; padding: 16px 0 14px; }
 }
 
 /* Colonna di destra: intestazione, messaggi e campo uno sotto l'altro. */
 .area-destra { display: flex; flex-direction: column; padding: 16px; overflow-y: auto; min-width: 0; }
 
-/* Macchie di colore sfocate dietro a tutto (spec §3.2): tre cerchi fissi, solo decorazione.
-   z-index -1 le manda dietro al contenuto. Dietro le risposte non c'è nessun pannello di
-   vetro: il testo sta direttamente sul fondo con le macchie, che sono tenui (trasparenza
-   22-45%), e il contrasto del testo su di esse è stato verificato (AA in entrambi i temi).
-   pointer-events: none perché non intercettino i clic. */
-.macchie { position: fixed; inset: 0; z-index: -1; filter: blur(70px); pointer-events: none; overflow: hidden; }
-.macchie i { position: absolute; border-radius: 50%; }
-.macchie i:nth-child(1) { width: 520px; height: 520px; background: var(--macchia-1); top: -120px; right: 8%; }
-.macchie i:nth-child(2) { width: 420px; height: 420px; background: var(--macchia-2); bottom: -140px; left: 30%; }
-.macchie i:nth-child(3) { width: 360px; height: 360px; background: var(--macchia-3); top: 35%; right: -80px; }
-
 /* Il menu a tre linee serve solo dove la barra è un pannello (telefono). */
-.pulsante-menu { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; margin: 0 0 8px; background: var(--barra); color: var(--su-barra); border: 0; border-radius: 6px; cursor: pointer; }
-.pulsante-menu:hover { background: color-mix(in srgb, var(--barra), var(--su-barra) 12%); }
+.pulsante-menu { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; margin: 0 0 8px; background: var(--barra); color: var(--su-barra); border: 2px solid var(--barra-piega); border-radius: 6px; cursor: pointer; }
+.pulsante-menu:hover { background: color-mix(in srgb, var(--barra), var(--su-barra) 10%); }
 .velo { display: none; }
 
 /* Errore globale: bordo e testo di errore su superficie piena, così resta leggibile (AA).
    Testo a sinistra, "×" a destra. */
-.errore-globale { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 6px 6px 6px 12px; border-radius: 6px; margin: 0 0 12px; }
-.errore-globale button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; color: inherit; border: 0; border-radius: 6px; cursor: pointer; }
+.errore-globale { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--errore); background: var(--superficie-piena); border: 2px solid var(--errore); padding: 6px 6px 6px 12px; border-radius: 6px; margin: 0 0 12px; font-weight: 500; }
+.errore-globale button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; color: inherit; border: 0; border-radius: 4px; cursor: pointer; }
+.errore-globale button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 
 /* Avviso globale (giallo): qualcosa limita il sistema ma l'app funziona (adr-032).
-   Bordo e fondo tenui del colore --avviso, testo normale: leggibile in entrambi i temi. */
-.avviso-globale { color: var(--testo); background: var(--fondo-avviso); border: 1px solid var(--avviso); border-left-width: 4px; padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; line-height: 1.45; }
+   Bordo pieno del colore --avviso su fondo tenue, testo normale: leggibile in entrambi i temi. */
+.avviso-globale { color: var(--testo); background: var(--fondo-avviso); border: 2px solid var(--avviso); padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; line-height: 1.45; }
 /* Il nome del modello è una "parola" lunghissima: senza overflow-wrap su telefono non andrebbe
    a capo e allargherebbe tutta la pagina. min-width: 0 permette alla fascia di stringersi. */
 .avviso-globale { min-width: 0; overflow-wrap: anywhere; }
 .avviso-globale code { font-size: 0.92em; padding: 0 3px; border-radius: 3px; background: var(--superficie-piena); }
 
-/* Stato vuoto: centrato nello spazio della colonna di destra. */
+/* Stato vuoto (nessuna conversazione aperta): il sacchetto a riposo e una riga, al centro. */
 .vuoto { color: var(--testo-tenue); max-width: var(--colonna-lettura); margin: auto; text-align: center; padding: 16px; }
+.vuoto .mascotte { width: 88px; height: 99px; margin-bottom: 8px; }
+.vuoto p { margin: 0; }
 
 /* Sotto i 900px la barra diventa un pannello a scomparsa che scivola da sinistra:
    la chat tiene tutto lo schermo e l'elenco si apre solo quando serve. */
@@ -167,15 +196,12 @@ input, textarea { caret-color: var(--testo); }
   .barra-laterale { position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; width: min(320px, 85vw); transform: translateX(-100%); visibility: hidden; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 200ms; }
   /* Chiuso = nascosto anche a tastiera e screen reader (visibility), ma solo a fine scivolata,
      così l'uscita resta animata; all'apertura torna visibile subito. */
-  .barra-laterale.aperta { transform: translateX(0); visibility: visible; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  .barra-laterale.aperta { transform: translateX(0); visibility: visible; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; box-shadow: 12px 0 32px var(--ombra); }
   /* Velo a tutto schermo dietro il pannello: un tocco fuori lo chiude. */
   .velo { display: block; position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; background: var(--velo); cursor: pointer; }
   /* Il menu resta fisso in alto a sinistra: non scorre via con i messaggi e si raggiunge
-     sempre. La testata va da bordo a bordo e parte da y 0: la riga del titolo sta tra y 8 e
-     y 52 (8px di padding + 44px di altezza), quindi top: 8px mette il pulsante proprio su
-     quella riga, sopra il filetto della testata (y 60). Il titolo ha 56px di rientro a
-     sinistra per fargli posto (vedi l'intestazione). z-index 5: sopra la chat, sotto il
-     velo (10) e il pannello (20). */
+     sempre. top: 8px lo mette sulla riga del titolo della testata (vedi l'intestazione, che
+     lascia 56px di rientro). z-index 5: sopra la chat, sotto il velo (10) e il pannello (20). */
   .pulsante-menu { display: inline-flex; position: fixed; top: 8px; left: 16px; z-index: 5; margin: 0; }
   /* L'errore globale sta in alto, dove c'è il pulsante menu: si sposta a destra di esso. */
   .errore-globale, .avviso-globale { margin-left: 56px; }
@@ -188,24 +214,17 @@ input, textarea { caret-color: var(--testo); }
 /* Testo lungo su una riga sola, con "…" invece di uscire dal contenitore. */
 .troncato { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
-/* Titolo della barra: solo il nome del prodotto, in EB Garamond (spec §2, §4). */
-.marchio { padding: 4px 8px 8px; line-height: 1.15; }
-.marchio strong { font-family: "EB Garamond", serif; font-size: 1.4rem; font-weight: 600; text-wrap: balance; }
-
-/* Riga in cima: pulsante pannello e nome del prodotto. */
-.cima { display: flex; align-items: center; gap: 8px; }
-.pulsante-pannello { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-barra); cursor: pointer; }
-.pulsante-pannello:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
-.cima .marchio { padding: 0 8px 0 0; }
-/* Padding di 8 px su entrambi i lati e margine negativo a sinistra: il testo resta dov'era,
-   ma il riquadro dell'hover è simmetrico. Il selettore ha più peso di `.cima .marchio`. */
-.cima button.marchio { padding: 0 8px; margin-left: -8px; }
-/* Il nome è un pulsante (clic = rivedi la presentazione): si toglie l'aspetto da pulsante,
-   così a riposo resta identico al vecchio titolo. Cambiano solo hover e focus. */
-/* line-height rimessa: `font: inherit` la azzererebbe. */
-button.marchio { background: none; border: 0; color: inherit; font: inherit; line-height: 1.15; text-align: left; cursor: pointer; min-height: 44px; border-radius: 10px; }
-button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transparent); }
-/* Il contorno del focus c'è già: `.barra-laterale :focus-visible` (colore della barra). */
+/* Riga in cima: pulsante pannello, poi il marchio (sacchetto + nome timbrato). */
+.cima { display: flex; align-items: center; gap: 4px; }
+.pulsante-pannello { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--su-barra); cursor: pointer; }
+.pulsante-pannello:hover { background: color-mix(in srgb, var(--su-barra) 10%, transparent); }
+/* Il marchio è un pulsante (clic = rivedi la presentazione): niente aspetto da pulsante a
+   riposo, solo hover e focus. Il nome sta su due righe, stretto, nel verde del timbro:
+   22px in grassetto è «testo grande» per le WCAG (basta 3:1, qui 4,9:1). */
+.marchio { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 2px 8px 2px 4px; background: none; border: 0; border-radius: 6px; color: var(--timbro-barra); text-align: left; cursor: pointer; }
+.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transparent); }
+.marchio .mascotte { flex: none; width: 36px; height: 40px; }
+.marchio strong { font-size: 22px; font-weight: 800; line-height: 0.95; text-wrap: balance; }
 /* Sul telefono il pannello si chiude con il velo o Esc: il pulsante pannello non serve.
    Questa @media sta DOPO la regola base qui sopra (display: grid): messa prima, verrebbe
    annullata e il pulsante comparirebbe nel pannello senza fare nulla. */
@@ -213,118 +232,99 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
   .pulsante-pannello { display: none; }
 }
 
-/* Nuova conversazione: tondo, solo icona +. La scritta ha larghezza 0 e compare dopo 1,5 s
-   di mouse sopra (transition-delay), subito con il focus da tastiera. Il pulsante non ha
-   larghezza fissa, quindi si allarga da solo quando la scritta cresce.
-   Nessun margine sotto: a barra espansa subito sotto c'è il campo di ricerca (basta il gap di
-   12px della barra); lo spazio prima dell'elenco lo dà il campo stesso.
-   flex: none (come il campo di ricerca): con un elenco lungo la colonna della barra lo
-   schiacciava a 31px, e filtrando l'elenco tornava a 44px facendo saltare il campo sotto. */
-.pulsante-nuova { flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); color: var(--su-barra); border: 0; border-radius: 999px; cursor: pointer; font-size: 1rem; font-weight: 700; white-space: nowrap; }
-.pulsante-nuova:hover { background: color-mix(in srgb, var(--su-barra) 16%, transparent); }
-.pulsante-nuova .scritta { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; transition-delay: 0s; }
-.pulsante-nuova:hover .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 1.5s; }
-.pulsante-nuova:focus-visible .scritta { max-width: 220px; opacity: 1; margin-left: 8px; transition-delay: 0s; }
-/* Barra ridotta: l'align-self del pulsante vincerebbe sull'align-items della barra, quindi
-   va annullato qui, dopo la regola base, per tenere il + centrato nei 72px. */
+/* Nuova conversazione: un pulsante timbrato a tutta larghezza, contorno verde e scritta in
+   maiuscolo. Nella barra ridotta resta solo il + in un quadrato da 44px.
+   flex: none: con un elenco lungo la colonna della barra non lo schiaccia. */
+.pulsante-nuova { flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; background: transparent; color: var(--timbro-barra); border: 2px solid var(--timbro-barra); border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 800; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.pulsante-nuova:hover { background: var(--timbro-barra); color: var(--barra); }
 @media (min-width: 901px) {
-  .layout.ridotta .pulsante-nuova { align-self: center; }
-  /* Ridotta: niente scritta, anche con mouse o focus sopra (non c'è spazio per allargarsi). */
+  .layout.ridotta .pulsante-nuova { align-self: center; width: 44px; padding: 0; }
+  /* Ridotta: niente scritta (non c'è spazio); il nome lo dà comunque aria-label. */
   .layout.ridotta .pulsante-nuova .scritta { display: none; }
 }
 
-/* Campo di ricerca (spec esempi-cerca-copia §3.2): pillola alta 40px, appena velata dal colore
-   del testo della barra (8%). Con il focus diventa una superficie piena con l'anello dell'accento,
-   come il campo di rinomina: :focus-within vale anche quando il focus è sulla ✕ dentro.
-   flex: none: nella colonna della barra il campo non si schiaccia quando l'elenco è lungo. */
-.cerca { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 5px 0 12px; margin-bottom: 4px; border-radius: 999px; background: color-mix(in srgb, var(--su-barra) 8%, transparent); color: var(--su-barra); transition: background 0.15s, box-shadow 0.15s; }
-.cerca:focus-within { background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
-.cerca .icona-lente { width: 17px; height: 17px; opacity: 0.7; }
-/* L'anello del focus lo disegna già la pillola: il contorno dell'input sarebbe un doppione.
+/* Campo di ricerca: alto 40px, una striscia di carta più chiara sul kraft.
+   Con il focus diventa bianco pieno con il contorno verde; :focus-within vale anche
+   quando il focus è sulla ✕ dentro. flex: none: non si schiaccia con un elenco lungo. */
+.cerca { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; margin-bottom: 4px; border-radius: 6px; background: color-mix(in srgb, var(--fondo) 45%, transparent); color: var(--su-barra); transition: background 0.15s, box-shadow 0.15s; }
+.cerca:focus-within { background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--timbro); }
+.cerca .icona-lente { width: 17px; height: 17px; opacity: 0.75; }
+/* L'anello del focus lo disegna già il campo: il contorno dell'input sarebbe un doppione.
    Serve :focus-visible nel selettore per pesare più di `.barra-laterale :focus-visible`. */
 .cerca input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-size: 15px; }
 .cerca input:focus-visible { outline: none; }
-.cerca input::placeholder { color: color-mix(in srgb, currentColor 65%, transparent); }
-/* ✕ «Svuota la ricerca»: tonda, 32px (sta dentro un campo da 40px, non è un'azione principale).
-   Sul fondo pieno del campo il contorno del focus prende il colore del testo normale. */
-.cerca-svuota { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.cerca input::placeholder { color: var(--su-barra-tenue); }
+.cerca:focus-within input::placeholder { color: var(--testo-tenue); }
+/* ✕ «Svuota la ricerca»: 32px (sta dentro un campo da 40px, non è un'azione principale). */
+.cerca-svuota { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
 .cerca-svuota:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .cerca-svuota .icona { width: 15px; height: 15px; }
 .cerca :focus-visible { outline-color: var(--testo); }
 /* Nessun risultato: stesso colore attenuato dei titoli dei giorni (AA sulla barra). */
-.nessuna-trovata { margin: 0; padding: 8px; font-size: 14px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
+.nessuna-trovata { margin: 0; padding: 8px; font-size: 14px; color: var(--su-barra-tenue); }
 
-/* Barra di scorrimento sottile nel colore della barra, non il grigio del sistema. */
-.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--su-barra) 35%, transparent) transparent; }
-/* Titoli dei giorni: piccole maiuscole spaziate, più leggere delle voci (come nella bozza);
-   più aria sopra che sotto. Colore attenuato al 75%: resta AA (~5,6:1 sulla barra chiara,
-   ~9:1 su quella scura). */
-.gruppi h3 { margin: 0 0 6px; padding: 0 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
-.elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.voce { display: flex; align-items: center; border-radius: 12px; }
+/* Barra di scorrimento sottile nel colore delle pieghe del kraft, non il grigio del sistema. */
+.gruppi { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; scrollbar-color: var(--barra-piega) transparent; }
+/* Titoli dei giorni: voce del timbro, piccoli e tenui; più aria sopra che sotto. */
+.gruppi h3 { margin: 0 0 4px; padding: 0 10px; font-size: 13px; font-weight: 700; color: var(--su-barra-tenue); }
+/* Righe compatte: in barra stanno molte conversazioni (densità della bozza scelta). */
+.elenco-conversazioni { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+/* Bordo trasparente da 2px su ogni voce: quella aperta lo colora senza far saltare le altre. */
+.voce { display: flex; align-items: center; border: 2px solid transparent; border-radius: 6px; }
 /* Hover più tenue dello stato aperto: la voce corrente resta riconoscibile anche passandoci sopra. */
-.voce:hover { background: color-mix(in srgb, var(--su-barra) 12%, transparent); }
-/* Con la rinomina aperta niente velo di hover: sotto il testo d'errore farebbe scendere il contrasto
-   sotto 4,5:1. Esclusa la voce aperta, che deve tenere il fondo di selezione. */
+.voce:hover { background: color-mix(in srgb, var(--su-barra) 9%, transparent); }
+/* Con la rinomina aperta niente velo di hover: sotto il testo d'errore farebbe scendere il contrasto.
+   Esclusa la voce aperta, che deve tenere il suo fondo. */
 .voce:not(.voce-aperta):has(.voce-rinomina):hover { background: none; }
-/* Anche con il mouse sopra, la voce aperta tiene il suo fondo (più forte dell'hover). */
-.voce-aperta, .voce-aperta:hover { background: var(--selezione); color: var(--su-selezione); font-weight: 600; }
-/* Parte del titolo trovata dalla ricerca: velo del colore di selezione, testo invariato.
-   Sulla voce aperta (fondo già di selezione) il velo è invece il suo testo al 18%.
-   Nel tema scuro il giallo al 55% schiarirebbe troppo il fondo sotto il testo chiaro
-   (~3,7:1): al 30% il contrasto torna sopra 7:1. */
-.voce mark { background: color-mix(in srgb, var(--selezione) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
-[data-tema="scuro"] .voce mark { background: color-mix(in srgb, var(--selezione) 30%, transparent); }
-.voce-aperta mark, [data-tema="scuro"] .voce-aperta mark { background: color-mix(in srgb, var(--su-selezione) 18%, transparent); }
-/* Densità della bozza: titolo 15px e interlinea stretta, così in barra stanno più voci.
-   font-size va DOPO "font: inherit", che altrimenti lo riporterebbe a 17px. */
-.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; font: inherit; font-size: 15px; line-height: 1.3; }
-/* Colore pieno ereditato (niente opacità): sul fondo di selezione l'80% scenderebbe sotto AA. */
-.voce-titolo small { color: inherit; font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+/* Conversazione aperta: un foglio di carta bianca appoggiato sul kraft, con il bordo
+   d'inchiostro tutt'intorno. Anche con il mouse sopra tiene il suo fondo. */
+.voce-aperta, .voce-aperta:hover { background: var(--voce-aperta); color: var(--testo); border-color: var(--su-barra); font-weight: 600; }
+/* Parte del titolo trovata dalla ricerca: velo chiaro, testo invariato. */
+.voce mark { background: var(--evidenzia); color: inherit; border-radius: 2px; padding: 0 1px; }
+/* font-size va DOPO "font: inherit", che altrimenti lo riporterebbe a 17px. */
+.voce-titolo { flex: 1; text-align: left; background: none; color: inherit; border: 0; padding: 6px 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; min-width: 0; font: inherit; font-size: 15px; line-height: 1.3; }
+.voce-titolo small { color: var(--su-barra-tenue); font-weight: 400; font-size: 12.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.voce-aperta .voce-titolo small { color: var(--testo-tenue); }
 /* «•••»: nascosto finché la voce non ha il mouse sopra, il fuoco dentro (:focus-within, per chi
-   arriva con Tab) o è la conversazione aperta. Si nasconde solo con
-   l'opacità: un elemento a opacità 0 resta nell'ordine di tabulazione e si può cliccare, mentre
-   display: none o visibility: hidden lo toglierebbero alla tastiera. */
-.voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; opacity: 0; transition: opacity 0.15s; }
+   arriva con Tab) o è la conversazione aperta. Si nasconde solo con l'opacità: un elemento a
+   opacità 0 resta nell'ordine di tabulazione, mentre display: none lo toglierebbe alla tastiera. */
+.voce-menu-pulsante { flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 0; border-radius: 4px; cursor: pointer; min-width: 40px; min-height: 40px; opacity: 0; transition: opacity 0.15s; }
 .voce:hover .voce-menu-pulsante, .voce:focus-within .voce-menu-pulsante, .voce-aperta .voce-menu-pulsante { opacity: 1; }
 /* Senza mouse (telefono, tablet) non esiste l'hover: il pulsante resta sempre visibile. */
 @media (hover: none) {
   .voce-menu-pulsante { opacity: 1; }
 }
 /* Le tre trasformazioni della voce (riga di azioni, conferma, campo di rinomina) stanno nel
-   flusso normale, al posto di titolo e «•••»: nessun elemento fluttuante, nessuno scroll in più.
-   flex-wrap serve alla rinomina, dove sotto il campo va la riga di suggerimento. */
+   flusso normale, al posto di titolo e «•••». flex-wrap serve alla rinomina, dove sotto il
+   campo va la riga di suggerimento. */
 .voce { flex-wrap: wrap; }
-/* Pulsanti a icona tondi da 40px (matita, cestino, ✕, ✓). L'hover usa il colore del testo
+/* Pulsanti a icona da 40px (matita, cestino, ✕, ✓). L'hover usa il colore del testo
    al 12%, così funziona su qualsiasi fondo (barra, voce aperta, conferma). */
-.pulsante-icona { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.pulsante-icona { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
 .pulsante-icona:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 /* Riga di azioni: titolo a sinistra (tenue), pulsanti a destra. */
-.voce-azioni { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 4px; min-height: 52px; }
-.voce-azioni > span { flex: 1; padding-left: 10px; font-size: 13px; opacity: 0.8; }
-/* Cestino rosso; sulla voce aperta (fondo mango) il rosso non basta: prende il colore del testo. */
-.pulsante-icona.pericolo { color: var(--errore); }
-.voce-aperta .pulsante-icona.pericolo { color: currentColor; }
-/* Riga di conferma: la barra con una punta di rosso (14%), testo della barra. */
-.voce-conferma { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; min-height: 52px; border-radius: 12px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); font-weight: 400; }
+.voce-azioni { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding-right: 4px; min-height: 48px; }
+.voce-azioni > span { flex: 1; padding-left: 10px; font-size: 13px; opacity: 0.85; }
+/* Cestino rosso; sulla barra il rosso del kraft, sulla voce aperta (foglio bianco) il rosso normale. */
+.pulsante-icona.pericolo { color: var(--errore-barra); }
+.voce-aperta .pulsante-icona.pericolo { color: var(--errore); }
+/* Riga di conferma: il kraft con una punta di rosso (14%), testo della barra. */
+.voce-conferma { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 10px; min-height: 48px; border-radius: 4px; background: color-mix(in srgb, var(--errore) 14%, var(--barra)); color: var(--su-barra); font-weight: 400; }
 .voce-conferma > span { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
-.pulsante-testo { font: inherit; font-size: 13.5px; font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
-/* «Elimina» pieno: bianco su rosso nel tema chiaro (5,5:1), scuro su rosa nel tema scuro (6,3:1). */
-.pulsante-testo.rosso { background: var(--errore); border-color: transparent; color: var(--su-errore); }
+.pulsante-testo { font: inherit; font-size: 13.5px; font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 4px; border: 2px solid var(--filetto-forte); background: var(--superficie-piena); color: var(--testo); cursor: pointer; }
+/* «Elimina» pieno: bianco su rosso nel tema chiaro (7,3:1), scuro su rosa nel tema scuro. */
+.pulsante-testo.rosso { background: var(--errore); border-color: var(--errore); color: var(--su-errore); }
 .pulsante-testo:disabled { opacity: 0.6; cursor: default; }
-/* Campo di rinomina: pillola con fondo pieno e anello dell'accento; dentro, input e due pulsanti. */
-.voce-rinomina { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 52px; border-radius: 12px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--accento); }
+/* Campo di rinomina: fondo pieno e anello verde; dentro, input e due pulsanti. */
+.voce-rinomina { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 6px; min-height: 48px; border-radius: 4px; background: var(--superficie-piena); color: var(--testo); box-shadow: 0 0 0 2px var(--timbro); }
 .voce-rinomina input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; padding: 6px; outline: none; }
-.conferma-ok { color: var(--accento); }
-/* Riga sotto il campo: suggerimento dei tasti, oppure l'errore. Colore della barra al 75% (AA). */
-.suggerimento-voce { flex-basis: 100%; margin: 4px 8px 0; font-size: 12.5px; color: color-mix(in srgb, var(--su-barra) 75%, transparent); }
-/* Errore: --errore su --barra (senza il velo di hover, tolto sopra) fa 4,53:1 nel tema chiaro
-   (#c62d3b su #f4e6ed) e 6,10:1 in quello scuro (#f2737f su #2e1229): >= 4,5:1 in entrambi. */
-.suggerimento-voce.errore-voce { color: var(--errore); }
-/* Sulla voce aperta la riga sta sul fondo di selezione: lì serve il suo testo, pieno (anche per
-   l'errore, che si distingue dal grassetto: il rosso su mango non avrebbe contrasto). */
-.voce-aperta .suggerimento-voce { color: var(--su-selezione); font-weight: 400; }
-.voce-aperta .suggerimento-voce.errore-voce { font-weight: 700; }
+.conferma-ok { color: var(--timbro); }
+/* Riga sotto il campo: suggerimento dei tasti, oppure l'errore (AA sul kraft). */
+.suggerimento-voce { flex-basis: 100%; margin: 4px 8px 0; font-size: 12.5px; color: var(--su-barra-tenue); }
+.suggerimento-voce.errore-voce { color: var(--errore-barra); font-weight: 600; }
+/* Sulla voce aperta la riga sta sul foglio bianco: lì valgono i colori normali. */
+.voce-aperta .suggerimento-voce { color: var(--testo-tenue); font-weight: 400; }
+.voce-aperta .suggerimento-voce.errore-voce { color: var(--errore); font-weight: 600; }
 
 /* ---------- Chat ---------- */
 
@@ -332,38 +332,37 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
 /* Colonna di lettura centrata: il riempimento laterale cresce con lo schermo, così lo
    scorrimento resta sul bordo della finestra ma il testo non supera i 760px.
    position: relative fa della zona messaggi il riferimento degli elementi in posizione assoluta
-   (es. il titolo nascosto .solo-lettore-schermo dei dettagli). Senza, quegli elementi si
-   posizionano rispetto alla pagina intera: in una conversazione lunga finiscono molto in basso,
-   allungano il documento e fanno scorrere tutta l'impaginazione oltre la finestra. */
-.messaggi { position: relative; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 max(16px, calc((100% - var(--colonna-lettura)) / 2)) 12px; }
+   (es. il titolo nascosto .solo-lettore-schermo dei dettagli): senza, in una conversazione
+   lunga finirebbero molto in basso e farebbero scorrere tutta l'impaginazione. */
+.messaggi { position: relative; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 8px max(16px, calc((100% - var(--colonna-lettura)) / 2)) 16px; }
 /* Barre di scorrimento sottili nei colori della palette (messaggi, tabelle, riquadri dei passaggi). */
-.messaggi, .tabella-scorrevole, .dettaglio pre { scrollbar-width: thin; scrollbar-color: var(--testo-tenue) transparent; }
+.messaggi, .tabella-scorrevole, .dettaglio pre { scrollbar-width: thin; scrollbar-color: var(--filetto-forte) transparent; }
 .messaggio { max-width: 100%; }
 .messaggio p { margin: 0; white-space: pre-wrap; }
-/* Utente: fumetto di colore accento (prugna, più chiara nel tema scuro; testo --su-utente in entrambi: >7:1), angolo in basso a destra più chiuso. */
-.messaggio-utente { align-self: flex-end; max-width: 75%; background: var(--accento-utente); color: var(--su-utente); border-radius: 18px 18px 6px 18px; padding: 14px 18px; line-height: 1.5; overflow-wrap: anywhere; }
-/* Assistente: nessun fumetto, il testo sta direttamente sul fondo. */
+/* Utente: un biglietto di carta kraft chiara, a destra, con l'angolo in basso a sinistra
+   piegato (clip-path taglia l'angolo, ::before disegna la piega). UI-03: si distingue
+   dall'assistente per posizione, fondo e forma. */
+.messaggio-utente { position: relative; align-self: flex-end; max-width: 75%; background: var(--utente); color: var(--su-utente); border-radius: 4px; padding: 12px 16px 12px 20px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+.messaggio-utente::before { content: ""; position: absolute; left: 0; bottom: 0; width: 14px; height: 14px; background: linear-gradient(to top right, transparent 50%, var(--piega-utente) 50%); }
+/* Assistente: nessun riquadro, il testo sta direttamente sulla carta. */
 .messaggio-assistente { align-self: stretch; font-size: 17.5px; }
-/* Benvenuto (spec §8): frase centrata in IM Fell English, un po' sopra il centro. clamp() la
-   rimpicciolisce su telefono (min 28px) fino a 44px su schermo largo; text-wrap: balance
-   spezza le righe in modo equilibrato. */
-.benvenuto { margin: 18vh auto 0; text-align: center; font-family: "IM Fell English", serif; font-weight: 400; font-size: clamp(28px, 7vw, 44px); line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
-/* Capolettera: la B resta dentro la parola, solo più grande (em: scala con la frase), nel corpo
-   French Canon. line-height: 0 evita che ingrandisca la riga. Colore: accento (prugna), giallo di
-   selezione nel tema scuro dove la prugna non si leggerebbe. */
-.iniziale { font-family: "IM Fell French Canon", serif; font-size: 2.6em; line-height: 0; vertical-align: -0.12em; color: var(--accento); margin-right: 0.02em; }
-[data-tema="scuro"] .iniziale { color: var(--selezione); }
-/* Domande di esempio (spec esempi-cerca-copia §3.1): pillole centrate sotto il saluto.
-   flex-wrap le affianca finché ci stanno, poi le manda a capo (una per riga su telefono).
-   margin auto ai lati + max-width: l'elenco resta stretto e centrato nella colonna.
-   Il margine in alto si somma ai 20px di gap di .messaggi (≈ 28px dal saluto, come nella bozza). */
-.domande-esempio { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 640px; margin: 8px auto 0; padding: 0; }
+
+/* Benvenuto: il sacchetto saluta, sotto la domanda (voce del timbro) e una riga tenue. */
+.benvenuto { margin: 12vh auto 0; max-width: 560px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.benvenuto .mascotte { width: 112px; height: 126px; margin-bottom: 12px; }
+.benvenuto h2 { margin: 0; font-size: clamp(30px, 6vw, 44px); font-weight: 800; line-height: 1; text-wrap: balance; }
+.benvenuto p { margin: 12px 0 0; color: var(--testo-tenue); text-wrap: balance; }
+/* Domande di esempio: cartellini da bottega (bordo da 2px, angoli quasi dritti) in una griglia
+   regolare a due colonne larghe uguali; su telefono una colonna. Al passaggio il cartellino si
+   solleva e si storce appena, come preso in mano. */
+.domande-esempio { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 640px; margin: 14px auto 0; padding: 0; }
+.domande-esempio li { display: flex; }
 /* text-align: left: se una domanda va su due righe, si legge come un testo normale.
    min-height 44px: bersaglio comodo anche col dito. */
-.domande-esempio button { font: inherit; font-size: 15px; line-height: 1.35; text-align: left; color: var(--testo); background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
-/* :not(:disabled): una pillola spenta non deve reagire al mouse. */
-.domande-esempio button:hover:not(:disabled) { border-color: var(--accento); box-shadow: 0 6px 16px var(--ombra); transform: translateY(-1px); }
-/* Spenta come la pillola del modello: testo tenue e bordo leggero, senza opacity (resta leggibile). */
+.domande-esempio button { width: 100%; font: inherit; font-size: 15px; line-height: 1.35; text-align: left; color: var(--testo); background: var(--superficie-piena); border: 2px solid var(--filetto-forte); border-radius: 4px; padding: 10px 14px; min-height: 44px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+/* :not(:disabled): un cartellino spento non deve reagire al mouse. */
+.domande-esempio button:hover:not(:disabled) { border-color: var(--timbro); box-shadow: 0 6px 14px var(--ombra); transform: translateY(-1px) rotate(-0.6deg); }
+/* Spento: testo tenue e bordo leggero, senza opacity (resta leggibile). */
 .domande-esempio button:disabled { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
 /* Chi chiede meno movimento: niente sollevamento (la @media in fondo spegne solo le transizioni).
    Sta DOPO la regola :hover qui sopra, altrimenti verrebbe annullata. */
@@ -371,142 +370,175 @@ button.marchio:hover { background: color-mix(in srgb, var(--su-barra) 8%, transp
   .domande-esempio button:hover:not(:disabled) { transform: none; }
 }
 .markdown p { white-space: normal; margin: 8px 0; }
+.markdown code { font-size: 0.88em; padding: 1px 5px; border-radius: 3px; background: color-mix(in srgb, var(--testo) 7%, transparent); }
+.markdown a { color: var(--timbro); text-underline-offset: 3px; }
 
-/* Tabelle: superficie piena con angoli arrotondati, filetti sottili.
+/* Tabelle: un'etichetta di bottega, bordo d'inchiostro da 2px, intestazione timbrata.
+   È uno dei pochi posti dove il colore può comparire (i valori del Nutri-Score).
    Il contenitore scorre in orizzontale se la tabella è più larga dello schermo. */
-.tabella-scorrevole { overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--filetto); border-radius: 12px; background: var(--superficie-piena); }
+.tabella-scorrevole { overflow-x: auto; margin: 10px 0 14px; border: 2px solid var(--bordo); border-radius: 4px; background: var(--superficie-piena); }
 .markdown table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
-.markdown th { text-align: left; font-weight: 700; border-bottom: 1px solid var(--filetto-forte); padding: 8px 12px; }
+.markdown th { text-align: left; font-size: 14px; font-weight: 800; border-bottom: 2px solid var(--bordo); padding: 8px 12px; }
 .markdown tr:last-child td { border-bottom: 0; }
-.markdown td { padding: 9px 12px; border-bottom: 1px solid var(--filetto); }
+.markdown td { padding: 9px 12px; border-bottom: 1px dashed var(--filetto-forte); }
 
 .nota-stato { color: var(--testo-tenue); font-style: italic; }
-.riquadro-errore { color: var(--errore); background: var(--superficie-piena); border: 1px solid var(--errore); padding: 10px 14px; border-radius: 6px; margin-top: 8px !important; }
+.riquadro-errore { color: var(--errore); background: var(--superficie-piena); border: 2px solid var(--errore); padding: 10px 14px; border-radius: 4px; margin-top: 8px !important; font-weight: 500; }
 
 @media (max-width: 900px) {
   /* Su telefono il testo sta a 16px dal bordo come l'intestazione (li dà già .area-destra).
      4px di riempimento e -4px di margine si annullano: il testo non si sposta, ma il contorno
-     di focus (2px + 2px di distanza) dei controlli sul bordo non viene tagliato dallo scorrimento. */
+     di focus dei controlli sul bordo non viene tagliato dallo scorrimento. */
   .messaggi { padding-inline: 4px; margin-inline: -4px; }
+  /* Sul telefono saluto, domande e campo devono stare in uno schermo: mascotte più piccola. */
+  .benvenuto { margin-top: 2vh; }
+  .benvenuto .mascotte { width: 76px; height: 86px; margin-bottom: 8px; }
+  .benvenuto h2 { font-size: 30px; }
+  /* Cartellini uno per riga, a tutta larghezza. */
+  .domande-esempio { grid-template-columns: 1fr; }
 }
 
-/* ---------- Dettagli della risposta (spec §9) ---------- */
+/* ---------- Dettagli della risposta (UI-05, UI-06) ---------- */
 
-/* Riga discreta sotto la risposta: filetto sottile sopra, testo tenue. Le voci vanno a capo
-   intere (flex-wrap), con i numeri tabulari per allineare i tempi. */
-.dettagli-risposta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--filetto); color: var(--testo-tenue); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.dettagli-risposta a { color: inherit; text-underline-offset: 2px; }
+/* La prova a vista, subito sotto la risposta: una riga separata da uno strappo tratteggiato,
+   con fonti, modello e tempi. Le voci vanno a capo intere (flex-wrap), numeri tabulari. */
+.dettagli-risposta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 14px; padding-top: 8px; border-top: 2px dashed var(--filetto); color: var(--testo-tenue); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dettagli-risposta a { color: var(--timbro); text-underline-offset: 2px; }
 /* "5,7 s" e "12,9 token/s" non si spezzano mai tra numero e unità. */
 .parte-valore { white-space: nowrap; }
-/* «Copia» (spec esempi-cerca-copia §3.3): margin-left auto lo spinge in fondo a destra, anche
-   quando va a capo da solo su telefono. Alto 40px: non è un'azione primaria, ma si tocca bene.
-   Tenue come il resto della riga; al passaggio prende il colore del testo. */
-.pulsante-copia { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--testo-tenue); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
-.pulsante-copia:hover { background: color-mix(in srgb, var(--testo) 7%, transparent); color: var(--testo); }
+/* «Copia»: margin-left auto lo spinge in fondo a destra, anche quando va a capo da solo su
+   telefono. Alto 40px: non è un'azione primaria, ma si tocca bene. */
+.pulsante-copia { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid transparent; border-radius: 4px; background: none; color: var(--testo-tenue); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+.pulsante-copia:hover { border-color: var(--filetto-forte); color: var(--testo); }
 .pulsante-copia .icona { width: 16px; height: 16px; }
-/* Dopo la copia: velo mango/giallo come le altre cose «fatte» (la spunta dei passaggi). */
-.pulsante-copia.fatto { background: color-mix(in srgb, var(--selezione) 30%, transparent); color: var(--testo); }
+/* Timbri della prova: fonti citate e strumenti chiamati, solo ciò che è successo davvero.
+   Bordo verde da 2px e inchiostro verde, appena storti come un timbro vero (alternati).
+   Solo l'etichetta («FONTE», «STRUMENTO») ha la voce del timbro; il contenuto è in Figtree,
+   così una fonte lunga resta leggibile. inline-block: il testo va a capo come una frase. */
+.timbri { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin: 4px 0 6px; }
+.timbro-etichetta { display: inline-block; max-width: 100%; padding: 3px 10px; border: 2px solid var(--timbro); border-radius: 4px; color: var(--timbro); font-size: 14px; font-weight: 600; line-height: 1.4; }
+/* Solo i timbri corti (gli strumenti) sono storti: una fonte lunga, storta su tutta la colonna,
+   sembrerebbe disallineata invece che timbrata. */
+.timbro-strumento { transform: rotate(-0.6deg); }
+.timbro-strumento:nth-child(even) { transform: rotate(0.6deg); }
+.timbro-voce { margin-right: 4px; font-family: var(--carattere-timbro); font-stretch: 75%; font-weight: 800; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; }
+.timbro-etichetta a { color: inherit; white-space: nowrap; }
+/* Dopo la copia: verde del timbro, come tutte le cose «fatte». */
+.pulsante-copia.fatto { border-color: var(--timbro); color: var(--timbro); }
 /* Visibile solo agli screen reader (schema standard: ritagliato a 1px, non display:none). */
 .solo-lettore-schermo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- Lista dei passaggi (ADR-006) ---------- */
 
-/* La riga riassuntiva è un'etichetta sobria, i passaggi un elenco vivo. */
-.lista-passaggi { margin-bottom: 10px; font-size: 0.9rem; }
-.lista-passaggi ul { list-style: none; margin: 6px 0 0; padding-left: 12px; }
-/* Icona, nome e durata in fila, centrati sulla stessa linea. */
-.lista-passaggi button { display: inline-flex; align-items: center; gap: 6px; background: none; color: inherit; border: 0; cursor: pointer; padding: 2px 0; min-height: 28px; font: inherit; text-align: left; }
-.lista-passaggi .riassunto { gap: 8px; min-height: 44px; color: var(--testo-tenue); font-weight: 500; }
-/* Rotellina da 14px + 3px di margine = 20px, come le icone: i testi restano allineati. */
-.lista-passaggi .spinner { flex: none; width: 14px; height: 14px; margin: 3px; }
-/* Spunta in cerchio mango/giallo: dice "fatto" senza usare il verde dei dati nutrizionali. */
-.spunta { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--selezione); color: var(--su-selezione); }
-/* Croce nella riga riassuntiva: stessa misura del cerchio, colore di errore perché è un errore. */
+/* La riga riassuntiva è un'etichetta sobria; aperta, la lista è un elenco tra due strappi
+   tratteggiati, con le durate allineate in colonna a destra (come i tempi di una scaletta).
+   Lo stato si legge dalla FORMA del segno, non solo dal colore:
+   timbro pieno = fatto, cerchio tratteggiato che gira = in corso,
+   tratteggiato fermo = atteso, croce e nome barrato = errore. */
+.lista-passaggi { margin-bottom: 12px; font-size: 15px; }
+.lista-passaggi ul { list-style: none; margin: 6px 0 0; padding: 6px 0; border-block: 2px dashed var(--filetto); }
+.lista-passaggi button { background: none; color: inherit; border: 0; cursor: pointer; font: inherit; text-align: left; }
+.lista-passaggi .riassunto { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 6px 2px 0; color: var(--testo-tenue); font-weight: 600; border-radius: 4px; }
+.lista-passaggi .riassunto:hover { color: var(--testo); }
+/* Il cronometro della riga riassuntiva ha la stessa misura del resto della riga. */
+.riassunto .cronometro { font-size: inherit; color: inherit; }
+/* Rotellina tratteggiata da 16px + 2px di margine = 20px, come le icone: i testi restano allineati. */
+.lista-passaggi .spinner { flex: none; width: 16px; height: 16px; margin: 2px; }
+/* Timbro pieno del verde: «fatto». */
+.spunta { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--timbro); color: var(--su-timbro); }
+.spunta .icona { width: 16px; height: 16px; }
+/* Croce nella riga riassuntiva: errore. */
 .errore-riassunto { display: inline-flex; color: var(--errore); }
-/* In corso e in errore si distinguono per forma, non solo per colore:
-   in corso = rotellina + testo normale; errore = croce + testo di errore. */
+/* Ogni passaggio è una griglia: segno | nome | durata a destra | freccia (se si apre).
+   Le colonne sono fissate per classe/posizione: se manca la durata la freccia resta in fondo. */
+.riga-passaggio { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 18px; align-items: center; column-gap: 10px; width: 100%; min-height: 32px; padding: 2px 4px; border-radius: 4px; }
+.riga-passaggio > :nth-child(2) { grid-column: 2; overflow-wrap: anywhere; }
+.riga-passaggio > small { grid-column: 3; color: var(--testo-tenue); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+.riga-passaggio > .icona-freccia-destra, .riga-passaggio > .icona-freccia-giu { grid-column: 4; width: 16px; height: 16px; color: var(--testo-tenue); }
+button.riga-passaggio:hover { background: color-mix(in srgb, var(--testo) 5%, transparent); }
+/* Passaggio finito: lo stesso timbro pieno della riga riassuntiva, in piccolo. */
+.riga-passaggio > .icona-spunta { padding: 3px; border-radius: 50%; background: var(--timbro); color: var(--su-timbro); }
 .passaggio-errore .riga-passaggio { color: var(--errore); }
-.passaggio-in_corso .riga-passaggio { color: var(--testo); }
-/* Riga di un passaggio senza dettaglio (lettura domanda, scrittura…): non è un pulsante, ma
-   icona, nome e durata stanno in fila esattamente come nelle righe apribili. */
-div.riga-passaggio { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; min-height: 28px; }
-/* Freccia delle righe apribili: piccola e tenue, dice «qui si clicca» senza rubare la scena. */
-.riga-passaggio .icona-freccia-destra, .riga-passaggio .icona-freccia-giu { width: 16px; height: 16px; color: var(--testo-tenue); }
-.passaggio { border-radius: 6px; }
-/* Evidenza "appena concluso": sfondo mango tenue che sfuma. Vale solo mentre si genera,
+.passaggio-errore .riga-passaggio > :nth-child(2) { text-decoration: line-through; text-decoration-thickness: 2px; }
+.passaggio-in_corso .riga-passaggio { color: var(--testo); font-weight: 600; }
+.passaggio { border-radius: 4px; }
+/* Evidenza "appena concluso": un velo verde tenue che sfuma. Vale solo mentre si genera,
    così riaprendo una vecchia conversazione non lampeggia nulla. */
-.lista-passaggi.in-corso .passaggio-ok { animation: appena-concluso 1.2s ease-out; }
-@keyframes appena-concluso { from { background: color-mix(in srgb, var(--selezione) 25%, transparent); } to { background: transparent; } }
-.passaggio-atteso { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--testo-tenue); padding: 2px 0; }
-/* Rientro di 26px = icona (20) + spazio (6): il dettaglio parte sotto il nome del passaggio. */
-.dettaglio { margin: 2px 0 6px 26px; }
+.lista-passaggi.in-corso .passaggio-ok { animation: appena-concluso 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes appena-concluso { from { background: color-mix(in srgb, var(--timbro) 18%, transparent); } to { background: transparent; } }
+.passaggio-atteso { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 32px; padding: 2px 4px; color: var(--testo-tenue); }
+/* Atteso: cerchio a PUNTINI fermo (diverso dal tratteggio della rotellina «in corso»,
+   anche quando il movimento ridotto la ferma). */
+.passaggio-atteso .icona-cerchio { stroke-dasharray: 0.1 3.4; stroke-width: 2.4; }
+/* Rientro di 34px = margine (4) + segno (20) + spazio (10): il dettaglio parte sotto il nome. */
+.dettaglio { margin: 2px 0 8px 34px; }
+.dettaglio strong { font-size: 14px; }
 /* Monospazio solo per il JSON di argomenti ed esito: è codice, va letto carattere per carattere. */
-.dettaglio pre { margin: 2px 0 6px; padding: 8px 10px; background: var(--superficie-piena); border: 1px solid var(--filetto); border-radius: 6px; white-space: pre-wrap; overflow-x: auto; }
+.dettaglio pre { margin: 2px 0 8px; padding: 8px 10px; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 4px; white-space: pre-wrap; overflow-x: auto; font-size: 13.5px; }
 /* Il ragionamento invece è prosa: stesso carattere del resto della pagina. */
 .testo-ragionamento { font-family: inherit; max-height: 10rem; overflow-y: auto; color: var(--testo-tenue); }
 
 @media (max-width: 900px) {
-  /* Bersagli tattili di almeno 44px per aprire e chiudere i passaggi col dito. Anche le righe
-     semplici sono alte 44px: così l'elenco ha un passo regolare, senza righe più basse in mezzo. */
-  .lista-passaggi button, div.riga-passaggio { min-height: 44px; }
+  /* Bersagli tattili di almeno 44px per aprire e chiudere i passaggi col dito. */
+  .riga-passaggio, .passaggio-atteso { min-height: 44px; }
 }
 
 /* ---------- Campo di inserimento ---------- */
 
-/* Scheda sfocata ancorata in basso nella colonna di lettura.
-   Il margine laterale riprende quello dei messaggi, così i bordi si allineano.
+/* Riquadro ancorato in basso nella colonna di lettura.
    position + z-index: il menu del modello si apre verso l'alto e deve passare SOPRA i messaggi. */
 .campo-messaggio { position: relative; z-index: 1; width: 100%; max-width: var(--colonna-lettura); margin: 0 auto; padding: 8px 0 0; }
-/* La scheda (spec §7): il testo in alto, sotto la riga con modello e invio.
-   L'ombra ha uno scostamento verso il basso: la scheda sembra appoggiata sopra la chat.
-   position: relative: il menu del modello si posiziona rispetto alla scheda (vedi .menu-modello). */
-.campo-scheda { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 8px 16px; background: var(--superficie); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--filetto-forte); border-radius: 20px; box-shadow: 0 8px 30px color-mix(in srgb, var(--ombra) 50%, transparent); }
+/* Il riquadro: bianco pieno, bordo d'inchiostro da 2px, ombra morbida verso il basso
+   (appoggiato sul banco). position: relative: il menu del modello si posiziona rispetto a lui. */
+.campo-scheda { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 10px 16px; background: var(--superficie-piena); border: 2px solid var(--bordo); border-radius: 6px; box-shadow: 0 8px 24px var(--ombra); }
 .campo-scheda textarea { font: inherit; padding: 6px 0; border: 0; background: transparent; color: var(--testo); resize: none; }
-/* Mentre si scrive l'anello di focus sta sulla scheda intera (:has = "contiene un textarea a fuoco"),
-   quindi quello del textarea si spegne. Non si usa :focus-within: la pillola e il menu stanno
-   dentro la scheda e hanno già il loro anello, se ne vedrebbero due uno dentro l'altro. */
-.campo-scheda:has(textarea:focus) { outline: 2px solid var(--testo); outline-offset: 2px; }
+/* Mentre si scrive l'anello di focus sta sul riquadro intero (:has = "contiene un textarea a
+   fuoco"), quindi quello del textarea si spegne. Non :focus-within: la pillola e il menu
+   stanno dentro e hanno già il loro anello, se ne vedrebbero due uno dentro l'altro. */
+.campo-scheda:has(textarea:focus) { outline: 2px solid var(--timbro); outline-offset: 2px; }
 .campo-scheda textarea:focus-visible { outline: none; }
-/* Riga sotto il testo: strumenti (pillola del modello) e invio, allineati a destra.
-   min-width: 0 permette alla pillola di restringersi invece di uscire dalla scheda. */
+/* Riga sotto il testo: strumenti (modello) e invio, allineati a destra.
+   min-width: 0 permette alla pillola di restringersi invece di uscire dal riquadro. */
 .campo-azioni { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
-/* Invio rotondo: cerchio visibile di 38px (spec §7) dentro un bersaglio di 44px.
-   Il trucco: 3px di padding e background-clip: content-box, cioè il colore riempie solo
-   l'interno; i 3px intorno restano trasparenti ma cliccabili. Prugna con freccia chiara
-   (tema chiaro) o mango con freccia scura (tema scuro): AA. */
-.pulsante-invia { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 3px; background: var(--accento); background-clip: content-box; color: var(--su-accento); border: 0; border-radius: 50%; cursor: pointer; }
-/* Disabilitato: fondo filetto e freccia tenue, senza opacity: spento ma ancora leggibile.
-   background-color e non background: la scorciatoia azzererebbe il background-clip. */
-.pulsante-invia:disabled { background-color: var(--filetto); color: var(--testo-tenue); cursor: not-allowed; }
-.attesa { display: flex; align-items: center; gap: 8px; }
-.attesa, .motivo-disabilitato { margin: 0 0 6px; color: var(--testo-tenue); }
+/* «Invia»: rettangolo verde con scritta timbrata e freccia, alto 44px (bersaglio tattile).
+   Niente cerchio con la freccia in su: è il segno di tutte le chat AI. */
+.pulsante-invia { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px 0 18px; background: var(--timbro); color: var(--su-timbro); border: 2px solid var(--timbro); border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: 800; transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+.pulsante-invia:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+/* Disabilitato: fondo filetto e scritta tenue, senza opacity: spento ma ancora leggibile. */
+.pulsante-invia:disabled { background: var(--filetto); border-color: var(--filetto); color: var(--testo-tenue); cursor: not-allowed; }
+/* «Ferma»: stesso posto e forma, ma inchiostro pieno: un'altra azione, si vede subito. */
+.pulsante-ferma { background: var(--testo); border-color: var(--testo); color: var(--fondo); padding: 0 18px 0 14px; }
+/* Attesa (UI-04): il sacchetto che si riempie e una riga di testo, sopra il campo. */
+.attesa { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.attesa .mascotte { width: 60px; height: 68px; }
+.attesa, .motivo-disabilitato { margin: 0 0 8px; color: var(--testo-tenue); }
 
 @media (max-width: 900px) {
-  /* Su telefono i 16px dal bordo li dà già .area-destra (niente riempimento laterale in più);
-     sotto, spazio per la barra dei gesti dell'iPhone. env() vale più di 0 solo grazie a
-     viewport-fit=cover nel meta viewport di index.html. */
+  /* Su telefono i 16px dal bordo li dà già .area-destra; sotto, spazio per la barra dei gesti
+     dell'iPhone (env() vale più di 0 grazie a viewport-fit=cover in index.html). */
   .campo-messaggio { padding: 8px 0 env(safe-area-inset-bottom); }
+  .pulsante-invia { padding: 0 12px; font-size: 16px; }
 }
 
 /* ---------- Indicatore animato ---------- */
 
-.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--filetto-forte); border-top-color: var(--accento); border-radius: 50%; animation: gira 0.8s linear infinite; vertical-align: -1px; }
+/* Rotellina: un cerchio TRATTEGGIATO verde che gira (in corso). La forma tratteggiata la
+   distingue dal timbro pieno (fatto) anche senza colori. */
+.spinner { display: inline-block; width: 0.9em; height: 0.9em; border: 2px dashed var(--timbro); border-radius: 50%; animation: gira 1.4s linear infinite; vertical-align: -2px; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .cronometro { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
 
 /* ---------- Intestazione ---------- */
 
-/* Barra alta 64px da bordo a bordo dell'area destra (spec §6): i margini negativi
-   annullano i 16px di .area-destra in alto e ai lati, il padding li rida al solo titolo, che
-   resta dov'era. Fondo semitrasparente e sfocato come nella bozza: le macchie dietro si
-   intravedono. Il filetto sotto la separa dai messaggi. */
-.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: -16px -16px 16px; padding: 0 16px; background: var(--superficie); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--filetto); }
+/* Barra alta 64px da bordo a bordo dell'area destra: i margini negativi annullano i 16px di
+   .area-destra in alto e ai lati, il padding li rida al solo titolo. Fondo pieno (niente vetro),
+   separata dai messaggi da un filetto. */
+.intestazione { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: -16px -16px 16px; padding: 0 24px; background: var(--fondo); border-bottom: 2px solid var(--filetto); }
 /* min-width: 0 serve perché un flex item non si restringa sotto il suo contenuto: senza,
    il "…" del titolo lungo non scatterebbe mai. */
-.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-family: "EB Garamond", serif; font-size: 26px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intestazione h2 { flex: 1; margin: 0; min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Con il banner di errore globale (reso in App PRIMA della chat) la testata non è più in cima:
-   il margine negativo in alto la tirerebbe sopra il banner, coprendolo. "+" = la chat che
-   segue subito il banner: lì si annulla solo il margine in alto, i lati restano a tutta larghezza. */
+   il margine negativo in alto la tirerebbe sopra il banner, coprendolo. */
 .errore-globale + .vista-chat .intestazione,
 .avviso-globale + .vista-chat .intestazione { margin-top: 0; }
 
@@ -514,61 +546,47 @@ div.riga-passaggio { display: inline-flex; align-items: center; gap: 6px; paddin
   /* Il titolo ha 56px di rientro (44px del pulsante menu, fisso in alto a sinistra, + 12 di
      respiro) ed è alto 44px come il pulsante, per allinearsi a lui. */
   .intestazione { padding: 8px 16px; min-height: 0; }
-  .intestazione h2 { padding-left: 56px; line-height: 44px; }
+  .intestazione h2 { padding-left: 56px; line-height: 44px; font-size: 18px; }
 }
 
 /* ---------- Modello e intensità di pensiero (ADR-004, ADR-010) ---------- */
 
-/* Sta nella riga dell'invio: eventuali avvisi a sinistra, pillola a destra. Se lo spazio
-   non basta gli avvisi vanno a capo sopra. Volutamente NON è position: relative, così il
-   menu si appoggia alla scheda intera e non a questo contenitore (vedi .menu-modello). */
+/* Sta nella riga dell'invio: eventuali avvisi a sinistra, pillola a destra. Volutamente NON è
+   position: relative, così il menu si appoggia al riquadro intero (vedi .menu-modello). */
 .selettore-modello { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
-/* Pillola: superficie piena, bordo, estremi tondi. Altezza minima 44px = bersaglio tattile.
-   Un nome lungo si taglia con "…": il taglio lo fa lo span .troncato, così la freccia resta visibile. */
-.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: min(20rem, 100%); min-height: 44px; padding: 0 12px 0 16px; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 999px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+/* La «pillola» del modello: un riquadro alto 44px con bordo da 2px, angoli quasi dritti.
+   Un nome lungo si taglia con "…" (span .troncato), così la freccia resta visibile. */
+.pillola { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: min(20rem, 100%); min-height: 44px; padding: 0 10px 0 14px; background: var(--superficie-piena); color: var(--testo); border: 2px solid var(--filetto-forte); border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pillola:hover:not(:disabled) { border-color: var(--testo); }
 /* Spenta: colore tenue esplicito (niente opacity, resterebbe AA). */
 .pillola:disabled { cursor: not-allowed; color: var(--testo-tenue); border-color: var(--filetto); }
 /* "· media" in tenue: il nome del modello resta la cosa principale. */
-.pillola-livello { color: var(--testo-tenue); }
-/* Avvisi accanto alla pillola: piccoli, a destra. Non sono errori del turno: restano nel
-   tenue, il colore di errore è riservato agli errori. */
+.pillola-livello { color: var(--testo-tenue); font-weight: 500; }
+/* Avvisi accanto alla pillola: piccoli, a destra. Non sono errori del turno: restano nel tenue. */
 .selettore-modello .avviso, .selettore-modello .nota { color: var(--testo-tenue); font-size: 0.8rem; margin: 0; text-align: right; }
 
-/* Il menu si apre SOPRA la scheda del campo, che sta in fondo allo schermo. Il riferimento
-   è la scheda (.campo-scheda, position: relative), non la pillola: bottom: 100% lo appoggia
-   sul bordo alto della scheda, right: 0 lo allinea al suo bordo destro. Così non può uscire
-   dallo schermo: la pillola sta 62px più a sinistra (invio 44 + spazio 8 + margine 10) e, ancorato a lei, su un
-   telefono da 390px il menu largo quasi quanto lo schermo finirebbe oltre il bordo sinistro.
-   La larghezza è al massimo 20rem e mai più della scheda (100% = larghezza della scheda,
-   che su telefono è lo schermo meno 16px per lato).
-   Altezza: mai più dello spazio sopra la scheda. 180px = 16 (margine sotto la scheda) +
-   ~134 (la scheda: il testo ha 2 righe fisse) + 8 (margin-bottom del menu) + ~22 di respiro
-   in alto. Conta su telefono in orizzontale (schermo alto ~390px): lì il menu si accorcia,
-   scorre solo l'elenco dei modelli (flex in colonna, vedi .elenco-modelli) e i livelli restano.
-   La prima riga con vh è il ripiego per i browser che non conoscono dvh.
-   Fondo PIENO e non sfocato: il menu sta dentro la scheda, che ha già backdrop-filter, e
-   un backdrop-filter annidato non sfoca ciò che sta fuori dalla scheda (i messaggi):
-   con un fondo semitrasparente il testo delle risposte si leggerebbe attraverso il menu. */
-.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); display: flex; flex-direction: column; padding: 8px; text-align: left; background: var(--superficie-piena); border: 1px solid var(--filetto-forte); border-radius: 16px; box-shadow: 0 16px 40px var(--ombra); }
-/* Titoli delle sezioni («Modello», «Intensità di pensiero»): piccole maiuscole spaziate,
-   come i giorni nella barra. Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
-.menu-titolo { margin: 12px 8px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--testo-tenue); }
+/* Il menu si apre SOPRA il riquadro del campo, che sta in fondo allo schermo. Il riferimento
+   è il riquadro (.campo-scheda, position: relative), non la pillola: così su un telefono da
+   390px il menu non esce dal bordo sinistro. Larghezza al massimo 20rem e mai più del riquadro.
+   Altezza: mai più dello spazio sopra il riquadro (180px = margine + riquadro + respiro); su
+   telefono in orizzontale scorre solo l'elenco dei modelli e i livelli restano in vista.
+   La prima riga con vh è il ripiego per i browser che non conoscono dvh. Fondo PIENO. */
+.menu-modello { position: absolute; bottom: 100%; right: 0; z-index: 5; margin-bottom: 8px; width: min(20rem, 100%); max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); display: flex; flex-direction: column; padding: 8px; text-align: left; background: var(--superficie-piena); border: 2px solid var(--bordo); border-radius: 6px; box-shadow: 0 16px 40px var(--ombra); }
+/* Titoli delle sezioni («Modello», «Intensità di pensiero»): voce del timbro, piccoli.
+   Più aria sopra che sotto: il titolo appartiene a ciò che segue. */
+.menu-titolo { margin: 12px 8px 4px; font-size: 14px; font-weight: 800; color: var(--testo-tenue); }
 .menu-titolo:first-child { margin-top: 4px; }
-/* Scorre solo l'elenco, mai il menu intero: la sezione dei livelli resta sempre in vista.
-   Altezza massima = 5 righe intere (ogni opzione è alta 44px): niente mezza riga tagliata
-   sopra «Intensità di pensiero». Se il menu ha meno spazio (telefono in orizzontale) l'elenco
-   si restringe: è l'unico figlio con min-height: 0, quindi l'unico che il flex può accorciare
-   sotto il suo contenuto; titoli e livelli tengono la loro altezza.
-   Barra di scorrimento sottile e colorata: dice che sotto ci sono altri modelli. */
-.elenco-modelli { margin: 0; padding: 0; list-style: none; max-height: calc(5 * 44px); min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--testo-tenue) transparent; }
+/* Scorre solo l'elenco, mai il menu intero. Altezza massima = 5 righe intere da 44px.
+   È l'unico figlio con min-height: 0, quindi l'unico che il flex può accorciare. */
+.elenco-modelli { margin: 0; padding: 0; list-style: none; max-height: calc(5 * 44px); min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--filetto-forte) transparent; }
 /* Ogni opzione: colonna della spunta (20px, sempre presente) e testo. */
-.opzione { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; min-height: 44px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.opzione { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; min-height: 44px; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
 /* Alta quanto una riga di testo (1.6em), così la spunta è centrata sulla prima riga. */
-.opzione-segno { flex: none; display: flex; align-items: center; width: 20px; height: 1.6em; }
+.opzione-segno { flex: none; display: flex; align-items: center; width: 20px; height: 1.6em; color: var(--timbro); }
 .opzione-nome { flex: 1; min-width: 0; }
-.opzione:hover, .opzione:focus { background: color-mix(in srgb, var(--selezione) 18%, transparent); }
-/* Il modello scelto: spunta, grassetto e fondo tenue di selezione, leggibile anche da proiettore. */
-.opzione[aria-selected="true"] { font-weight: 700; background: color-mix(in srgb, var(--selezione) 28%, transparent); }
+.opzione:hover, .opzione:focus { background: color-mix(in srgb, var(--testo) 6%, transparent); }
+/* Il modello scelto: spunta verde, grassetto e fondo chiaro, leggibile anche da proiettore. */
+.opzione[aria-selected="true"] { font-weight: 700; background: var(--evidenzia); }
 /* Niente opacity: sfumerebbe anche la <small> con la spiegazione portandola sotto AA.
    Si segnala "disattivata" con colore tenue esplicito, corsivo e cursore. */
 .opzione-disattivata { color: var(--testo-tenue); font-style: italic; cursor: not-allowed; }
@@ -576,92 +594,109 @@ div.riga-passaggio { display: inline-flex; align-items: center; gap: 6px; paddin
 .opzione small { flex: none; color: var(--testo-tenue); font-size: 0.8rem; font-weight: 400; font-style: normal; white-space: nowrap; }
 /* Il motivo di un modello disattivato, dentro il menu sotto l'elenco. */
 .menu-modello .avviso { margin: 6px 8px; color: var(--testo-tenue); font-size: 0.85rem; text-align: left; }
-/* Quattro pulsanti larghi uguali (griglia a 4 colonne), alti 44px. Quello premuto ha il
-   fondo di selezione pieno, come il tema attivo nella barra: si vede anche da lontano. */
+/* Quattro pulsanti larghi uguali (griglia a 4 colonne), alti 44px: un interruttore a più
+   posizioni. Quello premuto è pieno d'inchiostro, come il tema attivo nella barra. */
 .livelli { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
-.livelli button { min-height: 44px; padding: 0; background: var(--superficie-piena); color: var(--testo); border: 1px solid var(--filetto-forte); border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
-.livelli button:hover { background: color-mix(in srgb, var(--selezione) 18%, var(--superficie-piena)); }
-.livelli button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); border-color: var(--selezione); font-weight: 600; }
+.livelli button { min-height: 44px; padding: 0; background: var(--superficie-piena); color: var(--testo); border: 2px solid var(--filetto-forte); border-radius: 4px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+.livelli button:hover { border-color: var(--testo); }
+.livelli button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); border-color: var(--selezione); font-weight: 700; }
 
 @media (max-width: 900px) {
-  /* Pillola un po' più stretta: sul telefono divide la riga con l'invio (sempre 44px di altezza). */
-  .pillola { padding: 0 10px 0 12px; font-size: 0.85rem; }
+  /* Pillola un po' più stretta: sul telefono divide la riga con l'invio. */
+  .pillola { padding: 0 8px 0 10px; font-size: 14px; }
 }
 
 /* ---------- Selettore del tema (in fondo alla barra) ---------- */
 
-/* Due pulsanti tondi 44x44 in una capsula; margin-top: auto li spinge in fondo alla barra.
-   Quello attivo ha il fondo pieno di selezione. */
-.selettore-tema { margin-top: auto; align-self: flex-start; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--su-barra) 10%, transparent); }
-.selettore-tema.verticale { flex-direction: column; align-self: center; }
-.selettore-tema button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-barra); cursor: pointer; }
+/* Interruttore a due posizioni su tutta la larghezza: icona e scritta, quello attivo pieno
+   d'inchiostro. margin-top: auto lo spinge in fondo alla barra. Nella barra ridotta i due
+   pulsanti si impilano e resta solo l'icona. */
+.selettore-tema { margin-top: auto; align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 2px solid var(--barra-piega); border-radius: 6px; }
+.selettore-tema.verticale { grid-template-columns: 1fr; align-self: center; }
+.selettore-tema button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 40px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--su-barra); cursor: pointer; }
+.selettore-tema button:hover { background: color-mix(in srgb, var(--su-barra) 10%, transparent); }
 .selettore-tema button[aria-pressed="true"] { background: var(--selezione); color: var(--su-selezione); }
+.selettore-tema .icona { width: 18px; height: 18px; }
+.tema-scritta { font-size: 15px; font-weight: 700; }
+.selettore-tema.verticale .tema-scritta { display: none; }
 
-/* Se il sistema chiede meno trasparenze, le superfici diventano piene e senza sfocatura. */
-@media (prefers-reduced-transparency: reduce) {
-  .campo-scheda, .intestazione { background: var(--superficie-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .macchie { display: none; }
-}
+/* ---------- Mascotte (Mascotte.tsx) ---------- */
+
+/* Gli occhi sbattono ogni tanto; in attesa il sacchetto fruscia (oscilla dal fondo) e ogni
+   prodotto che arriva cade dentro dall'alto. Un solo movimento per stato, mai frenetico.
+   transform-box: fill-box fa ruotare/scalare ogni parte attorno a sé stessa. */
+.mascotte { display: block; overflow: visible; }
+.mascotte .occhi { transform-box: fill-box; transform-origin: center; animation: sbatti 5s infinite; }
+@keyframes sbatti { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+/* Il gruppo .sacchetto contiene tutto tranne l'ombra: dondola con i prodotti dentro. */
+.mascotte-attesa .sacchetto { transform-box: view-box; transform-origin: 32px 70px; animation: fruscia 1.8s ease-in-out infinite alternate; }
+@keyframes fruscia { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.mascotte .prodotto { animation: cade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes cade { from { transform: translateY(-22px); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+/* Saluto: un saltello e poi il sacchetto «fa ciao» dondolando due volte dal fondo.
+   Parte già visibile (niente opacità 0): se l'animazione non gira, il sacchetto c'è comunque. */
+.mascotte-saluta { transform-origin: 50% 100%; animation: saluta 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes saluta { 0% { transform: translateY(-12px); } 22% { transform: translateY(0) scale(1.06, 0.92); } 34% { transform: none; } 50% { transform: rotate(-7deg); } 66% { transform: rotate(6deg); } 82% { transform: rotate(-3deg); } 100% { transform: none; } }
 
 /* Animazioni spente per chi lo chiede nelle impostazioni del sistema. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  /* Senza rotazione la rotellina diventerebbe un cerchio con un lato colorato: meglio un pallino pieno fisso. */
-  .spinner { background: var(--accento); border-color: var(--accento); }
+  /* Senza rotazione la rotellina tratteggiata resta un cerchio tratteggiato fermo: si legge
+     ancora come «in corso» (diverso dal timbro pieno «fatto»). */
 }
 
-/* ---------- Presentazione («Il capolettera») ---------- */
+/* ---------- Presentazione («Il sacchetto sul banco») ---------- */
 
-/* Strato a tutto schermo sopra l'app: una «A» grande si traccia da sola, poi arriva il resto
-   del nome lettera per lettera, poi uno svolazzo, poi lo strato svanisce.
+/* Strato a tutto schermo sopra l'app: il sacchetto cade sul banco, il nome viene timbrato
+   lettera per lettera, poi si disegna la linea a zig-zag e lo strato svanisce.
    Le durate qui sotto sono le stesse di DURATA_MS e CHIUSURA_MS in Presentazione.tsx.
    Due elementi: lo strato esterno copre lo schermo, prende il clic e fa la dissolvenza di una
    chiusura anticipata (transition); la scena interna ha lo sfondo e fa l'uscita finale (animation).
    Un elemento la cui opacità è guidata da un'animazione non può far partire una transition
-   sulla stessa proprietà quando l'animazione viene tolta: per questo servono due livelli
-   (le opacità si moltiplicano). */
+   sulla stessa proprietà quando l'animazione viene tolta: per questo servono due livelli. */
 .presentazione { position: fixed; inset: 0; z-index: 50; cursor: pointer; }
-.presentazione-scena { position: absolute; inset: 0; display: grid; place-items: center; background: var(--fondo); }
-.presentazione svg { width: min(92vw, 640px); overflow: visible; }
-.presentazione .lettera { font-family: "IM Fell French Canon", serif; font-size: 190px; fill: var(--accento); stroke: var(--accento); stroke-width: 1.4; stroke-dasharray: 1400; stroke-dashoffset: 0; transform-box: fill-box; transform-origin: center; }
-.presentazione .resto { font-family: "EB Garamond", serif; font-weight: 500; font-size: 46px; fill: var(--testo); }
-.presentazione .svolazzo { fill: none; stroke: var(--selezione); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 600; transform-box: fill-box; transform-origin: center; }
+.presentazione-scena { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--fondo); }
+.presentazione-mascotte .mascotte { width: 132px; height: 148px; animation: none; }
+.presentazione svg:not(.mascotte) { width: min(92vw, 640px); overflow: visible; }
+.presentazione text { font-family: var(--carattere-timbro); font-stretch: 75%; font-weight: 800; font-size: 60px; letter-spacing: 0.02em; text-transform: uppercase; fill: var(--testo); }
+.presentazione .lettera { fill: var(--timbro); }
+.presentazione .resto tspan, .presentazione .lettera { transform-box: fill-box; transform-origin: center; }
+.presentazione .svolazzo { fill: none; stroke: var(--barra-piega); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* Finché non si parte (attesa dei caratteri) non si vede nulla: niente lampi di font sbagliato. */
-.presentazione[data-stato="attesa"] .lettera,
-.presentazione[data-stato="attesa"] .resto tspan,
-.presentazione[data-stato="attesa"] .svolazzo { opacity: 0; }
+.presentazione[data-stato="attesa"] :is(.presentazione-mascotte, .lettera, .resto tspan, .svolazzo) { opacity: 0; }
 
-@keyframes traccia { from { stroke-dashoffset: 1400; fill-opacity: 0; } 75% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
-@keyframes cresci { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes cade-sul-banco { 0% { transform: translateY(-70px); opacity: 0; } 55% { transform: translateY(0) scale(1.08, 0.9); opacity: 1; } 75% { transform: translateY(-6px) scale(0.97, 1.03); } 100% { transform: none; opacity: 1; } }
+/* Timbro: la lettera arriva grande e storta, si «schiaccia» sulla carta. */
+@keyframes timbra { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } 60% { opacity: 1; transform: scale(0.96) rotate(1deg); } to { opacity: 1; transform: none; } }
 @keyframes appari { from { opacity: 0; } to { opacity: 1; } }
-@keyframes traccia-svolazzo { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
-@keyframes esci { to { opacity: 0; transform: scale(1.03); filter: blur(4px); } }
+@keyframes traccia-zigzag { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes esci { to { opacity: 0; transform: translateY(-10px); } }
+.presentazione-mascotte { transform-origin: 50% 100%; }
 
-/* Versione lunga (4,5 s): «A» tracciata 0-2,2 s, lettere da 2,0 s (+55 ms l'una), svolazzo 2,6-3,7 s, uscita 3,8-4,5 s. */
+/* Versione lunga (4,5 s): sacchetto 0-0,8 s, «A» timbrata a 0,9 s, lettere da 1,3 s (+60 ms
+   l'una, fino a ~2,7 s), zig-zag 2,8-3,5 s, uscita 3,8-4,5 s. */
 .presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .presentazione-scena { animation: esci 0.7s 3.8s ease both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .lettera { animation: traccia 2.2s 0s ease-in-out both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .resto tspan { animation: appari 0.35s calc(2s + var(--i) * 55ms) ease both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .svolazzo { animation: traccia-svolazzo 1.1s 2.6s ease-out both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .presentazione-mascotte { animation: cade-sul-banco 0.8s 0s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .lettera { animation: timbra 0.45s 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .resto tspan { animation: timbra 0.35s calc(1.3s + var(--i) * 60ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="lunga"] .svolazzo { animation: traccia-zigzag 0.7s 2.8s ease-out both; }
 
-/* Versione breve (1,3 s): «A» già piena che cresce 0-0,45 s, lettere da 0,2 s (+15 ms), svolazzo 0,5-0,85 s, uscita 0,9-1,3 s. */
+/* Versione breve (1,3 s): sacchetto 0-0,4 s, lettere da 0,15 s (+15 ms), zig-zag 0,5-0,8 s, uscita 0,9-1,3 s. */
 .presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .presentazione-scena { animation: esci 0.4s 0.9s ease both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .lettera { animation: cresci 0.45s 0s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .resto tspan { animation: appari 0.2s calc(0.2s + var(--i) * 15ms) ease both; }
-.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .svolazzo { animation: traccia-svolazzo 0.35s 0.5s ease-out both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .presentazione-mascotte { animation: cade-sul-banco 0.4s 0s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] :is(.lettera, .resto tspan) { animation: appari 0.2s calc(0.15s + var(--i, 0) * 15ms) ease both; }
+.presentazione:is([data-stato="in-corso"], [data-stato="chiusa"])[data-versione="corta"] .svolazzo { animation: traccia-zigzag 0.3s 0.5s ease-out both; }
 
-/* Movimento ridotto (spec §4.4): niente animazioni, nemmeno la dissolvenza; lo strato sparisce di colpo
-   dopo 1,3 s. Con l'impostazione del sistema ci pensa già la @media in fondo a questo file; questa regola
-   garantisce che il nome sia completo anche se la classe «ridotto» c'è senza l'impostazione. */
-.presentazione.ridotto:is([data-stato="in-corso"], [data-stato="chiusa"]) .lettera,
-.presentazione.ridotto:is([data-stato="in-corso"], [data-stato="chiusa"]) .resto tspan,
-.presentazione.ridotto:is([data-stato="in-corso"], [data-stato="chiusa"]) .svolazzo { animation: none; opacity: 1; stroke-dashoffset: 0; }
+/* Movimento ridotto: niente animazioni, nemmeno la dissolvenza; lo strato sparisce di colpo
+   dopo 1,3 s. Con l'impostazione del sistema ci pensa già la @media sopra; questa regola
+   garantisce che tutto sia visibile anche se la classe «ridotto» c'è senza l'impostazione. */
+.presentazione.ridotto:is([data-stato="in-corso"], [data-stato="chiusa"]) :is(.presentazione-mascotte, .lettera, .resto tspan, .svolazzo) { animation: none; opacity: 1; stroke-dashoffset: 0; }
 
-/* Chiusura anticipata (click o Esc): lo strato esterno svanisce in 0,2 s. L'eventuale uscita finale
-   della scena resta in pausa (regola sotto), così non si vedono salti. */
+/* Chiusura anticipata (click o Esc): lo strato esterno svanisce in 0,2 s. */
 .presentazione[data-stato="chiusa"] { opacity: 0; transition: opacity 0.2s ease; }
 
-/* Le animazioni di scena e figli restano applicate anche in «chiusa» (selettori :is sopra) ma in pausa:
-   si fermano dove erano, senza scattare allo stato finale, mentre lo strato svanisce. Chiudendo durante l'attesa le animazioni sono ferme al primo fotogramma, cioè invisibili.
+/* Le animazioni restano applicate anche in «chiusa» (selettori :is sopra) ma in pausa: si
+   fermano dove erano, senza scattare allo stato finale, mentre lo strato svanisce.
    !important perché la scorciatoia «animation» delle regole sopra rimetterebbe play-state a running. */
-.presentazione[data-stato="chiusa"] :is(.presentazione-scena, .lettera, .resto tspan, .svolazzo) { animation-play-state: paused !important; }
+.presentazione[data-stato="chiusa"] :is(.presentazione-scena, .presentazione-mascotte, .lettera, .resto tspan, .svolazzo) { animation-play-state: paused !important; }

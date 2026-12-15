@@ -50,15 +50,16 @@ describe("MessaggioAssistente", () => {
   it("a risposta completata mostra la riga riassuntiva con la lista chiusa; il click la apre", async () => {
     render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
     expect(screen.getByText(RIASSUNTO)).toBeInTheDocument();
-    expect(screen.queryByText(/cerca_prodotto/)).toBeNull();
+    // La riga del passaggio è un pulsante (il timbro «Strumento: cerca_prodotto» nei dettagli no).
+    expect(screen.queryByRole("button", { name: /cerca_prodotto/ })).toBeNull();
     await userEvent.click(screen.getByText(RIASSUNTO));
-    expect(screen.getByText(/cerca_prodotto/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /cerca_prodotto/ })).toBeInTheDocument();
   });
 
   it("il click su un passaggio strumento mostra argomenti ed esito", async () => {
     render(<MessaggioAssistente messaggio={messaggio({ passaggi: [strumento] })} />);
     await userEvent.click(screen.getByText(RIASSUNTO));
-    await userEvent.click(screen.getByText(/cerca_prodotto/));
+    await userEvent.click(screen.getByRole("button", { name: /cerca_prodotto/ }));
     expect(screen.getByText(/"nome": "Oro Saiwa"/)).toBeInTheDocument();
     expect(screen.getByText(/"trovati": 3/)).toBeInTheDocument();
   });
@@ -112,10 +113,10 @@ describe("MessaggioAssistente", () => {
   });
 
   it("in corso senza passaggio di scrittura: mostra Scrittura risposta in attesa", () => {
-    render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />);
+    const { container } = render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [strumento] })} inStreaming />);
     expect(screen.getByText("Scrittura risposta")).toBeInTheDocument();
-    // Display-only: non entra nei conteggi della riga riassuntiva.
-    expect(screen.getByText(RIASSUNTO)).toBeInTheDocument();
+    // Display-only: non entra nei conteggi della riga riassuntiva (in corso: conteggio + cronometro).
+    expect(container.querySelector(".riassunto")).toHaveTextContent(/^1 passaggio · 1 strumento ·/);
   });
 
   it("a risposta completata non mostra Scrittura risposta in attesa", async () => {
@@ -129,12 +130,17 @@ describe("MessaggioAssistente", () => {
     try {
       vi.setSystemTime(10_000);
       const inCorso: PassaggioVista = { ...strumento, stato: "in_corso", durata_ms: null, inizio_ms: 7_000 };
-      render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [inCorso] })} inStreaming />);
-      expect(screen.getByText("3,0 s")).toBeInTheDocument();
+      const { container } = render(<MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [inCorso] })} inStreaming />);
+      // Due cronometri: quello della riga del passaggio e quello della riga riassuntiva (dal primo passaggio).
+      const riga = () => container.querySelector(".passaggio .cronometro");
+      const totale = () => container.querySelector(".riassunto .cronometro");
+      expect(riga()).toHaveTextContent("3,0 s");
+      expect(totale()).toHaveTextContent("3,0 s");
       act(() => {
         vi.advanceTimersByTime(1000);
       });
-      expect(screen.getByText("4,0 s")).toBeInTheDocument();
+      expect(riga()).toHaveTextContent("4,0 s");
+      expect(totale()).toHaveTextContent("4,0 s");
     } finally {
       vi.useRealTimers();
     }
@@ -177,8 +183,11 @@ describe("MessaggioAssistente", () => {
     );
     expect(screen.queryByText("Etichetta della risposta")).toBeNull();
     expect(screen.getByRole("heading", { name: "Dettagli della risposta" })).toBeInTheDocument();
-    expect(screen.getByText(/Fonte: Linee guida CREA 2018 · direttiva 6 · pagina 87/)).toBeInTheDocument();
-    expect(screen.getByText("gemma · pensiero media")).toBeInTheDocument();
+    // La fonte è un timbro: etichetta «Fonte» nella voce del timbro, poi documento, direttiva e pagina.
+    const fonte = screen.getByText(/Linee guida CREA 2018 · direttiva 6 · pagina 87/);
+    expect(fonte).toHaveClass("timbro-etichetta");
+    expect(fonte.querySelector(".timbro-voce")).toHaveTextContent("Fonte");
+    expect(screen.getByText("gemma · pensiero medio")).toBeInTheDocument();
     expect(screen.getByText("3,3 s")).toBeInTheDocument();
     expect(screen.getByText("11,0 token/s")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "link" })).toHaveAttribute("target", "_blank");
@@ -195,7 +204,7 @@ describe("MessaggioAssistente", () => {
         modelli={modelli}
       />,
     );
-    expect(screen.getByText("Gemma 4 E2B · pensiero media")).toBeInTheDocument();
+    expect(screen.getByText("Gemma 4 E2B · pensiero medio")).toBeInTheDocument();
     expect(screen.queryByText(/google\/gemma-4-e2b/)).toBeNull();
   });
 
@@ -241,6 +250,32 @@ describe("MessaggioAssistente", () => {
     expect(riassunto(container).querySelector(".spinner")).toBeNull();
   });
 
+  // Grafica v3: la prova sotto la risposta. Ogni strumento chiamato compare una volta sola come timbro.
+  it("i dettagli timbrano gli strumenti usati, senza doppioni", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ passaggi: [strumento, { ...strumento, id: "p2", strumento_invocazione_id: "i2" }] })} />,
+    );
+    const timbri = Array.from(container.querySelectorAll(".dettagli-risposta .timbro-etichetta")).map((t) => t.textContent);
+    expect(timbri).toEqual(["Strumento cerca_prodotto"]);
+  });
+
+  it("una chiamata a uno strumento fallita non riceve il timbro", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ stato: "errore", passaggi: [{ ...strumento, stato: "errore" }] })} />,
+    );
+    expect(container.querySelector(".dettagli-risposta .timbro-etichetta")).toBeNull();
+  });
+
+  // In corso la riga riassuntiva ha un cronometro che corre, non una durata ferma a "0,00 s".
+  it("riga riassuntiva in corso: conteggio e cronometro", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ stato: "in_corso", passaggi: [{ ...strumento, stato: "in_corso", durata_ms: null }] })} inStreaming />,
+    );
+    const riassunto = container.querySelector(".riassunto") as HTMLElement;
+    expect(riassunto.textContent).toMatch(/^1 passaggio · 1 strumento ·/);
+    expect(riassunto.querySelector(".cronometro")).not.toBeNull();
+  });
+
   it("niente simboli di testo nei passaggi: solo icone SVG", () => {
     const { container } = render(
       <MessaggioAssistente messaggio={messaggio({ stato: "errore", passaggi: [strumento] })} />,
@@ -262,6 +297,13 @@ describe("MessaggioAssistente", () => {
     render(<MessaggioAssistente messaggio={messaggio({ modello_id: "gemma", ttft_ms: 5700, token_al_secondo: 12.9 })} />);
     expect(screen.getByText("5,7 s")).toHaveClass("parte-valore");
     expect(screen.getByText("12,9 token/s")).toHaveClass("parte-valore");
+  });
+
+  it("le due durate hanno l'etichetta: «primo token» e «totale»", () => {
+    const { container } = render(
+      <MessaggioAssistente messaggio={messaggio({ modello_id: "gemma", ttft_ms: 5700, token_al_secondo: 12.9, durata_ms: 59600 })} />,
+    );
+    expect(container.querySelector(".dettagli-risposta")).toHaveTextContent("primo token 5,7 s · 12,9 token/s · totale 59,6 s");
   });
 
   // Spec esempi-cerca-copia §3.3: «Copia» solo su risposte completate con testo.

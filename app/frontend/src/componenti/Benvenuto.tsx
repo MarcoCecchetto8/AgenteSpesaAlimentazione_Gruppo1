@@ -1,9 +1,13 @@
-// Saluto della chat vuota (spec §8). Il testo è una frase sola: la «B» sta in uno <span>
-// senza spazi attorno, così i lettori di schermo leggono "Benvenuto" come una parola intera.
+import { Mascotte } from "./Mascotte";
+
+// Saluto della chat vuota (spec grafica v3 §6): il sacchetto saluta, sotto una domanda e
+// una riga che dice cosa si può chiedere. Le domande di esempio arrivano subito dopo (VistaChat).
 export function Benvenuto() {
   return (
-    <h2 className="benvenuto">
-      <span className="iniziale">B</span>envenuto, accomodati a tavola.
-    </h2>
+    <div className="benvenuto">
+      <Mascotte stato="saluta" />
+      <h2>Cosa mettiamo nel sacchetto?</h2>
+      <p>Chiedimi di un prodotto confezionato, di un allergene o di quanto spesso mangiare un alimento.</p>
+    </div>
   );
 }

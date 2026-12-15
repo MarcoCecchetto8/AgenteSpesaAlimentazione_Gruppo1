@@ -15,6 +15,7 @@ import type { Salute } from "./api/tipi";
 import { AvvisoEmbedding } from "./componenti/AvvisoEmbedding";
 import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
+import { Mascotte } from "./componenti/Mascotte";
 import { Presentazione, versioneIniziale, type VersionePresentazione } from "./componenti/Presentazione";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
@@ -309,12 +310,6 @@ export default function App() {
 
   return (
     <div className={barraRidotta ? "layout ridotta" : "layout"}>
-      {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
-      <div className="macchie" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
       <BarraLaterale
         conversazioni={stato.conversazioni}
         apertaId={apertaId}
@@ -355,7 +350,10 @@ export default function App() {
         )}
         {embedding !== null && <AvvisoEmbedding stato={embedding.embedding} modello={embedding.modello_embedding} />}
         {apertaId === null ? (
-          <p className="vuoto">Scegli una conversazione o creane una nuova.</p>
+          <div className="vuoto">
+            <Mascotte stato="ferma" />
+            <p>Scegli una conversazione o creane una nuova.</p>
+          </div>
         ) : (
           <VistaChat
             conversazioneId={apertaId}

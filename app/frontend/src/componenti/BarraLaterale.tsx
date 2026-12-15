@@ -4,6 +4,7 @@ import { NOME_PRODOTTO, SOTTOTITOLO } from "../marchio";
 import type { Tema } from "../stato/preferenze";
 import { normalizzaRicerca, raggruppaPerGiorno, trovaInTitolo } from "../stato/formato";
 import { Icona } from "./Icona";
+import { Mascotte } from "./Mascotte";
 import { SelettoreTema } from "./SelettoreTema";
 import { VoceConversazione } from "./VoceConversazione";
 
@@ -105,14 +106,16 @@ export function BarraLaterale({
               {/* Il nome accessibile è il testo visibile; la descrizione nascosta sta accanto al
                   pulsante (non dentro, o entrerebbe nel nome) e spiega cosa succede al clic. */}
               <button type="button" className="marchio" aria-describedby="descr-presentazione" onClick={suPresentazione}>
+                {/* Il sacchetto è decorativo (aria-hidden): il nome del pulsante resta il testo. */}
+                <Mascotte stato="ferma" />
                 <strong>{NOME_PRODOTTO ?? SOTTOTITOLO}</strong>
               </button>
               <span id="descr-presentazione" className="solo-lettore-schermo">Rivedi la presentazione</span>
             </>
           )}
         </div>
-        {/* Il nome accessibile sta in aria-label: la scritta è solo un'anteprima che compare
-            dopo 1,5 s di mouse sopra (CSS), quindi è nascosta agli screen reader. */}
+        {/* Il nome accessibile sta in aria-label (vale anche nella barra ridotta, dove resta solo
+            il +): la scritta visibile è un doppione, quindi è nascosta agli screen reader. */}
         <button ref={nuovaRef} className="pulsante-nuova" aria-label="Nuova conversazione" onClick={suNuova}>
           <Icona nome="piu" />
           <span className="scritta" aria-hidden="true">Nuova conversazione</span>

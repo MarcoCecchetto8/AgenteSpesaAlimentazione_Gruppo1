@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { Icona } from "./Icona";
+import { Mascotte } from "./Mascotte";
 
 interface Props {
   // Campo controllato: il testo lo tiene VistaChat, così le domande di esempio possono riempirlo.
@@ -11,6 +12,7 @@ interface Props {
   disabilitato?: boolean;
   motivo?: string; // perché è disabilitato (mostrato sopra il campo)
   inAttesa?: boolean; // mostra l'indicatore di attesa (UI-04)
+  passiFatti?: number; // passaggi già conclusi della risposta in corso: riempiono il sacchetto
   // Controlli mostrati a sinistra del pulsante di invio (la pillola del modello, spec §7).
   // ReactNode: il campo non sa cosa siano, li mette solo al loro posto.
   strumenti?: ReactNode;
@@ -19,9 +21,9 @@ interface Props {
 }
 
 // Campo di inserimento (UI-07): Invio invia, Maiusc+Invio va a capo.
-// Una scheda con il testo in alto e, sotto a destra, gli strumenti e l'invio rotondo.
+// Un riquadro con il testo in alto e, sotto a destra, gli strumenti e il pulsante «Invia».
 export function CampoMessaggio({
-  testo, suCambiaTesto, campoRef, onInvia, disabilitato = false, motivo, inAttesa = false, strumenti, onFerma,
+  testo, suCambiaTesto, campoRef, onInvia, disabilitato = false, motivo, inAttesa = false, passiFatti = 0, strumenti, onFerma,
 }: Props) {
   // Risposta in corso e qualcuno sa fermarla: al posto di «Invia» compare «Ferma».
   const mostraFerma = inAttesa && onFerma !== undefined;
@@ -36,9 +38,10 @@ export function CampoMessaggio({
   return (
     <div className="campo-messaggio">
       {inAttesa && (
-        // La rotellina è solo decorazione: lo screen reader legge il testo dello status.
+        // Il sacchetto è solo decorazione (aria-hidden): lo screen reader legge il testo dello status.
+        // Si riempie di un prodotto per ogni passaggio concluso (spec grafica v3 §5).
         <p className="attesa" role="status">
-          <span className="spinner" aria-hidden="true" /> Elaborazione in corso…
+          <Mascotte stato="attesa" pieni={passiFatti} /> Sto preparando la risposta…
         </p>
       )}
       {motivo !== undefined && <p className="motivo-disabilitato">{motivo}</p>}
@@ -47,7 +50,7 @@ export function CampoMessaggio({
           ref={campoRef}
           value={testo}
           disabled={disabilitato}
-          placeholder="Scrivi un messaggio…"
+          placeholder="Scrivi cosa ti serve per la spesa…"
           rows={2}
           onChange={(e) => suCambiaTesto(e.target.value)}
           onKeyDown={(e) => {
@@ -59,15 +62,18 @@ export function CampoMessaggio({
         />
         <div className="campo-azioni">
           {strumenti}
-          {/* Pulsante a icona: il nome per screen reader sta in aria-label, l'icona è decorativa.
-              Durante la risposta lo stesso posto ospita «Ferma», sempre attivo anche se il
-              campo è spento: è l'unico modo per fermare un messaggio inviato per sbaglio. */}
+          {/* Pulsante con scritta e icona (l'icona è decorativa). Durante la risposta lo stesso
+              posto ospita «Ferma», sempre attivo anche se il campo è spento: è l'unico modo per
+              fermare un messaggio inviato per sbaglio. Il nome completo per lo screen reader sta
+              in aria-label («Ferma la risposta» è più chiaro della sola scritta «Ferma»). */}
           {mostraFerma ? (
             <button type="button" className="pulsante-invia pulsante-ferma" onClick={onFerma} aria-label="Ferma la risposta" title="Ferma la risposta">
               <Icona nome="ferma" />
+              <span>Ferma</span>
             </button>
           ) : (
             <button type="button" className="pulsante-invia" onClick={invia} disabled={disabilitato} aria-label="Invia">
+              <span>Invia</span>
               <Icona nome="invio" />
             </button>
           )}

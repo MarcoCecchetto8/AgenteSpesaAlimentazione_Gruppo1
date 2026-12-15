@@ -26,16 +26,23 @@ export function formattaDurata(ms: number): string {
 export function rigaRiassunto(
   passaggi: { tipo: string; inizio_ms: number; durata_ms: number | null }[],
 ): string {
-  const strumenti = passaggi.filter((p) => p.tipo === "strumento").length;
   const chiusi = passaggi.filter((p) => p.durata_ms !== null);
   const durata =
     chiusi.length === 0
       ? 0
       : Math.max(...chiusi.map((p) => p.inizio_ms + (p.durata_ms ?? 0))) -
         Math.min(...chiusi.map((p) => p.inizio_ms));
+  return `${conteggioPassaggi(passaggi)} · ${formattaDurata(durata)}`;
+}
+
+// Prima parte della riga riassuntiva, senza durata: "9 passaggi · 4 strumenti".
+// Durante la generazione la riga usa questa più un cronometro che corre (ListaPassaggi):
+// la durata dei soli passaggi chiusi resterebbe ferma su "0,00 s" e sembrerebbe un blocco.
+export function conteggioPassaggi(passaggi: { tipo: string }[]): string {
+  const strumenti = passaggi.filter((p) => p.tipo === "strumento").length;
   const nPassaggi = `${passaggi.length} ${passaggi.length === 1 ? "passaggio" : "passaggi"}`;
   const nStrumenti = `${strumenti} ${strumenti === 1 ? "strumento" : "strumenti"}`;
-  return `${nPassaggi} · ${nStrumenti} · ${formattaDurata(durata)}`;
+  return `${nPassaggi} · ${nStrumenti}`;
 }
 
 // Prova a rendere leggibile un JSON salvato come testo; se non è JSON valido lo lascia com'è.
