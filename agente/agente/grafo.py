@@ -37,8 +37,9 @@ from agente.lmstudio import (
 from agente.metriche import Metriche
 from agente.numeri import AVVISO_NUMERI, numeri_senza_fonte, testi_delle_fonti
 from agente.prompt import CATEGORIE, prompt_sistema
-from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_PATOLOGIA, Strumenti, codice_non_ottenuto,
-                              codici_non_visti, codici_visti, con_promemoria, nomina_patologia)
+from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_LINGUA, PROMEMORIA_PATOLOGIA, Strumenti,
+                              codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
+                              nomina_patologia)
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +59,7 @@ class StatoTurno(TypedDict):
     testo_finale: str                  # testo mandato all'utente come risposta
     ultima: RispostaModello | None     # ultima risposta del modello (None prima della prima chiamata)
     chiusura: bool                     # la risposta finale viene dalla chiamata di chiusura
+    n_iniziali: int                    # quanti messaggi c'erano a inizio turno (sistema, cronologia, domanda)
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +204,8 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
                 esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
             await emetti("tool_end", {"invocazione_id": invocazione_id, "nome": c.nome, "esito": esito.esito,
                                       "risultato_sintesi": esito.sintesi, "errore": esito.errore})
-            # Il promemoria è solo per il modello: il tool_end per l'app resta com'è.
+            # I promemoria sono solo per il modello: il tool_end per l'app resta com'è.
+            esito = con_promemoria(esito, PROMEMORIA_LINGUA)   # sempre, prima della patologia
             return con_promemoria(esito, PROMEMORIA_PATOLOGIA) if patologia else esito
 
         # TaskGroup: se una chiamata solleva un'eccezione imprevista, le altre vengono annullate
@@ -284,6 +287,7 @@ async def _prepara_ed_esegui(richiesta: dict, config: Config, lm: LMStudio,
         iniziale: StatoTurno = {
             "messaggi": messaggi, "iterazioni": 0, "inizio": metriche.t_turno,
             "passaggi_linee_guida": [], "testo_finale": "", "ultima": None, "chiusura": False,
+            "n_iniziali": len(messaggi),
         }
         return await grafo.ainvoke(iniziale)
 
@@ -302,9 +306,10 @@ async def esegui_turno(richiesta: dict, config: Config, lm: LMStudio,
         finale = await _prepara_ed_esegui(richiesta, config, lm, apri, emetti, metriche)
         # 4. Fonti citate (§ 12), metriche (§ 13), fine. Nei log solo conteggi, mai testi.
         log.info("Turno concluso: iterazioni %d, chiusura %s", finale["iterazioni"], finale["chiusura"])
-        # Numeri della risposta non presenti in prompt, messaggi dell'utente e risultati degli strumenti (§ 5.12).
+        # Numeri della risposta non presenti in prompt, messaggi dell'utente, risultati degli strumenti
+        # e risposte dei turni precedenti senza avviso (§ 5.12, § 5.13).
         if finale["testo_finale"]:
-            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"]))
+            senza_fonte = numeri_senza_fonte(finale["testo_finale"], testi_delle_fonti(finale["messaggi"], finale["n_iniziali"]))
             if senza_fonte:
                 log.info("Numeri senza fonte nella risposta: %d", len(senza_fonte))
                 await emetti("text_delta", {"testo": AVVISO_NUMERI})

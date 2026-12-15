@@ -17,6 +17,8 @@ from openai.types.chat import ChatCompletionChunk
 from agente.errori import ErroreAgente
 from agente.lmstudio import (
     ChiamataStrumento,
+    CorreggiInizio,
+    FiltroJson,
     LMStudio,
     SeparatoreThink,
     StatoModello,
@@ -164,6 +166,112 @@ def test_testo_senza_tag_passa_intatto():
 
 
 # ---------------------------------------------------------------------------
+# Filtro dei blocchi ```json nella risposta (spec rifiniture § 5.15)
+# ---------------------------------------------------------------------------
+
+
+def filtra(pezzi: list[str]) -> str:
+    f = FiltroJson()
+    return "".join(f.aggiungi(p) for p in pezzi) + f.fine()
+
+
+def test_filtro_json_toglie_il_blocco():
+    testo = 'Ecco lo Skyr:\n```json\n{"esito": "ok", "nome": "Skyr"}\n```\nContiene latte.'
+    assert filtra([testo]) == "Ecco lo Skyr:\n\nContiene latte."
+
+
+def test_filtro_json_recinti_spezzati_tra_pezzi():
+    pezzi = ["Ecco:\n``", "`json\n{\"a\":", " 1}\n``", "`\nFine."]
+    assert filtra(pezzi) == "Ecco:\n\nFine."
+    assert filtra(["Ecco:\n```", " JS", "ON\n[1, 2]\n```", " fine"]) == "Ecco:\n fine"
+
+
+def test_filtro_json_blocco_mai_chiuso_tolto_fino_alla_fine():
+    assert filtra(["Ecco:\n```json\n{\"a\": 1", "}\n"]) == "Ecco:\n"
+
+
+def test_filtro_json_lascia_passare_il_resto():
+    altri = ["```python\nprint(1)\n```", "| Prodotto | Sale |\n|---|---|\n| Skyr | 0,09 g |",
+             "Usa `cerca_prodotto` e ``codice``.", "```\nnessun linguaggio\n```", "Fine con ``"]
+    for testo in altri:
+        assert filtra([testo]) == testo
+        assert filtra(list(testo)) == testo   # anche un carattere per pezzo
+
+
+def test_filtro_json_trattiene_solo_la_coda_ambigua():
+    f = FiltroJson()
+    assert f.aggiungi("Ciao ``") == "Ciao "
+    assert f.aggiungi("`py") == "```py"
+    assert f.aggiungi("thon\n") == "thon\n"
+    f = FiltroJson()
+    assert f.aggiungi("Testo ```js") == "Testo "
+    assert f.fine() == "```js"
+
+
+# ---------------------------------------------------------------------------
+# Correzione della prima parola inglese (spec rifiniture § 5.16)
+# ---------------------------------------------------------------------------
+
+
+def correggi(pezzi: list[str]) -> str:
+    c = CorreggiInizio()
+    return "".join(c.aggiungi(p) for p in pezzi) + c.fine()
+
+
+@pytest.mark.parametrize("prima, dopo", [
+    ("I ho cercato tutti i prodotti", "Ho cercato tutti i prodotti"),
+    ("I trovato due prodotti", "Ho trovato due prodotti"),
+    ("I\u2019m intollerante al lattosio:", "Intollerante al lattosio:"),
+    ("I'm intollerante", "Intollerante"),
+    ("I have cercato", "Ho cercato"),
+    ("I've trovato", "Ho trovato"),
+    ("I\u2019ve trovato", "Ho trovato"),
+    ("> I ho cercato", "> Ho cercato"),
+    ("**I ho cercato**", "**Ho cercato**"),
+    ("  I ho cercato", "  Ho cercato"),
+    ("I ho", "Ho"),
+    ("I have", "Ho"),
+    ("I non ho trovato alcuna informazione", "Non ho trovato alcuna informazione"),
+])
+def test_correggi_inizio_corregge(prima, dopo):
+    assert correggi([prima]) == dopo
+    assert correggi(list(prima)) == dopo   # anche un carattere per pezzo
+
+
+@pytest.mark.parametrize("testo", [
+    "**Corn Flakes** hanno poco sale", "Il prodotto è senza lattosio", "In base ai dati", "Io cerco",
+    "Ieri ho cercato", "I. Introduzione", "I prodotti sono due", "I **verifica** l\u2019informazione",
+    "I", "I'mx", "Ciao, I ho", "", "   ", "Ho cercato",
+])
+def test_correggi_inizio_lascia_passare(testo):
+    assert correggi([testo]) == testo
+    assert correggi(list(testo)) == testo
+
+
+def test_correggi_inizio_solo_all_inizio():
+    testo = "I ho cercato.\n\nI ho trovato due prodotti. I'm sicuro."
+    assert correggi([testo]) == "Ho cercato.\n\nI ho trovato due prodotti. I'm sicuro."
+
+
+def test_correggi_inizio_dopo_la_decisione_nessun_ritardo():
+    c = CorreggiInizio()
+    assert c.aggiungi("I ") == ""
+    assert c.aggiungi("ho ") == "Ho "
+    assert c.aggiungi("cer") == "cer"
+    assert c.aggiungi("cato") == "cato"
+    assert c.fine() == ""
+    c = CorreggiInizio()
+    assert c.aggiungi("Ciao") == "Ciao"   # non comincia con «I»: nessuna attesa
+
+
+def test_correggi_inizio_insieme_al_filtro_json():
+    f, c = FiltroJson(), CorreggiInizio()
+    pezzi = ["```json\n{\"a\": 1}\n```\nI ", "ho cercato", " tutto."]
+    uscita = "".join(c.aggiungi(f.aggiungi(p)) for p in pezzi) + c.aggiungi(f.fine()) + c.fine()
+    assert uscita == "\nHo cercato tutto."
+
+
+# ---------------------------------------------------------------------------
 # Lettura dello stream
 # ---------------------------------------------------------------------------
 
@@ -264,6 +372,24 @@ async def test_testo_finale_dopo_buffer():
     assert emetti.eventi[2] == ("text_delta", {"testo": "fine"})
     assert risposta.testo == lungo + lungo + "fine"
     assert risposta.testo_inviato is True
+
+
+async def test_blocco_json_non_inviato_ne_nel_testo():
+    inizio = "Ecco i risultati per lo Skyr. " * 8   # oltre il buffer: si invia subito
+    pezzi = [inizio, "Dettagli:\n``", "`json\n{\"esito\": \"ok\", \"sale_g\": 0.09}", "\n```\n", "Contiene latte."]
+    risposta, emetti = await leggi([pezzo({"content": p}) for p in pezzi])
+    inviato = "".join(d["testo"] for t, d in emetti.eventi if t == "text_delta")
+    assert inviato == inizio + "Dettagli:\n\nContiene latte."
+    assert risposta.testo == inviato
+    assert risposta.testo_inviato is True
+    assert emetti.tipi()[0] == "fase" and "" not in [d["testo"] for t, d in emetti.eventi if t == "text_delta"]
+
+
+async def test_blocco_json_nel_buffer_breve_non_inviato():
+    testo = 'Lo Skyr contiene latte.\n```json\n{"esito": "ok"}\n```'
+    risposta, emetti = await leggi([pezzo({"content": testo})])
+    assert emetti.eventi == [("fase", {"fase": "scrittura"}), ("text_delta", {"testo": "Lo Skyr contiene latte.\n"})]
+    assert risposta.testo == "Lo Skyr contiene latte.\n"
 
 
 async def test_nessuna_fase_ragionamento_dopo_scrittura():
@@ -653,3 +779,17 @@ async def test_avvia_chat_passa_la_temperatura():
                   client_openai=SimpleNamespace(chat=SimpleNamespace(completions=finto)))
     await lm.avvia_chat("m", [], [], None, None)
     assert finto.argomenti["temperature"] == 0.2
+
+
+async def test_risposta_inglese_corretta_nello_stream():
+    pezzi = ["I ", "ho cercato ", "tutti i prodotti. ", "x" * 250]
+    risposta, emetti = await leggi([pezzo({"content": p}) for p in pezzi])
+    inviato = "".join(d["testo"] for t, d in emetti.eventi if t == "text_delta")
+    assert inviato.startswith("Ho cercato tutti i prodotti. ")
+    assert risposta.testo == inviato
+
+
+async def test_risposta_inglese_corta_corretta_a_fine_stream():
+    risposta, emetti = await leggi([pezzo({"content": "I trovato"})])
+    assert emetti.eventi == [("fase", {"fase": "scrittura"}), ("text_delta", {"testo": "Ho trovato"})]
+    assert risposta.testo == "Ho trovato"

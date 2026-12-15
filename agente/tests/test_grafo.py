@@ -19,7 +19,7 @@ from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
 from agente.numeri import AVVISO_NUMERI
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
-from agente.strumenti import PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
+from agente.strumenti import PROMEMORIA_LINGUA, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
@@ -236,8 +236,10 @@ async def test_ciclo_con_strumenti_e_arresto():
                 "arguments": '{"codice_a_barre": "8001234567890", "allergeni": ["latte"]}'}},
         ],
     }
-    assert seconda[-2] == {"role": "tool", "tool_call_id": "call_0", "content": '{"esito":"ok"}'}
-    assert seconda[-1] == {"role": "tool", "tool_call_id": "call_1", "content": '{"esito":"ok"}'}
+    # In fondo a ogni risultato il promemoria della lingua (spec rifiniture § 5.15).
+    risultato = '{"esito":"ok"}\n' + PROMEMORIA_LINGUA
+    assert seconda[-2] == {"role": "tool", "tool_call_id": "call_0", "content": risultato}
+    assert seconda[-1] == {"role": "tool", "tool_call_id": "call_1", "content": risultato}
     assert [n for n, _ in strumenti.chiamate] == ["cerca_prodotto", "verifica_allergeni"]
 
 
@@ -392,6 +394,9 @@ async def test_promemoria_patologia_nel_turno(domanda, atteso):
     risultato = lm.chiamate[1]["messaggi"][-1]
     assert risultato["role"] == "tool"
     assert risultato["content"].endswith(PROMEMORIA_PATOLOGIA) is atteso
+    # Il promemoria della lingua c'è sempre e viene prima di quello della patologia.
+    coda = PROMEMORIA_LINGUA + ("\n" + PROMEMORIA_PATOLOGIA if atteso else "")
+    assert risultato["content"].endswith("\n" + coda)
 
 
 async def test_strumento_in_errore_non_fatale():
@@ -404,7 +409,7 @@ async def test_strumento_in_errore_non_fatale():
         "invocazione_id": "inv-1", "nome": "cerca_prodotto", "esito": "errore",
         "risultato_sintesi": None, "errore": "Catalogo assente.",
     }]
-    assert lm.chiamate[1]["messaggi"][-1]["content"] == errore.per_modello
+    assert lm.chiamate[1]["messaggi"][-1]["content"] == errore.per_modello + "\n" + PROMEMORIA_LINGUA
     assert emetti.tipi()[-1] == "done"
     assert "error" not in emetti.tipi()
 
@@ -422,7 +427,7 @@ async def test_argomenti_non_json_errore_non_fatale():
     # Il modello riceve l'errore e può correggersi; gli argomenti originali restano nei suoi messaggi.
     messaggi = lm.chiamate[1]["messaggi"]
     assert messaggi[-2]["tool_calls"][0]["function"]["arguments"] == '{"nome": "Oro'
-    assert json.loads(messaggi[-1]["content"])["errore"] == "argomenti_non_validi"
+    assert messaggi[-1]["content"].startswith("Errore argomenti_non_validi: ")
     assert emetti.tipi()[-1] == "done"
     assert "error" not in emetti.tipi()
 
@@ -435,7 +440,7 @@ async def test_strumento_sconosciuto_errore_non_fatale():
     fine = emetti.di_tipo("tool_end")[0]
     assert fine["nome"] == "ordina_pizza"
     assert fine["esito"] == "errore" and fine["errore"] == "strumento non disponibile"
-    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "strumento_non_disponibile"
+    assert lm.chiamate[1]["messaggi"][-1]["content"].startswith("Errore strumento_non_disponibile: ")
     assert emetti.tipi()[-1] == "done"
 
 
@@ -809,7 +814,8 @@ async def test_codice_inventato_non_esegue_lo_strumento(caplog):
     fine = emetti.di_tipo("tool_end")[0]
     assert fine["esito"] == "errore"
     assert fine["errore"] == "codice a barre non ottenuto da cerca_prodotto né dall'utente"
-    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "codice_non_ottenuto"
+    assert lm.chiamate[1]["messaggi"][-1]["content"].startswith("Errore codice_non_ottenuto: ")
+    assert lm.chiamate[1]["messaggi"][-1]["content"].endswith("\n" + PROMEMORIA_LINGUA)
     assert emetti.tipi()[-1] == "done"
     righe = [r.getMessage() for r in caplog.records if "non ottenuto" in r.getMessage()]
     assert righe == ["verifica_allergeni: codice a barre non ottenuto da cerca_prodotto né dall'utente, "
@@ -854,6 +860,14 @@ async def test_avviso_in_coda(caplog):
     assert "10.000" not in caplog.text  # nei log solo il conteggio
 
 
+async def test_blocco_json_fuori_dal_testo_finale():
+    # I numeri del blocco tolto non arrivano all'utente: non fanno scattare l'avviso (§ 5.15).
+    lm = LMStudioFinto([pezzi_testo(FINALE + '\n```json\n{"sale_g": 0.37}\n```')])
+    emetti = await esegui(lm)
+    assert "".join(d["testo"] for d in emetti.di_tipo("text_delta")) == FINALE + "\n"
+    assert emetti.tipi()[-1] == "done"
+
+
 async def test_nessun_avviso_se_il_numero_e_nel_messaggio_dell_utente():
     lm = LMStudioFinto([pezzi_testo("Il prodotto 8001234567890 non contiene latte.")])
     emetti = await esegui(lm, req=richiesta(messaggi=RICHIESTA_CON_CODICE))
@@ -871,3 +885,11 @@ async def test_nessun_avviso_senza_testo():
     lm = LMStudioFinto([], errore_stato=ErroreAgente("lm_studio_non_raggiungibile"))
     emetti = await esegui(lm)
     assert emetti.tipi() == ["error"]
+
+
+async def test_avviso_anche_dopo_correzione_testuale():
+    # Il messaggio user della correzione resta nello stato: non deve rendere fonte la risposta (§ 5.13).
+    lm = LMStudioFinto([pezzi_testo(TESTUALE), pezzi_testo("Servono 10.000 passi.")])
+    emetti = await esegui(lm)
+    assert lm.chiamate[1]["messaggi"][-1] == {"role": "user", "content": CORREZIONE_TESTUALE}
+    assert emetti.di_tipo("text_delta")[-1] == {"testo": AVVISO_NUMERI}

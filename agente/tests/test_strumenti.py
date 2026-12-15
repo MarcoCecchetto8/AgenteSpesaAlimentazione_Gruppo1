@@ -1,6 +1,7 @@
 """Test del client MCP, degli esiti e delle sintesi (COM-03, COM-06)."""
 import asyncio
 import json
+import re
 import types
 from contextlib import asynccontextmanager
 
@@ -8,7 +9,8 @@ import pytest
 
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
-from agente.strumenti import (PROMEMORIA_NUMERI, EsitoStrumento, Strumenti, apri_strumenti,
+from agente.numeri import numeri_senza_fonte
+from agente.strumenti import (PROMEMORIA_ALLERGENE, PROMEMORIA_LINGUA, PROMEMORIA_NUMERI, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, apri_strumenti,
                               codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
                               interpreta, nomina_patologia, per_modello, schema_openai, sintesi)
 from tests.finti import StrumentiFinti
@@ -123,6 +125,164 @@ def test_per_modello_linee_guida_promemoria_numeri():
     assert per_modello("cerca_linee_guida", {"esito": "vuoto", "motivo": "m"}) == "m"
 
 
+# --- Risultati dei prodotti come testo (spec rifiniture § 5.15) -----------------
+
+SKYR = {"codice_a_barre": "3033490004743", "nome": "Skyr", "marca": "Danone", "categoria": "yogurt",
+        "nutriscore": "a", "valori_100g": {"energia_kcal": 57.0, "grassi_g": 0.2, "zuccheri_g": 3.9,
+                                           "sale_g": 0.09, "proteine_g": 10.0}}
+GRECO = {"codice_a_barre": "8001234567890", "nome": "Yogurt greco 0%", "marca": None, "categoria": None,
+         "nutriscore": None, "valori_100g": {"energia_kcal": 54, "grassi_g": None, "zuccheri_g": 4.1,
+                                             "sale_g": 0.1, "proteine_g": 9.0}}
+RIGHE_SKYR = [
+    "- Skyr · Danone · codice a barre 3033490004743 · categoria yogurt · Nutri-Score A",
+    "  valori per 100 g (per 100 ml nelle bevande): energia 57.0 kcal, grassi 0.2 g, zuccheri 3.9 g, "
+    "sale 0.09 g, proteine 10.0 g"]
+RIGHE_GRECO = [
+    "- Yogurt greco 0% · codice a barre 8001234567890 · categoria non indicata · Nutri-Score non disponibile",
+    "  valori per 100 g (per 100 ml nelle bevande): energia 54 kcal, grassi (dato assente), zuccheri 4.1 g, "
+    "sale 0.1 g, proteine 9.0 g"]
+NOTA_CEREALI = "Nessun prodotto nella categoria «cereali»: ricerca ripetuta su tutte le categorie."
+
+TROVATI = {"esito": "ok", "prodotti": [SKYR, GRECO]}
+TROPPE = {"esito": "troppe_corrispondenze", "numero": 14, "esempi": ["Skyr · Danone", "Yogurt greco"],
+          "motivo": "Precisa marca o nome", "categoria_ignorata": "cereali", "nota": NOTA_CEREALI}
+VUOTO_CATEGORIA = {"esito": "vuoto", "categoria_ignorata": "biscotti",
+                   "motivo": "Nessun prodotto del catalogo locale corrisponde a «kinder», in nessuna categoria"}
+SPIEGAZIONE_PRESENTE = ("Dichiarato tra gli allergeni del prodotto: da evitare se è un tuo allergene "
+                        "o una tua intolleranza.")
+MOTIVO_KIWI = "allergene non riconosciuto, perché non è tra i 14 allergeni che Open Food Facts registra"
+SPIEGAZIONE_KIWI = (f"Non è possibile verificarlo: {MOTIVO_KIWI}. "
+                    "Consideralo incerto: controlla l'etichetta e, nel dubbio, evitalo.")
+ALLERGENI = {"esito": "ok", "codice_a_barre": "3033490004743", "nome": "Skyr", "marca": "Danone", "allergeni": [
+    {"richiesto": "latte", "tag": "en:milk", "verificato_come": "latte", "esito": "presente",
+     "campo": "allergens_tags", "spiegazione": SPIEGAZIONE_PRESENTE},
+    {"richiesto": "kiwi", "tag": None, "verificato_come": None, "esito": "non verificabile", "campo": None,
+     "motivo": MOTIVO_KIWI, "spiegazione": SPIEGAZIONE_KIWI}]}
+ESCLUSO_GRECO = [{"codice_a_barre": "8001234567890", "motivo": "dato assente"}]
+
+
+def _valore(minimo: tuple, massimo: tuple, differenza) -> dict:
+    return {"minimo": {"codice_a_barre": minimo[0], "valore": minimo[1]},
+            "massimo": {"codice_a_barre": massimo[0], "valore": massimo[1]},
+            "differenza": differenza, "esclusi": []}
+
+
+CONFRONTO = {"esito": "ok", "prodotti": [SKYR, GRECO], "unita": "per 100 g (per 100 ml nelle bevande)",
+             "confronto": {
+                 "energia_kcal": _valore(("8001234567890", 54), ("3033490004743", 57.0), 3.0),
+                 "grassi_g": {"minimo": None, "massimo": None, "differenza": None, "esclusi": ESCLUSO_GRECO},
+                 "zuccheri_g": _valore(("3033490004743", 3.9), ("8001234567890", 4.1), 0.2),
+                 "sale_g": _valore(("3033490004743", 0.09), ("8001234567890", 0.1), 0.01),
+                 "proteine_g": _valore(("8001234567890", 9.0), ("3033490004743", 10.0), 1.0),
+                 "nutriscore": {"ordine": ["3033490004743"], "esclusi": ESCLUSO_GRECO}}}
+
+
+def test_per_modello_cerca_prodotto_ok():
+    assert per_modello("cerca_prodotto", TROVATI) == "\n".join(
+        ["Prodotti trovati: 2."] + RIGHE_SKYR + RIGHE_GRECO)
+
+
+def test_per_modello_cerca_prodotto_categoria_ignorata():
+    ripetuta = {"esito": "ok", "prodotti": [SKYR], "categoria_ignorata": "cereali", "nota": NOTA_CEREALI}
+    assert per_modello("cerca_prodotto", ripetuta) == "\n".join(
+        [NOTA_CEREALI, "Prodotti trovati: 1."] + RIGHE_SKYR)
+
+
+def test_per_modello_cerca_prodotto_vuoto_e_troppe():
+    vuoto = {"esito": "vuoto", "motivo": "Nessun prodotto del catalogo locale corrisponde a «kinder»"}
+    assert per_modello("cerca_prodotto", vuoto) == "Nessun prodotto del catalogo locale corrisponde a «kinder»."
+    assert per_modello("cerca_prodotto", VUOTO_CATEGORIA) == (
+        "Nessun prodotto nella categoria «biscotti»: ricerca ripetuta su tutte le categorie.\n"
+        "Nessun prodotto del catalogo locale corrisponde a «kinder», in nessuna categoria.")
+    assert per_modello("cerca_prodotto", TROPPE) == (
+        NOTA_CEREALI + "\n"
+        "Prodotti trovati: 14, troppi da elencare. Precisa marca o nome. Alcuni esempi:\n"
+        "- Skyr · Danone\n"
+        "- Yogurt greco")
+
+
+def test_per_modello_verifica_allergeni():
+    assert per_modello("verifica_allergeni", ALLERGENI) == (
+        "Verifica degli allergeni di Skyr · Danone · codice a barre 3033490004743\n"
+        f"- latte: presente (verificato come latte; campo allergens_tags). Spiegazione: {SPIEGAZIONE_PRESENTE}\n"
+        f"- kiwi: non verificabile (motivo: {MOTIVO_KIWI}). Spiegazione: {SPIEGAZIONE_KIWI}\n"
+        + PROMEMORIA_ALLERGENE)
+
+
+def test_per_modello_confronta_prodotti():
+    assert per_modello("confronta_prodotti", CONFRONTO) == "\n".join(
+        ["Prodotti confrontati: 2."] + RIGHE_SKYR + RIGHE_GRECO + [
+            "Confronto calcolato dallo strumento, valori per 100 g (per 100 ml nelle bevande):",
+            "- energia: minimo Yogurt greco 0% (8001234567890) con 54 kcal, "
+            "massimo Skyr (3033490004743) con 57.0 kcal, differenza 3.0 kcal",
+            "- grassi: non confrontabile, servono almeno due valori; "
+            "esclusi: Yogurt greco 0% (8001234567890) per dato assente",
+            "- zuccheri: minimo Skyr (3033490004743) con 3.9 g, "
+            "massimo Yogurt greco 0% (8001234567890) con 4.1 g, differenza 0.2 g",
+            "- sale: minimo Skyr (3033490004743) con 0.09 g, "
+            "massimo Yogurt greco 0% (8001234567890) con 0.1 g, differenza 0.01 g",
+            "- proteine: minimo Yogurt greco 0% (8001234567890) con 9.0 g, "
+            "massimo Skyr (3033490004743) con 10.0 g, differenza 1.0 g",
+            "- Nutri-Score dal migliore al peggiore: Skyr (3033490004743); "
+            "esclusi: Yogurt greco 0% (8001234567890) per dato assente"])
+
+
+TUTTI_I_RISULTATI = [("cerca_prodotto", TROVATI), ("cerca_prodotto", TROPPE), ("cerca_prodotto", VUOTO_CATEGORIA),
+                     ("verifica_allergeni", ALLERGENI), ("confronta_prodotti", CONFRONTO)]
+
+
+@pytest.mark.parametrize("nome, dati", TUTTI_I_RISULTATI)
+def test_per_modello_prodotti_senza_json_e_con_tutti_i_numeri(nome, dati):
+    testo = per_modello(nome, dati)
+    assert "{" not in testo and '"' not in testo
+    # Nessun numero perso né riscritto: ogni numero del JSON compare uguale nel testo.
+    cifre = r"\d+(?:\.\d+)?"
+    assert set(re.findall(cifre, j(dati))) <= set(re.findall(cifre, testo))
+
+
+def test_per_modello_prodotti_codici_e_controllo_dei_numeri():
+    fonti = [per_modello("confronta_prodotti", CONFRONTO), per_modello("verifica_allergeni", ALLERGENI)]
+    visti = codici_visti([{"role": "tool", "content": t} for t in fonti])
+    assert {"3033490004743", "8001234567890"} <= visti
+    risposta = ("Lo Skyr (3033490004743) ha 57.0 kcal, 0,09 g di sale e 10 g di proteine; "
+                "lo yogurt greco ha 54 kcal: 3 kcal in meno.")
+    assert numeri_senza_fonte(risposta, fonti) == []
+
+
+def test_per_modello_prodotti_forma_inattesa_resta_json():
+    assert per_modello("cerca_prodotto", {"esito": "strano"}) == '{"esito":"strano"}'
+    assert per_modello("confronta_prodotti", {"esito": "ok", "prodotti": []}) == '{"esito":"ok","prodotti":[]}'
+    assert per_modello("verifica_allergeni", {"esito": "ok"}) == '{"esito":"ok"}'
+
+
+def _allergeni(*esiti: str) -> dict:
+    return {"esito": "ok", "codice_a_barre": "1", "nome": "X", "marca": None,
+            "allergeni": [{"richiesto": f"a{i}", "esito": e} for i, e in enumerate(esiti)]}
+
+
+@pytest.mark.parametrize("esiti", [("presente",), ("tracce",), ("presente", "assente"),
+                                   ("assente", "tracce", "non verificabile")])
+def test_per_modello_allergeni_promemoria(esiti):
+    testo = per_modello("verifica_allergeni", _allergeni(*esiti))
+    assert testo.endswith("\n" + PROMEMORIA_ALLERGENE)
+    assert testo.count(PROMEMORIA_ALLERGENE) == 1
+
+
+@pytest.mark.parametrize("dati", [_allergeni("assente"), _allergeni("non verificabile", "assente"),
+                                  {"esito": "errore", "messaggio": "x"}])
+def test_per_modello_allergeni_senza_promemoria(dati):
+    assert PROMEMORIA_ALLERGENE not in per_modello("verifica_allergeni", dati)
+
+
+def test_allergeni_promemoria_non_tocca_sintesi_e_precede_patologia():
+    dati = _allergeni("presente")
+    e = interpreta("verifica_allergeni", j(dati), False)
+    assert PROMEMORIA_ALLERGENE not in e.sintesi
+    assert e.per_modello.endswith("\n" + PROMEMORIA_ALLERGENE)
+    assert con_promemoria(e, PROMEMORIA_PATOLOGIA).per_modello.endswith(
+        PROMEMORIA_ALLERGENE + "\n" + PROMEMORIA_PATOLOGIA)
+
+
 def _utente(*testi: str) -> list[dict]:
     return [{"role": "user", "content": t} for t in testi]
 
@@ -131,6 +291,8 @@ def _utente(*testi: str) -> list[dict]:
     _utente("Ho la GASTRITE: lo Skyr contiene latte?"),
     _utente("sono diabètico, cosa posso mangiare?"),
     _utente("Ho il reflusso", "E il formaggio?"),
+    _utente("Ho il colesterolo alto"),
+    _utente("soffro di ipercolesterolemia"),
 ])
 def test_nomina_patologia_vero(messaggi):
     assert nomina_patologia(messaggi) is True
@@ -140,11 +302,18 @@ def test_nomina_patologia_vero(messaggi):
     _utente("Sono celiaco"),
     _utente("Sono intollerante al lattosio"),
     _utente("la pressione del pneumatico"),
+    _utente("Quanto colesterolo ha un uovo?"),
     [{"role": "system", "content": "gastrite"}],
     [{"role": "assistant", "content": "gastrite"}],
 ])
 def test_nomina_patologia_falso(messaggi):
     assert nomina_patologia(messaggi) is False
+
+
+def test_promemoria_lingua():
+    assert PROMEMORIA_LINGUA == ("Rispondi all'utente in italiano, con frasi e tabelle Markdown, "
+                                 "senza copiare il risultato così com'è.")
+    assert not re.search(r"\d", PROMEMORIA_LINGUA)   # nessun numero in più tra le fonti
 
 
 def test_con_promemoria():
@@ -157,7 +326,7 @@ def test_con_promemoria():
 
 def test_interpreta_per_modello_errore():
     e = interpreta("cerca_prodotto", j({"codice": "prodotto_non_trovato", "messaggio": "Nessun prodotto"}), True)
-    assert json.loads(e.per_modello) == {"errore": "prodotto_non_trovato", "messaggio": "Nessun prodotto"}
+    assert e.per_modello == "Errore prodotto_non_trovato: Nessun prodotto"
 
 
 async def test_esegui_argomenti_non_validi():
@@ -166,14 +335,14 @@ async def test_esegui_argomenti_non_validi():
         e = await s.esegui("cerca_prodotto", argomenti)
         assert e == EsitoStrumento(
             "errore",
-            '{"errore": "argomenti_non_validi", "messaggio": "Argomenti non validi: devono essere un oggetto JSON."}',
+            "Errore argomenti_non_validi: Argomenti non validi: devono essere un oggetto JSON.",
             None, "argomenti non validi", [])
 
 
 async def test_esegui_strumento_sconosciuto():
     e = await Strumenti([], []).esegui("inventato", "{}")
     assert (e.esito, e.errore, e.sintesi) == ("errore", "strumento non disponibile", None)
-    assert json.loads(e.per_modello)["errore"] == "strumento_non_disponibile"
+    assert e.per_modello == "Errore strumento_non_disponibile: Lo strumento inventato non è disponibile."
 
 
 async def test_strumenti_finti_registra_le_chiamate():
@@ -475,7 +644,6 @@ def test_codici_non_visti():
 def test_codice_non_ottenuto():
     e = codice_non_ottenuto(["8002200000001"])
     assert e.esito == "errore"
-    dati = json.loads(e.per_modello)
-    assert dati["errore"] == "codice_non_ottenuto"
-    assert "8002200000001" in dati["messaggio"] and "cerca_prodotto" in dati["messaggio"]
+    assert e.per_modello.startswith("Errore codice_non_ottenuto: Il codice a barre 8002200000001 ")
+    assert "cerca_prodotto" in e.per_modello
     assert e.errore == "codice a barre non ottenuto da cerca_prodotto né dall'utente"

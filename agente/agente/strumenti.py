@@ -45,9 +45,17 @@ PROMEMORIA_NUMERI = ("Se nella risposta usi numeri, riportali come sono scritti 
 PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i dati degli strumenti e, "
                         "per la patologia, rinvia al medico o a un dietista, senza consigli alimentari.")
 
+PROMEMORIA_ALLERGENE = ("Un prodotto con un allergene presente o in tracce non è adatto a chi ha "
+                        "dichiarato quell'allergene: non consigliarlo e non presentarlo come sicuro.")
+
+# In fondo a ogni risultato (spec rifiniture § 5.15): gpt-oss-20b copiava il JSON e scriveva in inglese.
+PROMEMORIA_LINGUA = ("Rispondi all'utente in italiano, con frasi e tabelle Markdown, "
+                     "senza copiare il risultato così com'è.")
+
 # Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
 PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
-                    "ipertensione", "iperteso", "ipertesa", "colesterolo", "pressione alta",
+                    "ipertensione", "iperteso", "ipertesa", "colesterolo alto", "ipercolesterolemia",
+                    "pressione alta",
                     "intestino irritabile", "colon irritabile", "insufficienza renale", "gotta")
 _RE_PATOLOGIE = re.compile(r"\b(?:" + "|".join(PAROLE_PATOLOGIE) + r")\b")
 
@@ -59,16 +67,114 @@ def schema_openai(nome: str, descrizione: str, input_schema: dict) -> dict:
 
 
 # --- Testo per il modello -------------------------------------------------
+# Righe di testo in italiano, non JSON: con il JSON gpt-oss-20b incollava il risultato
+# nella risposta (spec rifiniture § 5.15). I numeri restano scritti come nei dati.
+
+UNITA_VALORI = "per 100 g (per 100 ml nelle bevande)"
+VALORI = {"energia_kcal": ("energia", "kcal"), "grassi_g": ("grassi", "g"), "zuccheri_g": ("zuccheri", "g"),
+          "sale_g": ("sale", "g"), "proteine_g": ("proteine", "g")}   # campo -> (nome, unità)
+
+
+def _intestazione(p: dict) -> str:
+    """«Skyr · Danone · codice a barre 3033490004743»; la marca solo se c'è."""
+    parti = [p["nome"]] + ([p["marca"]] if p.get("marca") else []) + [f"codice a barre {p['codice_a_barre']}"]
+    return " · ".join(parti)
+
+
+def _righe_prodotto(p: dict) -> list[str]:
+    """Due righe per prodotto: chi è, poi i valori per 100 g."""
+    nutriscore = p["nutriscore"].upper() if p.get("nutriscore") else "non disponibile"
+    valori = ", ".join(f"{nome} (dato assente)" if p["valori_100g"][campo] is None
+                       else f"{nome} {p['valori_100g'][campo]} {unita}"
+                       for campo, (nome, unita) in VALORI.items())
+    return [f"- {_intestazione(p)} · categoria {p.get('categoria') or 'non indicata'} · Nutri-Score {nutriscore}",
+            f"  valori {UNITA_VALORI}: {valori}"]
+
+
+def _testo_ricerca(dati: dict) -> list[str] | None:
+    righe = []
+    if dati.get("categoria_ignorata"):
+        righe.append(dati.get("nota") or f"Nessun prodotto nella categoria «{dati['categoria_ignorata']}»: "
+                                          "ricerca ripetuta su tutte le categorie.")
+    if dati["esito"] == "vuoto":
+        return righe + [dati["motivo"] + "."]
+    if dati["esito"] == "troppe_corrispondenze":
+        righe.append(f"Prodotti trovati: {dati['numero']}, troppi da elencare. {dati['motivo']}. Alcuni esempi:")
+        return righe + [f"- {esempio}" for esempio in dati["esempi"]]
+    if dati["esito"] == "ok":
+        righe.append(f"Prodotti trovati: {len(dati['prodotti'])}.")
+        return righe + [riga for p in dati["prodotti"] for riga in _righe_prodotto(p)]
+    return None
+
+
+def _testo_allergeni(dati: dict) -> list[str] | None:
+    if dati["esito"] != "ok":
+        return None
+    righe = [f"Verifica degli allergeni di {_intestazione(dati)}"]
+    for a in dati["allergeni"]:
+        dettagli = "; ".join(f"{etichetta} {a[campo]}" for campo, etichetta in
+                             (("verificato_come", "verificato come"), ("campo", "campo"), ("motivo", "motivo:"))
+                             if a.get(campo))
+        riga = f"- {a['richiesto']}: {a['esito']}" + (f" ({dettagli})" if dettagli else "")
+        righe.append(riga + (f". Spiegazione: {a['spiegazione']}" if a.get("spiegazione") else ""))
+    return righe
+
+
+def _chi(codice: str, nomi: dict) -> str:
+    """«Skyr (3033490004743)»: il codice tra parentesi non si attacca ad altre cifre (`codici_visti`)."""
+    return f"{nomi[codice]} ({codice})"
+
+
+def _esclusi(esclusi: list[dict], nomi: dict) -> str:
+    if not esclusi:
+        return ""
+    return "; esclusi: " + ", ".join(f"{_chi(e['codice_a_barre'], nomi)} per {e['motivo']}" for e in esclusi)
+
+
+def _testo_confronto(dati: dict) -> list[str] | None:
+    if dati["esito"] != "ok":
+        return None
+    nomi = {p["codice_a_barre"]: p["nome"] for p in dati["prodotti"]}
+    righe = [f"Prodotti confrontati: {len(dati['prodotti'])}."]
+    righe += [riga for p in dati["prodotti"] for riga in _righe_prodotto(p)]
+    righe.append(f"Confronto calcolato dallo strumento, valori {dati['unita']}:")
+    for campo, (nome, unita) in VALORI.items():
+        c = dati["confronto"][campo]
+        if c["minimo"] is None:
+            riga = f"- {nome}: non confrontabile, servono almeno due valori"
+        else:
+            minimo, massimo = c["minimo"], c["massimo"]
+            riga = (f"- {nome}: minimo {_chi(minimo['codice_a_barre'], nomi)} con {minimo['valore']} {unita}, "
+                    f"massimo {_chi(massimo['codice_a_barre'], nomi)} con {massimo['valore']} {unita}, "
+                    f"differenza {c['differenza']} {unita}")
+        righe.append(riga + _esclusi(c["esclusi"], nomi))
+    ns = dati["confronto"]["nutriscore"]
+    ordine = ", ".join(_chi(codice, nomi) for codice in ns["ordine"]) or "nessuno"
+    righe.append(f"- Nutri-Score dal migliore al peggiore: {ordine}" + _esclusi(ns["esclusi"], nomi))
+    return righe
+
+
+TESTI_PRODOTTI = {"cerca_prodotto": _testo_ricerca, "verifica_allergeni": _testo_allergeni,
+                  "confronta_prodotti": _testo_confronto}
+
 
 def per_modello(nome: str, dati: dict) -> str:
-    """Risultato compatto: righe con etichetta per le linee guida, JSON compatto per il resto."""
+    """Risultato per il modello: righe di testo; JSON compatto solo per forme inattese."""
     if nome == "cerca_linee_guida":
         if dati.get("esito") == "vuoto":
             return dati.get("motivo") or "Nessun passaggio pertinente."
         righe = [f"{etichetta(r['direttiva'], r['pagina'])} {r['sezione']} — {r['testo']}"
                  for r in dati.get("risultati", [])]
         return "\n".join(righe + [PROMEMORIA_NUMERI])
-    return json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+    try:
+        righe = TESTI_PRODOTTI[nome](dati)
+    except (KeyError, TypeError, AttributeError):   # strumento o forma inattesi: mai un crash
+        righe = None
+    testo = "\n".join(righe) if righe else json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+    if nome == "verifica_allergeni" and dati.get("esito") == "ok" and any(
+            a.get("esito") in ("presente", "tracce") for a in dati.get("allergeni", [])):
+        testo += "\n" + PROMEMORIA_ALLERGENE
+    return testo
 
 
 def _normalizza(testo: str) -> str:
@@ -137,9 +243,8 @@ def sintesi(nome: str, dati: dict, argomenti: dict | None = None) -> str:
 # --- Esiti ----------------------------------------------------------------
 
 def _errore(codice: str, messaggio: str, testo_errore: str) -> EsitoStrumento:
-    """Esito di errore: al modello `{"errore": codice, "messaggio": ...}`, all'app `errore`."""
-    per_il_modello = json.dumps({"errore": codice, "messaggio": messaggio}, ensure_ascii=False)
-    return EsitoStrumento("errore", per_il_modello, None, testo_errore, [])
+    """Esito di errore: al modello «Errore codice: messaggio», all'app `errore`."""
+    return EsitoStrumento("errore", f"Errore {codice}: {messaggio}", None, testo_errore, [])
 
 
 def interpreta(nome: str, testo: str, is_error: bool, argomenti: dict | None = None) -> EsitoStrumento:

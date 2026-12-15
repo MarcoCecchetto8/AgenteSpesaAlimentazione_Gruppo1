@@ -152,6 +152,141 @@ class SeparatoreThink:
             usciti.append(("pensiero" if self.dentro else "testo", testo))
 
 
+# Apertura di un blocco JSON (```json, ``` JSON, ...) e coda che potrebbe esserne l'inizio.
+_APERTURA_JSON = re.compile(r"```[ \t]*json", re.IGNORECASE)
+_INIZIO_APERTURA = re.compile(r"(?:`{1,2}|```[ \t]*(?:j|js|jso)?)\Z", re.IGNORECASE)
+
+
+class FiltroJson:
+    """Toglie dalla risposta i blocchi ```json … ``` (spec rifiniture § 5.15).
+
+    gpt-oss-20b a volte incolla nella risposta un risultato come blocco JSON: non deve
+    arrivare all'utente. Gli altri blocchi di codice e le tabelle passano. Come per
+    <think>, i recinti possono arrivare spezzati ("``" + "`json"): si tiene da parte
+    solo la coda che potrebbe essere l'inizio di un'apertura. Un blocco mai chiuso
+    si toglie fino alla fine.
+    """
+
+    def __init__(self):
+        self.dentro = False
+        self.resto = ""
+
+    def aggiungi(self, pezzo: str) -> str:
+        """Il testo che si può già mandare all'utente."""
+        self.resto += pezzo
+        uscita = ""
+        while True:
+            if self.dentro:
+                pos = self.resto.find("```")
+                if pos < 0:
+                    self.resto = self.resto[-2:]   # basta per una chiusura spezzata
+                    return uscita
+                self.resto = self.resto[pos + 3:]
+                self.dentro = False
+                continue
+            apertura = _APERTURA_JSON.search(self.resto)
+            if apertura is None:
+                coda = _INIZIO_APERTURA.search(self.resto)
+                taglio = coda.start() if coda else len(self.resto)
+                uscita += self.resto[:taglio]
+                self.resto = self.resto[taglio:]
+                return uscita
+            uscita += self.resto[:apertura.start()]
+            self.resto = self.resto[apertura.end():]
+            self.dentro = True
+
+    def fine(self) -> str:
+        """A fine risposta: la coda tenuta da parte non era un'apertura (se il blocco è aperto, si toglie)."""
+        resto, self.resto = self.resto, ""
+        return "" if self.dentro else resto
+
+# Inizio della risposta: spazi, «>» e «**» (restano), poi la prima parola.
+_PREFISSO = re.compile(r"(?:\s|>|\*\*)*")
+_PRIMA_PAROLA = re.compile(r"I(?:['\u2019]\w*)?")
+_SECONDA_PAROLA = re.compile(r" +([^\W\d_]+)")
+
+
+def _maiuscola(testo: str) -> str:
+    return re.sub(r"[^\W\d_]", lambda m: m.group().upper(), testo, count=1)
+
+
+class CorreggiInizio:
+    """Toglie la «I» inglese all'inizio della risposta (spec rifiniture § 5.16).
+
+    gpt-oss-20b a volte comincia con «I ho cercato», «I trovato», «I'm intollerante».
+    Si guarda solo l'inizio: si trattiene il testo finché non si può decidere (prima e
+    seconda parola), poi tutto passa subito, intatto. Va dopo `FiltroJson`, così l'inizio
+    è davvero il primo testo che l'utente vede. «I prodotti…» è italiano e non si tocca.
+    """
+
+    def __init__(self):
+        self.deciso = False
+        self.resto = ""
+
+    def aggiungi(self, pezzo: str) -> str:
+        if self.deciso:
+            return pezzo
+        self.resto += pezzo
+        uscita = self._decidi(self.resto, finale=False)
+        if uscita is None:
+            return ""
+        self.deciso, self.resto = True, ""
+        return uscita
+
+    def fine(self) -> str:
+        """Risposta finita prima di poter decidere: si decide con quel che c'è."""
+        if self.deciso:
+            return ""
+        resto, self.resto, self.deciso = self.resto, "", True
+        return self._decidi(resto, finale=True)
+
+    def _decidi(self, testo: str, finale: bool) -> str | None:
+        """Il testo corretto, oppure None se serve altro testo per decidere."""
+        prefisso = _PREFISSO.match(testo).group()
+        resto = testo[len(prefisso):]
+        if resto in ("", "*"):
+            return testo if finale else None
+        if resto[0] != "I":
+            return testo
+        prima = _PRIMA_PAROLA.match(resto).group()
+        dopo = resto[len(prima):]
+        if dopo == "":
+            return testo if finale else None
+        if dopo[0] != " " and prima == "I":
+            return testo                       # «Il», «In», «Io», «I.»
+        if prima in ("I'm", "I\u2019m"):
+            if dopo[0].isalnum():
+                return testo
+            if not dopo.strip() and not finale:
+                return None                    # manca la parola da maiuscolizzare
+            log.debug("Inizio risposta corretto: tolto «%s»", prima)
+            return prefisso + _maiuscola(dopo.lstrip())
+        if prima in ("I've", "I\u2019ve"):
+            if dopo[0].isalnum():
+                return testo
+            log.debug("Inizio risposta corretto: «%s» diventa «Ho»", prima)
+            return prefisso + "Ho" + dopo
+        if prima != "I":
+            return testo
+        parola = _SECONDA_PAROLA.match(dopo)
+        if parola is None:
+            return testo if finale or dopo.strip() else None
+        if parola.end() == len(dopo) and not finale:
+            return None                        # la seconda parola potrebbe continuare
+        minuscola = parola.group(1).lower()
+        dopo_parola = dopo[parola.end():]
+        if minuscola == "have":
+            log.debug("Inizio risposta corretto: «I have» diventa «Ho»")
+            return prefisso + "Ho" + dopo_parola
+        if minuscola in ("ho", "non"):         # «I ho cercato», «I non ho trovato»
+            log.debug("Inizio risposta corretto: tolta «I»")
+            return prefisso + _maiuscola(dopo.lstrip())
+        if minuscola.endswith(("ato", "uto", "ito")):
+            log.debug("Inizio risposta corretto: «I» diventa «Ho»")
+            return prefisso + "Ho" + dopo
+        return testo                           # «I prodotti…» è italiano
+
+
 # ---------------------------------------------------------------------------
 # Client di LM Studio
 # ---------------------------------------------------------------------------
@@ -317,7 +452,7 @@ class ChiamataStrumento:
 
 @dataclass
 class RispostaModello:
-    testo: str                          # tutto il testo fuori da <think> della chiamata
+    testo: str                          # testo fuori da <think>; se inviato, quello inviato (senza ```json)
     chiamate: list[ChiamataStrumento]
     token_generati: int | None          # da `usage`, se LM Studio lo manda
     pezzi: int                          # pezzi con pensiero, testo o chiamate
@@ -362,6 +497,9 @@ class _Lettore:
         self.testo_inviato = False   # dopo `fase: scrittura` il testo va diretto all'app
         self.buffer = ""             # testo di cui non si sa ancora se è risposta o intermedio
         self.testo = ""
+        self.filtro = FiltroJson()   # i blocchi ```json non arrivano all'utente (§ 5.15)
+        self.inizio = CorreggiInizio()   # niente «I» inglese all'inizio (§ 5.16)
+        self.risposta = ""           # il testo davvero inviato all'app, senza quei blocchi
         self.chiamate: dict[int, dict] = {}  # indice → pezzi della chiamata
 
     async def pensiero(self, testo: str) -> None:
@@ -374,7 +512,7 @@ class _Lettore:
     async def testo_normale(self, testo: str) -> None:
         self.testo += testo
         if self.testo_inviato:
-            await self.emetti("text_delta", {"testo": testo})
+            await self.invia(testo)
         elif self.chiamate:
             await self.pensiero(testo)  # testo dopo una chiamata: è intermedio
         else:
@@ -386,8 +524,17 @@ class _Lettore:
         """Il buffer era la risposta finale: `fase: scrittura` e poi il testo."""
         self.testo_inviato = True
         await self.emetti("fase", {"fase": "scrittura"})
-        await self.emetti("text_delta", {"testo": self.buffer})
+        await self.invia(self.buffer)
         self.buffer = ""
+
+    async def invia(self, testo: str) -> None:
+        """Testo della risposta verso l'app, passato dal filtro dei blocchi JSON."""
+        await self._manda(self.inizio.aggiungi(self.filtro.aggiungi(testo)))
+
+    async def _manda(self, testo: str) -> None:
+        if testo:
+            self.risposta += testo
+            await self.emetti("text_delta", {"testo": testo})
 
     async def chiamata(self, tc) -> None:
         # Arriva una chiamata: il testo in attesa era intermedio → pensiero.
@@ -412,6 +559,9 @@ class _Lettore:
         if self.buffer.strip() and not sembra_chiamata_testuale(self.buffer):
             await self.invia_risposta()
         # Chiamata scritta come testo o solo spazi: non si invia; decide il chiamante.
+        if self.testo_inviato:
+            await self._manda(self.inizio.aggiungi(self.filtro.fine()))   # la coda tenuta da parte dal filtro
+            await self._manda(self.inizio.fine())                         # e l'inizio mai deciso
 
     def elenco_chiamate(self) -> list[ChiamataStrumento]:
         return [
@@ -431,7 +581,8 @@ async def leggi_stream(
     - pensiero (`reasoning_content`, `reasoning` o `<think>`) → `fase: ragionamento`
       (se non già aperta) e `thinking_delta`;
     - testo → buffer: chiamata a strumento → era intermedio (`thinking_delta`);
-      fine dello stream o più di 200 caratteri → `fase: scrittura` e `text_delta`;
+      fine dello stream o più di 200 caratteri → `fase: scrittura` e `text_delta`
+      (senza i blocchi ```json, tolti da `FiltroJson`);
     - `tool_calls` a pezzi → ricomposte in `ChiamataStrumento`;
     - eccezione a metà stream → `ErroreAgente("lm_studio_interrotto")`.
 
@@ -514,7 +665,8 @@ async def _leggi(pezzi, emetti, ragionamento_aperto, orologio) -> RispostaModell
     await lettore.fine()
 
     return RispostaModello(
-        testo=lettore.testo,
+        # Testo inviato: quello filtrato, così fonti, numeri e cronologia vedono ciò che vede l'utente.
+        testo=lettore.risposta if lettore.testo_inviato else lettore.testo,
         chiamate=lettore.elenco_chiamate(),
         token_generati=token_generati,
         pezzi=conteggio,
