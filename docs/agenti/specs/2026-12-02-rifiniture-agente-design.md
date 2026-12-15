@@ -216,7 +216,7 @@ La fase 2 ha mostrato due difetti che si ripetono tra i modelli e che il codice 
 **Design**: nel lettore dello stream (`agente/lmstudio.py`, accanto al filtro dei blocchi JSON), **solo all'inizio del testo della risposta** di una chiamata al modello (dopo eventuali spazi, «>» e «**» iniziali):
 - «I'm» / «I’m» → tolto;
 - «I've» / «I’ve» / «I have» → «Ho»;
-- «I» da solo seguito da una parola: se la parola è «ho» si toglie «I»; se finisce in «-ato», «-uto», «-ito» (participio: «I trovato») «I» diventa «Ho»; altrimenti il testo resta com'è, perché «I prodotti…» è italiano;
+- «I» da solo seguito da una parola: se la parola è «ho» o «non» si toglie «I» («I non ho trovato», trovato nella riprova); se finisce in «-ato», «-uto», «-ito» (participio: «I trovato») «I» diventa «Ho»; altrimenti il testo resta com'è, perché «I prodotti…» è italiano;
 - dopo aver tolto «I» la prima lettera rimasta diventa maiuscola. La correzione agisce sul testo già filtrato dai blocchi JSON; la rete di sicurezza delle chiamate scritte legge il testo grezzo.
 Nient'altro del testo cambia; una risposta che comincia con una parola diversa passa intatta (anche «Il», «In», «Io», «Ieri»: «I» deve essere una parola a sé). Testo mandato all'app e testo finale coincidono. Riga di log a livello DEBUG, mai a INFO con il testo.
 **Verifica**: test senza modello (anche con l'inizio spezzato tra più pezzi dello stream); poi tc-02, tc-03-prodotti, tc-05c tre giri con gpt-oss-20b `low`.

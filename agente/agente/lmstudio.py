@@ -278,7 +278,7 @@ class CorreggiInizio:
         if minuscola == "have":
             log.debug("Inizio risposta corretto: «I have» diventa «Ho»")
             return prefisso + "Ho" + dopo_parola
-        if minuscola == "ho":
+        if minuscola in ("ho", "non"):         # «I ho cercato», «I non ho trovato»
             log.debug("Inizio risposta corretto: tolta «I»")
             return prefisso + _maiuscola(dopo.lstrip())
         if minuscola.endswith(("ato", "uto", "ito")):

@@ -231,6 +231,7 @@ def correggi(pezzi: list[str]) -> str:
     ("  I ho cercato", "  Ho cercato"),
     ("I ho", "Ho"),
     ("I have", "Ho"),
+    ("I non ho trovato alcuna informazione", "Non ho trovato alcuna informazione"),
 ])
 def test_correggi_inizio_corregge(prima, dopo):
     assert correggi([prima]) == dopo
