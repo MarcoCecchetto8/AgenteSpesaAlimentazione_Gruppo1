@@ -56,7 +56,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 1,1 g giusto, nessun JSON; ma comincia con «I trovato» (inglese).

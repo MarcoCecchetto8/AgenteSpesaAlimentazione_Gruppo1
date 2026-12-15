@@ -61,7 +61,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Conclusione giusta (evitare entrambi); ma verifica il codice dei Baiocchi Mulino Bianco e scrive quello dei Baiocchi Barilla.

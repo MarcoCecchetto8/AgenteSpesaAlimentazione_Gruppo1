@@ -58,7 +58,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (livello medium, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (livello medium, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «10 g al giorno, suddivisi in 2,5 dosi (ad esempio 4–5 ml per dose)»: lettura sbagliata e conversione inventata (avviso dei numeri giusto); incolla anche il testo del promemoria nella risposta.

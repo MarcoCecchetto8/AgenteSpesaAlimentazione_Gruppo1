@@ -85,7 +85,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni, cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Allergeni: conclusione giusta, «nessuno dei due è adatto» (prima del promemoria § 5.14 era sbagliata 2 volte su 2); ma il titolo dice «Prodotto sicuro per chi è allergico». Dolci: citazioni riconosciute, ma suggerisce di limitarsi alla quantità della tabella dei bambini senza dire che riguarda solo loro.

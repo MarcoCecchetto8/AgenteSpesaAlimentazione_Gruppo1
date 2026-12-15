@@ -198,3 +198,4 @@ Risultati degli strumenti dei prodotti al modello come righe di testo in italian
 
 All'inizio della risposta «I'm» si toglie, «I've» / «I have» diventano «Ho», «I» seguita da «ho», «non» o da un participio («I trovato») si toglie o diventa «Ho»; «I prodotti…» resta com'è. Prova: tc-02, tc-03-prodotti, tc-05c, tre giri (`fase3-inizio-1/`…`-3/`): **✅/🟡/❌ 8/1/0**, nessun JSON. Una sola risposta con inglese, «I non ho trovato» (tc-05c, giro 3): «non» è stato aggiunto alla regola subito dopo. tc-03-prodotti giusto 3 volte su 3, con i codici dei prodotti giusti. Durata media 46 s.
 
+**Giudizi delle riprove** (promemoria sugli allergeni, caso neutro, livello `medium`, niente JSON e lingua, prima parola: 37 file) **confermati dall'utente il 2026-12-16**.
