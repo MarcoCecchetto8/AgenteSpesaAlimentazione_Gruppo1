@@ -13,7 +13,7 @@ def _intero(env: Mapping[str, str], nome: str, default: int) -> int:
 
 
 def _temperatura(env: Mapping[str, str]) -> float:
-    valore = env.get("TEMPERATURA", "0.2")
+    valore = env.get("TEMPERATURA", "0.7")
     try:
         numero = float(valore)
     except ValueError:
@@ -36,7 +36,7 @@ class Config:
     contesto_caricamento_token: int
     contesto_predefinito_token: int
     riserva_turno_token: int
-    temperatura: float     # bassa: l'assistente riporta dati, non deve "inventare"
+    temperatura: float     # 0.7 dalla fase 2 del Task 14 (parità con 0.2 sui casi non superati)
     livello_log: str
 
     @classmethod

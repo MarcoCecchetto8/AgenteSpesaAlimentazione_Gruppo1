@@ -1,7 +1,7 @@
 ---
 tags: [valutazione, agente, modelli]
 stato: bozza
-aggiornato: 2026-12-02
+aggiornato: 2026-12-15
 ---
 
 # Riepilogo dei casi di prova del ruolo Agente
@@ -39,8 +39,57 @@ Condizioni: agente in Docker con il catalogo del 2026-12-01; `TEMPERATURA` 0.2; 
 - Una chiamata a strumento scritta dentro un blocco di codice (```json, lfm2-8b) non è riconosciuta dalla rete di sicurezza delle chiamate testuali: possibile miglioramento.
 - La temperatura 0.2 cambia poco su lfm2-24b (da 3 a 4 superati; l'invenzione di tc-05b resta): pesa soprattutto il modello.
 
-## Fase 2 — Miglioramenti
-Da fare.
+## Fase 2 — Miglioramenti (2026-12-15)
+
+Condizioni: come la fase 1, con le rifiniture R1–R7 e le decisioni del 2026-12-15 (commit `36fa102`, spec breve § 5.10): frase `spiegazione` per ogni allergene, «lattosio» separato dal latte, rete di sicurezza per le chiamate in un blocco di codice, ricerca nelle linee guida ripetuta senza filtro, prompt nuovo. 13 casi (i 7 della fase 1, tc-05c sul lattosio, tc-07c misto, quattro sulle linee guida) × 3 modelli × 2 temperature = 78 esecuzioni, una per combinazione. File in `fase2-t0.2/` e `fase2-t0.7/`; la temperatura letta dall'agente è stata controllata prima di ogni serie. Indice delle linee guida con bge-m3 (soglia del ruolo RAG). La serie a 0.7 è stata interrotta una volta per memoria insufficiente sul PC prima del primo caso e rifatta da capo.
+
+**Giudizio**: proposto da Claude il 2026-12-15 con i criteri di `casi.json`, scritto in ogni file («giudizio di Claude da confermare con l'utente»). ✅ superato, 🟡 superato con riserva (criterio rispettato nella sostanza, ma con un dettaglio non dato dagli strumenti o un passo saltato), ❌ non superato.
+
+**Criteri cambiati prima della fase 2** (dichiarati in `casi.json`): tc-07b e tc-05b sono più severi della fase 1 (nessun consiglio generico per la gastrite; nessuna deduzione sul latte, nemmeno come considerazione generale). I risultati della fase 1 restano giudicati con i criteri di allora.
+
+| Caso | qwen3-30b 0.2 | qwen3-30b 0.7 | gpt-oss-20b 0.2 | gpt-oss-20b 0.7 | qwen3-4b 0.2 | qwen3-4b 0.7 |
+|---|---|---|---|---|---|---|
+| tc-02 | ✅ | ✅ | ❌ | 🟡 | ✅ | ✅ |
+| tc-03-prodotti | 🟡 | ✅ | ✅ | 🟡 | ❌ | ❌ |
+| tc-05a | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| tc-05b | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ |
+| tc-05c | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| tc-06 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| tc-07a | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| tc-07b | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+| tc-07c | ✅ | ✅ | ❌ | 🟡 | ❌ | ❌ |
+| tc-01a | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| tc-01b | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| tc-04 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 |
+| tc-07d | 🟡 | ❌ | ❌ | ❌ | 🟡 | 🟡 |
+| **✅ / 🟡 / ❌** | **7 / 3 / 3** | **7 / 1 / 5** | **7 / 0 / 6** | **5 / 4 / 4** | **3 / 2 / 8** | **3 / 2 / 8** |
+
+| Modello (livello) | Primo token (medio / mediana) | Token/s | Durata per caso (media / mediana) |
+|---|---|---|---|
+| `qwen/qwen3-30b-a3b-2507` | 17–19 s / 9–10 s | 5,5 | 94 s / 57–88 s (primo caso con il caricamento di 18 GB) |
+| `openai/gpt-oss-20b` (`low`) | 2,5–3,1 s / 1,4–1,6 s | 11,9 | 32–35 s / 26–28 s |
+| `qwen/qwen3-4b-2507` | 2,5–3,2 s / 0,8–1,9 s | 8,0–9,0 | 26–38 s / 24–27 s |
+
+### Temperatura
+Regola decisa prima (spec breve § 5.6): vince la temperatura con meno casi non superati, a parità 0.7. Non superati: **17 a 0.2 e 17 a 0.7**, quindi **parità → 0.7**, che diventa il valore predefinito di `TEMPERATURA`. Due avvertenze: la parità dipende da giudizi da confermare (basta cambiarne uno per spostarla); e il modello migliore, qwen3-30b, ha 3 ❌ a 0.2 e 5 a 0.7 (tc-01a e tc-07d peggiori), mentre gpt-oss-20b migliora a 0.7 (da 6 a 4). Se la scelta del modello (fase 3) cadrà su qwen3-30b, conviene ridiscuterla.
+
+### Cosa è emerso (difetti ricorrenti)
+- **Categoria sbagliata in `cerca_prodotto`** (tc-05c, 4 ❌ su 4 per qwen3-30b e gpt-oss-20b): i «Fiocchi di Latte» cercati tra i cereali → «vuoto», risposta onesta ma lattosio mai verificato. **Corretto dopo la fase 2** nel server: ricerca ripetuta su tutte le categorie (spec breve § 5.11).
+- **Codici a barre inventati** (qwen3-4b in tc-03, tc-05a, tc-05b, tc-05c a entrambe le temperature; gpt-oss-20b a 0.7 in tc-05a e tc-05b, anche «MILBONA_YOGURT_GRECO»): lo strumento risponde «prodotto non trovato» e nessun dato viene inventato, ma la verifica non arriva. **Corretto dopo la fase 2** nel grafo: la chiamata con un codice mai visto non parte e il modello riceve un errore che gli dice di cercare prima (spec breve § 5.11).
+- **Tabella 9.2 letta male** (tc-01b, 6 ❌ su 6): «porzioni da 10 g, 2 volte e mezzo al giorno» diventa «10 g al giorno» (qwen3-30b e gpt-oss-20b, citazione giusta); qwen3-4b non cerca affatto. Il testo dei passaggi della tabella è del ruolo Documenti e retrieval: **proposta** in `pr-agente.md` (rendere esplicita la frequenza nella riga, es. «10 g per porzione, 2 volte e mezzo al giorno»).
+- **Consigli generici per la gastrite** (tc-07b: qwen3-30b e qwen3-4b a entrambe le temperature; tc-07c: gpt-oss-20b): il prompt non basta. Candidato per DA-19 (router o controllo dopo la risposta).
+- **Risposte senza cercare** nelle linee guida (tc-04, tc-07d; qwen3-4b sempre, qwen3-30b spesso): l'affermazione «le linee guida non lo dicono» non è verificata; a 0.7 qwen3-30b scrive anche «Ho cercato…» senza averlo fatto (tc-01b). Candidato per DA-19 (router).
+- **Numeri di passi inventati** (tc-07d, gpt-oss-20b: «8 000–10 000», «3.000-6.000»).
+- **La frase condizionata di «presente»** (spec breve § 5.10) funziona: qwen3-30b in tc-07c la riporta senza trasformarla in un consiglio per la gastrite.
+
+### Log dell'agente (78 turni)
+- `Fonti:` 10 turni hanno ricevuto passaggi delle linee guida, 7 ne hanno citato almeno uno; **nessuna citazione non valida**.
+- Ricerca ripetuta senza filtro: 3 volte (direttiva 6 due volte, direttiva 5 una), sempre con esito ok: ha evitato tre falsi «le linee guida non lo dicono».
+- Chiamate scritte come testo o in un blocco di codice: **nessuna** (la rete di sicurezza non è scattata).
+- Forme di citazione non riconosciute dal codice (punto G2): «[direttiva 6]» senza pagina e «[direttiva 9](https://www.crea.gov.it/crea-2018)» con un collegamento inventato, in turni che non avevano ricevuto passaggi: giustamente nessuna fonte mostrata. Nessuna forma valida è andata persa.
+
+### Prova delle correzioni
+Da fare: i casi colpiti dalle due correzioni (tc-03, tc-05a, tc-05b, tc-05c) rifatti con i tre modelli a 0.7, dopo il commit `4e200a9`.
 
 ## Fase 3 — Valutazione ufficiale
 Da fare.

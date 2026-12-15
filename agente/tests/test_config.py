@@ -35,7 +35,7 @@ def test_errore_agente():
 
 
 def test_config_temperatura():
-    assert Config.da_env({}).temperatura == 0.2
+    assert Config.da_env({}).temperatura == 0.7
     assert Config.da_env({"TEMPERATURA": "0.3"}).temperatura == 0.3
     with pytest.raises(ValueError, match="TEMPERATURA"):
         Config.da_env({"TEMPERATURA": "bassa"})

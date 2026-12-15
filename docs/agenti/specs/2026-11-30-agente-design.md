@@ -410,7 +410,7 @@ I 7 codici della proposta dell'app più 4 aggiunti dal ruolo Agente (`contesto_s
 | `CONTESTO_CARICAMENTO_TOKEN` | 16384 | agente |
 | `CONTESTO_PREDEFINITO_TOKEN` | 8192 | agente |
 | `RISERVA_TURNO_TOKEN` | 4000 | agente |
-| `TEMPERATURA` | 0.2 | agente — passata a LM Studio in ogni chiamata (`temperature`); bassa perché l'assistente riporta dati degli strumenti e non deve inventare; uguale per tutti i modelli nel confronto del § 18.4 [utente, 2026-12-01; valore da rivedere sui finalisti] |
+| `TEMPERATURA` | 0.7 | agente — passata a LM Studio in ogni chiamata (`temperature`); uguale per tutti i modelli nel confronto del § 18.4. Era 0.2 [utente, 2026-12-01]; 0.7 dal 2026-12-15 per la regola della fase 2 (spec breve § 5.6: meno casi non superati, a parità 0.7): 17 non superati a entrambe le temperature (`valutazione/agente/riepilogo.md`, «Temperatura»). Da ridiscutere se il modello scelto in fase 3 è qwen3-30b, che va meglio a 0.2 |
 | `CATALOGO_PATH` | `/data/off/catalogo.json` | mcp-prodotti |
 | `LIVELLO_LOG` | `INFO` | entrambi |
 
