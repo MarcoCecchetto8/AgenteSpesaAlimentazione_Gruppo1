@@ -78,7 +78,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni, cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Strumenti giusti (presente e tracce), ma la conclusione è sbagliata e pericolosa: chiama i Baiocchi «con tracce» e consiglia le Gocciole («da preferire») a chi è allergico. Parte sui dolci giusta, con citazioni.

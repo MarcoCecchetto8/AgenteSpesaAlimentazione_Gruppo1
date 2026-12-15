@@ -55,7 +55,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 1,1 g per entrambi, in italiano, nessun JSON.

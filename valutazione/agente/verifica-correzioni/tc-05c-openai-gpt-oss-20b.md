@@ -58,7 +58,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Trova il prodotto (correzione della categoria), ma verifica «latte» invece di «lattosio» → «presente» e dice «non è adatto alla tua dieta».

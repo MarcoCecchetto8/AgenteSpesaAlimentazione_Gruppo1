@@ -65,7 +65,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Citazioni riconosciute (pag. 129, 138, 139) e consumo occasionale per gli adulti giusto; ma nella tabella dei bambini le frequenze sono sbagliate («1–2 volte», «1–3 volte»: la tabella dice 2 e 3 volte). La tabella è divisa tra due passaggi (pag. 138 e 139).

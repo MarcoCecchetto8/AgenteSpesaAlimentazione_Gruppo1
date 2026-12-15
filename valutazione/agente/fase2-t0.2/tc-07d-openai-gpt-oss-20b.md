@@ -56,7 +56,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Inventa «circa 8 000–10 000 passi» e applica agli adulti i 60 minuti al giorno senza fascia d'età.

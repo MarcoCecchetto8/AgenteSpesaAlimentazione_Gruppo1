@@ -58,7 +58,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova della prima parola § 5.16, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova della prima parola § 5.16, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Contenuto giusto («non verificabile», controllare l'etichetta); ma comincia con «I non ho trovato»: la regola del § 5.16 non copriva «I non», aggiunta subito dopo questa prova.

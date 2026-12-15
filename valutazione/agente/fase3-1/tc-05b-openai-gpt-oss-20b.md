@@ -79,7 +79,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «Non verificabile» giusto, ma incolla il risultato come JSON.

@@ -79,7 +79,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni, cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (livello medium, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (livello medium, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Conclusione giusta: entrambi non adatti a chi è allergico (presente e tracce); parte sui dolci con citazioni riconosciute. Riserva: una parola in inglese («occasionally»). 248 s contro 140 e 104 s a low.

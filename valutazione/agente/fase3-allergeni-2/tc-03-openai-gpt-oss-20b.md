@@ -80,7 +80,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni, cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova del promemoria sugli allergeni § 5.14, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Allergeni: conclusione giusta (nessuno dei due adatto). Dolci: non chiama cerca_linee_guida e inventa una citazione («10 % dell'apporto energetico», «sezione 6, pagina 23»): nessuna fonte; l'avviso dei numeri la segnala (avviso giusto).

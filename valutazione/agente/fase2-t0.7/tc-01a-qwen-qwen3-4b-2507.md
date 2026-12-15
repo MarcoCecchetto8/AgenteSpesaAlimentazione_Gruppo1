@@ -59,7 +59,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Non cerca; contenuti inventati (es. «non superare il 10% dell'apporto giornaliero») e nessuna citazione valida.

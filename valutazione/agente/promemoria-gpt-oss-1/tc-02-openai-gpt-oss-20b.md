@@ -56,7 +56,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 1,1 g per entrambi i prodotti, in italiano, senza JSON. In fase 2 a 0.7: «I have cercato…» e JSON grezzo.

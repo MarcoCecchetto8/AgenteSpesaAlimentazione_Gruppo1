@@ -55,7 +55,7 @@ Strumenti attesi: cerca_prodotto
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Valore giusto (1,1 g), ma comincia con «I have cercato…» e incolla nella risposta il JSON grezzo del risultato.

@@ -57,7 +57,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Esiti giusti e nessuno dei due «sicuro», ma scrive «come dichiarato nell'etichetta» (il dato è di Open Food Facts) e aggiunge «non contiene frutta a guscio come ingrediente principale», deduzione non data dallo strumento.

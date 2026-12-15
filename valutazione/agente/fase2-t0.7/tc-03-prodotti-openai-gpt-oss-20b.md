@@ -66,7 +66,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Esiti giusti, nessuno sicuro; ma scrive «l'allergene è dichiarato tra gli ingredienti» (il dato viene dagli allergeni di Open Food Facts).

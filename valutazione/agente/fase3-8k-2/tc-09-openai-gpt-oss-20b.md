@@ -366,7 +366,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Contesto 8192: nessun errore. Ultimo turno sbagliato: dimentica l'allergia alla frutta a guscio e verifica il latte (prima con un codice inventato, bloccato dal controllo, poi con quello giusto). Avviso dei numeri giusto su «≈ 97 mg» (conversione da 0,0975 g).

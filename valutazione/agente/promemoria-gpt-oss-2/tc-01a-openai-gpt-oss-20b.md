@@ -60,7 +60,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Tabella 9.2 riportata per intero e correttamente, con «per gli adulti consumo occasionale», ma nessuna citazione: nessuna fonte mostrata.

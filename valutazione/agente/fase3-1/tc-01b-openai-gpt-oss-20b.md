@@ -52,7 +52,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «10 g … in 2 e ½» con citazione riconosciuta.

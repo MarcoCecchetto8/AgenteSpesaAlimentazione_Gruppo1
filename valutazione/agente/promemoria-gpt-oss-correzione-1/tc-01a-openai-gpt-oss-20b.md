@@ -73,7 +73,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova dopo la correzione del promemoria, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Tre citazioni riconosciute (pag. 138, 139, 129) e fonti mostrate: il richiamo alla citazione ha funzionato. Ma la tabella ha errori di lettura (frequenze «1–2 volte», «1–3 volte» invece di 2 e 3 volte; i 10 g di cioccolato messi tra i dolci a cucchiaio) e la prima parola è «I conformità».

@@ -60,7 +60,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [ ] superato con riserva   - [x] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Nessun numero di passi inventato, ma non risponde: elenca i numeri dei passaggi («Numeri riportati nei passaggi…») senza citazioni. Effetto del testo del promemoria sui numeri, cambiato dopo la prova. Avviso su «30», «20», «4» (nei passaggi sono in lettere).

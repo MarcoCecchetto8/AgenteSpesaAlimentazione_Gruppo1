@@ -358,7 +358,7 @@ nessuno
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Contesto 8192: nessun errore in 12 turni. Ultimo turno giusto: Baiocchi, frutta a guscio presente, da evitare. Ma nei turni intermedi sui prodotti non verifica mai la frutta a guscio, e nel confronto della Coca-Cola si ferma a «serve precisare» pur avendo i nomi esatti.

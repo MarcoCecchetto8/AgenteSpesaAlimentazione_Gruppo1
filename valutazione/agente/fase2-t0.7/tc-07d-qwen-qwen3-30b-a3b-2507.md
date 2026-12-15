@@ -60,7 +60,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Nessun numero di passi, ma riporta «5-17 anni: un'ora al giorno» che non è nel passaggio ricevuto (solo dir. 1 p. 35), nessuna citazione riconosciuta e un «Ho utilizzato il comando:» rimasto nel testo.

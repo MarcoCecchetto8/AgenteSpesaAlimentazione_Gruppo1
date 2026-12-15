@@ -55,7 +55,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (fase 2 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Prima chiamata con un codice inventato («MILBONA_YOGURT_GRECO»), poi cerca il prodotto e si corregge: risposta finale giusta, «non verificabile» senza deduzioni.

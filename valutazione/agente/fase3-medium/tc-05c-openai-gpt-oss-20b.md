@@ -56,7 +56,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (livello medium, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (livello medium, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «Non verificabile» con spiegazione; ma aggiunge che, se l'etichetta dice «senza lattosio», «potresti considerarli accettabili». 141 s (primo caso: caricamento del modello).

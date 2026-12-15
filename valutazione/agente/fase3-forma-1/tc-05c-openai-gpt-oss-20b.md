@@ -63,7 +63,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova di testo, filtro JSON e lingua § 5.15, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 «Non verificabile» giusto, nessun JSON; ma la spiegazione cambia senso («non specifica se sia stato trattato per rimuovere il lattosio» invece di «il latte è indicato come senza lattosio, ma gli altri ingredienti no»).

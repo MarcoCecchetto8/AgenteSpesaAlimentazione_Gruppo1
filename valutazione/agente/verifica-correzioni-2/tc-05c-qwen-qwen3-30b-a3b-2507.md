@@ -58,7 +58,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato   - [ ] non superato   (prova della descrizione di verifica_allergeni del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] non superato   (prova della descrizione di verifica_allergeni del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Verifica «lattosio» → «non verificabile», riporta la spiegazione parola per parola, non dice né «contiene» né «non contiene» e non dice che va bene. Piccola svista: «adatto ai celiaci/intolleranti al lattosio».

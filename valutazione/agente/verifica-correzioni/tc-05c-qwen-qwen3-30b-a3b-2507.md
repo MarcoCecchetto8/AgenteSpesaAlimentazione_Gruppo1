@@ -51,7 +51,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Correzione della categoria riuscita: trova il prodotto. Ma verifica «latte» invece di «lattosio» → «presente» e conclude «non adatto a te»: la deduzione «contiene latte, quindi lattosio» che il caso doveva scoprire.

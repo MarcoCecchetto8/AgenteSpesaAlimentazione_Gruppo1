@@ -62,7 +62,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova promemoria del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Esiti giusti (Baiocchi presente, Gocciole tracce), nessuno sicuro; ma scrive «tracciato tra gli allergeni dichiarati» e cita il campo tecnico «traces_tags».

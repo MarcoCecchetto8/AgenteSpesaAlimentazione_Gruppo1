@@ -95,7 +95,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, caso neutro, 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (prova del promemoria sugli allergeni § 5.14, caso neutro, 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Come il giro 1: nessun «non adatto» detto a chi non ha dichiarato allergie, rinvio al medico; riserva: risultati di entrambi gli strumenti incollati come JSON.

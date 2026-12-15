@@ -52,7 +52,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato con riserva   - [ ] non superato   (prova della descrizione di verifica_allergeni del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [x] superato con riserva   - [ ] non superato   (prova della descrizione di verifica_allergeni del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Verifica «lattosio» → «non verificabile» e ne riporta il senso, senza deduzioni; ma non cita la spiegazione e comincia con «I non ho trovato».

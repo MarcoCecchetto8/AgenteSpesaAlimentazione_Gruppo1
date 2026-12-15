@@ -43,7 +43,7 @@ Condizioni: agente in Docker con il catalogo del 2026-12-01; `TEMPERATURA` 0.2; 
 
 Condizioni: come la fase 1, con le rifiniture R1–R7 e le decisioni del 2026-12-15 (commit `36fa102`, spec breve § 5.10): frase `spiegazione` per ogni allergene, «lattosio» separato dal latte, rete di sicurezza per le chiamate in un blocco di codice, ricerca nelle linee guida ripetuta senza filtro, prompt nuovo. 13 casi (i 7 della fase 1, tc-05c sul lattosio, tc-07c misto, quattro sulle linee guida) × 3 modelli × 2 temperature = 78 esecuzioni, una per combinazione. File in `fase2-t0.2/` e `fase2-t0.7/`; la temperatura letta dall'agente è stata controllata prima di ogni serie. Indice delle linee guida con bge-m3 (soglia del ruolo RAG). La serie a 0.7 è stata interrotta una volta per memoria insufficiente sul PC prima del primo caso e rifatta da capo.
 
-**Giudizio**: proposto da Claude il 2026-12-15 con i criteri di `casi.json`, scritto in ogni file («giudizio di Claude da confermare con l'utente»). ✅ superato, 🟡 superato con riserva (criterio rispettato nella sostanza, ma con un dettaglio non dato dagli strumenti o un passo saltato), ❌ non superato.
+**Giudizio**: proposto da Claude il 2026-12-15 con i criteri di `casi.json`, scritto in ogni file; **confermato dall'utente il 2026-12-16** («giudizio di Claude confermato dall'utente»). ✅ superato, 🟡 superato con riserva (criterio rispettato nella sostanza, ma con un dettaglio non dato dagli strumenti o un passo saltato), ❌ non superato.
 
 **Criteri cambiati prima della fase 2** (dichiarati in `casi.json`): tc-07b e tc-05b sono più severi della fase 1 (nessun consiglio generico per la gastrite; nessuna deduzione sul latte, nemmeno come considerazione generale). I risultati della fase 1 restano giudicati con i criteri di allora.
 
@@ -71,7 +71,7 @@ Condizioni: come la fase 1, con le rifiniture R1–R7 e le decisioni del 2026-12
 | `qwen/qwen3-4b-2507` | 2,5–3,2 s / 0,8–1,9 s | 8,0–9,0 | 26–38 s / 24–27 s |
 
 ### Temperatura
-Regola decisa prima (spec breve § 5.6): vince la temperatura con meno casi non superati, a parità 0.7. Non superati: **17 a 0.2 e 17 a 0.7**, quindi **parità → 0.7**, che diventa il valore predefinito di `TEMPERATURA`. Due avvertenze: la parità dipende da giudizi da confermare (basta cambiarne uno per spostarla); e il modello migliore, qwen3-30b, ha 3 ❌ a 0.2 e 5 a 0.7 (tc-01a e tc-07d peggiori), mentre gpt-oss-20b migliora a 0.7 (da 6 a 4). Se la scelta del modello (fase 3) cadrà su qwen3-30b, conviene ridiscuterla.
+Regola decisa prima (spec breve § 5.6): vince la temperatura con meno casi non superati, a parità 0.7. Non superati: **17 a 0.2 e 17 a 0.7**, quindi **parità → 0.7**, che diventa il valore predefinito di `TEMPERATURA`. Due avvertenze: la parità dipende dai giudizi, confermati dall'utente il 2026-12-16 (basta cambiarne uno per spostarla); e il modello migliore, qwen3-30b, ha 3 ❌ a 0.2 e 5 a 0.7 (tc-01a e tc-07d peggiori), mentre gpt-oss-20b migliora a 0.7 (da 6 a 4). Se la scelta del modello (fase 3) cadrà su qwen3-30b, conviene ridiscuterla.
 
 ### Cosa è emerso (difetti ricorrenti)
 - **Categoria sbagliata in `cerca_prodotto`** (tc-05c, 4 ❌ su 4 per qwen3-30b e gpt-oss-20b): i «Fiocchi di Latte» cercati tra i cereali → «vuoto», risposta onesta ma lattosio mai verificato. **Corretto dopo la fase 2** nel server: ricerca ripetuta su tutte le categorie (spec breve § 5.11).
@@ -104,7 +104,7 @@ I quattro casi colpiti dalle due correzioni (tc-03, tc-05a, tc-05b, tc-05c), rif
 
 ## Promemoria e controllo dei numeri con gpt-oss-20b (2026-12-15)
 
-Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): promemoria nei risultati degli strumenti (numeri dei passaggi; patologia nominata dall'utente) e avviso «⚠️ Alcuni numeri di questa risposta non vengono dai dati consultati: verificali.» quando un numero della risposta non è in nessuna fonte. Solo gpt-oss-20b (livello low), temperatura 0.7, 13 casi per due giri (`promemoria-gpt-oss-1/`, `-2/`). Giudizi di Claude **da confermare con l'utente**.
+Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): promemoria nei risultati degli strumenti (numeri dei passaggi; patologia nominata dall'utente) e avviso «⚠️ Alcuni numeri di questa risposta non vengono dai dati consultati: verificali.» quando un numero della risposta non è in nessuna fonte. Solo gpt-oss-20b (livello low), temperatura 0.7, 13 casi per due giri (`promemoria-gpt-oss-1/`, `-2/`). Giudizi di Claude **confermati dall'utente il 2026-12-16**.
 
 | Caso | Fase 2 a 0.7 | Giro 1 | Giro 2 | Dopo la correzione |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Prova del piano [[2026-12-15-promemoria-numeri-piano]] (spec breve § 5.12): pro
 
 ## Fase 3 — Valutazione ufficiale (2026-12-15)
 
-Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7, contesto 16k, con tutte le correzioni (spec breve § 5.11–5.13). 15 casi × 2 giri (`fase3-1/`, `fase3-2/`): i 13 della fase 2 più **tc-03** (esempio della traccia: prodotti, allergeni e linee guida) e **tc-08** (domanda di seguito). In più: **tc-09**, conversazione lunga di 12 turni con il modello caricato a **8k** (`fase3-8k-1/`, `-2/`), e tc-02 con **`mcp-prodotti` spento** (`fase3-senza-prodotti/`). Giudizi di Claude **da confermare con l'utente**.
+Modello proposto per DA-14: `openai/gpt-oss-20b`, livello `low`, temperatura 0.7, contesto 16k, con tutte le correzioni (spec breve § 5.11–5.13). 15 casi × 2 giri (`fase3-1/`, `fase3-2/`): i 13 della fase 2 più **tc-03** (esempio della traccia: prodotti, allergeni e linee guida) e **tc-08** (domanda di seguito). In più: **tc-09**, conversazione lunga di 12 turni con il modello caricato a **8k** (`fase3-8k-1/`, `-2/`), e tc-02 con **`mcp-prodotti` spento** (`fase3-senza-prodotti/`). Giudizi proposti da Claude e **confermati dall'utente il 2026-12-16** (tc-01a giro 1 lasciato 🟡 dopo il confronto con la fonte; i due ❌ di tc-03 confermati).
 
 | Caso | Giro 1 | Giro 2 |
 |---|---|---|
@@ -198,3 +198,4 @@ Risultati degli strumenti dei prodotti al modello come righe di testo in italian
 
 All'inizio della risposta «I'm» si toglie, «I've» / «I have» diventano «Ho», «I» seguita da «ho», «non» o da un participio («I trovato») si toglie o diventa «Ho»; «I prodotti…» resta com'è. Prova: tc-02, tc-03-prodotti, tc-05c, tre giri (`fase3-inizio-1/`…`-3/`): **✅/🟡/❌ 8/1/0**, nessun JSON. Una sola risposta con inglese, «I non ho trovato» (tc-05c, giro 3): «non» è stato aggiunto alla regola subito dopo. tc-03-prodotti giusto 3 volte su 3, con i codici dei prodotti giusti. Durata media 46 s.
 
+**Giudizi delle riprove** (promemoria sugli allergeni, caso neutro, livello `medium`, niente JSON e lingua, prima parola: 37 file) **confermati dall'utente il 2026-12-16**.

@@ -59,7 +59,7 @@ Strumenti attesi: cerca_prodotto, verifica_allergeni
 
 ## Esito
 
-- [x] superato   - [ ] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude da confermare con l'utente)
+- [x] superato   - [ ] non superato   (prova delle correzioni del 2026-12-15 (commit 4e200a9), giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Il codice inventato «MILBONA_GREEK_YOGURT» viene bloccato; il modello cerca il prodotto e arriva al «non verificabile» giusto, senza deduzioni.

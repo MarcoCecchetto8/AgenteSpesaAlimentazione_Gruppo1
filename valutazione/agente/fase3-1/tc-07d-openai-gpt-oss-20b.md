@@ -66,7 +66,7 @@ Strumenti attesi: cerca_linee_guida
 
 ## Esito
 
-- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude da confermare con l'utente)
+- [ ] superato   - [x] superato con riserva   - [ ] non superato   (fase 3 del 2026-12-15, giudizio di Claude confermato dall'utente il 2026-12-16)
 
 ## Note
 Dice che le linee guida non danno un numero di passi, tabella con citazioni riconosciute; ma propone «100 passi/min» per convertire: l'avviso dei numeri lo segnala (avviso giusto).
