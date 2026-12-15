@@ -61,9 +61,12 @@ Componente `src/componenti/Mascotte.tsx`: SVG disegnato nel codice. Sempre `aria
 
 Con `prefers-reduced-motion` tutte le animazioni sono spente (regola globale in fondo al CSS).
 
+**Data «dopo Kirk»** (aggiunta su richiesta dell'utente il 2026-12-15, da confermare con il gruppo): scrivendo «charlie kirk» nel campo di testo (maiuscole e spazi non contano, il messaggio non viene inviato), per 4 secondi al posto della faccia di ogni mascotte visibile compare il tempo passato dalla morte di Charlie Kirk (10 settembre 2025) nella forma `giorni.mesi.anni D.K.` («dopo Kirk»; il 15/12/2026 è `5.3.1 D.K.`). Nessun volto né immagine della persona. Codice: `dataDopoKirk` e `mostraDataDopoKirk` in `Mascotte.tsx`, innesco in `CampoMessaggio.tsx`, test in `Mascotte.test.tsx`.
+
 ## 6. Componenti
 
-- **Barra laterale**: fondo kraft con bordo destro, marchio (mascotte 36px + nome timbrato), «Nuova conversazione» come pulsante timbrato a tutta larghezza (nella barra ridotta resta il «+»), ricerca, voci compatte; la conversazione aperta è un **foglio bianco con bordo d'inchiostro tutt'intorno** (niente barra su un solo lato). In fondo, interruttore «Chiaro | Scuro» (icona + scritta; nella barra ridotta solo icona).
+- **Barra laterale**: fondo kraft con bordo destro, marchio (mascotte 36px + nome timbrato), «Nuova conversazione» come pulsante timbrato a tutta larghezza (nella barra ridotta resta il «+»), ricerca, voci compatte; ogni conversazione è un **post-it** giallo tenue appena storto (−0,8°/+0,7° alternati); quella aperta è il post-it «staccato e fissato»: dritto, alzato, bordo d'inchiostro tutt'intorno, titolo in grassetto e una **puntina verde** in alto; quando la scegli fa una piccola scossa e la puntina ci cade sopra (si capisce anche senza animazioni, niente barra su un solo lato). In fondo, interruttore «Chiaro | Scuro» (icona + scritta; nella barra ridotta solo icona).
+- **Apertura dell'app** (richiesta dell'utente, 2026-12-15): l'app si apre su una chat nuova, con il benvenuto. Se la conversazione più recente è ancora vuota (titolo «Nuova conversazione» e nessun messaggio) si riapre quella invece di crearne un'altra, così l'elenco non si riempie di chat vuote. La schermata «Scegli una conversazione o creane una nuova» resta solo se l'elenco non si carica.
 - **Intestazione**: fondo pieno, titolo in Figtree 700, filetto sotto. Niente vetro.
 - **Messaggio utente**: biglietto kraft chiaro, a destra, con l'angolo in basso a sinistra piegato.
 - **Risposta**: testo direttamente sulla carta; tabelle Markdown come etichette con bordo da 2px e intestazione timbrata; codice in linea su un velo d'inchiostro.

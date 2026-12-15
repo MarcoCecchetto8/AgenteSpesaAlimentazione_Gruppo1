@@ -19,7 +19,11 @@ colors:
   timbro-barra: "#174a3a"
   selezione: "#2b2118"
   su-selezione: "#fbfaf7"
-  voce-aperta: "#fbfaf7"
+  postit: "#fbeea6"
+  su-postit: "#2b2118"
+  su-postit-tenue: "#5e4f2c"
+  errore-postit: "#a3221b"
+  postit-evidenzia: "#f2c94c"
   utente: "#e6cfae"
   su-utente: "#2b2118"
   piega-utente: "#c9a77a"
@@ -54,7 +58,11 @@ colors:
   timbro-barra-scuro: "#86d0ab"
   selezione-scuro: "#f3ebe0"
   su-selezione-scuro: "#1d1813"
-  voce-aperta-scuro: "#1d1813"
+  postit-scuro: "#e3d38a"
+  su-postit-scuro: "#2b2118"
+  su-postit-tenue-scuro: "#54452a"
+  errore-postit-scuro: "#8e1d17"
+  postit-evidenzia-scuro: "#f0b93a"
   utente-scuro: "#4a3828"
   su-utente-scuro: "#f3ebe0"
   piega-utente-scuro: "#6b5440"
@@ -203,7 +211,7 @@ components:
     height: "{spacing.bersaglio}"
     padding: "6px 8px"
   voce-conversazione-aperta:
-    backgroundColor: "{colors.voce-aperta}"
+    backgroundColor: "{colors.postit}"
     textColor: "{colors.testo}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
@@ -351,7 +359,7 @@ I nomi coincidono con le variabili CSS: le regole usano solo `var(--nome)`, e il
 - **Biglietto kraft chiaro** (`utente`, `su-utente`, `piega-utente`): solo il messaggio dell'utente e il triangolo del suo angolo piegato.
 
 ### Neutral
-- **Carta da banco** (`fondo`): fondo della conversazione, dell'intestazione e della presentazione. `voce-aperta` è lo stesso bianco usato per la conversazione aperta nella barra, «un foglio appoggiato sul kraft». `su-selezione` è ancora lo stesso bianco, come testo sopra l'inchiostro pieno.
+- **Carta da banco** (`fondo`): fondo della conversazione, dell'intestazione e della presentazione. Le conversazioni nella barra sono post-it (`postit`, giallo tenue, testo `su-postit` d'inchiostro anche di sera; `su-postit-tenue` per orari e suggerimenti, `errore-postit` per cestino ed errori, `postit-evidenzia` per le parti trovate dalla ricerca). `su-selezione` è ancora lo stesso bianco, come testo sopra l'inchiostro pieno.
 - **Bianco pieno** (`superficie-piena`): campo, menu del modello, pillola, tabelle, cartellini, riquadri di errore e di codice, ricerca con il focus.
 - **Inchiostro** (`testo`, `bordo`): tutto il testo; i bordi da 2px dei riquadri che contano (campo, menu, tabelle); il contorno di focus da tastiera; il fondo di «Ferma». Di sera il bordo (`bordo-scuro`) è un bruno chiaro, un passo sotto il testo.
 - **Inchiostro tenue** (`testo-tenue`): note, durate, cronometri, riga dei dettagli, segnaposto, stati spenti e passaggi attesi.
@@ -416,7 +424,7 @@ Il ritmo procede per 4px (4, 8, 12, 16, 24), con 2px tra le righe compatte della
 
 ## Elevation & Depth
 
-Il sistema è piatto: la profondità nasce da carta su carta (foglio bianco sul kraft, biglietto kraft sul bianco) e dai bordi da 2px. Le ombre sono morbide e calde, nel colore `ombra` (bruno al 16% di giorno, nero al 50% di sera), e compaiono solo dove un oggetto è appoggiato sul banco o sollevato in mano. Il focus da tastiera è un contorno d'inchiostro da 2px a 2px di distanza (sul kraft nel colore del testo della barra); il campo mentre si scrive e i campi di ricerca e rinomina prendono invece un anello verde da 2px.
+Il sistema è piatto: la profondità nasce da carta su carta (post-it sul kraft, biglietto kraft sul bianco) e dai bordi da 2px. Le ombre sono morbide e calde, nel colore `ombra` (bruno al 16% di giorno, nero al 50% di sera), e compaiono solo dove un oggetto è appoggiato sul banco o sollevato in mano. Il focus da tastiera è un contorno d'inchiostro da 2px a 2px di distanza (sul kraft nel colore del testo della barra); il campo mentre si scrive e i campi di ricerca e rinomina prendono invece un anello verde da 2px.
 
 ### Shadow Vocabulary
 - **Appoggiato sul banco** (`box-shadow: 0 8px 24px var(--ombra)`): il riquadro del campo di scrittura.
@@ -451,10 +459,10 @@ Carta kraft che regge tutto, compatta e tranquilla.
 - **Ridotta e telefono:** sopra i 900px la barra ridotta è larga 72px, con elementi centrati e solo icone. Sotto i 900px è un pannello che scivola in 200ms; da chiuso è nascosto anche alla tastiera.
 
 ### Voce della conversazione
-Righe fitte come un catalogo; quella aperta è un foglio bianco appoggiato sul kraft.
+Ogni conversazione è un **post-it** giallo tenue attaccato alla carta kraft, appena storto (−0,8° e +0,7° alternati), con un filo d'ombra; al passaggio del mouse si raddrizza e si alza di 1px. Spazio di 10px tra i foglietti.
 - **Riga:** alta almeno 44px, 2px tra una riga e l'altra, raggio 6px, bordo trasparente da 2px sempre presente (così la voce aperta non fa saltare le altre). Titolo a 15px su una riga con «…», sotto giorno e modello a 12,5px con cifre tabulari in `su-barra-tenue`.
 - **Hover:** velo d'inchiostro della barra al 9%, più tenue dello stato aperto.
-- **Aperta:** fondo `voce-aperta`, bordo da 2px in `su-barra` tutt'intorno, testo `testo` a 600. Il bordo è completo, mai una barra su un solo lato.
+- **Aperta:** il post-it «staccato e fissato»: dritto, alzato di 2px, ombra più ampia, bordo da 2px in `su-postit` tutt'intorno, titolo a 600 e una **puntina** verde (`timbro-barra`, 12px) in alto al centro. Quando una conversazione diventa aperta il foglietto fa una piccola scossa (`stacca`, 0,45s) e la puntina ci cade sopra (0,4s). Senza animazioni la selezione si legge da bordo, puntina, assenza di rotazione e grassetto. Il bordo è completo, mai una barra su un solo lato.
 - **Azioni:** il pulsante «•••» da 40px si mostra con il mouse sopra, con il focus dentro o sulla voce aperta (solo con l'opacità, così resta raggiungibile da tastiera); senza mouse è sempre visibile. La riga si trasforma in tre modi: azioni (matita, cestino rosso, ✕), conferma (kraft tinto di rosso al 14% con «Elimina» pieno rosso), rinomina (bianco pieno con l'anello verde e il suggerimento dei tasti sotto).
 
 ### Intestazione
