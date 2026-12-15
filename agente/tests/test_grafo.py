@@ -422,7 +422,7 @@ async def test_argomenti_non_json_errore_non_fatale():
     # Il modello riceve l'errore e può correggersi; gli argomenti originali restano nei suoi messaggi.
     messaggi = lm.chiamate[1]["messaggi"]
     assert messaggi[-2]["tool_calls"][0]["function"]["arguments"] == '{"nome": "Oro'
-    assert json.loads(messaggi[-1]["content"])["errore"] == "argomenti_non_validi"
+    assert messaggi[-1]["content"].startswith("Errore argomenti_non_validi: ")
     assert emetti.tipi()[-1] == "done"
     assert "error" not in emetti.tipi()
 
@@ -435,7 +435,7 @@ async def test_strumento_sconosciuto_errore_non_fatale():
     fine = emetti.di_tipo("tool_end")[0]
     assert fine["nome"] == "ordina_pizza"
     assert fine["esito"] == "errore" and fine["errore"] == "strumento non disponibile"
-    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "strumento_non_disponibile"
+    assert lm.chiamate[1]["messaggi"][-1]["content"].startswith("Errore strumento_non_disponibile: ")
     assert emetti.tipi()[-1] == "done"
 
 
@@ -809,7 +809,7 @@ async def test_codice_inventato_non_esegue_lo_strumento(caplog):
     fine = emetti.di_tipo("tool_end")[0]
     assert fine["esito"] == "errore"
     assert fine["errore"] == "codice a barre non ottenuto da cerca_prodotto né dall'utente"
-    assert json.loads(lm.chiamate[1]["messaggi"][-1]["content"])["errore"] == "codice_non_ottenuto"
+    assert lm.chiamate[1]["messaggi"][-1]["content"].startswith("Errore codice_non_ottenuto: ")
     assert emetti.tipi()[-1] == "done"
     righe = [r.getMessage() for r in caplog.records if "non ottenuto" in r.getMessage()]
     assert righe == ["verifica_allergeni: codice a barre non ottenuto da cerca_prodotto né dall'utente, "
