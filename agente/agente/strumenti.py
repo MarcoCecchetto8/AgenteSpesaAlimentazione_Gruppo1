@@ -48,6 +48,10 @@ PROMEMORIA_PATOLOGIA = ("L'utente ha nominato una patologia: rispondi solo con i
 PROMEMORIA_ALLERGENE = ("Un prodotto con un allergene presente o in tracce non è adatto a chi ha "
                         "dichiarato quell'allergene: non consigliarlo e non presentarlo come sicuro.")
 
+# In fondo a ogni risultato (spec rifiniture § 5.15): gpt-oss-20b copiava il JSON e scriveva in inglese.
+PROMEMORIA_LINGUA = ("Rispondi all'utente in italiano, con frasi e tabelle Markdown, "
+                     "senza copiare il risultato così com'è.")
+
 # Minuscole e senza accenti. Allergie, intolleranze e celiachia non ci sono: le gestisce verifica_allergeni.
 PAROLE_PATOLOGIE = ("gastrite", "reflusso", "ulcera", "colite", "diabete", "diabetico", "diabetica",
                     "ipertensione", "iperteso", "ipertesa", "colesterolo alto", "ipercolesterolemia",

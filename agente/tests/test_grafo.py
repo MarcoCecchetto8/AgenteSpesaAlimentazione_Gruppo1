@@ -19,7 +19,7 @@ from agente.eventi import formatta_evento
 from agente.grafo import CHIUSURA, CORREZIONE_TESTUALE, esegui_turno, instrada
 from agente.numeri import AVVISO_NUMERI
 from agente.lmstudio import ChiamataStrumento, RispostaModello, StatoModello
-from agente.strumenti import PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
+from agente.strumenti import PROMEMORIA_LINGUA, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, schema_openai
 from tests.finti import Lento, LMStudioFinto, StrumentiFinti, apri_con, pezzi_chiamate, pezzi_testo
 
 MODELLO = "modello-di-prova"
@@ -236,8 +236,10 @@ async def test_ciclo_con_strumenti_e_arresto():
                 "arguments": '{"codice_a_barre": "8001234567890", "allergeni": ["latte"]}'}},
         ],
     }
-    assert seconda[-2] == {"role": "tool", "tool_call_id": "call_0", "content": '{"esito":"ok"}'}
-    assert seconda[-1] == {"role": "tool", "tool_call_id": "call_1", "content": '{"esito":"ok"}'}
+    # In fondo a ogni risultato il promemoria della lingua (spec rifiniture § 5.15).
+    risultato = '{"esito":"ok"}\n' + PROMEMORIA_LINGUA
+    assert seconda[-2] == {"role": "tool", "tool_call_id": "call_0", "content": risultato}
+    assert seconda[-1] == {"role": "tool", "tool_call_id": "call_1", "content": risultato}
     assert [n for n, _ in strumenti.chiamate] == ["cerca_prodotto", "verifica_allergeni"]
 
 
@@ -392,6 +394,9 @@ async def test_promemoria_patologia_nel_turno(domanda, atteso):
     risultato = lm.chiamate[1]["messaggi"][-1]
     assert risultato["role"] == "tool"
     assert risultato["content"].endswith(PROMEMORIA_PATOLOGIA) is atteso
+    # Il promemoria della lingua c'è sempre e viene prima di quello della patologia.
+    coda = PROMEMORIA_LINGUA + ("\n" + PROMEMORIA_PATOLOGIA if atteso else "")
+    assert risultato["content"].endswith("\n" + coda)
 
 
 async def test_strumento_in_errore_non_fatale():
@@ -404,7 +409,7 @@ async def test_strumento_in_errore_non_fatale():
         "invocazione_id": "inv-1", "nome": "cerca_prodotto", "esito": "errore",
         "risultato_sintesi": None, "errore": "Catalogo assente.",
     }]
-    assert lm.chiamate[1]["messaggi"][-1]["content"] == errore.per_modello
+    assert lm.chiamate[1]["messaggi"][-1]["content"] == errore.per_modello + "\n" + PROMEMORIA_LINGUA
     assert emetti.tipi()[-1] == "done"
     assert "error" not in emetti.tipi()
 
@@ -810,6 +815,7 @@ async def test_codice_inventato_non_esegue_lo_strumento(caplog):
     assert fine["esito"] == "errore"
     assert fine["errore"] == "codice a barre non ottenuto da cerca_prodotto né dall'utente"
     assert lm.chiamate[1]["messaggi"][-1]["content"].startswith("Errore codice_non_ottenuto: ")
+    assert lm.chiamate[1]["messaggi"][-1]["content"].endswith("\n" + PROMEMORIA_LINGUA)
     assert emetti.tipi()[-1] == "done"
     righe = [r.getMessage() for r in caplog.records if "non ottenuto" in r.getMessage()]
     assert righe == ["verifica_allergeni: codice a barre non ottenuto da cerca_prodotto né dall'utente, "

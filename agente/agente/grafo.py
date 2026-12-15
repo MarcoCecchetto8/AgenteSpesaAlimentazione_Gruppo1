@@ -37,8 +37,9 @@ from agente.lmstudio import (
 from agente.metriche import Metriche
 from agente.numeri import AVVISO_NUMERI, numeri_senza_fonte, testi_delle_fonti
 from agente.prompt import CATEGORIE, prompt_sistema
-from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_PATOLOGIA, Strumenti, codice_non_ottenuto,
-                              codici_non_visti, codici_visti, con_promemoria, nomina_patologia)
+from agente.strumenti import (ERRORE_CODICE, PROMEMORIA_LINGUA, PROMEMORIA_PATOLOGIA, Strumenti,
+                              codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
+                              nomina_patologia)
 
 log = logging.getLogger(__name__)
 
@@ -203,7 +204,8 @@ def costruisci_grafo(lm: LMStudio, strumenti: Strumenti, config: Config, emetti:
                 esito = await strumenti.esegui(c.nome, c.argomenti_json)   # non solleva mai per errori dello strumento
             await emetti("tool_end", {"invocazione_id": invocazione_id, "nome": c.nome, "esito": esito.esito,
                                       "risultato_sintesi": esito.sintesi, "errore": esito.errore})
-            # Il promemoria è solo per il modello: il tool_end per l'app resta com'è.
+            # I promemoria sono solo per il modello: il tool_end per l'app resta com'è.
+            esito = con_promemoria(esito, PROMEMORIA_LINGUA)   # sempre, prima della patologia
             return con_promemoria(esito, PROMEMORIA_PATOLOGIA) if patologia else esito
 
         # TaskGroup: se una chiamata solleva un'eccezione imprevista, le altre vengono annullate

@@ -10,7 +10,7 @@ import pytest
 from agente import strumenti as strumenti_modulo
 from agente.config import Config
 from agente.numeri import numeri_senza_fonte
-from agente.strumenti import (PROMEMORIA_ALLERGENE, PROMEMORIA_NUMERI, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, apri_strumenti,
+from agente.strumenti import (PROMEMORIA_ALLERGENE, PROMEMORIA_LINGUA, PROMEMORIA_NUMERI, PROMEMORIA_PATOLOGIA, EsitoStrumento, Strumenti, apri_strumenti,
                               codice_non_ottenuto, codici_non_visti, codici_visti, con_promemoria,
                               interpreta, nomina_patologia, per_modello, schema_openai, sintesi)
 from tests.finti import StrumentiFinti
@@ -308,6 +308,12 @@ def test_nomina_patologia_vero(messaggi):
 ])
 def test_nomina_patologia_falso(messaggi):
     assert nomina_patologia(messaggi) is False
+
+
+def test_promemoria_lingua():
+    assert PROMEMORIA_LINGUA == ("Rispondi all'utente in italiano, con frasi e tabelle Markdown, "
+                                 "senza copiare il risultato così com'è.")
+    assert not re.search(r"\d", PROMEMORIA_LINGUA)   # nessun numero in più tra le fonti
 
 
 def test_con_promemoria():
