@@ -4,7 +4,7 @@ import type { Conversazione } from "../api/tipi";
 import type { MessaggioVista } from "../stato/messaggi";
 import { VistaChat } from "./VistaChat";
 
-const NOME = "Benvenuto, accomodati a tavola.";
+const NOME = "Cosa mettiamo nel sacchetto?";
 
 const messaggio: MessaggioVista = {
   id: "m1", conversazione_id: "c1", posizione: 0, ruolo: "utente", contenuto: "Ciao",
@@ -31,10 +31,12 @@ function vista(messaggi: MessaggioVista[], conv: Conversazione | null = conversa
 }
 
 describe("Benvenuto", () => {
-  it("compare con zero messaggi, letto come una frase sola, con la B nel capolettera", () => {
+  it("compare con zero messaggi: titolo e mascotte che saluta, nascosta agli screen reader", () => {
     const { container } = vista([]);
     expect(screen.getByRole("heading", { name: NOME })).toBeInTheDocument();
-    expect(container.querySelector(".iniziale")?.textContent).toBe("B");
+    const mascotte = container.querySelector(".benvenuto svg.mascotte");
+    expect(mascotte).toHaveClass("mascotte-saluta");
+    expect(mascotte).toHaveAttribute("aria-hidden", "true");
   });
 
   it("non compare finché la conversazione non è caricata (niente lampo all'apertura)", () => {

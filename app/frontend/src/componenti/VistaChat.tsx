@@ -87,6 +87,11 @@ export function VistaChat({
   // spegnersi insieme (riempire un campo che non può inviare non servirebbe).
   const campoSpento = altrove || qui || modelloAssente;
 
+  // Passaggi già conclusi della risposta in corso: ognuno mette un prodotto nel sacchetto
+  // della mascotte d'attesa. La risposta in corso è l'ultimo messaggio, se è dell'assistente.
+  const ultimo = messaggi.length > 0 ? messaggi[messaggi.length - 1] : undefined;
+  const passiFatti = ultimo?.ruolo === "assistente" ? ultimo.passaggi.filter((p) => p.stato === "ok").length : 0;
+
   return (
     <section className="vista-chat">
       <Intestazione titolo={titolo} />
@@ -122,6 +127,7 @@ export function VistaChat({
         onInvia={invia}
         disabilitato={campoSpento}
         inAttesa={qui}
+        passiFatti={passiFatti}
         onFerma={suFerma}
         strumenti={
           // Pillola del modello accanto all'invio (spec §7). Spenta durante una generazione in
