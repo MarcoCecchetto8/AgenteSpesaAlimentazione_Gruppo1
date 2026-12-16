@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { argomentoPrincipale, formattaDurata, jsonLeggibile, rigaRiassunto } from "../stato/formato";
+import { argomentoPrincipale, conteggioPassaggi, formattaDurata, jsonLeggibile, rigaRiassunto } from "../stato/formato";
 import type { PassaggioVista } from "../stato/messaggi";
 import { Icona } from "./Icona";
 
@@ -78,7 +78,14 @@ export function ListaPassaggi({ passaggi, inCorso, inErrore }: Props) {
             <Icona nome="spunta" />
           </span>
         )}
-        <span>{rigaRiassunto(passaggi)}</span>
+        {/* In corso il tempo corre (cronometro dal primo passaggio); a risposta finita è il totale. */}
+        {inCorso ? (
+          <span>
+            {conteggioPassaggi(passaggi)} ·<Cronometro inizioMs={Math.min(...passaggi.map((p) => p.inizio_ms))} />
+          </span>
+        ) : (
+          <span>{rigaRiassunto(passaggi)}</span>
+        )}
         <Icona nome={aperta ? "freccia-giu" : "freccia-destra"} />
       </button>
       {aperta && (

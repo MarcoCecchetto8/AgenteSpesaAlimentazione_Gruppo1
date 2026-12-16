@@ -1,7 +1,7 @@
 ---
 tags: [studio, frontend, react, sse, umani]
 stato: bozza
-aggiornato: 2026-12-10
+aggiornato: 2026-12-15
 ---
 
 # Studio: il frontend React (tappe 8, 9 e 10)
@@ -195,7 +195,7 @@ import "@fontsource/archivo/400.css";
 import "@fontsource/archivo/700.css";
 ```
 
-Il carattere Archivo arriva dal pacchetto npm, quindi viene impacchettato con l'app: **nessuna chiamata a Google Fonts**. In classe, senza internet o con la rete della scuola, la grafica è identica.
+I caratteri (oggi Figtree e Bricolage Grotesque, vedi «La grafica v3» più sotto) arrivano dai pacchetti npm, quindi vengono impacchettati con l'app: **nessuna chiamata a Google Fonts**. In classe, senza internet o con la rete della scuola, la grafica è identica.
 
 ### Layout a griglia e `100dvh`
 
@@ -316,7 +316,41 @@ Il selettore richiede la classe `in-corso` sulla lista: l'animazione vale **solo
 - **Perché `gruppoGiorno` usa un numero come 20261125?** Confrontare giorni *locali* come numeri evita gli errori di fuso orario e di cambio d'ora che si hanno con le stringhe UTC o sottraendo 24 ore.
 
 
-## La grafica v2 «Assistente culinario»
+## La grafica v3 «Il sacchetto della bottega»
+
+Spec: [[2026-12-15-grafica-v3-design]]. L'utente ha chiesto una struttura pulita e chiara, una piccola mascotte, colori nuovi e di **togliere l'aspetto tipico delle chat AI** (macchie sfocate, vetro, freccia tonda). L'idea: la spesa finisce nel sacchetto della bottega, e ogni esito porta il suo timbro. Le funzioni non sono cambiate: è cambiato solo *come appaiono*.
+
+### Perché un mondo «di carta» e non un'altra palette a caso
+Una chat qualsiasi si riconosce per tre cose: grigi neutri, effetti di vetro e una freccia tonda. Qui ogni scelta viene invece da un oggetto che chi fa la spesa conosce: la **carta kraft** del sacchetto (la barra laterale), la **carta bianca** del bancone (il fondo), un solo **inchiostro** per il testo e il **verde del tampone** per le azioni («Invia», le spunte). Bordi netti da 2px e linee tratteggiate (come uno strappo nella carta) sostituiscono ombre e sfocature.
+
+### Un colore, un compito
+Ogni colore è una variabile CSS con **un solo** lavoro: inchiostro = testo, verde = azione o «fatto», kraft = struttura, rosso = errore, colori Nutri-Score = solo dati nutrizionali. Il tema scuro ridefinisce le stesse variabili con `[data-tema="scuro"]`, esattamente come nella v2 (vedi sotto «Due temi con le variabili CSS»). Accanto a ogni token il CSS annota il contrasto misurato (es. `7,5:1`): così si dimostra il rispetto delle WCAG AA.
+
+### La mascotte è un componente React che disegna un SVG
+`Mascotte.tsx` disegna il sacchetto **visto di tre quarti** con pochi tracciati SVG: la facciata (il bordo seghettato è calcolato con un ciclo, 16 dentini), il soffietto laterale più scuro, la bocca aperta e due manici. Il «trucco» della vista di tre quarti è solo l'ordine di disegno: prima il manico dietro e la bocca, poi i prodotti, poi il manico davanti, il soffietto e la facciata, che copre i prodotti dalla bocca in giù. Il manico di carta ritorta sono due tratti sovrapposti sullo stesso percorso: uno largo e scuro, uno sottile chiaro e tratteggiato (`strokeDasharray`), che sembra la torsione della carta. Riceve due props:
+
+```tsx
+<Mascotte stato="attesa" pieni={passiFatti} />
+```
+
+- `stato` (`saluta` | `attesa` | `ferma`) diventa una classe CSS (`mascotte-attesa`) che sceglie l'animazione: saltello, fruscio, battito delle palpebre.
+- `pieni` dice quanti prodotti mettere nel sacchetto. `VistaChat` lo calcola contando i passaggi **conclusi** della risposta in corso; `PRODOTTI.slice(0, quanti)` monta un prodotto in più a ogni passaggio, e poiché React lo **monta** solo in quel momento, la sua animazione CSS d'entrata («cade dentro») parte proprio allora.
+- È decorativa (`aria-hidden="true"`): lo screen reader legge il testo accanto, «Sto preparando la risposta…», nel `role="status"`.
+
+Una trappola incontrata: un'animazione CSS che usa `transform` **sostituisce** l'attributo `transform` di un elemento SVG. Il porro era ruotato con `transform="rotate(-14 …)"` sul gruppo animato e la rotazione spariva: la soluzione è mettere la rotazione su un gruppo **interno**.
+
+### Lo stato si legge dalla forma, non solo dal colore
+Nella lista dei passaggi: timbro **pieno** = fatto, cerchio **tratteggiato che gira** = in corso, tratteggiato **fermo** = atteso, croce e nome **barrato** = errore. Chi non distingue i colori (o guarda un proiettore sbiadito) capisce lo stesso. Ogni riga è una griglia a quattro colonne (`segno | nome | durata | freccia`): la durata sta sempre allineata a destra, anche quando la freccia manca, perché le colonne sono fissate per classe (`.riga-passaggio > small { grid-column: 3 }`).
+
+### Il biglietto con l'angolo piegato
+Il messaggio dell'utente usa `clip-path: polygon(...)` con cinque punti per «tagliare» l'angolo in basso a sinistra, e uno pseudo-elemento `::before` di 14×14 px con un gradiente a metà netta (`transparent 50%, colore 50%`) che disegna la piega. Nessuna immagine.
+
+### Nome accessibile e scritta visibile
+I pulsanti del tema mostrano «Chiaro» e «Scuro» ma il loro nome per lo screen reader è «Tema chiaro» / «Tema scuro»: la scritta visibile **è contenuta** nel nome (regola WCAG 2.5.3 «Label in name»), così chi comanda il computer con la voce può dire «clic chiaro».
+
+## La grafica v2 «Assistente culinario» (superata)
+
+> Questa sezione descrive la grafica **precedente**, sostituita dalla v3 qui sopra: macchie, vetro, caratteri Fell e capolettera non esistono più nel codice. Le tecniche generali (variabili CSS per i temi, pillola del modello, livelli di pensiero) restano valide.
 
 Spec: [[2026-11-27-grafica-v2-design]]; piano: [[2026-11-27-grafica-v2-piano]]; livelli di pensiero: [[adr-010-quattro-livelli-pensiero]]. Il nome del prodotto è stato scelto («Assistente culinario»). Rispetto alla v1 cambiano tavolozza (prugna e mango), barra laterale riducibile, pillola del modello nel campo di scrittura e dettagli della risposta. Qui le tecniche nuove, con il codice vero.
 

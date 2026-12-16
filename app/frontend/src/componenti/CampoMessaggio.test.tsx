@@ -41,24 +41,27 @@ describe("CampoMessaggio", () => {
     expect(inviati).toEqual([]);
   });
 
-  it("il pulsante di invio è un'icona con nome Invia", () => {
-    mostra();
-    const pulsante = screen.getByRole("button", { name: "Invia" });
-    expect(pulsante.textContent).not.toBe("Invia");
-  });
-
-  it("il pulsante di invio disegna la freccia in SVG, non con un carattere", () => {
+  it("il pulsante di invio ha la scritta «Invia» e la freccia in SVG, non un carattere", () => {
     mostra();
     const pulsante = screen.getByRole("button", { name: "Invia" });
     expect(pulsante.querySelector("svg.icona-invio")).not.toBeNull();
-    expect(pulsante.textContent).toBe("");
+    expect(pulsante.textContent).toBe("Invia");
   });
 
-  it("in attesa: rotellina e testo, senza emoji", () => {
+  it("in attesa: sacchetto della mascotte e testo, senza emoji", () => {
     render(<CampoConStato onInvia={() => {}} inAttesa />);
     const attesa = screen.getByRole("status");
-    expect(attesa.textContent?.trim()).toBe("Elaborazione in corso…");
-    expect(attesa.querySelector(".spinner")).not.toBeNull();
+    expect(attesa.textContent?.trim()).toBe("Sto preparando la risposta…");
+    const mascotte = attesa.querySelector("svg.mascotte");
+    expect(mascotte).toHaveClass("mascotte-attesa");
+    expect(mascotte).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("in attesa: il sacchetto si riempie di un prodotto per passaggio concluso, al massimo 5", () => {
+    const { rerender } = render(<CampoConStato onInvia={() => {}} inAttesa passiFatti={2} />);
+    expect(document.querySelectorAll(".attesa .prodotto")).toHaveLength(2);
+    rerender(<CampoConStato onInvia={() => {}} inAttesa passiFatti={9} />);
+    expect(document.querySelectorAll(".attesa .prodotto")).toHaveLength(5);
   });
 
   it("mostra gli strumenti (la pillola del modello) prima del pulsante Invia", () => {

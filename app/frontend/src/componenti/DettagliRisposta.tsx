@@ -44,10 +44,13 @@ function PulsanteCopia({ testo }: { testo: string }) {
   );
 }
 
-// Livello salvato da messaggi vecchi (prima di ADR-010): "on" si legge "acceso".
-// Resta qui perché serve solo a questa riga; etichettaLivello lascia gli sconosciuti grezzi.
+// Nella riga dei dettagli il livello accompagna la parola «pensiero» (maschile): «pensiero medio».
+// Le etichette di etichettaLivello sono invece al femminile perché accompagnano «intensità»
+// (menu e pillola: «media»). "on" viene dai messaggi salvati prima di ADR-010 e si legge «acceso».
+// Un livello sconosciuto resta com'è scritto (lo fa etichettaLivello).
+const LIVELLO_PENSIERO: Record<string, string> = { off: "spento", low: "basso", medium: "medio", high: "alto", on: "acceso" };
 function nomeLivello(livello: string): string {
-  return livello === "on" ? "acceso" : etichettaLivello(livello);
+  return LIVELLO_PENSIERO[livello] ?? etichettaLivello(livello);
 }
 
 // Riga discreta sotto la risposta: fonti, modello, tempi e «Copia» (UI-04, UI-05, UI-06).
@@ -55,10 +58,12 @@ function nomeLivello(livello: string): string {
 export function DettagliRisposta({ messaggio: m, modelli }: { messaggio: MessaggioVista; modelli: ModelloAgente[] | null }) {
   // Ogni valore con la sua unità in uno span che non va a capo ("5,7 s", "12,9 token/s"):
   // su telefono si va a capo tra un valore e l'altro, mai tra il numero e l'unità.
-  const valori: string[] = [];
-  if (m.ttft_ms !== null) valori.push(formattaDurata(m.ttft_ms));
-  if (m.token_al_secondo !== null) valori.push(`${m.token_al_secondo.toFixed(1).replace(".", ",")} token/s`);
-  if (m.durata_ms !== null) valori.push(formattaDurata(m.durata_ms));
+  // Le due durate hanno un'etichetta («primo token», «totale»): senza, «59,6 s» non si capiva
+  // e sembrava contraddire il tempo dei passaggi. La velocità si spiega già con l'unità.
+  const valori: { etichetta: string | null; valore: string }[] = [];
+  if (m.ttft_ms !== null) valori.push({ etichetta: "primo token", valore: formattaDurata(m.ttft_ms) });
+  if (m.token_al_secondo !== null) valori.push({ etichetta: null, valore: `${m.token_al_secondo.toFixed(1).replace(".", ",")} token/s` });
+  if (m.durata_ms !== null) valori.push({ etichetta: "totale", valore: formattaDurata(m.durata_ms) });
 
   // Nome leggibile del modello ("Gemma 4 E2B"), cercato nell'elenco come fa la barra laterale.
   // Ripiego sull'id se l'elenco non c'è (agente giù) o il modello non è più installato.
@@ -73,12 +78,24 @@ export function DettagliRisposta({ messaggio: m, modelli }: { messaggio: Messagg
   // e una risposta in errore non è una risposta da incollare nel rapporto.
   const copiabile = m.stato === "completato" && m.contenuto.trim() !== "";
 
-  if (m.fonti.length === 0 && modello === "" && valori.length === 0 && !copiabile) return null;
+  // Strumenti usati CON SUCCESSO per questa risposta (UI-06), senza doppioni e nell'ordine di
+  // chiamata: con le fonti sono la «prova» della risposta e compaiono come timbri (spec grafica
+  // v3 §6). Una chiamata fallita non si timbra: resta barrata nella lista dei passaggi.
+  const strumenti = [
+    ...new Set(
+      m.passaggi
+        .filter((p) => p.tipo === "strumento" && p.stato === "ok" && p.strumento_nome !== null)
+        .map((p) => p.strumento_nome as string),
+    ),
+  ];
+
+  if (m.fonti.length === 0 && strumenti.length === 0 && modello === "" && valori.length === 0 && !copiabile) return null;
 
   const tempi: ReactNode[] = valori.map((v, i) => (
     <span key={i}>
       {i > 0 && " · "}
-      <span className="parte-valore">{v}</span>
+      {v.etichetta !== null && `${v.etichetta} `}
+      <span className="parte-valore">{v.valore}</span>
     </span>
   ));
 
@@ -88,23 +105,34 @@ export function DettagliRisposta({ messaggio: m, modelli }: { messaggio: Messagg
     // lo screen reader lo trova saltando di titolo in titolo.
     <section className="dettagli-risposta">
       <h3 className="solo-lettore-schermo">Dettagli della risposta</h3>
-      {m.fonti.map((f) => (
-        <span key={f.id}>
-          Fonte: {descriviFonte(f)}
-          {f.url !== null && (
-            <>
-              {" "}
-              <a href={f.url} target="_blank" rel="noopener noreferrer">
-                link
-              </a>
-            </>
-          )}
+      {/* Timbri: solo ciò che è successo davvero (fonti citate, strumenti chiamati). */}
+      {(m.fonti.length > 0 || strumenti.length > 0) && (
+        <span className="timbri">
+          {/* Solo l'etichetta («Fonte», «Strumento») ha la voce del timbro; il contenuto resta in
+              minuscolo, leggibile anche quando è lungo, e i nomi degli strumenti come nella traccia. */}
+          {m.fonti.map((f) => (
+            <span key={f.id} className="timbro-etichetta timbro-fonte">
+              <b className="timbro-voce">Fonte</b> {descriviFonte(f)}
+              {f.url !== null && (
+                <>
+                  {" "}
+                  <a href={f.url} target="_blank" rel="noopener noreferrer">
+                    link
+                  </a>
+                </>
+              )}
+            </span>
+          ))}
+          {strumenti.map((nome) => (
+            <span key={nome} className="timbro-etichetta timbro-strumento">
+              <b className="timbro-voce">Strumento</b> {nome}
+            </span>
+          ))}
         </span>
-      ))}
+      )}
       {modello !== "" && <span>{modello}</span>}
       {tempi.length > 0 && (
         <span>
-          {m.ttft_ms !== null && "primo token "}
           {tempi}
         </span>
       )}

@@ -2,10 +2,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { creaConversazione, elencoConversazioni, leggiConversazione } from "./api/client";
 import { DURATA_MS } from "./componenti/Presentazione";
 
-// Il backend in questi test non c'è: le chiamate rispondono con elenchi vuoti.
-// Interessa solo quando l'app SALVA le preferenze, non cosa mostra la chat.
+// Una conversazione vuota appena creata, come la restituisce il backend.
+const vuota = (id: string) => ({
+  id, titolo: "Nuova conversazione", titolo_manuale: false, modello_id: null, livello_ragionamento: null,
+  creata_il: "2026-12-15T10:00:00Z", aggiornata_il: "2026-12-15T10:00:00Z",
+});
+
+// Il backend in questi test non c'è: le chiamate rispondono con elenchi vuoti e una chat nuova.
 vi.mock("./api/client", () => ({
   ErroreApi: class extends Error {},
   elencoConversazioni: vi.fn(() => Promise.resolve([])),
@@ -13,12 +19,32 @@ vi.mock("./api/client", () => ({
   salute: vi.fn(() =>
     Promise.resolve({ generazione_attiva: null, agente: "ok", embedding: "ok", modello_embedding: "text-embedding-bge-m3" }),
   ),
-  creaConversazione: vi.fn(),
+  creaConversazione: vi.fn(() => Promise.resolve(vuota("nuova"))),
   eliminaConversazione: vi.fn(),
   inviaMessaggio: vi.fn(),
-  leggiConversazione: vi.fn(),
+  leggiConversazione: vi.fn((id: string) => Promise.resolve({ ...vuota(id), messaggi: [] })),
   modificaConversazione: vi.fn(),
 }));
+
+describe("App: all'avvio si apre una chat nuova", () => {
+  it("senza conversazioni ne crea una e mostra il benvenuto", async () => {
+    vi.mocked(creaConversazione).mockClear();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Cosa mettiamo nel sacchetto?" });
+    expect(creaConversazione).toHaveBeenCalledTimes(1);
+  });
+
+  it("se la più recente è ancora vuota la riapre, senza crearne un'altra", async () => {
+    vi.mocked(creaConversazione).mockClear();
+    vi.mocked(elencoConversazioni).mockResolvedValueOnce([
+      { id: "vecchia-vuota", titolo: "Nuova conversazione", aggiornata_il: "2026-12-15T09:00:00Z", modello_id: null },
+    ]);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Cosa mettiamo nel sacchetto?" });
+    expect(leggiConversazione).toHaveBeenCalledWith("vecchia-vuota");
+    expect(creaConversazione).not.toHaveBeenCalled();
+  });
+});
 
 afterEach(() => {
   localStorage.clear();
@@ -30,7 +56,7 @@ afterEach(() => {
 describe("App: preferenze salvate solo per scelta dell'utente", () => {
   it("al primo avvio imposta il tema su <html> ma non salva né tema né barra", async () => {
     render(<App />);
-    await screen.findByText("Scegli una conversazione o creane una nuova.");
+    await screen.findByRole("heading", { name: "Cosa mettiamo nel sacchetto?" });
     expect(document.documentElement.dataset.tema).toBe("chiaro");
     // Niente di salvato: alla prossima visita l'app seguirà ancora il tema del sistema.
     expect(localStorage.getItem("tema")).toBeNull();

@@ -11,10 +11,14 @@ import {
   modificaConversazione,
   salute,
 } from "./api/client";
-import type { Salute } from "./api/tipi";
+import type { ConversazioneSintesi, Salute } from "./api/tipi";
+
+// Titolo che il backend dà a una conversazione senza messaggi (TITOLO_PREDEFINITO in titolo.rs).
+const TITOLO_PREDEFINITO = "Nuova conversazione";
 import { AvvisoEmbedding } from "./componenti/AvvisoEmbedding";
 import { BarraLaterale } from "./componenti/BarraLaterale";
 import { Icona } from "./componenti/Icona";
+import { Mascotte } from "./componenti/Mascotte";
 import { Presentazione, versioneIniziale, type VersionePresentazione } from "./componenti/Presentazione";
 import { VistaChat } from "./componenti/VistaChat";
 import { riduci, statoIniziale } from "./stato/app";
@@ -109,9 +113,16 @@ export default function App() {
 
   // All'avvio: elenco e stato del backend (c'è una generazione attiva?).
   // Le due chiamate sono indipendenti: se una fallisce l'altra conta lo stesso.
+  // Il ref evita che in sviluppo (StrictMode esegue gli effetti due volte) si creino due chat nuove.
+  const avvioFatto = useRef(false);
   useEffect(() => {
+    if (avvioFatto.current) return;
+    avvioFatto.current = true;
     elencoConversazioni()
-      .then((conversazioni) => dispatch({ tipo: "elenco_caricato", conversazioni }))
+      .then((conversazioni) => {
+        dispatch({ tipo: "elenco_caricato", conversazioni });
+        void apriChatNuova(conversazioni);
+      })
       .catch((e: Error) => dispatch({ tipo: "errore", messaggio: e.message }));
     salute()
       .then((s) =>
@@ -189,6 +200,25 @@ export default function App() {
     if (livelloDaNormalizzare(conversazioneAperta, stato.modelli)) void cambiaLivello("medium");
     // Dipendenze scelte a mano: id, modello e livello della conversazione, non l'oggetto intero.
   }, [apertaId, conversazioneAperta?.id, conversazioneAperta?.modello_id, conversazioneAperta?.livello_ragionamento, stato.modelli, generazioneAttiva]);
+
+  // All'avvio l'app si apre su una chat nuova (spec grafica v3 §6). Per non accumulare
+  // conversazioni vuote a ogni apertura, se la più recente ha ancora il titolo predefinito e
+  // nessun messaggio si riapre quella invece di crearne un'altra.
+  async function apriChatNuova(conversazioni: ConversazioneSintesi[]) {
+    const recente = conversazioni[0];
+    if (recente !== undefined && recente.titolo === TITOLO_PREDEFINITO) {
+      try {
+        const c = await leggiConversazione(recente.id);
+        if (c.messaggi.length === 0) {
+          dispatch({ tipo: "aperta", id: recente.id });
+          return;
+        }
+      } catch {
+        // Lettura fallita: si crea una chat nuova, come se la recente non fosse vuota.
+      }
+    }
+    await nuova();
+  }
 
   async function nuova() {
     try {
@@ -309,12 +339,6 @@ export default function App() {
 
   return (
     <div className={barraRidotta ? "layout ridotta" : "layout"}>
-      {/* Tre macchie di colore sfocate dietro a tutto: solo decorazione. */}
-      <div className="macchie" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
       <BarraLaterale
         conversazioni={stato.conversazioni}
         apertaId={apertaId}
@@ -355,7 +379,10 @@ export default function App() {
         )}
         {embedding !== null && <AvvisoEmbedding stato={embedding.embedding} modello={embedding.modello_embedding} />}
         {apertaId === null ? (
-          <p className="vuoto">Scegli una conversazione o creane una nuova.</p>
+          <div className="vuoto">
+            <Mascotte stato="ferma" />
+            <p>Scegli una conversazione o creane una nuova.</p>
+          </div>
         ) : (
           <VistaChat
             conversazioneId={apertaId}

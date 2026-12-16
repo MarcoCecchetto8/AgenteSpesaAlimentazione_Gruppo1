@@ -1,10 +1,12 @@
 ---
 tags: [design, applicazione, interfaccia, animazione]
 stato: accettata
-aggiornato: 2026-11-28
+aggiornato: 2026-12-15
 ---
 
 # Design — animazione di presentazione «Il capolettera»
+
+> **Aggiornata dalla grafica v3** ([[2026-12-15-grafica-v3-design]] §6): restano validi tempi (lunga 4,5 s, breve 1,3 s), comportamento (prima visita/visite successive, Esc e clic chiudono, movimento ridotto, attesa dei caratteri al massimo 800 ms) e struttura per i test (19 `tspan` con `--i`). Cambia l'aspetto: al posto della «A» in IM Fell tracciata a mano, il sacchetto-mascotte cade sul banco e il nome viene timbrato lettera per lettera in Bricolage Grotesque, con una linea a zig-zag al posto dello svolazzo.
 
 **Approvato dall'utente il 2026-11-28.** Riguarda `app/frontend/` (ruolo Applicazione). Branch: `feat/presentazione-e-personalizzazione`. Riferimento visivo vincolante: bozza `.impeccable/reference/bozza-presentazione.html` (proposta 2) approvata dall'utente il 2026-11-28; si aggiunge allo stile di [[2026-11-27-grafica-v2-design]] senza cambiarlo.
 

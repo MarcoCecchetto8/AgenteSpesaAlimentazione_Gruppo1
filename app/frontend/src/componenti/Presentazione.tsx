@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Mascotte } from "./Mascotte";
 
 export type VersionePresentazione = "lunga" | "corta";
 
@@ -8,7 +9,11 @@ export const DURATA_MS: Record<VersionePresentazione, number> = { lunga: 4500, c
 export const CHIUSURA_MS = 200;        // dissolvenza della chiusura anticipata (click o Esc)
 export const ATTESA_CARATTERI_MS = 800; // oltre questo tempo si parte anche senza i caratteri
 
-const NOME = "ssistente culinario"; // la «A» è disegnata a parte, in grande
+const NOME = "ssistente culinario"; // la «A» è timbrata a parte, per prima
+
+// Linea a zig-zag sotto il nome, come il bordo tagliato del sacchetto: 32 denti da 12,5 px tra
+// x 120 e x 520. pathLength="1" (nel JSX) permette al CSS di «disegnarla» con stroke-dashoffset.
+const ZIGZAG = "M120 104 " + Array.from({ length: 32 }, (_, i) => `L${120 + (i + 1) * 12.5} ${i % 2 === 0 ? 96 : 104}`).join(" ");
 
 // La prima volta si vede la versione lunga; dalle volte successive la breve.
 export function versioneIniziale(vista: string | null): VersionePresentazione {
@@ -45,10 +50,7 @@ export function Presentazione({ versione, movimentoRidotto, suFine }: Props) {
       return;
     }
     const timer = window.setTimeout(parti, ATTESA_CARATTERI_MS);
-    Promise.all([
-      document.fonts.load('1em "IM Fell French Canon"'),
-      document.fonts.load('500 1em "EB Garamond"'),
-    ]).then(parti, parti);
+    document.fonts.load('800 1em "Bricolage Grotesque Variable"').then(parti, parti);
     return () => { attivo = false; window.clearTimeout(timer); };
   }, []);
 
@@ -92,14 +94,22 @@ export function Presentazione({ versione, movimentoRidotto, suFine }: Props) {
       onClick={chiudi}
     >
       <div className="presentazione-scena">
-        <svg viewBox="0 0 640 260">
-          <text className="lettera" x="20" y="200">A</text>
-          <text className="resto" x="154" y="200">
-            {NOME.split("").map((c, i) => (
-              <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</tspan>
-            ))}
+        {/* Il sacchetto cade sul banco (CSS), poi il nome viene timbrato lettera per lettera. */}
+        <div className="presentazione-mascotte">
+          <Mascotte stato="saluta" />
+        </div>
+        <svg viewBox="0 0 640 120">
+          {/* Un solo <text> centrato: la \u00abA\u00bb e il resto del nome sono tspan in fila, cos\u00ec il nome
+              resta centrato qualunque sia la larghezza delle lettere. */}
+          <text x="320" y="72" textAnchor="middle">
+            <tspan className="lettera">A</tspan>
+            <tspan className="resto">
+              {NOME.split("").map((c, i) => (
+                <tspan key={i} style={{ "--i": i } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</tspan>
+              ))}
+            </tspan>
           </text>
-          <path className="svolazzo" d="M175 222 C 260 238, 380 214, 470 226 S 590 236, 615 212 c 8 -8 -4 -16 -10 -8" />
+          <path className="svolazzo" d={ZIGZAG} pathLength={1} />
         </svg>
       </div>
     </div>
