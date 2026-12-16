@@ -57,4 +57,4 @@ Branch: `main` = `origin/main` a `55506b9` (PR #7: RAG, agente fino a `dae3045`,
 
 ## In sospeso, fuori dal codice
 - **Cartella `agent/` e `agent.zip`** nella root: creati dall'utente, non versionati, contengono copie di `AGENTS.md`, `CLAUDE.md`, `README.md`. Non includerli nei commit; l'utente decide se eliminarli. Anche `.claude/launch.json` (configurazione locale dell'anteprima) non è versionato.
-- **Conferme dai compagni**: ricevute il 2026-12-10 (vedi la riga «Integrazione app ↔ agente»). Restano aperti ADR-002, ADR-003, ADR-009 (`proposta`), DA-14, DA-17, DA-19, DA-22, DA-23.
+- **Conferme dai compagni**: ricevute il 2026-12-10 (vedi la riga «Integrazione app ↔ agente»). Restano aperti ADR-002, ADR-003, ADR-009 (`proposta`), DA-17, DA-19, DA-22, DA-23. DA-14 risolta il 2026-12-16 in [[adr-033-modello-consigliato]] (gpt-oss-20b `low`, confermato dal gruppo).

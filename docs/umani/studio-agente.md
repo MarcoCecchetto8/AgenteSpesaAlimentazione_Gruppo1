@@ -174,7 +174,7 @@ Le fonti mostrate all'utente non le decide il modello a piacere: [[adr-018-fonti
 - **token/s**: velocità di scrittura (token generati / tempo di generazione);
 - token generati e durata totale. Ciò che non si può calcolare è `null`.
 
-**Il modello** (DA-14 in [[domande-aperte]], **proposta** da confermare con il gruppo): `openai/gpt-oss-20b`, livello di ragionamento `low`, temperatura 0.7. Numeri dalla valutazione (`valutazione/agente/riepilogo.md`, fase 2, PC di sviluppo solo processore):
+**Il modello** ([[adr-033-modello-consigliato]], **scelto dal gruppo** il 2026-12-16): `openai/gpt-oss-20b`, livello di ragionamento `low`, temperatura 0.7. Numeri dalla valutazione (`valutazione/agente/riepilogo.md`, fase 2, PC di sviluppo solo processore):
 
 | | gpt-oss-20b (low) | qwen3-30b-a3b |
 |---|---|---|
