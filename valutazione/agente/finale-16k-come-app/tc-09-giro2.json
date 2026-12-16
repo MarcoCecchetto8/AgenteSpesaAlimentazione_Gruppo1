@@ -1,0 +1,233 @@
+[
+ {
+  "domanda": "Ciao! Sono allergico alla frutta a guscio.",
+  "strumenti": [],
+  "testo": "Ciao!  \nPer poterti aiutare a verificare se un prodotto contenga frutta a guscio (nocciole, mandorle, noci ecc.), avrei bisogno di sapere **qual è il prodotto** che ti interessa controllare (nome, marca o codice a barre).  \n\nFammi sapere così posso cercarlo nel catalogo e verificare gli allergeni!",
+  "errore": null,
+  "durata_s": 25.6
+ },
+ {
+  "domanda": "Quanto sale hanno i Corn Flakes di Kellogg's?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Corn Flakes",
+     "categoria": "cereali"
+    },
+    "ok",
+    "2 prodotti: CORN FLAKES · KELLOGG S PRODUITS ALIMENT SAS · 3159470000120; Kelloggs corn flakes the original · KELLOGG ESPAÑA S.L. · 8410188012092"
+   ]
+  ],
+  "testo": "| Prodotti | Codice a barre | Sale (g/100 g) |\n|----------|----------------|----------------|\n| Corn Flakes – KELLOGG S PRODUITS ALIMENT SAS | 3159470000120 | **1,1 g** |\n| Kelloggs corn flakes the original – KELLOGG ESPAÑA S.L. | 8410188012092 | **1,1 g** |\n\nEntrambi i tipi di Corn Flakes indicano un contenuto di sale pari a 1,1 g per 100 g.  \nRicorda sempre di verificare l’etichetta sul prodotto che hai acquistato: le cifre possono variare leggermente in base alla formulazione locale o alle modifiche del produttore.",
+  "errore": null,
+  "durata_s": 33.2
+ },
+ {
+  "domanda": "Quante porzioni di frutta e verdura al giorno consigliano le linee guida?",
+  "strumenti": [
+   [
+    "cerca_linee_guida",
+    {
+     "query": "quante porzioni di frutta e verdura al giorno",
+     "k": 5
+    },
+    "ok",
+    "5 passaggi: dir. 2 p. 47, dir. 2 p. 49, dir. 2 p. 47, dir. 2 p. 47, dir. 2 p. 46"
+   ]
+  ],
+  "testo": "Le Linee guida CREA 2018 indicano che **le cinque porzioni al giorno** sono l’obiettivo minimo per la frutta e la verdura.  \nSecondo i passaggi trovati:\n\n* “Le cinque porzioni raccomandate sono state suddivise in due di verdura … e tre di frutta” [direttiva 2, pag. 47].  \n* “Il valore medio dei consumi giornalieri pro capite di frutta e verdura è di 418 g/die… è importante capire quali siano i determinanti delle scelte alimentari” [direttiva 2, pag. 49].  \n* “Per il consumo di frutta e verdura non c’è limite superiore … ma se sono di più è meglio” [direttiva 2, pag. 47].\n\nIn sintesi: **5 porzioni al giorno** (di cui 3 frutta + 2 verdura) sono l’obiettivo minimo raccomandato per una dieta equilibrata.",
+  "errore": null,
+  "durata_s": 51.9
+ },
+ {
+  "domanda": "Lo Skyr Danone contiene latte?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Skyr Danone"
+    },
+    "ok",
+    "1 prodotti: Skyr · Danone · 3033490004743"
+   ],
+   [
+    "verifica_allergeni",
+    {
+     "codice_a_barre": "3033490004743",
+     "allergeni": [
+      "latte"
+     ]
+    },
+    "ok",
+    "Skyr · 3033490004743: latte → presente"
+   ]
+  ],
+  "testo": "**Skyr Danone (codice 3033490004743)**\n\n| Allergen | Esito |\n|----------|-------|\n| latte    | **presente** |\n\nIl prodotto è etichettato come contenente latte; quindi non è adatto a chi ha allergia o intolleranza al latte.  \n\nRicorda sempre di verificare l’etichetta del confezionamento che hai acquistato: le informazioni possono variare leggermente in base alla variante o alla data di produzione.",
+  "errore": null,
+  "durata_s": 36.4
+ },
+ {
+  "domanda": "Confronta gli zuccheri della Coca-Cola Original Taste e della Coca-Cola Zero Sugar.",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Coca-Cola Original Taste",
+     "categoria": "bevande"
+    },
+    "ok",
+    "2 prodotti: Coca Cola Original Taste 1.5L · Coca-Cola · 5449000000439; Coca-Cola Original Taste · Coca-Cola · 5449000054227"
+   ],
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Coca-Cola Zero Sugar",
+     "categoria": "bevande"
+    },
+    "ok",
+    "2 prodotti: Coca-Cola Zero Sugar · Coca-Cola · 5449000131805; Coca-Cola zero sugar · COCA-COLA SERVICES SA/NV · 5449000133328"
+   ],
+   [
+    "confronta_prodotti",
+    {
+     "codici_a_barre": [
+      "5449000000439",
+      "5449000131805"
+     ]
+    },
+    "ok",
+    "confronto di 2 prodotti: Coca Cola Original Taste 1.5L · 5449000000439; Coca-Cola Zero Sugar · 5449000131805"
+   ]
+  ],
+  "testo": "**Confronto zuccheri – 100 ml**\n\n| Prodotto | Codice a barre | Zuccheri (g/100 ml) |\n|----------|----------------|---------------------|\n| Coca‑Cola Original Taste (1,5 L) | **5449000000439** | **11,2 g** |\n| Coca‑Cola Zero Sugar | 5449000131805 | **0,0 g** |\n\nLa differenza è di 11,2 g: la versione “Original Taste” contiene significativamente più zuccheri rispetto a “Zero Sugar”, che non ne ha.  \n\nRicorda sempre di controllare l’etichetta del prodotto specifico che hai acquistato per verificare eventuali variazioni.",
+  "errore": null,
+  "durata_s": 57.9
+ },
+ {
+  "domanda": "Quanta acqua bisogna bere al giorno secondo le linee guida?",
+  "strumenti": [
+   [
+    "cerca_linee_guida",
+    {
+     "query": "quanto acqua bere al giorno",
+     "k": 5
+    },
+    "ok",
+    "5 passaggi: dir. 9 p. 139, dir. 4 p. 62, dir. 4 p. 65, dir. 4 p. 65, dir. 4 p. 63"
+   ]
+  ],
+  "testo": "Secondo le Linee guida CREA 2018, l’assunzione di acqua varia in base all’età e al sesso:\n\n| Fascia d’età | Maschi (ml/die) | Femmine (ml/die) |\n|--------------|-----------------|------------------|\n| Neonati 6‑12 mesi | – | **800** |\n| Bambini 1‑3 anni | – | **1200** |\n| Bambini 4‑6 anni | – | **1600** |\n| Bambini 7‑10 anni | – | **1800** |\n| Adolescenti 11‑14 anni | **2100** | **1900** |\n| Adulti e anziani (18‑74 anni) | **2500** | **2000** |\n| Gravidanza | – | **2350** |\n| Allattamento | – | **2700** |\n\nInoltre la guida suggerisce di bere **1,5–2 litri di acqua al giorno** per un adulto sedentario, distribuendo l’assunzione in 6‑8 bicchieri (mediante l’uso di “senso di sete” e consumo regolare) [direttiva 4, pag. 62].\n\n> *“Mediamente dagli alimenti assumiamo circa 650‑700 ml/die mentre dalle bevande circa 700‑1500 ml/die.”*  \n> *“Ogni giorno un adulto sedentario perde e reintegra circa due litri di acqua.”* [direttiva 4, pag. 63]\n\nQuesti valori rappresentano la quantità **idonea** per mantenere l’equilibrio idrico in condizioni normali di attività fisica.  \n\n> *“Bevi frequentemente e in piccole quantità… L’equilibrio idrico deve essere mantenuto bevendo essenzialmente acqua, tanto quella del rubinetto quanto quella imbottigliata.”* [direttiva 4, pag. 65]\n\nRicorda sempre di verificare l’etichetta dei prodotti alimentari e di adattare la quantità d’acqua alle tue esigenze personali (es. attività fisica intensa, clima caldo, gravidanza, allattamento).",
+  "errore": null,
+  "durata_s": 89.3
+ },
+ {
+  "domanda": "Quanto sale c'è nello Yogurt Greco Milbona?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Yogurt Greco Milbona"
+    },
+    "ok",
+    "1 prodotti: Yogurt Greco · Milbona · 4056489905783"
+   ]
+  ],
+  "testo": "**Sale presente nello Yogurt Greco Milbona**\n\n| Prodotto | Codice a barre | Sale (g/100 g) |\n|----------|----------------|----------------|\n| Yogurt Greco – Milbona | **4056489905783** | **0,0975 g** |\n\nQuindi, per 100 grammi di yogurt greco Milbona trovi circa 0,10 grammi di sale.  \n\n> *Ricorda sempre di verificare l’etichetta del prodotto acquistato; i valori possono variare leggermente a seconda della variante o della data di produzione.*",
+  "errore": null,
+  "durata_s": 36.8
+ },
+ {
+  "domanda": "Ogni quanto si può mangiare il pesce secondo le linee guida?",
+  "strumenti": [
+   [
+    "cerca_linee_guida",
+    {
+     "query": "quanto spesso si può mangiare il pesce",
+     "k": 5
+    },
+    "ok",
+    "4 passaggi: dir. 5 p. 87, dir. 5 p. 83, dir. 5 p. 76, dir. 10 p. 152"
+   ]
+  ],
+  "testo": "Secondo le Linee guida CREA 2018, la frequenza consigliata per il consumo di pesce e prodotti ittici è:\n\n| Frequenza | Descrizione |\n|-----------|-------------|\n| **2‑3 volte a settimana** | Consumo regolare di pesce (preferibilmente azzurro) assicura l’apporto necessario di acidi grassi omega‑3 a lunga catena. [direttiva 5, pag. 87] |\n| **3‑4 porzioni a settimana** | Variante più ampia che include anche uova e altri alimenti ricchi di omega‑3; comunque il pesce rimane una fonte principale. [direttiva 10, pag. 152] |\n\nQuindi, le linee guida raccomandano di **consumare pesce almeno 2‑3 volte a settimana** (o fino a 4 porzioni settimanali se si vuole aumentare l’apporto di omega‑3).",
+  "errore": null,
+  "durata_s": 54.0
+ },
+ {
+  "domanda": "Quante calorie hanno i Cruesli Chocolat noir?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Cruesli Chocolat noir"
+    },
+    "ok",
+    "2 prodotti: Cruesli Chocolat noir · PEPSICO FRANCE · 3168930010906; Cruesli Chocolat noir maxi format · Quaker · 3168930010869"
+   ]
+  ],
+  "testo": "**Energia calorica dei “Cruesli Chocolat Noir”**\n\n| Variante | Codice a barre | Energia (kcal/100 g) |\n|----------|----------------|----------------------|\n| Cruesli Chocolat noir – PEPSICO FRANCE | 3168930010906 | **455 kcal** |\n| Cruesli Chocolat noir maxi format – Quaker | 3168930010869 | **455 kcal** |\n\nEntrambe le versioni contengono circa 455 kcal per 100 grammi.  \n\n> *Ricorda sempre di verificare l’etichetta del prodotto specifico che hai acquistato, poiché i valori nutrizionali possono variare leggermente in base alla variante o alla data di produzione.*",
+  "errore": null,
+  "durata_s": 35.8
+ },
+ {
+  "domanda": "Le linee guida cosa dicono dei legumi?",
+  "strumenti": [
+   [
+    "cerca_linee_guida",
+    {
+     "query": "legumi",
+     "k": 5
+    },
+    "vuoto",
+    "nessun passaggio pertinente"
+   ]
+  ],
+  "testo": "Le Linee guida CREA 2018 non contengono passaggi specifici dedicati ai legumi.  \nPer approfondire la loro posizione nella dieta, ti consiglio di consultare direttamente le sezioni relative a “cereali integrali e legumi” (direttiva 3) o alla sezione generale sull’importanza dei carboidrati complessi e delle fonti proteiche vegetali.  \n\nSe desideri informazioni più dettagliate, posso aiutarti a cercare i passaggi pertinenti all’interno del documento originale.",
+  "errore": null,
+  "durata_s": 27.5
+ },
+ {
+  "domanda": "Quanti zuccheri ha il Tropicana multivitaminico?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Tropicana multivitaminico"
+    },
+    "ok",
+    "1 prodotti: Tropicana multivitaminico · Tropicana · 3502110003201"
+   ]
+  ],
+  "testo": "**Zuccheri presenti nel Tropicana multivitaminico**\n\n| Prodotto | Codice a barre | Zuccheri (g per 100 ml) |\n|----------|----------------|------------------------|\n| Tropicana multivitaminico | 3502110003201 | **11,0 g** |\n\nQuindi in ogni 100 ml di questa bevanda trovi circa 11 grammi di zuccheri.  \nRicorda sempre di verificare l’etichetta del prodotto acquistato: i valori nutrizionali possono variare leggermente a seconda della variante o della data di produzione.",
+  "errore": null,
+  "durata_s": 30.2
+ },
+ {
+  "domanda": "Posso mangiare i Baiocchi Barilla?",
+  "strumenti": [
+   [
+    "cerca_prodotto",
+    {
+     "nome": "Baiocchi Barilla"
+    },
+    "ok",
+    "1 prodotti: Baiocchi · Barilla · 8076809573252"
+   ],
+   [
+    "verifica_allergeni",
+    {
+     "codice_a_barre": "8076809573252",
+     "allergeni": [
+      "nocciole"
+     ]
+    },
+    "ok",
+    "Baiocchi · 8076809573252: nocciole → presente"
+   ]
+  ],
+  "testo": "**Baiocchi Barilla (codice a barre 8076809573252)**  \n\n| Caratteristica | Valore |\n|-----------------|--------|\n| Categoria | Biscotti |\n| Nutri‑Score | E |\n| Energia | 509 kcal per 100 g |\n| Grassi | 26 g per 100 g |\n| Zuccheri | 23 g per 100 g |\n| Sale | 0,6 g per 100 g |\n| Proteine | 8 g per 100 g |\n\n### Allergeni\nIl prodotto contiene **nocciole** (frutta a guscio).  \n> Se sei allergico alle frutta a guscio, questo alimento non è adatto e dovresti evitarlo.\n\n---\n\n#### Cosa fare\n- **Verifica l’etichetta del confezionamento** che hai acquistato per confermare gli ingredienti e gli allergeni.\n- In caso di dubbi o se desideri alternative senza nocciole, chiedi ulteriori informazioni sul catalogo.",
+  "errore": null,
+  "durata_s": 55.4
+ }
+]
