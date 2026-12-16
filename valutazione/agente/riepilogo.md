@@ -243,7 +243,7 @@ Cosa funziona stabilmente: valori dei prodotti (tc-02, tc-08 anche nella domanda
 ### Difetti trovati che richiederebbero una modifica (non fatta: decisione dell'utente)
 - **Domande di conoscenza generale nell'ambito** (allergia/intolleranza, glutine) rifiutate: la regola «scrivi solo ciò che dicono gli strumenti» e quella medica fanno rifiutare anche domande lecite. Nel benchmark costa 2 punti a ogni giro (G01).
 - **`cerca_prodotto` con «di» + marca** («Biscotti avena cioccolato di Carrefour», «yogurt Total 0% di Fage», «Corn Flakes di Kellogg's») dà «vuoto»: tutte le parole devono comparire in nome o marca e «di» non c'è. gpt-oss-20b di solito toglie «di» da solo, gemma no (benchmark P02, P06, P09). Correzione possibile nello strumento: ignorare «di» (e simili) nella ricerca.
-- **Risposta senza strumenti su un prodotto** (difetto 1): un controllo possibile nel codice è avvisare quando la risposta contiene un codice a barre mai visto negli strumenti, come già si fa per i numeri.
+- **Risposta senza strumenti su un prodotto** (difetto 1): con la cronologia come la manda l'app non si è ripetuto (2 su 2 giusti); prima di cambiare l'agente va corretto lo script di prova. Se si ripresentasse, un controllo possibile nel codice è avvisare quando la risposta contiene un codice a barre mai visto negli strumenti, come già si fa per i numeri.
 - **Domanda combinata**: un promemoria dopo `verifica_allergeni` («se l'utente ha chiesto anche delle linee guida, cerca con cerca_linee_guida») è la tecnica che ha funzionato negli altri casi.
 - «I trovo» non è coperto dalla regola della prima parola (solo «ho», «non» e i participi).
 
